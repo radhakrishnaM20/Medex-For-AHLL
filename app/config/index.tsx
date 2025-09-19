@@ -492,6 +492,7 @@ class CONFIG {
           addCardiologyreport: 'Cardiology/addCardiologyreport',
           cardiologyTestByReportId: 'Cardiology/cardiologyTestByReportId',
           cardiologyTests: 'Cardiology/cardiologyTests',
+          departments: 'Cardiology/departments/list',
           nextEvents: 'Cardiology/next-events',
           machineMetaInfo: 'Cardiology/getMetaData',
           cardiologyTestByFulfillmentId: 'Cardiology/cardiologyTestByfulfillmentDisplayId',

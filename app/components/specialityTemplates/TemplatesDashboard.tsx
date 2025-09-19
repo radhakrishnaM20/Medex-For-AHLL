@@ -315,7 +315,6 @@ const TemplatesDashboard = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getTemplatesList(payload);
-    debugger
     let response: any[] = convertResponseToTableObj(result?.templates?.templates || []);
     paginationDispatch({ type: "totalItems", value: result?.templates?.count || 0 });
     setLoading(false);

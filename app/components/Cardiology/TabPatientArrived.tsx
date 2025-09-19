@@ -1,579 +1,492 @@
-// @ts-nocheck
-import Pagination from "../Billing/Pagination";
-import React, { useEffect, useState } from "react";
-import { paginateIndex } from "../Billing/ReUsableFunctions";
-import Loader from "../Billing/Loader";
-import Fuse from "fuse.js";
-import router from "next/router";
-import cardiologyService from "../../services/cardiology.service";
-import { useAppSelector } from "../../redux/hooks";
+import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
-  ahllServiceTypes,
-  MedexDiagnosisStatus,
-  medexDiagnosisStatusDisplayName,
-  MedexDiagnosisStatusDisplayName,
-} from "../../models/MedexOrder";
-import { toast } from "react-toastify";
-import "antd/dist/antd.css";
-import { DatePicker, Button } from "antd";
+  Button,
+  DatePicker,
+  Input,
+  Pagination,
+  PaginationProps,
+  Select,
+  TableProps,
+  Tooltip,
+} from "antd";
+import {
+  ArrowCircleRightIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
 import moment from "moment";
+
+import DataTable from "../../common/DataTable/DataTableComponent";
+import { disableFutureDates, getDirtyValues } from "../../utilities/commons";
 import { CardiologyStatus } from "../../models/MedexOrder";
-import 'moment-timezone';
-import Model from "../Billing/model";
+import useDebounce from "../../hooks/useDebounce";
+import StatusBadge from "../../common/Status/StatusBadge";
+import cardiologyService from "../../services/cardiology.service";
 
-const { RangePicker } = DatePicker;
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
 
-function TabPatientArrived() {
-  const DEFAULT_DATE_RANGE: any = [
-    moment.tz("Asia/Kolkata").startOf('day'),
-    moment.tz("Asia/Kolkata").endOf('day')
-  ];
-  const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
-  });
-  // console.log("dateFiltersdateFilters1",dateFilters)
-  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [selectedDateRanges, setSelectedDateRanges] =
-    useState<any>(DEFAULT_DATE_RANGE);
-    const [openModal, setOpenModal] = useState(false);
-  const onDateChange = (dates: any, dateStrings: any) => {
-    setSelectedDateRanges(dates);
-    if (!dates) {
-      setOpenCalendar(false);
-      setDateFilters({});
-    }
-  };
-  const onDaterangeCancel = () => {
-    setOpenCalendar(false);
-    // setting api last used date ranges in calendar UI accordingly
-    if (!dateFilters.from || !dateFilters.to) {
-      setSelectedDateRanges(null);
-    } else {
-      setSelectedDateRanges([
-        moment(dateFilters.from * 1000),
-        moment(dateFilters.to * 1000),
-      ]);
-    }
-  };
-  const addDateFilter = () => {
-    const dates = selectedDateRanges;
-    if (dates && dates.length === 2) {
-      const dateFilters = {
-        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
-        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
+const filters = {
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  inputSearch: "",
+  orderType: null,
+  selectType: CardiologyStatus.PATIENT_ARRIVED,
+};
+const selectOptions = [
+  { label: "Pending", value: CardiologyStatus.PENDING, color: "#00c950" },
+  {
+    label: "Patient Arrived",
+    value: CardiologyStatus.PATIENT_ARRIVED,
+    color: "#f0b100",
+  },
+  {
+    label: "Report Drafted",
+    value: CardiologyStatus.REPORT_DRAFTED,
+    color: "#2b7fff",
+  },
+  {
+    label: "Assigned To Doctor",
+    value: CardiologyStatus.ASSIGNED_TO_DOCTOR,
+    color: "#ad46ff",
+  },
+  {
+    label: "Amendment",
+    value: CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT,
+    color: "#fb2c36",
+  },
+  {
+    label: "Addendum",
+    value: CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM,
+    color: "#fb2c36",
+  },
+  {
+    label: "Report Signed Off",
+    value: CardiologyStatus.REPORT_SIGNED_OFF,
+    color: "#00c950",
+  },
+  {
+    label: "Report Rejected",
+    value: CardiologyStatus.REPORT_REJECTED,
+    color: "#fb2c36",
+  },
+  {
+    label: "Report Cancelled",
+    value: CardiologyStatus.REPORT_CANCELLED,
+    color: "#fb2c36",
+  },
+];
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
+    case "orderType":
+      return { ...state, orderType: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
+const TabPatientArrived = (props: any) => {
+  const { isPacs, departments } = props;
+  const { Option } = Select;
+  const { RangePicker } = DatePicker;
+  const router: NextRouter = useRouter();
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
+  const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
+
+  function convertRepsonseToTableObj(data: any) {
+    let arr: any[] = [];
+    data.forEach((item: any) => {
+      let obj: any = {
+        id: item.fulfillmentId,
+        reportId: item.reportId,
+        visitId: item.orderInfo.visitDisplayId,
+        billNo: item.orderInfo.orderBillId,
+        uhid: item.customerInfo.appUserDisplayId,
+        patientName: item.customerInfo.fullName,
+        testName: item.testName,
+        status: item.status,
       };
-      setDateFilters(dateFilters);
-    } else {
-      setDateFilters({});
-    }
-    setOpenCalendar(false);
-  };
-
-  const [loading, setLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [postPerPage, setPostPerPage] = useState<number>(10);
-  const [disablePrevious, setDisablePrevious] = useState(false);
-  const [disableNext, setDisableNext] = useState(false);
-  const [cardiologyData, setCardiologyData] = useState([]);
-  const [cardiologyDataByFilter, setCardiologyDataByFilter] = useState([]);
-  const [totalOrderscount, setTotalOrderCount] = useState(0);
-  const [patientName, setPatientName] = useState("");
-  const [labNumber, setLabNumber] = useState("");
-  const [selectedItem, setSelectedItem] = useState<any>([]);
-
-  const [testName, setTestName] = useState("");
-  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
-  
-
-  const [uniqueDepartments, setUniqueDepartments] = useState([]);
-  const [uniqueTestName, setUniqueTestName] = useState([]);
-
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
-
-  const currentPost = paginateIndex(currentPage, postPerPage, cardiologyData);
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber),
-      setDisablePrevious(false),
-      setDisableNext(false),
-      pageNumber * postPerPage >= totalOrderscount
-        ? setDisableNext(true)
-        : setDisableNext(false),
-      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-  };
-
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = cardiologyDataByFilter?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
-
-  const mapOrderDate = (orderDate: any) => {
-    let ts: any = orderDate;
-
-    let ts_ms = ts * 1000;
-
-    let date_ob = new Date(ts_ms);
-
-    let year = date_ob.getFullYear();
-
-    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-    let date = ("0" + date_ob.getDate()).slice(-2);
-
-    let dateg = year + "-" + month + "-" + date;
-    return dateg;
-  };
-
-  const filterOrderByName = (e: any, searchKey: string) => {
-    if (searchKey == "mrNumber") {
-      setLabNumber(e.target.value);
-    } else {
-      setPatientName(e.target.value);
-    }
-
-    if (e.target.value.length > 0) {
-      const usingFuse = new Fuse(cardiologyData, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.appUserDisplayId",
-          "customerInfo.phone",
-          "orderInfo.orderDisplayId",
-          "orderInfo.orderId",
-          "status",
-          "testName",
-          "customerInfo.appUserInfo.firstName",
-          "customerInfo.appUserInfo.lastName",
-          "customerInfo.appUserInfo.middleName",
-          "orderInfo.visitDisplayId",
-          "orderInfo.orderBillId"
-        ],
-      });
-
-      let result = usingFuse
-        .search(`^${e.target.value}`)
-        .map((search) => search.item);
-
-      setCardiologyDataByFilter([...result]);
-    } else {
-      setCardiologyDataByFilter(cardiologyData);
-    }
-    paginate(1);
-  };
-
-  const clearFilter = () => {
-    setPatientName(()=>"");
-    setLabNumber(()=>"");
-    setDepartmentFilterBy(()=>"");
-    setTestName(()=>"")
-    setCardiologyDataByFilter(()=>[]);
-    setDateFilters(
-      {
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      }
-    )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
-  };
-
-
-
-  useEffect(() => {
-    getDiagnosisItems();
-  }, [loggedInUser, dateFilters]);
-
-  const getDiagnosisItems = async () => {
-    setOpenModal(()=>true);
-    let filters: any = {};
-    filters["facilityId"] =
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
-    filters["status"] = CardiologyStatus.PATIENT_ARRIVED;
-    // filters["doctorId"] = loggedInUser?.resourceId;
-    if (dateFilters.from) {
-      Object.assign(filters, dateFilters);
-    }
-    const getCollection = await cardiologyService.cardiologyTests(filters);
-    // console.log(getCollection?.data?.data, "cardiologyData");
-    setCardiologyDataByFilter(getCollection?.data?.data);
-    setCardiologyData(getCollection?.data?.data);
-    setCardiologyDataByFilter(getCollection?.data?.data);
-    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
-    setUniqueDepartments(() => uniqueDepartmentsName)
-
-    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
-    setUniqueTestName(() => uniqueTestNameList)
-    setOpenModal(()=>false);
-  };
-
-  const routeToCardiology = (reportId: any) => {
-    // router.query.reportId = reportId;
-    router.push(`./cardiology?reportId=${reportId}`);
-  };
-
-
-  const FilterByTestName = (e) => {
-    setTestName(() => e.target.value);
-    AllFilters(departmentFilterBy, e.target.value, patientName);
-  }
-  const FilterByDepartment = (e) => {
-    setDepartmentFilterBy(() => e.target.value);
-    const uniqueTestNames = [];
-
-    cardiologyData?.forEach(item => {
-      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
-        uniqueTestNames.push(item.testName);
-      }
+      arr.push(obj);
     });
-
-    setUniqueTestName(() => uniqueTestNames);
-    AllFilters(e.target.value, testName, patientName);
+    return arr;
   }
 
-
-  const FilterByCommon = (e) => {
-    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
-    setPatientName(() => SerchValue);
-    AllFilters(departmentFilterBy, testName, SerchValue);
-  }
-  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
-    let tempOrdersArray = [...cardiologyData]
-    let result: any = tempOrdersArray;
-    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
-      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
-      result = tempOrdersArray;
-      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
-    }
-    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
-      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
-      result = tempOrdersArray;
-      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
-    }
-    // console.log(tempOrdersArray, "filterByCommon")
-    if (filterByCommon && filterByCommon !== '') {
-      var regex = /^[0-9]*$/;
-      let isValid = regex.test(filterByCommon);
-      if (isValid) {
-        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
-        result = tempOrdersArray;
-      }
-      else {
-        regex = /^[a-zA-Z ]*$/;
-        isValid = regex.test(filterByCommon);
-        // alert(filterByCommon)
-        if (isValid) {
-          if (tempOrdersArray?.length > 0) {
-            result = tempOrdersArray?.filter((objItem: any) => {
-              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
-            });
-          }
-        }
-        else {
-          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
-          result = tempOrdersArray;
-        }
-      }
-    }
-    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
-    paginate(1);
-    setCardiologyDataByFilter(
-      () => result);
-
+  async function fetchProcedures(payload: any): Promise<void> {
+    const result: any = await cardiologyService.cardiologyTests(payload);
+    let response: any = convertRepsonseToTableObj(result?.data?.data?.results || []);
+    paginationDispatch({
+      type: "totalItems",
+      value: result.data.data.totalCount,
+    });
+    setTableData(response);
+    setLoading(false);
   }
 
+  function searchFilter() {
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+        from: dateRange[0],
+        to: dateRange[1],
+        search: inputSearch,
+        status: selectType,
+        orderType: orderType,
+      };
+    } else {
+      payload = {
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
+        status: filters.selectType,
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+  }
 
-  return (
-    <div>
-      <Model onClose={() => setOpenModal(false)} show={openModal} />
-      <div className="p-4 pt-8 bg-surface ">
-        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
-          Doctor Dashboard (cardiology Reports)
-        </h1>
-        <div className="flex">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <label className="block text-gray-700 text-sm font-bold mb-2">
-              Filter By Date
-            </label>
-            <RangePicker
-              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-              ranges={{
-                Today: [moment().startOf("day"), moment().endOf("day")],
-                "Last Week": [
-                  moment().subtract(6, "d").startOf("day"),
-                  moment().endOf("day"),
-                ],
-                "This Month": [
-                  moment().startOf("month"),
-                  moment().endOf("month"),
-                ],
-              }}
-              disabledDate={(current) =>
-                current.isAfter(moment())
-              }
-              open={openCalendar}
-              onChange={onDateChange}
-              onOpenChange={(value: boolean) => {
-                // console.log({ value });
-                value && setOpenCalendar(true);
-              }}
-              value={selectedDateRanges}
-              renderExtraFooter={() => {
-                return (
-                  <>
-                    <Button
-                      type="primary"
-                      size={"small"}
-                      className="float-right mt-2"
-                      onClick={addDateFilter}
-                    >
-                      Ok
-                    </Button>
-                    <Button
-                      type="default"
-                      size={"small"}
-                      className="float-right mt-2 mr-2"
-                      onClick={onDaterangeCancel}
-                    >
-                      Cancel
-                    </Button>
-                  </>
-                );
-              }}
-            />
-          </div>
+  function clearFilters() {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      limit: paginationState.pageSize,
+      skip: paginationState.currentPage,
+    });
+  }
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Filter By Department
-            </label>
-            <select
-              onChange={(e) => FilterByDepartment(e)}
-              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              value={departmentFilterBy}
-            > 
-              <option value={"none"}>Select All</option>
-               {uniqueDepartments?.map(department => (
-                <option key={department} value={department}>
-                  {department}
-                </option>
-              ))}
-             
-            </select>
+  const columnsList: TableProps<any>["columns"] = [
+    {
+      key: "id",
+      title: "S.No",
+      dataIndex: "id",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+      fixed: "left",
+    },
+    {
+      key: "visitId",
+      title: "Visit Id",
+      dataIndex: "visitId",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+      fixed: "left",
+    },
+    {
+      key: "billNo",
+      title: "Bill No.",
+      dataIndex: "billNo",
+      render(value, record, index) {
+        return <div className="w-32">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "uhid",
+      title: "UHID",
+      dataIndex: "uhid",
+      render(value, record, index) {
+        return <div className="w-32">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "patientName",
+      title: "Patient Name",
+      dataIndex: "patientName",
+      render(value, record, index) {
+        return <div className="w-36">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "testName",
+      title: "Test Name",
+      dataIndex: "testName",
+      render(value, record, index) {
+        return <div className="w-40">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "status",
+      title: "Status",
+      dataIndex: "status",
+      render(value, record, index) {
+        return (
+          <div className="w-28">
+            <StatusBadge status={value} />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Filter By TestName
-            </label>
-            <select
-
-              onChange={(e) => FilterByTestName(e)}
-              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              value={testName}
-            >
-              <option value="none">Select All</option>
-              {uniqueTestName?.map(testName => (
-                <option key={testName} value={testName}>
-                  {testName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Filter By Customer
-            </label>
-            <input
-              placeholder="Name/PhoneNo/VisitId/BillNo"
-              value={patientName}
-              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => FilterByCommon(e)}
+        );
+      },
+    },
+    {
+      key: "actions",
+      title: "Actions",
+      dataIndex: "actions",
+      render(value, record, index) {
+        return (
+          <Tooltip title="View Test Info">
+            <Button
+              className="flex items-center justify-center w-20"
               type="text"
-            />
-          </div>
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() => router.push(`/cardiology/cardiology?reportId=${record.reportId}&isRequired=${isPacs}`)}
+            ></Button>
+          </Tooltip>
+        );
+      },
+    },
+  ];
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-            <button
-              onClick={clearFilter}
-              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+  const title = () => (
+    <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+        <RangePicker
+          className="rounded-md border-gray-200"
+          disabledDate={disableFutureDates}
+          ranges={{
+            Today: [
+              moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "Last Week": [
+              moment()
+                .subtract(6, "days")
+                .startOf("day")
+                .set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "This Month": [
+              moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("month").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+          }}
+          format={"DD/MM/YYYY"}
+          placeholder={["Start Date", "End Date"]}
+          open={datePanel}
+          value={filterState.dateRange}
+          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
+          onOpenChange={(e: any) => setDatePanel(true)}
+          renderExtraFooter={() => {
+            return (
+              <>
+                <Button
+                  type="primary"
+                  size={"small"}
+                  className="float-right mt-2"
+                  onClick={(e: any) => setDatePanel(false)}
+                >
+                  Ok
+                </Button>
+                <Button
+                  type="default"
+                  size={"small"}
+                  className="float-right mt-2 mr-2"
+                  onClick={(e: any) => {
+                    setDatePanel(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </>
+            );
+          }}
+        />
+        <Select
+          size="middle"
+          value={filterState.orderType}
+          allowClear
+          popupClassName="overflow-x-auto"
+          placeholder="Select Department"
+          onChange={(e: any) =>
+            filterDispatch({
+              type: "orderType",
+              value: e === undefined ? null : e,
+            })
+          }
+          onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
+          style={{ width: "200px" }}
+          className="rounded-md shadow-sm text-sm"
+          options={[
+            ...departments
+          ]}
+        ></Select>
+        <Select
+          size="middle"
+          value={filterState.selectType}
+          allowClear
+          popupClassName="overflow-x-auto"
+          placeholder="Select Status"
+          disabled
+          onChange={(e: any) =>
+            filterDispatch({
+              type: "selectType",
+              value: e === undefined ? null : e,
+            })
+          }
+          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
+          style={{ width: "180px" }}
+          className="rounded-md shadow-sm text-sm"
+        >
+          {selectOptions.map((item) => (
+            <Option
+              label={item.label}
+              value={item.value}
+              key={item.label}
+              className="flex items-center"
             >
-              Reset Filters
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="mt-3 relative">
-        {cardiologyDataByFilter?.length >= 10 ? (
-          <div className="items-end ">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={cardiologyDataByFilter?.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-        ) : (
-          ""
+              <Tooltip title={item.label}>
+                <div className="flex items-center w-max space-x-2">
+                  <span
+                    className={`h-2 w-2 rounded-md`}
+                    style={{ backgroundColor: item.color }}
+                  ></span>
+                  <span>{item.label}</span>
+                </div>
+              </Tooltip>
+            </Option>
+          ))}
+        </Select>
+        <Input
+          placeholder="Search by VisitID, Bill No, Patient Name, Test Name"
+          value={filterState.inputSearch}
+          className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+          onChange={(e) => {
+            filterDispatch({ type: "inputSearch", value: e.target.value });
+            if (e.target.value === "") {
+              setTimeout(() => searchFilter(), 500);
+            }
+          }}
+          onPressEnter={() => searchFilter()}
+          style={{ marginBottom: 16 }}
+        />
+        <Tooltip title="Search" placement="bottom">
+          <Button
+            onClick={() => searchFilter()}
+            className="flex justify-center items-center rounded-md"
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
+        </Tooltip>
+        {getDirtyValues(filters, filterState) && (
+          <Button
+            onClick={() => clearFilters()}
+            className="flex justify-center items-center rounded-md"
+            icon={<XIcon width={20} height={20} />}
+          ></Button>
         )}
-      </div>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="g:h-[48rem] overflow-x-scroll overflow-y-scroll  border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full bg-gray-100">
-                <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-
-
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Visit Id
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Bill No
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    UHID
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Patient Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Test Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Status
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {loading && (
-                  <tr>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                )}
-
-                {currentPostInPage?.length ?
-                  currentPostInPage?.map((item: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.orderInfo?.visitDisplayId}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.orderInfo?.orderBillId}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.customerInfo?.appUserDisplayId}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.customerInfo?.fullName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.testName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <span
-                          className={
-                            item?.status === CardiologyStatus.PENDING
-                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status === CardiologyStatus.CANCELLED
-                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : item?.status === CardiologyStatus.PATIENT_ARRIVED
-                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                  : item?.status === CardiologyStatus.REPORT_DRAFTED
-                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                    : item?.status ===
-                                      CardiologyStatus.REPORT_SIGNED_OFF
-                                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                      : item?.status ===
-                                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                        item?.status ===
-                                        CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                          }
-                        >
-                          {item?.status}
-                        </span>
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
-                          <button
-                            onClick={() => routeToCardiology(item?.reportId)}
-                            disabled={item?.status === "cancelled"}
-                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 hover:fill-slate-300 "
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                  :
-                  <div className="items-center justify-between">
-                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                      No Data Found
-                    </h2>
-                  </div>}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </div>
   );
-}
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
+
+  const handleChange = (page: any, pageSize: any): void => {
+      const { dateRange, inputSearch, selectType, orderType } = filterState;
+      let payload: any = {};
+      if (getDirtyValues(filterState, filters)) {
+        payload = {
+          limit: pageSize,
+          skip: page,
+          from: dateRange[0],
+          to: dateRange[1],
+          search: inputSearch,
+          status: selectType,
+          orderType: orderType
+        };
+      } else {
+        payload = { from: filters.dateRange[0], to: filters.dateRange[1], status: filters.selectType, skip: page, limit: pageSize };
+      }
+      setLoading(true);
+      debouncedFetchProcedures(payload);
+      paginationDispatch({ type: "currentPage", value: page });
+      paginationDispatch({ type: "pageSize", value: pageSize });
+    };
+
+  function footer() {
+    return (
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+            onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    );
+  }
+
+  useEffect(() => {
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      skip: 1,
+      limit: 10,
+    });
+  }, []);
+
+  return (
+    <DataTable
+      title={title}
+      footer={footer}
+      loading={loading}
+      rowKey={(item: any) => `${item.id}`}
+      columns={columnsList}
+      dataSource={tableData}
+      emptyText="No Data Found"
+      scrollY={window.innerHeight - 340}
+      styles={{ height: "calc(100vh - 126px)"}}
+    />
+  );
+};
 
 export default TabPatientArrived;
-

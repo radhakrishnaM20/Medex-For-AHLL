@@ -7,7 +7,6 @@ const CustomTable = Table.extend({
       align: {
         default: "left",
         renderHTML: (attributes) => {
-            debugger
           if (attributes.align === "center") {
             return {
               style: "margin-left: auto; margin-right: auto;",

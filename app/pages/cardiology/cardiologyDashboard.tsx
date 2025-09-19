@@ -1,191 +1,165 @@
-import React, { useEffect, useState } from 'react'
-import CardiologyDashboard from '../../components/Cardiology/CardiologyDashboard'
-import TabInProgress from '../../components/Cardiology/TabInProgress';
+import { useCallback, useEffect, useState } from "react";
+import { Tabs } from "antd";
 
+import { RootState } from "../../redux/store";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
+import cardiologyService from "../../services/cardiology.service";
+import TabInProgress from "../../components/Cardiology/TabInProgress";
+import TabPatientArrived from "../../components/Cardiology/TabPatientArrived";
+import TabAddendumReports from "../../components/Cardiology/TabAddendumReports";
+import TabRejectedReports from "../../components/Cardiology/TabRejectedReports";
+import TabReportCompleted from "../../components/Cardiology/TabReportCompleted";
+import CardiologyDashboard from "../../components/Cardiology/CardiologyDashboard";
+import TabToSignOffReports from "../../components/Cardiology/TabToSignOffReports";
+import TabSignedOffReports from "../../components/Cardiology/TabSignedOffReports";
+import TabAmendmentReports from "../../components/Cardiology/TabAmendmentReports";
+import TabCancelledReports from "../../components/Cardiology/TabCancelledReports";
 
-import "react-tabs/style/react-tabs.css";
-import TabReportCompleted from '../../components/Cardiology/TabReportCompleted';
-import TabToSignOffReports from '../../components/Cardiology/TabToSignOffReports';
-import TabSignedOffReports from '../../components/Cardiology/TabSignedOffReports';
-import { useAppSelector } from '../../redux/hooks';
-import { PREFERENCE_TYPES } from '../../constants';
-import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
-import TabPatientArrived from '../../components/Cardiology/TabPatientArrived';
-import TabAddendumReports from '../../components/Cardiology/TabAddendumReports';
-import TabAmendmentReports from '../../components/Cardiology/TabAmendmentReports';
-import TabRejectedReports from '../../components/Cardiology/TabRejectedReports';
-import TabCancelledReports from '../../components/Cardiology/TabCancelledReports';
+import "antd/dist/antd.css";
 
-
-
-class TabNames {
-  static ALL_RECORDS = "All Tests";
-  static IN_PROGRESS = "In Progress";
-  static PATIENT_ARRIVED = "Patient Arrived";
-  static REPORT_DRAFTED = "Report Drafted";
-  static ASSIGNED_TO_DOCTOR = "Assigned to Doctor";
-  static REPORT_SIGNED_OFF = "Report Signed Off";
-  static ADDENDUM_REPORTS = "Addendum Reports";
-  static AMENDMENT_REPORTS = "Amendment Reports";
-  static REPORT_REJECTED = "Rejected Reports";
-  static REPORT_CANCELLED = "Cancel Reports"
-}
-
-function cardiologyDashboard() {
-  const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true, value: "isCardiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false, value: "isCardiologyInProgressEnable" },
-    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false, value: "isCardiologyPatientArrivedEnable" },
-    { name: TabNames.REPORT_DRAFTED, href: "#", current: false, value: "isCardiologyReportDraftedEnable" },
-    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false, value: "isCardiologyAssignedToDoctorEnable" },
-    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value: "isCardiologyReportSignedOffEnable" },
-    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value: "isCardiologyAddendumReportsEnable" },
-    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value: "isCardiologyAmendmentReportsEnable" },
-    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value: "isCardiologyRejectedReportsEnable" },
-    { name: TabNames.REPORT_CANCELLED, href: "#", current: false, value: "isCardiologyRejectedReportsEnable" },
-
-  ]);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+const CardiologyDashboardPage = () => {
+  const [isPacs, setIsPacs] = useState(false);
+  const [departments, setDepartments] = useState<any[]>([]);
   const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
+    (state: RootState) => state.preferences
   );
-  const [isPacs, setIspacs] = useState(false);
 
   useEffect(() => {
-    if (userPreferences) {
-      getAhllAppScopes();
-    }
-  }, [userPreferences]);
-  const getAhllAppScopes = async () => {
+    (async () => {
+      const departs: any = await cardiologyService.getDepartmentsList();
+      const data = departs.data.data.departments.map((item: any) => ({
+        label: item.departmentName,
+        value: item.departmentId,
+      }));
+      setDepartments(data);
+    })();
+  }, []);
 
-    if (userPreferences?.length > 0) {
-      let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
-      // console.log(objIsPacs, "objIsPacsobjIsPacs");
-      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+  const tabLists: any[] = [
+    {
+      key: "1",
+      label: "All Tests",
+      children: <CardiologyDashboard isPacs={isPacs} departments={departments} />,
+      accessName: "isCardiologyAllTestsEnable",
+    },
+    {
+      key: "2",
+      label: "In Progress",
+      children: <TabInProgress isPacs={isPacs} departments={departments} />,
+      accessName: "isCardiologyInProgressEnable",
+    },
+    {
+      key: "3",
+      label: "Patient Arrived",
+      children: <TabPatientArrived isPacs={isPacs} departments={departments} />,
+      accessName: "isCardiologyPatientArrivedEnable",
+    },
+    {
+      key: "4",
+      label: "Report Drafted",
+      children: (
+        <TabReportCompleted isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyReportDraftedEnable",
+    },
+    {
+      key: "5",
+      label: "Assigned to Doctor",
+      children: (
+        <TabToSignOffReports isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyAssignedToDoctorEnable",
+    },
+    {
+      key: "6",
+      label: "Report Signed Off",
+      children: (
+        <TabSignedOffReports isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyReportSignedOffEnable",
+    },
+    {
+      key: "7",
+      label: "Addendum Reports",
+      children: (
+        <TabAddendumReports isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyAddendumReportsEnable",
+    },
+    {
+      key: "8",
+      label: "Amendment Reports",
+      children: (
+        <TabAmendmentReports isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyAmendmentReportsEnable",
+    },
+    {
+      key: "9",
+      label: "Rejected Reports",
+      children: (
+        <TabRejectedReports isPacs={isPacs} departments={departments} />
+      ),
+      accessName: "isCardiologyRejectedReportsEnable",
+    },
+  ];
 
-      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
-        Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key: any) => ({
-          key: key,
-          value: preferneces.preferenceInfo.cardiologyDashBoard.config[key]
-        })) :
-        [];
-      let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-      setTabs(() => objTabs);
+  const accessedTabs = useCallback(() => {
+    if (!userPreferences) return [];
 
-    }
-    else {
-      setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
-      let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isCardiologyAllTestsEnable' || defaultTabs?.value === 'isCardiologyInProgressEnable' || defaultTabs?.value === 'isCardiologyRejectedReportsEnable');
-      // console.log(objTabs, "objTabs")
-      setTabs(() => objTabs);
-    }
-  }
-
-  };
-
-  function onTabSelected(tab: any) {
-    setTabs(
-      tabs.map((t: any) => {
-        t.current = t.name === tab.name;
-        return t;
-      })
+    // PACS check
+    const objIsPacs = userPreferences.find(
+      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
     );
-  }
-  function classNames(...classes: any) {
-    return classes.filter(Boolean).join(" ");
-  }
-  const renderSelectedTab = () => {
-    const selectedTab = tabs?.find((t: any) => t?.current);
-    switch (selectedTab?.name) {
-      case TabNames.ALL_RECORDS:
-        return <CardiologyDashboard isPacs={isPacs}/>;
-      case TabNames.IN_PROGRESS:
-        return <TabInProgress />;
-      case TabNames.PATIENT_ARRIVED:
-        return <TabPatientArrived />;
-      case TabNames.REPORT_DRAFTED:
-        return <TabReportCompleted />;
-      case TabNames.ASSIGNED_TO_DOCTOR:
-        return <TabToSignOffReports />;
-      case TabNames.REPORT_SIGNED_OFF:
-        return <TabSignedOffReports />;
-      case TabNames.ADDENDUM_REPORTS:
-        return <TabAddendumReports />;
-      case TabNames.AMENDMENT_REPORTS:
-        return <TabAmendmentReports />;
-      case TabNames.REPORT_REJECTED:
-        return <TabRejectedReports />;
-      case TabNames.REPORT_CANCELLED:
-        return <TabCancelledReports />;
 
+    if (
+      objIsPacs?.preferenceInfo?.isPACSRequired &&
+      objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology
+    ) {
+      setIsPacs(true);
     }
-  };
+    // Rights check
+    const preferences = userPreferences.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+    const tabPreferences = preferences?.preferenceInfo?.cardiologyDashBoard?.config || {};
+    const cancelTabPreference = preferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable;
+    let tabsNew = tabLists.filter((item) => tabPreferences[item.accessName]);
+    if (cancelTabPreference) {
+      tabsNew.push({
+        key: "10",
+        label: "Cancel Reports",
+        children: (
+          <TabCancelledReports isPacs={isPacs} departments={departments} />
+        ),
+        accessName: "isCardiologyRejectedReportsEnable",
+      });
+    }
+
+    return tabsNew;
+  }, [departments, userPreferences, isPacs]);
 
   return (
-    <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
-      <div className="col-span-8 sm:col-span-8 lg:col-span-8">
-        <div className="text-left" style={{ minHeight: "350px" }}>
-          <div>
-            <div className="sm:hidden">
-              <select
-                id="tabs"
-                name="tabs"
-                className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                defaultValue={tabs.find((tab: any) => tab?.current)?.name}
-              >
-                {tabs.map((tab: any) => (
-                  <option key={tab?.name}>{tab?.name}</option>
-                ))}
-              </select>
-            </div>
-            {tabs.length > 0 ?
-              <div className="hidden sm:block">
-                <nav
-                  className="relative z-0 flex divide-x divide-gray-200 shadow"
-                  aria-label="Tabs"
-                >
-                  {
-                    tabs.map((tab: any, tabIdx: any) => (
-                      <a
-                        key={tab?.name}
-                        onClick={() => onTabSelected(tab)}
-                        className={classNames(
-                          tab.current
-                            ? "text-gray-900"
-                            : "text-gray-500 hover:text-gray-700",
-                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
-                        )}
-                        aria-current={tab?.current ? "page" : undefined}
-                      >
-                        <span>{tab?.name}</span>
-                        <span
-                          aria-hidden="true"
-                          className={classNames(
-                            tab.current ? "bg-primary-500" : "bg-transparent",
-                            "absolute inset-x-0 bottom-0 h-0.5"
-                          )}
-                        />
-                      </a>
-                    ))
-                  }
-
-                </nav>
-              </div>
-              :
-
-
-              <NotAuthorized />
-            }
-          </div>
-
-          <div className="h-full">{renderSelectedTab()}</div>
-        </div>
+    <>
+      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+        <img
+          src="/icons/cardiology-svgrepo.svg"
+          alt="Empty Icon"
+          width={25}
+          height={25}
+        />
+        Cardiology Dashboard
       </div>
-    </div>
+
+      <Tabs
+        className="my-2"
+        animated
+        tabPosition="top"
+        type="card"
+        items={accessedTabs()}
+        destroyInactiveTabPane
+      />
+    </>
   );
 };
 
-export default cardiologyDashboard
-
+export default CardiologyDashboardPage;
