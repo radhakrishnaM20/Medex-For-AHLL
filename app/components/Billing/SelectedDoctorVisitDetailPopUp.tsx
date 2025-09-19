@@ -29,7 +29,8 @@ const SelectedDoctotVisitDetailPopUp = ({
   apiData,
   tableItemData,
   setDiscountInfo,
-  discountInfo,selectedAgreement
+  discountInfo,selectedAgreement,
+  setOpenAlert
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
@@ -94,6 +95,7 @@ const SelectedDoctotVisitDetailPopUp = ({
                         setDiscountInfo={setDiscountInfo}
                         discountInfo={discountInfo}
                         selectedAgreement={selectedAgreement}
+                        setOpenAlert={setOpenAlert}
                       />
                     </div>
                   </div>

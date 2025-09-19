@@ -602,45 +602,32 @@ const Cardiology = () => {
     if (!check) {
       message.error("You are not authorized to perform this action", 2);
     } else {
-      if (e === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
-        setDoctorSelection(true);
-      } else if (e === CardiologyStatus.CANCELLED) {
-        let check = checkActionEnabled("isCardiologyCancelTestEnable");
-        if (check) {
-          setLoading(true);
-          let payload: any = {
-            ...reportInfo,
-            status: e,
-          };
-          const result = await cardiologyService.addCardiologyReport({
-            cardiologyData: payload,
-          });
-          if (result.data?.success) {
-            message.success("Status updated Successfully", 2);
-            const reportsResponse =
-              await cardiologyService.cardiologyTestByReportId(
-                reportInfo.reportId
-              );
-            setReportInfo(reportsResponse);
-            const getStatusList = await cardiologyService.nextEvents(
-              reportsResponse.status
-            );
-            const statusList = getStatusList.data.nextEvents.map(
-              (item: any) => ({
-                key: item,
-                label: snakeToTitle(item),
-                value: item,
-              })
-            );
-            setStateEvents(statusList);
-          } else {
-            message.error("Error while updating Status", 2);
+      let proceedWithStatusChange = true;
+      let errorMessage = "";
+      switch (e) {
+        case CardiologyStatus.ASSIGNED_TO_DOCTOR:
+          setDoctorSelection(true);
+          proceedWithStatusChange = false;
+          break;
+        case CardiologyStatus.REPORT_DRAFTED:
+          proceedWithStatusChange = reportInfo?.reportNotes !== undefined;
+          if (!proceedWithStatusChange) {
+            errorMessage = "Please choose template before proceeding";
+          } 
+          break;
+        case CardiologyStatus.CANCELLED:
+          proceedWithStatusChange = checkActionEnabled(
+            "isCardiologyCancelTestEnable"
+          );
+          if (!proceedWithStatusChange) {
+            errorMessage = "You are not authorized to cancel the test";
           }
-          setLoading(false);
-        } else {
-          message.error("You are not authorized to perform this action", 2);
-        }
-      } else {
+          break;
+        default:
+          proceedWithStatusChange = true;
+          break;
+      }
+      if (proceedWithStatusChange) {
         setLoading(true);
         let payload: any = {
           ...reportInfo,
@@ -669,6 +656,8 @@ const Cardiology = () => {
           message.error("Error while updating Status", 2);
         }
         setLoading(false);
+      } else {
+        errorMessage.length > 0 ? message.error(errorMessage, 2): null;
       }
     }
   }

@@ -1,10 +1,18 @@
 import { Button, Modal, Select } from "antd";
+import { useEffect, useRef } from "react";
+
 import TiptapEditor from "../../common/TipTap-Editor/Editor";
-import { useRef } from "react";
 
 const ChooseTemplate = (props: any) => {
   const { openChooseTemplate, setOpenChooseTemplate, reportInfo } = props;
   const editorRef = useRef<any>(null);
+
+  useEffect(() => {
+    (async() => {
+
+    })();
+  }, []);
+
 
   async function handleSubmit() {}
 

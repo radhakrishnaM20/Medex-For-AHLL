@@ -890,6 +890,11 @@ function OrdersReports() {
     const allRows = [];
     const doctorRowStarts: number[] = [];
     if (reportName === "Doctor Wise Report") {
+      let finalUniqueVisits = 0;
+      let finalGrossTotal = 0;
+      let finalDiscountTotal = 0;
+      let finalNetTotal = 0;
+      let finalCountTotal = 0;
       doctorData.forEach((doctor) => {
         const chargeHeads = doctor.chargeHeads || [];
 
@@ -904,7 +909,7 @@ function OrdersReports() {
         chargeHeads.forEach((ch, index) => {
           allRows.push([
             index === 0 ? doctor.doctorName : "", // only once
-            ch.chargeHead,
+            ch.chargeHead ? ch.chargeHead : "--",
             ch.uniqueVisits ?? "-",
             ch.grossAmount.toFixed(2),
             ch.discountAmount.toFixed(2),
@@ -928,8 +933,23 @@ function OrdersReports() {
           countTotal,
         ]);
 
+        finalUniqueVisits += uniqueVisits;
+        finalGrossTotal += grossTotal;
+        finalDiscountTotal += discountTotal;
+        finalNetTotal += netTotal;
+        finalCountTotal += countTotal;
         doctorRowStarts.push(startIndex);
       });
+
+      allRows.push([
+        "", // empty doctor name column
+        "Grand Total", // label
+        finalUniqueVisits,
+        finalGrossTotal.toFixed(2),
+        finalDiscountTotal.toFixed(2),
+        finalNetTotal.toFixed(2),
+        finalCountTotal,
+      ]);
 
       autoTable(doc, {
         startY: currentY,
@@ -984,21 +1004,22 @@ function OrdersReports() {
 
           const isDoctorStartRow = doctorRowStarts.includes(rowIndex);
           const isTotalRow = data.row.raw[1] === "Total";
+          const isGrandTotalRow = data.row.raw[1] === "Grand Total";
           const isDoctorTotalRow =
             isTotalRow && doctorRowStarts.includes(rowIndex - 1);
 
           if (data.section === "body") {
             if (colIndex === 0) {
-              if (isDoctorTotalRow) {
-                // Doctor total row: show bottom line
+              if (isDoctorTotalRow || isGrandTotalRow) {
+                // Draw line under doctor totals & grand total
                 data.cell.styles.lineWidth = {
                   top: 0,
                   right: 0,
-                  bottom: 0.1,
+                  bottom: 0.2,
                   left: 0.1,
                 };
               } else if (!isDoctorStartRow) {
-                // Blank doctor cell in-between: no borders
+                // Blank doctor name for intermediate rows
                 data.cell.styles.lineWidth = {
                   top: 0,
                   right: 0,
@@ -1009,14 +1030,25 @@ function OrdersReports() {
               }
             }
 
-            // Make all total row cells bold
-            if (isTotalRow) {
+            // Bold totals
+            if (isTotalRow || isGrandTotalRow) {
               data.cell.styles.fontStyle = "bold";
+            }
+
+            // Extra styling for grand total
+            if (isGrandTotalRow) {
+              data.cell.styles.fillColor = [230, 230, 230]; // light gray background
+              data.cell.styles.textColor = [0, 0, 0];
             }
           }
         },
       });
     } else {
+      let finalUniqueVisits = 0;
+      let finalGrossTotal = 0;
+      let finalDiscountTotal = 0;
+      let finalNetTotal = 0;
+      let finalCountTotal = 0;
       doctorData.forEach((doctor) => {
         const chargeHeads = doctor.subGroups || [];
 
@@ -1030,8 +1062,8 @@ function OrdersReports() {
 
         chargeHeads.forEach((ch, index) => {
           allRows.push([
-            index === 0 ? doctor.groupName : "", // only once
-            ch.subGroupName,
+            index === 0 ? doctor.groupName.length > 0 ? doctor.groupName : "--" : "", // only once
+            ch.subGroupName.length > 0 ? ch.subGroupName : "--",
             ch.uniqueVisits ?? "-",
             ch.netValue.toFixed(2),
             ch.discountAmount.toFixed(2),
@@ -1054,9 +1086,23 @@ function OrdersReports() {
           netTotal.toFixed(2),
           countTotal,
         ]);
-
+        finalUniqueVisits += uniqueVisits;
+        finalGrossTotal += grossTotal;
+        finalDiscountTotal += discountTotal;
+        finalNetTotal += netTotal;
+        finalCountTotal += countTotal;
         doctorRowStarts.push(startIndex);
       });
+
+      allRows.push([
+        "", // empty doctor name column
+        "Grand Total", // label
+        finalUniqueVisits,
+        finalGrossTotal.toFixed(2),
+        finalDiscountTotal.toFixed(2),
+        finalNetTotal.toFixed(2),
+        finalCountTotal,
+      ]);
 
       autoTable(doc, {
         startY: currentY,
@@ -1111,21 +1157,22 @@ function OrdersReports() {
 
           const isDoctorStartRow = doctorRowStarts.includes(rowIndex);
           const isTotalRow = data.row.raw[1] === "Total";
+          const isGrandTotalRow = data.row.raw[1] === "Grand Total";
           const isDoctorTotalRow =
             isTotalRow && doctorRowStarts.includes(rowIndex - 1);
 
           if (data.section === "body") {
             if (colIndex === 0) {
-              if (isDoctorTotalRow) {
-                // Doctor total row: show bottom line
+              if (isDoctorTotalRow || isGrandTotalRow) {
+                // Draw line under doctor totals & grand total
                 data.cell.styles.lineWidth = {
                   top: 0,
                   right: 0,
-                  bottom: 0.1,
+                  bottom: 0.2,
                   left: 0.1,
                 };
               } else if (!isDoctorStartRow) {
-                // Blank doctor cell in-between: no borders
+                // Blank doctor name for intermediate rows
                 data.cell.styles.lineWidth = {
                   top: 0,
                   right: 0,
@@ -1136,9 +1183,15 @@ function OrdersReports() {
               }
             }
 
-            // Make all total row cells bold
-            if (isTotalRow) {
+            // Bold totals
+            if (isTotalRow || isGrandTotalRow) {
               data.cell.styles.fontStyle = "bold";
+            }
+
+            // Extra styling for grand total
+            if (isGrandTotalRow) {
+              data.cell.styles.fillColor = [230, 230, 230]; // light gray background
+              data.cell.styles.textColor = [0, 0, 0];
             }
           }
         },
@@ -1259,7 +1312,10 @@ function OrdersReports() {
         : [];
     }
     if (dateParamField) {
-      filters["dateField"] = dateParamField.trim() === "Bill Open Date" ? "openInfo.openedAt" : "closedInfo.closedAt";
+      filters["dateField"] =
+        dateParamField.trim() === "Bill Open Date"
+          ? "openInfo.openedAt"
+          : "closedInfo.closedAt";
       filters["fromDate"] = dateFilters?.from;
       filters["toDate"] = dateFilters?.to;
     }
@@ -1621,7 +1677,11 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate {reportName === DailySUmmaryReport ? "Summary" : "Resources"} Report
+                        Generate{" "}
+                        {reportName === DailySUmmaryReport
+                          ? "Summary"
+                          : "Resources"}{" "}
+                        Report
                         {/* Generate{" "}
                         {
                           customReports?.find(
