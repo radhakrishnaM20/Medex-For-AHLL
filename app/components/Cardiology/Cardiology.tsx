@@ -572,7 +572,7 @@ const Cardiology = () => {
       render(value, record, index) {
         return (
           <div className="w-16 flex items-center justify-center">
-            {index === 0 ? (
+            {index === 0 && reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF ? (
               <Tooltip title="Edit">
                 <Button
                   onClick={() =>
@@ -735,6 +735,17 @@ const Cardiology = () => {
   const statusValue = useMemo(() => {
     if (reportInfo) {
       if (
+        reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
+        loggedInUserInfo.resourceId ===
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return true;
+      } else if (reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
+        loggedInUserInfo.resourceId !==
+          reportInfo?.conductingDoctorInfo.conductedById) {
+        return false;
+      }
+      else if (
         reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
         loggedInUserInfo.resourceId ===
           reportInfo?.conductingDoctorInfo.conductedById

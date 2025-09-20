@@ -632,8 +632,8 @@ const TemplatesDashboard = () => {
       <DataTable
         title={templateHeader}
         footer={templateFooter}
-        scrollY={window.innerHeight - 200}
-        styles={{ height: "calc(100vh - 156px)" }}
+        scrollY={window.innerHeight - 350}
+        styles={{ height: "calc(100vh - 226px)" }}
         className="rounded-md h-inherit"
         emptyText="No Templates Found"
         loading={loading}

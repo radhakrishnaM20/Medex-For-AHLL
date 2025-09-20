@@ -655,24 +655,142 @@
 //   );
 // };
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Breadcrumb, Button, Select } from "antd";
 
+import ratecardService from "../../services/ratecards.service";
+import ordersService from "../../services/orders.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+
 import "antd/dist/antd.css";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
 
 const MapTemplates = () => {
+  // redux states
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  // component states
+  const [deparmentsList, setDepartmentsList] = useState<any[]>([]);
+  const [rateCards, setRateCards] = useState<any[]>([]);
+  const [testsList, setTestsList] = useState<any[]>([]);
+  const [templatesList, setTemplatesList] = useState<any[]>([]);
+  const [facilityWiseList, setFacilityWiseList] = useState<any[]>([]);
+  const [selectedMapping, setSelectedMapping] = useState<any>({
+    departmentId: null,
+    departmentName: null,
+    testId: null,
+    testName: null,
+    templateId: null,
+    templateName: null,
+  });
+
+  // Fetch departments and rate cards
+  useEffect(() => {
+    (async () => {
+      let depList: any = await iamService.getDepartmentsList();
+      let prefList: any = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.RATE_CARDS
+      );
+      let rateCardIds: any = [];
+      prefList?.preferenceInfo?.rateCards?.forEach((card: any) => {
+        rateCardIds.push(card?.rateCardId);
+      });
+      setRateCards(rateCardIds);
+      setDepartmentsList(depList?.data?.departments.reverse() || []);
+    })();
+  }, []);
+
+  async function handleDepartmentChange(value: string, option: any) {
+    setSelectedMapping((prev: any) => ({
+      ...prev,
+      departmentId: value,
+      departmentName: option?.children,
+      testId: null,
+      testName: null,
+      templateId: null,
+      templateName: null,
+    }));
+    if (value) {
+      let testsResponse: any = await ratecardService.rateCardSkusByDeptId(
+        rateCards,
+        value
+      );
+      const filteredSkus: any[] = [];
+      testsResponse?.data?.rateCards?.forEach((ratecard: any) => {
+        ratecard?.skus?.forEach((objSkus: any) => {
+          if (!filteredSkus?.some((value) => value.skuId === objSkus?.skuId)) {
+            filteredSkus.push({ ...objSkus });
+          }
+        });
+      });
+      setTestsList(filteredSkus);
+    } else {
+      setTestsList([]);
+    }
+  }
+
+  async function handleTestChange(value: string, option: any) {
+    setSelectedMapping((prev: any) => ({
+      ...prev,
+      testId: value,
+      testName: option?.children,
+      templateId: null,
+      templateName: null,
+    }));
+    if (value) {
+
+      const tempList: any = await ordersService.getTemplateForTestMap(
+        value,
+        selectedMapping?.departmentId
+      );
+      debugger
+      let list = tempList?.data?.temlateForTest?.templateIds || [];
+      if (list.length > 0) {
+        let templatesResponse: any =
+          await ordersService.getTemplateFromTemplateId(list);
+        setTemplatesList(
+          Array.isArray(templatesResponse?.data?.templates?.templates)
+            ? templatesResponse.data.templates?.templates
+            : []
+        );
+        let activeFacility =
+          loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId;
+
+        let filterList = (
+          Array.isArray(templatesResponse?.data?.templates?.templates)
+            ? templatesResponse.data.templates.templates
+            : []
+        ).filter((temp: any) =>
+          temp.facilities?.some(
+            (fac: any) => fac?.facilityId === activeFacility
+          )
+        );
+
+        setFacilityWiseList(filterList);
+      } else {
+        setTemplatesList([]);
+        setFacilityWiseList([]);
+      }
+    } else {
+      setTemplatesList([]);
+      setFacilityWiseList([]);
+    }
+  }
+
   return (
     <div className="h-full flex flex-col bg-white m-2 border rounded-md shadow-md">
       <div className="header py-4 px-2 border-b flex items-center justify-between">
         <Breadcrumb className="font-semibold">
           <Breadcrumb.Item key={"home"}>
-            <Link href={"/home"}>
-              <span className="cursor-pointer">Home</span>
-            </Link>
+            <Link href={"/home"}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item key={"specialityTemplates"}>
             <Link href={`/specialityTemplates/templatesDashboard`}>
-              <span className="cursor-pointer">Templates Dashboard</span>
+              Templates Dashboard
             </Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item key={"add"}>Map Templates</Breadcrumb.Item>
@@ -681,35 +799,90 @@ const MapTemplates = () => {
           Map Templates
         </Button>
       </div>
+
       <div className="content p-2">
         <div className="flex gap-4 items-center">
+          {/* Department Select */}
           <div className="flex flex-col gap-1">
             <label htmlFor="department">Select Department</label>
             <Select
               id="department"
+              showSearch
               className="w-60"
+              allowClear
+              filterOption={(input, option: any) =>
+                (option?.children ?? "")
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
+              value={selectedMapping.departmentId}
+              onChange={(value, option: any) =>
+                handleDepartmentChange(value, option)
+              }
               placeholder="Select Department"
-            ></Select>
+            >
+              {deparmentsList?.map((dept) => (
+                <Select.Option
+                  key={dept?.departmentId}
+                  value={dept?.departmentId}
+                >
+                  {dept?.departmentName}
+                </Select.Option>
+              ))}
+            </Select>
           </div>
+
+          {/* Test Select */}
           <div className="flex flex-col gap-1">
             <label htmlFor="test">Select Test</label>
             <Select
               id="test"
+              showSearch
+              allowClear
               className="w-60"
+              disabled={!selectedMapping.departmentId}
+              filterOption={(input, option: any) =>
+                (option?.children ?? "")
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
+              value={selectedMapping.testId}
+              onChange={(value, option: any) => handleTestChange(value, option)}
               placeholder="Select Test"
-            ></Select>
+            >
+              {testsList.map((test: any) => (
+                <Select.Option key={test?.skuId} value={test?.skuId}>
+                  {test?.skuName}
+                </Select.Option>
+              ))}
+            </Select>
           </div>
+
+          {/* Template Select */}
           <div className="flex flex-col gap-1">
             <label htmlFor="templates">Select Templates</label>
             <Select
               id="templates"
               className="w-60"
+              disabled={!selectedMapping.testId}
+              filterOption={(input, option: any) =>
+                (option?.children ?? "")
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
               placeholder="Select Templates"
-            ></Select>
+            >
+              {facilityWiseList.map((temp: any) => (
+                <Select.Option key={temp?.templateId} value={temp?.templateId}>
+                  {temp?.templateName}
+                </Select.Option>
+              ))}
+            </Select>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
 export default MapTemplates;

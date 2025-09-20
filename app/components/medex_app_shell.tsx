@@ -307,7 +307,7 @@ const navigation = [
   },
   {
     icon: ReceiptRefundIcon,
-    name: "Invoice DashBoard",
+    name: "Invoice Dashboard",
     href: "/invoiceDashBoard/invoiceDashBoard",
     iconForeground: "text-purple-700",
     iconBackground: "bg-purple-50",

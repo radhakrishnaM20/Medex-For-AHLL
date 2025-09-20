@@ -162,7 +162,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="w-10">{value}</div>
+        <div className="w-8">{value}</div>
       ),
       fixed: "left",
     },
@@ -172,9 +172,9 @@ const FulfillmentsDashboard = () => {
       key: "orderBillId",
       render: (value: any, record: any, index: number) => {
         if (value) {
-          return <div className="w-30">{value}</div>;
+          return <div className="w-32">{value}</div>;
         }
-        return <div className="w-30">--</div>;
+        return <div className="w-32">--</div>;
       },
       fixed: "left",
     },
@@ -184,9 +184,9 @@ const FulfillmentsDashboard = () => {
       key: "visitDisplayId",
       render: (value: any, record: any, index: number) => {
         if (value) {
-          return <div className="w-30">{value}</div>;
+          return <div className="w-32">{value}</div>;
         }
-        return <div className="w-30">--</div>;
+        return <div className="w-32">--</div>;
       },
       fixed: "left",
     },
@@ -195,7 +195,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "customerName",
       key: "customerName",
       render: (value: any, record: any, index: number) => {
-        return <div className="w-32">{value}</div>;
+        return <div className="w-40">{value}</div>;
       },
     },
     {
@@ -203,7 +203,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "prismUHID",
       key: "prismUHID",
       render: (value: any, record: any, index: number) => {
-        return <div className="w-30">{value}</div>;
+        return <div className="w-36">{value}</div>;
       },
     },
     {
@@ -211,7 +211,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "itemName",
       key: "itemName",
       render(value, record, index) {
-        return <div className="w-30">{value}</div>;
+        return <div className="w-32">{value}</div>;
       },
     },
     {
