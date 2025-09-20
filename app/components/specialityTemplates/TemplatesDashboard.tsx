@@ -9,7 +9,12 @@ import {
   TableColumnsType,
   Tooltip,
 } from "antd";
-import { NewspaperIcon, PencilAltIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+import {
+  NewspaperIcon,
+  PencilAltIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
 import moment from "moment";
 
 import {
@@ -283,7 +288,10 @@ const TemplatesDashboard = () => {
   // side-effects
   useEffect(() => {
     if (getScopes) {
-      const oneHubScopes = getScopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      const oneHubScopes = getScopes.find(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
       let tempScopes = oneHubScopes?.preferenceInfo?.templates;
       setTemplateScopes(tempScopes);
       getDepartmentsList();
@@ -315,8 +323,13 @@ const TemplatesDashboard = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getTemplatesList(payload);
-    let response: any[] = convertResponseToTableObj(result?.templates?.templates || []);
-    paginationDispatch({ type: "totalItems", value: result?.templates?.count || 0 });
+    let response: any[] = convertResponseToTableObj(
+      result?.templates?.templates || []
+    );
+    paginationDispatch({
+      type: "totalItems",
+      value: result?.templates?.count || 0,
+    });
     setLoading(false);
     setTemplatesList(response);
   }
@@ -326,7 +339,9 @@ const TemplatesDashboard = () => {
   async function getDepartmentsList() {
     const response: any = await iamService.getDepartmentsList();
     let departments: any[] = response?.data?.departments || [];
-    departments = departments.sort((a, b) => a.departmentName.localeCompare(b.departmentName));
+    departments = departments.sort((a, b) =>
+      a.departmentName.localeCompare(b.departmentName)
+    );
     setDepartmentsList(departments);
   }
 
@@ -374,7 +389,10 @@ const TemplatesDashboard = () => {
             <Tooltip title="Edit Template">
               <Button
                 className="flex items-center justify-center"
-                disabled={!templateScopes?.isTemplatesActionEnable?.config?.isEditTemplatesEnable}
+                disabled={
+                  !templateScopes?.isTemplatesActionEnable?.config
+                    ?.isEditTemplatesEnable
+                }
                 onClick={() => router.push(`/specialityTemplates/${value}`)}
                 type="text"
                 icon={<PencilAltIcon width={24} height={24} />}
@@ -423,129 +441,105 @@ const TemplatesDashboard = () => {
 
   function templateHeader() {
     return (
-      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
         <div
           id="billingHeader"
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
         >
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="rangePicker"
-              className="text-xs text-semibold text-gray-900"
-            >
-              Filter by Date
-            </label>
-            <RangePicker
-              id="rangePicker"
-              className="rounded-md hover:border-green-200 w-60"
-              disabledDate={disableFutureDates}
-              ranges={{
-                Today: [
-                  moment()
-                    .startOf("day")
-                    .set({ hour: 0, minute: 0, second: 0 }),
-                  moment()
-                    .endOf("day")
-                    .set({ hour: 23, minute: 59, second: 59 }),
-                ],
-                "Last Week": [
-                  moment()
-                    .subtract(6, "days")
-                    .startOf("day")
-                    .set({ hour: 0, minute: 0, second: 0 }),
-                  moment()
-                    .endOf("day")
-                    .set({ hour: 23, minute: 59, second: 59 }),
-                ],
-                "This Month": [
-                  moment()
-                    .startOf("month")
-                    .set({ hour: 0, minute: 0, second: 0 }),
-                  moment()
-                    .endOf("month")
-                    .set({ hour: 23, minute: 59, second: 59 }),
-                ],
-              }}
-              format={"DD/MM/YYYY"}
-              placeholder={["Start Date", "End Date"]}
-              open={datePanel}
-              value={filterState.dateRange}
-              onChange={(e: any) =>
-                filterDispatch({ type: "dateRange", value: e })
-              }
-              onOpenChange={(e: any) => setDatePanel(true)}
-              renderExtraFooter={() => {
-                return (
-                  <>
-                    <Button
-                      type="primary"
-                      size={"small"}
-                      className="float-right mt-2"
-                      onClick={(e: any) => setDatePanel(false)}
-                    >
-                      Ok
-                    </Button>
-                    <Button
-                      type="default"
-                      size={"small"}
-                      className="float-right mt-2 mr-2"
-                      onClick={(e: any) => {
-                        setDatePanel(false);
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  </>
-                );
-              }}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="department"
-              className="text-xs text-semibold text-gray-900"
-            >
-              Filter by Department
-            </label>
-            <Select
-              id="department"
-              showSearch
-              filterOption={(input, option: any) =>
-                (option?.label.toLowerCase() ?? "").includes(
-                  input.toLowerCase()
-                )
-              }
-              size="middle"
-              value={filterState.department}
-              allowClear
-              popupClassName="overflow-x-auto"
-              placeholder="Select Department"
-              options={departmentsList.map((item: any) => ({
-                label: item.departmentName,
-                value: item.departmentId,
-              }))}
-              onChange={(e: any) =>
-                filterDispatch({
-                  type: "department",
-                  value: e === undefined ? null : e,
-                })
-              }
-              onSelect={(e) => filterDispatch({ type: "department", value: e })}
-              style={{ width: "200px" }}
-              className="rounded-md shadow-sm text-sm hover:border-green-200"
-            ></Select>
-          </div>
+          <RangePicker
+            id="rangePicker"
+            className="rounded-md hover:border-green-200 w-60"
+            disabledDate={disableFutureDates}
+            ranges={{
+              Today: [
+                moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "Last Week": [
+                moment()
+                  .subtract(6, "days")
+                  .startOf("day")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "This Month": [
+                moment()
+                  .startOf("month")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment()
+                  .endOf("month")
+                  .set({ hour: 23, minute: 59, second: 59 }),
+              ],
+            }}
+            format={"DD/MM/YYYY"}
+            placeholder={["Start Date", "End Date"]}
+            open={datePanel}
+            value={filterState.dateRange}
+            onChange={(e: any) =>
+              filterDispatch({ type: "dateRange", value: e })
+            }
+            onOpenChange={(e: any) => setDatePanel(true)}
+            renderExtraFooter={() => {
+              return (
+                <>
+                  <Button
+                    type="primary"
+                    size={"small"}
+                    className="float-right mt-2"
+                    onClick={(e: any) => setDatePanel(false)}
+                  >
+                    Ok
+                  </Button>
+                  <Button
+                    type="default"
+                    size={"small"}
+                    className="float-right mt-2 mr-2"
+                    onClick={(e: any) => {
+                      setDatePanel(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              );
+            }}
+          />
+          <Select
+            id="department"
+            showSearch
+            filterOption={(input, option: any) =>
+              (option?.label.toLowerCase() ?? "").includes(input.toLowerCase())
+            }
+            size="middle"
+            value={filterState.department}
+            allowClear
+            popupClassName="overflow-x-auto"
+            placeholder="Select Department"
+            options={departmentsList.map((item: any) => ({
+              label: item.departmentName,
+              value: item.departmentId,
+            }))}
+            onChange={(e: any) =>
+              filterDispatch({
+                type: "department",
+                value: e === undefined ? null : e,
+              })
+            }
+            onSelect={(e) => filterDispatch({ type: "department", value: e })}
+            style={{ width: "200px" }}
+            className="rounded-md shadow-sm text-sm hover:border-green-200"
+          ></Select>
           <Tooltip title="Search" placement="bottom">
             <Button
               onClick={() => searchFilter()}
-              className="flex justify-center items-center rounded-md mt-5"
+              className="flex justify-center items-center rounded-md"
               icon={<SearchIcon width={20} height={20} />}
             ></Button>
           </Tooltip>
           {getDirtyValues(filters, filterState) && (
             <Button
               onClick={() => clearFilters()}
-              className="flex justify-center items-center rounded-md mt-5"
+              className="flex justify-center items-center rounded-md"
               icon={<XIcon width={20} height={20} />}
             ></Button>
           )}
@@ -569,7 +563,12 @@ const TemplatesDashboard = () => {
         departmentId: department,
       };
     } else {
-      payload = { from: moment(filters.dateRange[0]).startOf("day").unix(), to: moment(filters.dateRange[1]).endOf("day").unix(), skip: page - 1, limit: pageSize };
+      payload = {
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        skip: page - 1,
+        limit: pageSize,
+      };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -579,7 +578,7 @@ const TemplatesDashboard = () => {
 
   function templateFooter() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -596,24 +595,36 @@ const TemplatesDashboard = () => {
   }
 
   return (
-    <div className="h-full flex flex-col gap-2 bg-white m-2 border rounded-md shadow-md">
-      <div className="header py-4 px-2 border-b flex items-center justify-between">
-        {/* <div className="flex gap-1 items-center font-semibold text-base text-gray-700">
-          <NewspaperIcon width={22} height={22} />       
-          Templates Dashboard
-        </div> */}
-        <div className="flex gap-2 items-center">
+    <div className="h-full flex flex-col bg-white m-2 border-t rounded-md shadow-md">
+      <div className="py-4 px-2 border-b flex items-center justify-between">
+        <div className="flex gap-2 w-full items-center justify-end">
           <Button
             className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
-            disabled={!templateScopes?.isTemplatesActionEnable?.config?.isAddTemplatesEnable}
+            disabled={
+              !templateScopes?.isTemplatesActionEnable?.config
+                ?.isAddTemplatesEnable
+            }
             onClick={() => router.push(`/specialityTemplates/add`)}
           >
             Add Template
           </Button>
-          <Button onClick={() => router.push(`/specialityTemplates/mapTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
+          <Button
+            onClick={() => router.push(`/specialityTemplates/mapTemplates`)}
+            disabled={
+              !templateScopes?.isTemplatesActionEnable?.config
+                ?.isMapTemplatesEnable
+            }
+            className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md"
+          >
             Map Templates
           </Button>
-          <Button onClick={() => router.push(`/specialityTemplates/viewMappedTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
+          <Button
+            onClick={() =>
+              router.push(`/specialityTemplates/viewMappedTemplates`)
+            }
+            disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled}
+            className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md"
+          >
             View Mapped Templates
           </Button>
         </div>
@@ -621,10 +632,9 @@ const TemplatesDashboard = () => {
       <DataTable
         title={templateHeader}
         footer={templateFooter}
-        id="billingTable"
         scrollY={window.innerHeight - 200}
         styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit px-2"
+        className="rounded-md h-inherit"
         emptyText="No Templates Found"
         loading={loading}
         rowKey={"templateId"}

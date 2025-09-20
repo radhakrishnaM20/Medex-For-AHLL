@@ -196,7 +196,7 @@ const ViewMappedTemplates = () => {
   function clearFilters() {}
 
   const title = () => (
-    <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+    <div className="flex md:flex-row sm:flex-col gap-2 bg-white flex-col md:justify-between md:items-center w-full">
       <div
         id="billingHeader"
         className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
@@ -348,8 +348,7 @@ const ViewMappedTemplates = () => {
     </div>
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   function handleChange() {
 
@@ -357,7 +356,7 @@ const ViewMappedTemplates = () => {
 
   function footer() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -374,8 +373,8 @@ const ViewMappedTemplates = () => {
   }
 
   return (
-    <div className="bg-white m-2 shadow-md rounded-md border">
-      <div className="header px-2 py-4 border-b">
+    <div className="bg-white m-2 shadow-md border rounded-md">
+      <div className="px-2 py-4">
         <Breadcrumb className="font-semibold">
           <Breadcrumb.Item key={"home"}>
             <Link href={"/home"}>
@@ -390,21 +389,18 @@ const ViewMappedTemplates = () => {
           <Breadcrumb.Item key={"add"}>View Mapped Templates</Breadcrumb.Item>
         </Breadcrumb>
       </div>
-      <div className="p-2">
         <DataTable
           title={title}
           footer={footer}
-          id="billingTable"
           rowKey={"templateId"}
           loading={loading}
           dataSource={tableData}
           columns={columns}
           scrollY={window.innerHeight - 320}
           styles={{ height: "calc(100vh - 156px)" }}
-          className="rounded-md h-inherit"
+          className="rounded-md h-inherit border-none"
           emptyText="No Mapped Templates Found"
         />
-      </div>
     </div>
   );
 };

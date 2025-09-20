@@ -1,35 +1,37 @@
 import { useEffect, useState } from "react";
+
+import MapTemplates from "../../components/specialityTemplates/MapTemplates";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import { MapTemplates } from "../../components/specialityTemplates/MapTemplates"
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
 
-const mapTemplates = () => {
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+const MapTemplatesPage = () => {
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  const getAhllAppScopes = async () => {
 
+  const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
+      setOneHubUserPreferences(preferneces);
     }
   };
   return (
     <div>
-      {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
-
+      {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable
+        .config.isMapTemplatesEnable ? (
         <MapTemplates />
-        :<NotAuthorized />}
+      ) : (
+        <NotAuthorized />
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default mapTemplates
+export default MapTemplatesPage;

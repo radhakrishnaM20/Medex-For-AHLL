@@ -4,8 +4,9 @@ import moment from "moment";
 
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 import cardiologyService from "../../services/cardiology.service";
-import referralService from "../../services/referrals.service";
+import ratecardService from "../../services/ratecards.service";
 import { useFormatLabel } from "../../hooks/useFormatLabel";
+import { ahllServiceTypes } from "../../models/MedexOrder";
 
 import "antd/dist/antd.css";
 
@@ -19,6 +20,7 @@ const DoctorSelection = (props: any) => {
     setReportInfo,
     setStateEvents,
     setLoading,
+    rateCards,
   } = props;
   const [doctorValue, setDoctorValue] = useState<any>({
     doctorName: null,
@@ -41,15 +43,30 @@ const DoctorSelection = (props: any) => {
 
   async function handleDoctorSearch(val: any) {
     if (val.trim().length > 2) {
-      let result: any = await referralService.listDoctors(val);
-      let list = result?.data?.data || [];
-      let docList = list.map((item: any) => ({
+      const result: any = await ratecardService.getDoctorsFromRatecardByText(
+        rateCards,
+        val,
+        ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
+      );
+      let doctorList: any = [];
+      result?.data?.ratecards?.map((doctorCard: any) => {
+        doctorCard?.doctorTariffs?.map((doctor: any) => {
+          doctorList.push(doctor);
+        });
+      });
+      doctorList = doctorList.filter((doc: any) => {
+       return doc.serviceType === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
+      });
+      let uniqueDoctors = Array.from(
+        new Map(doctorList.map((doc: any) => [doc.doctorId, doc])).values()
+      );
+      uniqueDoctors = uniqueDoctors.map((item: any) => ({
         ...item,
-        key: item?.resourceId,
-        label: item?.user_metadata?.fullName,
-        value: item?.resourceId,
+        key: item?.doctorDisplayId,
+        label: item?.doctorName,
+        value: item?.doctorId,
       }));
-      return docList;
+      return uniqueDoctors;
     }
     return [];
   }
@@ -95,11 +112,11 @@ const DoctorSelection = (props: any) => {
   function customOptionRender(val: any) {
     if (val) {
       return (
-        <Tooltip key={val?.resourceId} title={val?.user_metadata?.fullName}>
+        <Tooltip key={val?.key} title={val?.label}>
           <div className="flex flex-col gap-1">
-            <span className="text-md font-semibold">{val?.user_metadata?.fullName}</span>
+            <span className="text-md font-semibold">{val?.label}</span>
             <span className="text-md font-normal italic">
-              {val?.specialization || "--"}
+              {val?.specialityInfo.specialityName || "--"}
             </span>
           </div>
         </Tooltip>

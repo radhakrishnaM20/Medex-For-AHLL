@@ -404,6 +404,7 @@ const Cardiology = () => {
     record: null,
     mode: "edit",
   });
+  const [rateCards, setRateCards] = useState<any>(null);
   const [preferenceActions, setPreferenceActions] = useState<any>(null);
 
   // side-effects
@@ -437,6 +438,20 @@ const Cardiology = () => {
     let scopesList: any = userPreferences?.find((item: any) => {
       return item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS;
     });
+    let rateCardsList = userPreferences?.find((item: any) => {
+      return item.preferenceType === PREFERENCE_TYPES.CONSULTATION_RATE_CARDS;
+    });
+    let passingRateCards = "";
+    rateCardsList?.preferenceInfo?.rateCards?.map((id: any) => {
+      passingRateCards = id?.doctorRateCardId
+        ? passingRateCards?.length
+          ? passingRateCards + "," + id?.doctorRateCardId
+          : id?.doctorRateCardId
+        : passingRateCards?.length
+        ? passingRateCards + "," + id?.rateCardId
+        : id?.rateCardId;
+    });
+    setRateCards(passingRateCards);
     let actions = scopesList
       ? scopesList.preferenceInfo?.cardiologyActions?.config
       : [];
@@ -606,14 +621,14 @@ const Cardiology = () => {
       let errorMessage = "";
       switch (e) {
         case CardiologyStatus.ASSIGNED_TO_DOCTOR:
-          setDoctorSelection(true);
+          setDoctorSelection({ open: true, type: "select" });
           proceedWithStatusChange = false;
           break;
         case CardiologyStatus.REPORT_DRAFTED:
           proceedWithStatusChange = reportInfo?.reportNotes !== undefined;
           if (!proceedWithStatusChange) {
             errorMessage = "Please choose template before proceeding";
-          } 
+          }
           break;
         case CardiologyStatus.CANCELLED:
           proceedWithStatusChange = checkActionEnabled(
@@ -657,7 +672,7 @@ const Cardiology = () => {
         }
         setLoading(false);
       } else {
-        errorMessage.length > 0 ? message.error(errorMessage, 2): null;
+        errorMessage.length > 0 ? message.error(errorMessage, 2) : null;
       }
     }
   }
@@ -874,7 +889,8 @@ const Cardiology = () => {
               className="rounded-md bg-blue-500 text-white font-semibold border-none"
               onClick={() => setOpenChooseTemplate(true)}
               disabled={
-                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED || reportInfo?.reportNotes !== undefined ||
+                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
+                reportInfo?.reportNotes !== undefined ||
                 !checkActionEnabled("isCardiologyChooseTemplateEnable")
               }
               style={{ height: "36px" }}
@@ -960,6 +976,7 @@ const Cardiology = () => {
       <DoctorSelection
         setLoading={setLoading}
         open={doctorSelection}
+        rateCards={rateCards}
         setOpen={setDoctorSelection}
         reportInfo={reportInfo}
         setReportInfo={setReportInfo}

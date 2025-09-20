@@ -26,6 +26,15 @@ const templatesDashboard = () => {
 
   return (
     <>
+      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+        <img
+          src="/icons/template-svgrepo.svg"
+          alt="Empty Icon"
+          width={22}
+          height={22}
+        />
+        Templates Dashboard
+      </div>
       {oneHubUserPreferences?.preferenceInfo.templates
         .isTemplatesDashboardEnable ? (
         <TemplatesDashboard />
