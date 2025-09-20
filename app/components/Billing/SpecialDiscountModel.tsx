@@ -24,6 +24,8 @@ import patientDepositService from "../../services/patientDeposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
+import moment from "moment";
+import 'moment-timezone';
 
 export default function SpecialDiscountModel({
   open,
@@ -250,6 +252,7 @@ export default function SpecialDiscountModel({
       discountStatus: DiscountStatus?.pending,
       refundOnPostBill: refundableAmount,
       discountRejectReason: "",
+      requestedAt:moment().tz("Asia/Kolkata").unix()
     };
 
     if (

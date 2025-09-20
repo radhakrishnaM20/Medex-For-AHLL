@@ -59,7 +59,6 @@ const paginationData: PaginationData = {
   pageSize: 10,
   totalItems: 10,
 };
-
 const paginationReducerFn = (state: any, action: any) => {
   switch (action.type) {
     case "currentPage":

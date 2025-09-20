@@ -265,7 +265,7 @@ debugger;
     }
     if (event?.value !== "") {
       objRateCardInfo.rateCardId = event?.target?.value;
-      objRateCardInfo.rateCardName = event.target.options[event.target.selectedIndex].text;;
+      objRateCardInfo.rateCardName = event.target.options[event.target.selectedIndex].text;
     }
     setSelectedRatecard(objRateCardInfo);
     console.log(event, "consultationRatecards-111");
