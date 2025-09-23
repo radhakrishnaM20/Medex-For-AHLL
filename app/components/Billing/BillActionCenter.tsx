@@ -803,25 +803,25 @@ const BillActionCenter = ({
         setOpenModal(() => false);
         return;
       });
-      
-      await ordersService.createApprovallog({ approvalLog }).then((res) => {
-        // console.log(res, `createApprovallog`);
-        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-        setOpen(true);
-        if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-          router.push({
-            pathname: "/billing/retailBill",
-            query: { orderId: ApiData?.orderId },
-          });
-        } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-          router.push({
-            pathname: "/billing/corporatebill",
-            query: { orderId: ApiData?.orderId },
-          });
-        }
-        setOpenCancelRemarks(false);
-      });
-    
+
+    await ordersService.createApprovallog({ approvalLog }).then((res) => {
+      // console.log(res, `createApprovallog`);
+      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+      setOpen(true);
+      if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+        router.push({
+          pathname: "/billing/retailBill",
+          query: { orderId: ApiData?.orderId },
+        });
+      } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        router.push({
+          pathname: "/billing/corporatebill",
+          query: { orderId: ApiData?.orderId },
+        });
+      }
+      setOpenCancelRemarks(false);
+    });
+
   };
 
   const handleChange = async (e: any) => {
@@ -1207,12 +1207,20 @@ const BillActionCenter = ({
         objApproval = await iamService.getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
           ApprovalType?.DISCRETIONARY_DISCOUNT
-          // ApprovalType?.DISCOUNT_APPROVAL
         );
+        if (objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
+          setTitleDatavalue(
+            "Please add approval(s) before applying discount"
+          );
+          setOpen(true);
+          setLoading(false);
+          setCleardiscountButtonDisbale(() => false);
+          return;
+        }
       }
       else {
         objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
-        if (objApproval?.data?.list === null) {
+        if (objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
           setTitleDatavalue(
             "Please add approval heirarchy before applying discount"
           );
@@ -3021,24 +3029,24 @@ const BillActionCenter = ({
         <div className="flex justify-between items-center rounded-md border bg-blue-50 shadow-md py-2 px-2 mb-1">
           <div className="flex gap-2 items-center">
             <Breadcrumb className="font-semibold">
-                <Breadcrumb.Item key={"home"}>
-                  <Link href={"/home"}>
-                    <span className="cursor-pointer">Home</span>
-                  </Link>
-                </Breadcrumb.Item>
-                <Breadcrumb.Item key={ApiData?.customerInfo?.medexUID}>
+              <Breadcrumb.Item key={"home"}>
+                <Link href={"/home"}>
+                  <span className="cursor-pointer">Home</span>
+                </Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Item key={ApiData?.customerInfo?.medexUID}>
                 {medexOrderTypeDisplayName(ApiData?.orderType)} Order
-                  {/* <Link href={`/customer/${ApiData?.customerInfo?.medexUID}`}>
+                {/* <Link href={`/customer/${ApiData?.customerInfo?.medexUID}`}>
                     <span className="cursor-pointer">Customer Dashboard</span>
                   </Link> */}
-                </Breadcrumb.Item>
-                <Breadcrumb.Item key={ApiData?.customerInfo?.appUserDisplayId}>{ApiData?.visitDisplayId || "--"}</Breadcrumb.Item>
-              </Breadcrumb>
-              <StatusBadge status={ApiData?.status} />
+              </Breadcrumb.Item>
+              <Breadcrumb.Item key={ApiData?.customerInfo?.appUserDisplayId}>{ApiData?.visitDisplayId || "--"}</Breadcrumb.Item>
+            </Breadcrumb>
+            <StatusBadge status={ApiData?.status} />
           </div>
           {
-            ApiData?.orderId ? 
-            <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
+            ApiData?.orderId ?
+              <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
           }
 
           {/* {ApiData?.visitDisplayId ? (
@@ -3552,7 +3560,7 @@ const BillActionCenter = ({
                 ) : null
               ) : null}
 
-              {(ApiData?.status === MedexOrderStatus?.CLOSED|| ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
+              {(ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
                 <Button
                   onClick={(e) => depositServicePrint(ApiData?.depositId)}
                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}

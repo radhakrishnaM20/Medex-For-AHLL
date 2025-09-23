@@ -1924,8 +1924,6 @@ const ReportDashboards = (tableId: any) => {
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
 
-        // 
-
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
 
         reportBody = {
