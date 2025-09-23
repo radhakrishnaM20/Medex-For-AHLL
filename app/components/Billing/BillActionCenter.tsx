@@ -1198,6 +1198,7 @@ const BillActionCenter = ({
       setLoading(false);
       setCleardiscountButtonDisbale(() => false);
     } else {
+      debugger;
       let objApproval: any = null
       if (
         ApiData?.discountInfo?.planCategory ===
@@ -1208,7 +1209,7 @@ const BillActionCenter = ({
           ApiData?.facilityInfo?.facilityId,
           ApprovalType?.DISCRETIONARY_DISCOUNT
         );
-        if (objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
+        if (!objApproval?.data?.list ||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
           setTitleDatavalue(
             "Please add approval(s) before applying discount"
           );
@@ -1219,8 +1220,9 @@ const BillActionCenter = ({
         }
       }
       else {
+        debugger;
         objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
-        if (objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
+        if (!objApproval?.data?.list||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
           setTitleDatavalue(
             "Please add approval heirarchy before applying discount"
           );
@@ -1230,6 +1232,7 @@ const BillActionCenter = ({
           return;
         }
       }
+      debugger;
       ApiData.remarks = remarks;
       // console.log(ApiData, "discount approval ahndler Button handler");
       let approvalLog = {};
@@ -1267,6 +1270,7 @@ const BillActionCenter = ({
       await ordersService
         .createApprovallog({ approvalLog })
         .then((res: any) => {
+          debugger;
           // console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
