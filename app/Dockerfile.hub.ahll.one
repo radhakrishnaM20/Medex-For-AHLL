@@ -28,7 +28,7 @@ RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://auth0.ahll.one >> .env.local
 # App URLs
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.clinics.apollohl.com >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.clinics.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.clinics.apollohl.com >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://admin.clinics.apollohl.com >> .env.local 
 RUN echo NEXT_PUBLIC_SCM_URI=https://scm.clinics.apollohl.com >> .env.local
 

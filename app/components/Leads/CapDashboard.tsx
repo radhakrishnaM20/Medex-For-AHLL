@@ -1443,6 +1443,10 @@ const CapDashboard = () => {
     setLoading(true);
     debouncedFetchProducts({ dates: filters.dateRange, status: null });
   }
+  const disableFutureDates = (current: any) => {
+    // Disable dates greater than today
+    return current && current > moment().endOf("day");
+  };
 
   function headerComponent() {
     return (

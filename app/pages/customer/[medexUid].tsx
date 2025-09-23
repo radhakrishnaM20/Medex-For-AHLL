@@ -150,6 +150,7 @@ export default function MedexUid() {
     medexUID: null,
     uhId: null,
     fullName: null,
+    mobileNumber:null
   });
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
@@ -262,7 +263,8 @@ export default function MedexUid() {
         MName,
         LName,
         name
-      )
+      ),
+      mobileNumber:Mnumber
     };
     setPrimaryUser((prev: any) => ({ ...prev, ...primaryFamily }));
     await familyRelationData(primaryFamily);
@@ -298,7 +300,8 @@ export default function MedexUid() {
         MName,
         LName,
         name
-      )
+      ),
+      mobileNumber:Mnumber
     };
     setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
