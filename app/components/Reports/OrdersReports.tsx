@@ -1832,7 +1832,7 @@ function OrdersReports() {
         <GenerateSummaryReportPopup
           openDialogBoxForSummary={openDialogBoxForSummary}
           dateFilters={dateFilters}
-          summaryFacilityName={summaryFacilityName}
+          summaryFacilityName={selectedFacilityName}
           setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
           // loading={loading}
           selectedFields={selectedFields}

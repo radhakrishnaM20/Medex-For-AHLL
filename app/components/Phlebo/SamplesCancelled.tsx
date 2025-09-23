@@ -151,7 +151,7 @@ const SamplesCancelled = (props: any) => {
       dataIndex: "actions",
       fixed: "right",
       render(value, record, index) {
-        return <div className="w-16"><Tooltip placement="right" title="View Samples"><Button onClick={() => router.push(`labSampleCollection?orderDisplayId=${record.orderDisplayId}`)} className="w-max" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip></div>;
+        return <div className="w-16"><Tooltip placement="right" title="View Samples"><Button onClick={() => router.push(`cancelSample?orderDisplayId=${record.orderDisplayId}`)} className="w-max" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip></div>;
       },
     },
   ];

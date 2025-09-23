@@ -229,13 +229,16 @@ export default function GenerateSummaryReportPopup({
     doc.save(`${reportInfo?.reportname}.pdf`);
   };
 
-  const formatNumber=(value: number)=> {
+  const formatNumber = (value: number) => {
     if (isNaN(value)) return "0.00";
     return value.toLocaleString("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
   };
+
+  const toNumber = (val: any) =>
+  val ? Number(String(val).replace(/,/g, "")) : 0;
 
 
   let totalWithInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
@@ -317,18 +320,18 @@ export default function GenerateSummaryReportPopup({
         ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes", "Employer Amount", "Customer Amount"]
       ];
 
-
+      debugger;
       const dataWithInsurance = [
         ...facilityIDsForSummaryData
           ?.filter(item => item.pri_Sponsor !== "Retail(s)")
           .map(item => [item.employerName, item.count, item.gross_Amt, item.discount_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
         ["Total",
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.count, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.gross_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.discount_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.net_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.employerAmount, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.customerAmount, 0)
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.gross_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.discount_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.net_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.employerAmount), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.customerAmount), 0)
         ]
       ];
 
@@ -339,22 +342,22 @@ export default function GenerateSummaryReportPopup({
           .map(item => [item.pri_Sponsor, item.count, item.gross_Amt, item.discount_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
         ["Total",
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.count, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.gross_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.discount_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.net_Amt, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.employerAmount, 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.customerAmount, 0)
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.gross_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.discount_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.net_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.employerAmount), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.customerAmount), 0)
         ]
       ];
 
       const grandTotal = [
         ["Grand Total",
           facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0),
-          facilityIDsForSummaryData.reduce((sum, item) => sum + item.gross_Amt, 0),
-          facilityIDsForSummaryData.reduce((sum, item) => sum + item.discount_Amt, 0),
-          facilityIDsForSummaryData.reduce((sum, item) => sum + item.net_Amt, 0),
-          facilityIDsForSummaryData.reduce((sum, item) => sum + item.employerAmount, 0),
-          facilityIDsForSummaryData.reduce((sum, item) => sum + item.customerAmount, 0)
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.gross_Amt), 0),
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.discount_Amt), 0),
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.net_Amt), 0),
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.employerAmount), 0),
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.customerAmount), 0)
         ]
       ];
 

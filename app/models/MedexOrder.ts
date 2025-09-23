@@ -561,3 +561,8 @@ export function truncateToDecimals(value: number, decimals: number) {
   const factor = Math.pow(10, decimals);
   return Math.floor(value * factor) / factor;
 }
+export enum LeadsStatus {
+  CREATED = "CREATED",
+  CONVERTED="CONVERTED",
+  CANCELLED = "cancelled"
+}

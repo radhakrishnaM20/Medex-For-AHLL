@@ -723,9 +723,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(creditNoteData?.creditAmount)
-                                ? Number(creditNoteData?.creditAmount).toFixed(
-                                  2
-                                )
+                                ? Number(creditNoteData?.creditAmount)
                                 : Number(creditNoteData?.creditAmount) + ".00"}
                               {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                             </div>

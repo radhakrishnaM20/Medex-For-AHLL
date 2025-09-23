@@ -1,8 +1,7 @@
 {
   "dependencies": {
-    "pdfkit": "^0.13.0"
   },
   "devDependencies": {
-    "@types/pdfkit": "^0.12.11"
+    
   }
 }

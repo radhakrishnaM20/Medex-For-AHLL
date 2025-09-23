@@ -623,6 +623,7 @@ const BillActionCenter = ({
       cancelledBy: loggedInUser?.resourceId,
       cancelReason: reason ? reason : "",
       description: "cancelled with out approval",
+      cancelledReqestedAt: moment(new Date()).unix(),
     };
 
     tempApiData.cancelInfo = cancelInfo;
