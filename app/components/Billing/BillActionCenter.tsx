@@ -1198,7 +1198,7 @@ const BillActionCenter = ({
       setLoading(false);
       setCleardiscountButtonDisbale(() => false);
     } else {
-      debugger;
+      // debugger;
       let objApproval: any = null
       if (
         ApiData?.discountInfo?.planCategory ===
@@ -1210,29 +1210,33 @@ const BillActionCenter = ({
           ApprovalType?.DISCRETIONARY_DISCOUNT
         );
         if (!objApproval?.data?.list ||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
-          setTitleDatavalue(
-            "Please add approval(s) before applying discount"
-          );
-          setOpen(true);
+          // setTitleDatavalue(
+          //   "Please add approval(s) before applying discount"
+          // );
+          // setOpen(true);
+          setAlertMessageStatus(true);
+          setAlertMessage("Please add approval(s) before applying discount");
           setLoading(false);
           setCleardiscountButtonDisbale(() => false);
           return;
         }
       }
       else {
-        debugger;
+        // debugger;
         objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
         if (!objApproval?.data?.list||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
-          setTitleDatavalue(
-            "Please add approval heirarchy before applying discount"
-          );
-          setOpen(true);
+          setAlertMessageStatus(true);
+          setAlertMessage("Please add approval heirarchy before applying discount");
+          // setTitleDatavalue(
+          //   "Please add approval heirarchy before applying discount"
+          // );
+          // setOpen(true);
           setLoading(false);
           setCleardiscountButtonDisbale(() => false);
           return;
         }
       }
-      debugger;
+      // debugger;
       ApiData.remarks = remarks;
       // console.log(ApiData, "discount approval ahndler Button handler");
       let approvalLog = {};
@@ -1270,7 +1274,7 @@ const BillActionCenter = ({
       await ordersService
         .createApprovallog({ approvalLog })
         .then((res: any) => {
-          debugger;
+          // debugger;
           // console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
