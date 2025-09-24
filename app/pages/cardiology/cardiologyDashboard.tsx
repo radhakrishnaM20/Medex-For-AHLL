@@ -34,13 +34,27 @@ const CardiologyDashboardPage = () => {
       }));
       setDepartments(data);
     })();
+    const objIsPacs = userPreferences.find(
+      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
+    );
+
+    if (
+      objIsPacs?.preferenceInfo?.isPACSRequired &&
+      objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology
+    ) {
+      setIsPacs(true);
+    } else {
+      setIsPacs(false);
+    }
   }, []);
 
   const tabLists: any[] = [
     {
       key: "1",
       label: "All Tests",
-      children: <CardiologyDashboard isPacs={isPacs} departments={departments} />,
+      children: (
+        <CardiologyDashboard isPacs={isPacs} departments={departments} />
+      ),
       accessName: "isCardiologyAllTestsEnable",
     },
     {
@@ -107,22 +121,15 @@ const CardiologyDashboardPage = () => {
 
   const accessedTabs = useCallback(() => {
     if (!userPreferences) return [];
-
-    // PACS check
-    const objIsPacs = userPreferences.find(
-      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
-    );
-
-    if (
-      objIsPacs?.preferenceInfo?.isPACSRequired &&
-      objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology
-    ) {
-      setIsPacs(true);
-    }
     // Rights check
-    const preferences = userPreferences.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
-    const tabPreferences = preferences?.preferenceInfo?.cardiologyDashBoard?.config || {};
-    const cancelTabPreference = preferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable;
+    const preferences = userPreferences.find(
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+    );
+    const tabPreferences =
+      preferences?.preferenceInfo?.cardiologyDashBoard?.config || {};
+    const cancelTabPreference =
+      preferences?.preferenceInfo?.cardiologyActions?.config
+        ?.isCardiologyCancelTestEnable;
     let tabsNew = tabLists.filter((item) => tabPreferences[item.accessName]);
     if (cancelTabPreference) {
       tabsNew.push({
@@ -136,7 +143,7 @@ const CardiologyDashboardPage = () => {
     }
 
     return tabsNew;
-  }, [departments, userPreferences, isPacs]);
+  }, [departments, userPreferences]);
 
   return (
     <>

@@ -20,7 +20,6 @@ import Heading from "@tiptap/extension-heading";
 import Italic from "@tiptap/extension-italic";
 import Strike from "@tiptap/extension-strike";
 import StarterKit from "@tiptap/starter-kit";
-import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Bold from "@tiptap/extension-bold";
 import {
@@ -41,6 +40,8 @@ import {
   DeleteOutlined,
   HighlightOutlined,
   EditOutlined,
+  MergeCellsOutlined,
+  SplitCellsOutlined,
 } from "@ant-design/icons";
 import { CustomHighlight } from "./extensions/Highlight";
 import {
@@ -123,6 +124,18 @@ const MenuBar = ({ editor }: any) => {
           <Button
             icon={<BorderOuterOutlined />}
             onClick={() => run("toggleHeaderRow")}
+          />
+        </Tooltip>
+        <Tooltip title="Merge Cell">
+          <Button
+            icon={<MergeCellsOutlined />}
+            onClick={() => run("mergeCells")}
+          />
+        </Tooltip>
+        <Tooltip title="Split Cell">
+          <Button
+            icon={<SplitCellsOutlined />}
+            onClick={() => run("splitCell")}
           />
         </Tooltip>
 

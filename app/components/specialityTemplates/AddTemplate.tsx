@@ -313,11 +313,11 @@ const AddTemplateComponent = (props: any) => {
           </div>
 
           {/* Tiptap Editor */}
-          <div>
-            <label className="text-sm text-gray-500 font-semibold mb-1 block">
+          <div className="w-full flex flex-col items-center">
+            <label htmlFor="editor" className="text-sm text-gray-500 font-semibold mb-1 block">
               Template Content
             </label>
-            <TipTapEditor ref={editorRef} />
+            <TipTapEditor id="editor" mode={"edit"} ref={editorRef} />
           </div>
         </Form>
       </div>

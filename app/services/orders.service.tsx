@@ -440,6 +440,7 @@ class OrdersService {
       console.error(error);
     }
   }
+
   getTemplateFromTemplateId(templateIds: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -761,6 +762,23 @@ class OrdersService {
       data: { "departmentId": departmentId, "testId": testId, "facilityId": facilityId }
     })
   }
+
+  async getTemplatesForFacility(departmentId: string) {
+    const result: any = await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.templatesForFacility}?departmentId=${departmentId}`
+    });
+    return result;
+  }
+
+  async getMapTemplateForTest(testId: string, departmentId: string) {
+    const result: any = await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getMapTemplateForTest}?departmentId=${departmentId}&testId=${testId}`
+    });
+    return result;
+  }
+
   getOrderDetailsByBookAppointmentId(bookAppointmentId: string) {
     return axios({
       method: HTTP_METHODS.GET,

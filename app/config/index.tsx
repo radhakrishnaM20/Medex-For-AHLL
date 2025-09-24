@@ -466,6 +466,8 @@ class CONFIG {
           createTemplate: 'template/add',
           getTemplatesList: 'template/list',
           getTemplateByDept: 'template/list',
+          getMapTemplateForTest: 'template/getMapTemplateForTest',
+          templatesForFacility: 'template/templatesForFacility',
           getTemplateForTestMap: 'template/map/get/temlateForTest',
           assignTemplatesToTest: 'template/map/add',
           getTemplateAssignedToTest: 'template/map/get/temlateForTest',

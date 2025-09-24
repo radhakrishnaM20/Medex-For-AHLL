@@ -64,6 +64,7 @@ const DoctorSelection = (props: any) => {
         ...item,
         key: item?.doctorDisplayId,
         label: item?.doctorName,
+        title: item?.doctorName,
         value: item?.doctorId,
       }));
       return uniqueDoctors;
@@ -77,7 +78,7 @@ const DoctorSelection = (props: any) => {
       ...reportInfo,
       status: "assigned_to_doctor",
       conductingDoctorInfo: {
-        conductedByName: doctorValue?.doctorName.label,
+        conductedByName: doctorValue?.doctorName.label?.props?.title,
         conductedById: doctorValue?.doctorName.value,
         conductedAt: moment().unix(),
       },

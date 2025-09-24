@@ -321,10 +321,8 @@ import {
   Card,
   Collapse,
   Descriptions,
-  Divider,
   Dropdown,
   Input,
-  List,
   MenuProps,
   message,
   Modal,
@@ -352,7 +350,6 @@ import { useFormatLabel } from "../../hooks/useFormatLabel";
 import DoctorSelection from "./DoctorSelection";
 import { CardiologyStatus } from "../../models/MedexOrder";
 import { EditOutlined } from "@ant-design/icons";
-import { set } from "lodash";
 import { PREFERENCE_TYPES } from "../../constants";
 import ChooseTemplate from "./ChooseTemplate";
 
@@ -379,22 +376,42 @@ const subStatusOptions = [
   },
 ];
 
+enum PacsOptionsEnums {
+  Stat = "STAT",
+  High = "HIGH",
+  Routine = "ROUTINE",
+  Medium = "MEDIUM",
+  Low = "LOW",
+}
+
+const PacsOptions = Object.values(PacsOptionsEnums).map(
+  (value: any, index: number) => ({
+    key: `${index + 1}`,
+    label: value,
+    value,
+  })
+);
+
 const Cardiology = () => {
   const router: NextRouter = useRouter();
   // state variables
-  const loggedInUserInfo = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
   const userPreferences = useAppSelector(
     (state: RootState) => state.preferences
+  );
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
   );
   // component variables
   const { snakeToTitle } = useFormatLabel();
   const [loading, setLoading] = useState<boolean>(true);
+  const [rateCards, setRateCards] = useState<any>(null);
   const [reportInfo, setReportInfo] = useState<any>(null);
   const [stateEvents, setStateEvents] = useState<any>(null);
   const [showRemarks, setShowRemarks] = useState<boolean>(false);
+  const [selectPriority, setSelectPriority] = useState<any>(null);
+  const [preferenceActions, setPreferenceActions] = useState<any>(null);
   const [openChooseTemplate, setOpenChooseTemplate] = useState<boolean>(false);
+  const [isPacsRequired, setIsPacsRequired] = useState(false);
   const [doctorSelection, setDoctorSelection] = useState<any>({
     open: false,
     type: "select",
@@ -404,8 +421,6 @@ const Cardiology = () => {
     record: null,
     mode: "edit",
   });
-  const [rateCards, setRateCards] = useState<any>(null);
-  const [preferenceActions, setPreferenceActions] = useState<any>(null);
 
   // side-effects
   useEffect(() => {
@@ -415,6 +430,7 @@ const Cardiology = () => {
         reportId
       );
       setReportInfo(reportsResponse);
+      if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
       const getStatusList = await cardiologyService.nextEvents(
         reportsResponse.status
       );
@@ -423,7 +439,21 @@ const Cardiology = () => {
         label: snakeToTitle(item),
         value: item,
       }));
-      setStateEvents(statusList);
+      if (router?.query?.isRequired === "true" && reportsResponse?.status !== CardiologyStatus.PENDING) {
+        let list: any = statusList.map((item: any, index: number) => {
+          if (index === 0) {
+            return {
+              ...item,
+              disabled: true,
+            }
+          }
+          return { ...item };
+        });
+        setStateEvents(list);
+      } else {
+        setStateEvents(statusList);
+      }
+      setIsPacsRequired(router.query?.isRequired === "true" ? true : false);
       setLoading(false);
     })();
   }, []);
@@ -572,7 +602,8 @@ const Cardiology = () => {
       render(value, record, index) {
         return (
           <div className="w-16 flex items-center justify-center">
-            {index === 0 && reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF ? (
+            {index === 0 &&
+            reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF ? (
               <Tooltip title="Edit">
                 <Button
                   onClick={() =>
@@ -620,6 +651,14 @@ const Cardiology = () => {
       let proceedWithStatusChange = true;
       let errorMessage = "";
       switch (e) {
+        case CardiologyStatus.PATIENT_ARRIVED:
+          if (isPacsRequired) {
+            if (!selectPriority) {
+              proceedWithStatusChange = false;
+              errorMessage = "Invalid Selection. Select Priority to continue.";
+            }
+          }
+          break;
         case CardiologyStatus.ASSIGNED_TO_DOCTOR:
           setDoctorSelection({ open: true, type: "select" });
           proceedWithStatusChange = false;
@@ -648,16 +687,26 @@ const Cardiology = () => {
           ...reportInfo,
           status: e,
         };
+        if (isPacsRequired) {
+          payload = {
+            ...payload,
+            isPacsRequired: true,
+            Req_Proc_Priority: selectPriority,
+          }
+        }
         const result = await cardiologyService.addCardiologyReport({
           cardiologyData: payload,
         });
-        if (result.data?.success) {
-          message.success("Status updated Successfully", 2);
+        if (result?.data?.Report === 'Please configure the modality and try again once') {
+          message.error("Error while updating, Configure the modality and try again.", 2);
+        } else if (result?.data?.success) {
+           message.success("Status updated Successfully", 2);
           const reportsResponse =
             await cardiologyService.cardiologyTestByReportId(
               reportInfo.reportId
             );
           setReportInfo(reportsResponse);
+          if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
           const getStatusList = await cardiologyService.nextEvents(
             reportsResponse.status
           );
@@ -667,7 +716,8 @@ const Cardiology = () => {
             value: item,
           }));
           setStateEvents(statusList);
-        } else {
+        } 
+        else {
           message.error("Error while updating Status", 2);
         }
         setLoading(false);
@@ -703,6 +753,7 @@ const Cardiology = () => {
         const reportsResponse =
           await cardiologyService.cardiologyTestByReportId(reportInfo.reportId);
         setReportInfo(reportsResponse);
+        if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
         const getStatusList = await cardiologyService.nextEvents(
           reportsResponse.status
         );
@@ -740,12 +791,13 @@ const Cardiology = () => {
           reportInfo?.conductingDoctorInfo.conductedById
       ) {
         return true;
-      } else if (reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
+      } else if (
+        reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
         loggedInUserInfo.resourceId !==
-          reportInfo?.conductingDoctorInfo.conductedById) {
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
         return false;
-      }
-      else if (
+      } else if (
         reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
         loggedInUserInfo.resourceId ===
           reportInfo?.conductingDoctorInfo.conductedById
@@ -895,48 +947,57 @@ const Cardiology = () => {
               </div>
             </Descriptions.Item>
           </Descriptions>
-          <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
-            <Button
-              className="rounded-md bg-blue-500 text-white font-semibold border-none"
-              onClick={() => setOpenChooseTemplate(true)}
-              disabled={
-                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
-                reportInfo?.reportNotes !== undefined ||
-                !checkActionEnabled("isCardiologyChooseTemplateEnable")
-              }
-              style={{ height: "36px" }}
-            >
-              Choose Template
-            </Button>
-            <Dropdown.Button
-              className="btnDropDownClass w-max"
-              icon={<ChevronDownIcon width={20} height={20} />}
-              disabled={
-                reportInfo?.reportNotes === undefined ||
-                !checkActionEnabled("isCardiologyPrintReportEnable")
-              }
-              onClick={() =>
-                window.open(
-                  `/print/cardiologyPdf?reportRefId=${
-                    reportInfo?.fulfillmentDisplayId
-                  }&authToken=${exchangeToken}&status=${true}&facilityId=${
-                    reportInfo?.facilityInfo?.facilityId
-                  }`
-                )
-              }
-              menu={{ items, onClick: handleMenuClick }}
-            >
-              Print Report
-            </Dropdown.Button>
-            <Button
-              className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
-              onClick={() => setShowRemarks(true)}
-              disabled={!checkActionEnabled("isCardiologyViewRemarksEnable")}
-              style={{ height: "36px" }}
-            >
-              View Remarks
-            </Button>
-          </div>
+          {isPacsRequired ? (
+            <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="pacsPriority" className="text-md font-semibold">Priority</label>
+                <Select value={selectPriority} disabled={selectPriority !== null && reportInfo?.status !== CardiologyStatus.PENDING} onChange={(val: any) => setSelectPriority(val)} id="pacsPriority" className="w-60" options={PacsOptions} placeholder="Select Priority" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
+              <Button
+                className="rounded-md bg-blue-500 text-white font-semibold border-none"
+                onClick={() => setOpenChooseTemplate(true)}
+                disabled={
+                  reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
+                  reportInfo?.reportNotes !== undefined ||
+                  !checkActionEnabled("isCardiologyChooseTemplateEnable")
+                }
+                style={{ height: "36px" }}
+              >
+                Choose Template
+              </Button>
+              <Dropdown.Button
+                className="btnDropDownClass w-max"
+                icon={<ChevronDownIcon width={20} height={20} />}
+                disabled={
+                  reportInfo?.reportNotes === undefined ||
+                  !checkActionEnabled("isCardiologyPrintReportEnable")
+                }
+                onClick={() =>
+                  window.open(
+                    `/print/cardiologyPdf?reportRefId=${
+                      reportInfo?.fulfillmentDisplayId
+                    }&authToken=${exchangeToken}&status=${true}&facilityId=${
+                      reportInfo?.facilityInfo?.facilityId
+                    }`
+                  )
+                }
+                menu={{ items, onClick: handleMenuClick }}
+              >
+                Print Report
+              </Dropdown.Button>
+              <Button
+                className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
+                onClick={() => setShowRemarks(true)}
+                disabled={!checkActionEnabled("isCardiologyViewRemarksEnable")}
+                style={{ height: "36px" }}
+              >
+                View Remarks
+              </Button>
+            </div>
+          )}
           <DataTable
             columns={columns}
             dataSource={[...(reportInfo?.reportNotes || [])].reverse()}

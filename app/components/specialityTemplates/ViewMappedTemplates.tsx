@@ -5,30 +5,37 @@ import {
   Button,
   DatePicker,
   Input,
+  message,
+  Modal,
   Pagination,
   PaginationProps,
   Select,
   TableColumnsType,
+  Tag,
   Tooltip,
 } from "antd";
-import { PencilAltIcon, SearchIcon, TrashIcon, XIcon } from "@heroicons/react/outline";
+import { SearchIcon, TrashIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
+import { CloseCircleOutlined } from "@ant-design/icons";
 
-import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  getDirtyValues,
+} from "../../utilities/commons";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import ordersService from "../../services/orders.service";
+import iamService from "../../services/iam.service";
 import { useAppSelector } from "../../redux/hooks";
 import useDebounce from "../../hooks/useDebounce";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import iamService from "../../services/iam.service";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
   orderType: null,
-  selectType: null,
 };
 
 const selectOptions: any[] = [];
@@ -41,8 +48,6 @@ const FilterModeForDataReducer = (state: any, action: any) => {
       return { ...state, dateRange: action.value };
     case "selectType":
       return { ...state, selectType: action.value };
-    case "orderType":
-      return { ...state, orderType: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -79,20 +84,37 @@ const { RangePicker } = DatePicker;
 const ViewMappedTemplates = () => {
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
+  const [deleteMapping, setDeleteMapping] = useState<any>({
+    open: false,
+    record: null,
+    view: "one",
+  });
   const [tableData, setTableData] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
-  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
 
   // side effects
   useEffect(() => {
     if (getScopes) {
       getDepartmentsLists();
-      debouncedFetchProducts({ from: moment(filters.dateRange[0]).startOf('day').unix(), to: moment(filters.dateRange[1]).endOf('day').unix(), limit: 10, skip: 0 });
+      debouncedFetchProducts({
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        limit: 10,
+        skip: 0,
+      });
     }
-  },[getScopes]);
+  }, [getScopes]);
 
   async function getDepartmentsLists() {
     const response: any = await iamService.getDepartmentsList();
@@ -100,16 +122,21 @@ const ViewMappedTemplates = () => {
     departments = departments.sort((a, b) =>
       a.departmentName.localeCompare(b.departmentName)
     );
-    selectOptions.push(...departments.map((item) => ({
-      label: item.departmentName,
-      value: item.departmentId,
-    })));
+    selectOptions.push(
+      ...departments.map((item) => ({
+        label: item.departmentName,
+        value: item.departmentId,
+      }))
+    );
   }
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getAllTestsTemplates(payload);
     const list = convertResponseToTableObj(result.templateAssign.list);
-    paginationDispatch({ type: "totalItems", value: result.templateAssign.count });
+    paginationDispatch({
+      type: "totalItems",
+      value: result.templateAssign.count,
+    });
     setLoading(false);
     setTableData([...list]);
   }
@@ -117,39 +144,108 @@ const ViewMappedTemplates = () => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   const columns: TableColumnsType<any> = [
-    { key: "key", title: "S.No", dataIndex: "key", width: 100, render(value, record, index) {
-      return <div className="w-12">{value}</div>
-    }, },
-    { key: "testName", title: "Test Name", dataIndex: "testName", width: 300, render(value, record, index) {
-      return <div className="w-max">{value}</div>
-    }, },
     {
-      key: "templates",
-      title: "Templates Count",
-      dataIndex: "templates",
-      width: 120,
+      key: "key",
+      title: "S.No",
+      dataIndex: "key",
+      width: 100,
+      align: "center",
+      fixed: "left",
       render(value, record, index) {
-        return <div className="w-32">{value.length || 0}</div>
+        return <div className="w-12">{index + 1}</div>;
       },
     },
-    { key: "departmentInfo", title: "Department", dataIndex: "departmentInfo", width: 240, render(value, record, index) {
-      return <div className="w-max">{value.departmentName || "--"}</div>
-    }, },
-    { key: "createdAt", title: "Created At", dataIndex: "createdAt", width: 200, render(value, record, index) {
-      return <div>{value ? formatUnixToDDMMYYYY(value) : "--"}</div>
-    }, },
-    { key: "testId", title: "Actions", dataIndex: "testId", render(value, record, index) {
-      return (
-        <div className="flex items-center gap-2">
-          <Tooltip title="Edit">
-            <Button type="text" className="text-blue-500 flex items-center justify-center" icon={<PencilAltIcon width={24} height={24} />}></Button>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <Button type="text" className="text-red-500 flex items-center justify-center" icon={<TrashIcon width={24} height={24} />}></Button>
-          </Tooltip>
-        </div>
-      )
-    }, },
+    {
+      key: "testName",
+      title: "Test Name",
+      dataIndex: "testName",
+      width: 260,
+      render(value, record, index) {
+        return <div className="w-60">{value}</div>;
+      },
+    },
+    {
+      key: "templates",
+      title: "Templates Count(All)",
+      dataIndex: "templates",
+      align: "center",
+      width: 180,
+      render(value, record, index) {
+        return (
+          <Button
+            type="text"
+            className="w-max">
+            {value.length || 0}
+          </Button>
+        );
+      },
+    },
+    {
+      key: "templatesList",
+      title: "Templates Count(Facility Level)",
+      dataIndex: "templatesList",
+      align: "center",
+      width: 240,
+      render(value, record, index) {
+        return (
+          <Button
+            type="text"
+            className="w-max"
+            onClick={() => setDeleteMapping({ open: true, record: { ...record, deleteSelection: [] }, type: "one" })}>
+            {value.length || 0}
+          </Button>
+        );
+      },
+    },
+    {
+      key: "departmentInfo",
+      title: "Department",
+      dataIndex: "departmentInfo",
+      width: 200,
+      render(value, record, index) {
+        return <div className="w-48">{value.departmentName || "--"}</div>;
+      },
+    },
+    {
+      key: "createdAt",
+      title: "Created At",
+      dataIndex: "createdAt",
+      width: 120,
+      render(value, record, index) {
+        return <div>{value ? formatUnixToDDMMYYYY(value) : "--"}</div>;
+      },
+    },
+    {
+      key: "updatedAt",
+      title: "Updated At",
+      dataIndex: "updatedAt",
+      width: 120,
+      render(value, record, index) {
+        return <div>{value ? formatUnixToDDMMYYYY(value) : "--"}</div>;
+      },
+    },
+    {
+      key: "testId",
+      title: "Actions",
+      align: "center",
+      dataIndex: "testId",
+      render(value, record, index) {
+        return (
+          <div className="flex justify-center gap-2">
+            <Tooltip title="Delete Mapping">
+              <Button
+                onClick={() =>
+                  setDeleteMapping({ open: true, record, view: "all" })
+                }
+                type="text"
+                className="text-red-500 flex items-center justify-center"
+                icon={<TrashIcon width={24} height={24} />}
+              ></Button>
+            </Tooltip>
+          </div>
+        );
+      },
+    },
   ];
 
   function convertResponseToTableObj(data: any[]): any[] {
@@ -157,13 +253,14 @@ const ViewMappedTemplates = () => {
     data.forEach((item: any, index: number) => {
       let obj = {
         key:
-          paginationState.pageSize * (paginationState.currentPage - 1) +
-          (index + 1),
+          paginationState.pageSize * paginationState.currentPage + (index + 1),
         testId: item?.testId,
         testName: item?.testName || "--",
         departmentInfo: item?.departmentInfo || "--",
         templates: item?.templateIds || [],
+        templatesList: item?.templatesList.filter((item: any) => item !== null),
         createdAt: item?.metaInfo?.createdAt || null,
+        updatedAt: item?.metaInfo?.updatedAt || null,
       };
       list.push(obj);
     });
@@ -171,7 +268,7 @@ const ViewMappedTemplates = () => {
   }
 
   function searchFilter() {
-    const { dateRange, department } = filterState;
+    const { dateRange, selectType, inputSearch } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -179,7 +276,8 @@ const ViewMappedTemplates = () => {
         skip: paginationState.currentPage - 1,
         from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
         to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
-        departmentId: department,
+        departmentId: selectType,
+        search: inputSearch,
       };
     } else {
       payload = {
@@ -193,7 +291,15 @@ const ViewMappedTemplates = () => {
     debouncedFetchProducts(payload);
   }
 
-  function clearFilters() {}
+  function clearFilters() {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProducts({
+      from: moment(filters.dateRange[0]).startOf("day").unix(),
+      to: moment(filters.dateRange[1]).endOf("day").unix(),
+    });
+  }
 
   const title = () => (
     <div className="flex md:flex-row sm:flex-col gap-2 bg-white flex-col md:justify-between md:items-center w-full">
@@ -348,10 +454,27 @@ const ViewMappedTemplates = () => {
     </div>
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
-  function handleChange() {
-
+  function handleChange(page: any, pageSize: any): any {
+    const { dateRange, inputSearch, selectType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+        departmentId: selectType,
+      };
+    } else {
+      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
   }
 
   function footer() {
@@ -372,23 +495,110 @@ const ViewMappedTemplates = () => {
     );
   }
 
+  async function handleDeleteMapping() {
+    let activeRecord: any = { ...deleteMapping?.record };
+    if (deleteMapping?.view === "one") {
+      if (!activeRecord?.deleteSelection || activeRecord?.deleteSelection?.length === 0) {
+        message.error("No Templates marked for deletion.", 2);
+        return;
+      } else {
+        setLoading(true);
+        let updatedList: any = activeRecord?.templates.filter((item: any) => !activeRecord?.deleteSelection?.some((child: any) => child.templateId === item));
+        let payload: any = {
+          testId: activeRecord?.testId,
+          testName: activeRecord?.testName,
+          departmentInfo: {
+            ...activeRecord?.departmentInfo
+          },
+          templateIds: updatedList
+        }
+        const result: any = await ordersService.assignTemplatesToTest(payload);
+        if (result?.data?.status === "Success") {
+          message.success("Mapping deleted successfully.", 2);
+        } else {
+          message.error("Error while deleting mapped templated.", 2);
+        }
+        setDeleteMapping({ open: false, record: null, view: "one" });
+        debouncedFetchProducts({
+          from: moment(filters.dateRange[0]).startOf("day").unix(),
+          to: moment(filters.dateRange[1]).endOf("day").unix(),
+          limit: 10,
+          skip: 0,
+        });
+        setLoading(false);
+      }
+    } else {
+      if (activeRecord.templatesList.length === 0) {
+        message.error("No templates available for deletion.", 2);
+      } else {
+        let updatedList: any = activeRecord?.templates.filter((item: any) => !activeRecord?.templatesList?.some((child: any) => child.templateId === item));
+        let payload: any = {
+          testId: activeRecord?.testId,
+          testName: activeRecord?.testName,
+          departmentInfo: {
+            ...activeRecord?.departmentInfo
+          },
+          templateIds: updatedList
+        };
+        const result: any = await ordersService.assignTemplatesToTest(payload);
+        if (result?.data?.status === "Success") {
+          message.success("Mapping deleted successfully.", 2);
+        } else {
+          message.error("Error while deleting mapped templated.", 2);
+        }
+        setDeleteMapping({ open: false, record: null, view: "one" });
+        debouncedFetchProducts({
+          from: moment(filters.dateRange[0]).startOf("day").unix(),
+          to: moment(filters.dateRange[1]).endOf("day").unix(),
+          limit: 10,
+          skip: 0,
+        });
+        setLoading(false);
+      }
+    }
+  }
+
+  function handleRemoveTemplate(template: any) {
+    let updatedList: any = deleteMapping?.record?.templatesList.filter((item: any) => item !== null && item.templateId !== template.templateId);
+    let change = {
+      ...deleteMapping.record,
+      templatesList: [ ...updatedList ],
+      deleteSelection: [...deleteMapping.record?.deleteSelection || [], template],
+    };
+    setDeleteMapping((prev: any) => ({ ...prev, record: change }));
+  }
+
+  function handleReverseTemplate(template: any) {
+    let updatedList: any = deleteMapping?.record?.deleteSelection.filter((item: any) => item !== null && item.templateId !== template.templateId);
+    let change = {
+      ...deleteMapping.record,
+      deleteSelection: [ ...updatedList ],
+      templatesList: [...deleteMapping.record?.templatesList || [], template],
+    };
+    setDeleteMapping((prev: any) => ({ ...prev, record: change }));
+  }
+
+  useEffect(() => {
+  },[deleteMapping]);
+
   return (
-    <div className="bg-white m-2 shadow-md border rounded-md">
-      <div className="px-2 py-4">
-        <Breadcrumb className="font-semibold">
-          <Breadcrumb.Item key={"home"}>
-            <Link href={"/home"}>
-              <span className="cursor-pointer">Home</span>
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item key={"specialityTemplates"}>
-            <Link href={`/specialityTemplates/templatesDashboard`}>
-              <span className="cursor-pointer">Templates Dashboard</span>
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item key={"add"}>View Mapped Templates</Breadcrumb.Item>
-        </Breadcrumb>
-      </div>
+    <>
+      <div className="bg-white m-2 shadow-md border rounded-md">
+        <div className="px-2 py-4">
+          <Breadcrumb className="font-semibold">
+            <Breadcrumb.Item key={"home"}>
+              <Link href={"/home"}>
+                <span className="cursor-pointer">Home</span>
+              </Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item key={"specialityTemplates"}>
+              <Link href={`/specialityTemplates/templatesDashboard`}>
+                <span className="cursor-pointer">Templates Dashboard</span>
+              </Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item key={"add"}>View Mapped Templates</Breadcrumb.Item>
+          </Breadcrumb>
+        </div>
         <DataTable
           title={title}
           footer={footer}
@@ -396,12 +606,101 @@ const ViewMappedTemplates = () => {
           loading={loading}
           dataSource={tableData}
           columns={columns}
-          scrollY={window.innerHeight - 320}
-          styles={{ height: "calc(100vh - 156px)" }}
+          scrollY={window.innerHeight - 314}
+          styles={{ height: "calc(100vh - 126px)" }}
           className="rounded-md h-inherit border-none"
           emptyText="No Mapped Templates Found"
         />
-    </div>
+      </div>
+      <Modal
+        open={deleteMapping.open}
+        onCancel={() =>
+          setDeleteMapping({ open: false, record: null, view: "one" })
+        }
+        title="Delete Template Mapping"
+        okText="Delete"
+        onOk={() => handleDeleteMapping()}
+        okButtonProps={{ danger: true }}
+      >
+        {deleteMapping?.view === "all" ? (
+          <div className="flex flex-col gap-2">
+            <span>
+              Are you sure you want to delete the "<strong>{loggedInUserInfo?.decodedTokenInfo?.facility?.facilityName}</strong>" facility template mapping for test "
+              <strong>{deleteMapping?.record?.testName}</strong>" in department
+              "
+              <strong>
+                {deleteMapping?.record?.departmentInfo.departmentName}
+              </strong>
+              "?
+            </span>
+            <span>This Action cannot be undone.</span>
+          </div>
+        ) : (
+          <div className="flex flex-col flex-wrap gap-1">
+            <div className="flex flex-col gap-1">
+              <label className="font-semibold">Available Templates:</label>
+              <div className="flex flex-wrap gap-2">
+                {deleteMapping?.record?.templatesList?.length > 0 ?deleteMapping?.record?.templatesList?.map((temp: any) => (
+                 temp!== null && <Tag
+                    key={temp?.templateId}
+                    color="blue"
+                    closable
+                    className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
+                    closeIcon={
+                      <Tooltip title="Remove">
+                        <CloseCircleOutlined
+                          style={{
+                            color: "red",
+                            fontSize: "18px",
+                            display: "flex",
+                          }}
+                        />
+                      </Tooltip>
+                    }
+                    onClose={(e: any) => {
+                      e.preventDefault(); // prevents auto-removal
+                      handleRemoveTemplate(temp);
+                    }}
+                  >
+                    {temp?.templateName}
+                  </Tag>
+                )) : <>No Templates available to delete.</>}
+              </div>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="font-semibold">Templates marked for Deletion:</label>
+              <div className="flex flex-wrap gap-2">
+                {deleteMapping?.record?.deleteSelection?.length > 0 ? deleteMapping?.record?.deleteSelection?.map((temp: any) => (
+                  <Tag
+                    key={temp?.templateId}
+                    color="blue"
+                    closable
+                    className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
+                    closeIcon={
+                      <Tooltip title="Remove">
+                        <CloseCircleOutlined
+                          style={{
+                            color: "red",
+                            fontSize: "18px",
+                            display: "flex",
+                          }}
+                        />
+                      </Tooltip>
+                    }
+                    onClose={(e: any) => {
+                      e.preventDefault(); // prevents auto-removal
+                      handleReverseTemplate(temp);
+                    }}
+                  >
+                    {temp?.templateName}
+                  </Tag>
+                )) : <>No Templates selected to delete.</>}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </>
   );
 };
 

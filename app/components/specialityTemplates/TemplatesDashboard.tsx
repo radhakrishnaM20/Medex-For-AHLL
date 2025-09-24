@@ -315,6 +315,7 @@ const TemplatesDashboard = () => {
         templateName: item?.templateName || "--",
         departmentName: item?.departmentInfo?.departmentName || "--",
         createdAt: item?.metaInfo?.createdAt || null,
+        updatedAt: item?.metaInfo?.updatedAt || null,
       };
       list.push(obj);
     });
@@ -374,6 +375,14 @@ const TemplatesDashboard = () => {
       key: "createdAt",
       title: "Created At",
       dataIndex: "createdAt",
+      render(value, record, index) {
+        return <div className="w-40">{formatUnixToDDMMYYYY(value)}</div>;
+      },
+    },
+    {
+      key: "updatedAt",
+      title: "Updated At",
+      dataIndex: "updatedAt",
       render(value, record, index) {
         return <div className="w-40">{formatUnixToDDMMYYYY(value)}</div>;
       },
@@ -548,8 +557,7 @@ const TemplatesDashboard = () => {
     );
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
     const { dateRange, department } = filterState;

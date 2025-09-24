@@ -1,5 +1,5 @@
 import Table from "@tiptap/extension-table";
-import { columnResizing } from "@tiptap/pm/tables";
+import { columnResizing, tableEditing } from "@tiptap/pm/tables";
 
 const CustomTable = Table.extend({
   addAttributes() {
@@ -20,8 +20,11 @@ const CustomTable = Table.extend({
         cellMinWidth: 50,
         lastColumnResizable: true,
       }),
+      tableEditing({
+        allowTableNodeSelection: true
+      }),
     ];
   },
-}).configure({ resizable: true });
+}).configure({ resizable: true, });
 
 export default CustomTable;
