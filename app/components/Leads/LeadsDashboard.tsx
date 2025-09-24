@@ -1281,7 +1281,7 @@ function LeadsDashboard(medexUid: any) {
       <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
         <RangePicker
           className="rounded-md border-gray-200"
-          disabledDate={disableFutureDates}
+          // disabledDate={disableFutureDates}
           ranges={{
             Today: [
               moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),

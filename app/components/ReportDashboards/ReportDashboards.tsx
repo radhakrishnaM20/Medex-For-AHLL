@@ -29,6 +29,7 @@ import {
 import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
 import "moment-timezone";
+import { disableFutureDates } from "../../utilities/commons";
 
 const ReportDashboards = (tableId: any) => {
   const {
@@ -2259,6 +2260,7 @@ const ReportDashboards = (tableId: any) => {
                   Filter By Date
                 </label>
                 <RangePicker
+                 disabledDate={disableFutureDates}
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
                     Today: [
