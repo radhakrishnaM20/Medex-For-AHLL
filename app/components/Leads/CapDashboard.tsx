@@ -1443,10 +1443,10 @@ const CapDashboard = () => {
     setLoading(true);
     debouncedFetchProducts({ dates: filters.dateRange, status: null });
   }
-  const disableFutureDates = (current: any) => {
-    // Disable dates greater than today
-    return current && current > moment().endOf("day");
-  };
+  // const disableFutureDates = (current: any) => {
+  //   // Disable dates greater than today
+  //   return current && current > moment().endOf("day");
+  // };
 
   function headerComponent() {
     return (
@@ -1465,7 +1465,7 @@ const CapDashboard = () => {
             <RangePicker
               id="rangePicker"
               className="rounded-md hover:border-green-200 w-60"
-              disabledDate={disableFutureDates}
+              // disabledDate={disableFutureDates}
               ranges={{
                 Today: [
                   moment()
