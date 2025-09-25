@@ -483,9 +483,9 @@ function InvoiceDashBoard() {
               columns={columns}
               dataSource={tableData}
               rowKey={"invoiceId"}
-              scrollY={540}
+              scrollY={window.innerHeight - 330}
               emptyText="No Invoices Found."
-              styles={{ height: "calc(100vh - 86px)" }}
+              styles={{ height: "calc(100vh - 146px)" }}
               className="rounded-md h-inherit"
             />
           </div>

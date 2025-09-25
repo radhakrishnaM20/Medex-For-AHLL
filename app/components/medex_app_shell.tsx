@@ -1013,7 +1013,7 @@ import {
 import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
-import { OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
+import { ArrowCircleLeftIcon, ArrowCircleRightIcon, OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
 
 import config from "../config";
 import withAuthHoc from "./hoc/authHoc";
@@ -1226,7 +1226,7 @@ function MedeXAppShell({
       label: "Procedure Dashboard",
       icon: <ProcedureIcon width={20} height={20} />,
       href: "/procedure/dashboard",
-      iconClass: "fill",
+      iconClass: "background",
     },
     {
       key: "skuGroupConfig",
@@ -1311,6 +1311,14 @@ function MedeXAppShell({
     <div className="text-base">{loggedInUser?.user_metadata?.fullName}</div>
   );
 
+  const notifyTitle = (
+    <div className="text-md">Notifications</div>
+  )
+
+  const notifyContent = (
+    <div>No Notifications Found.</div>
+  )
+
   // Prepare user menu
   const content = (
     <div className="px-2 w-60">
@@ -1339,8 +1347,8 @@ function MedeXAppShell({
           View Profile
         </Button>
         <Button
-          className="rounded-md bg-red-500 text-white flex items-center justify-center border-red-500"
-          icon={<LogoutOutlined />}
+          className="rounded-md bg-red-500 text-white flex gap-2 items-center justify-center border-red-500"
+          icon={<ArrowCircleLeftIcon width={18} height={18} />}
           onClick={localLogout}
         >
           Logout
@@ -1609,9 +1617,11 @@ function MedeXAppShell({
                     />
                   </Space>
                   <Space size="middle" align="center">
-                    <Badge count={0}>
-                      <Button type="text" icon={<BellOutlined />} />
-                    </Badge>
+                    <Popover placement="bottomRight" title={notifyTitle} content={notifyContent}>
+                      <Badge count={0}>
+                        <Button type="text" icon={<BellOutlined width={20} height={20} />} />
+                      </Badge>
+                    </Popover>
 
                     <Popover
                       placement="bottomRight"

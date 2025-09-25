@@ -207,7 +207,6 @@ const BillDataTable = () => {
       title: "Visit Id",
       dataIndex: "visitDisplayId",
       key: "visitDisplayId",
-      width: 180,
       render: (value: any, record: any, index: number) => {
         function routeToOrder() {
           if (record.orderType === MedexOrderType.RETAIL) {
@@ -220,13 +219,13 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-max underline text-blue-500 cursor-pointer"
+              className="w-32 underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
           );
         }
-        return <div className="w-28">--</div>
+        return <div className="w-32">--</div>
       },
       fixed: "left",
     },
@@ -234,7 +233,6 @@ const BillDataTable = () => {
       title: "Bill No",
       dataIndex: "orderBillId",
       key: "orderBillId",
-      width: 180,
       render: (value: any, record: any, index: number) => {
         function routeToOrder() {
           if (record.orderType === MedexOrderType.RETAIL) {
@@ -247,13 +245,13 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-max underline text-blue-500 cursor-pointer"
+              className="w-32 underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
           );
         }
-        return <div className="w-max">--</div>
+        return <div className="w-32">--</div>
       },
       fixed: "left",
     },

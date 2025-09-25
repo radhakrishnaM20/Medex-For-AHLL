@@ -256,38 +256,6 @@ a:hover #iconWrapper {
   border-top-width: 1px;
 }
 
-.ant-layout-sider-trigger {
-  background: transparent !important;
-  width: max-content !important;
-}
-
-.ant-layout-sider-trigger span svg {
-  width: 20px;
-  height: 20px;
-  fill: #00897b;
-}
-
-.ant-layout-sider-trigger .anticon.anticon-right {
-  float: right;
-  background: white;
-  border: 1px solid #00897b;
-  border-radius: 50%;
-  padding: 4px;
-  position: absolute;
-  left: 64px;
-}
-
-.ant-layout-sider-trigger .anticon.anticon-left {
-  float: right;
-  background: white;
-  border-radius: 50%;
-  border: 1px solid #00897b;
-  padding: 4px;
-  width: max-content;
-  position: absolute;
-  left: 184px;
-}
-
 .ant-menu-item.ant-menu-item-selected {
   background: #80cbc4;
   color: #000;

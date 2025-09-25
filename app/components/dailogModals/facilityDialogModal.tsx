@@ -23,7 +23,8 @@ function FacilityDialogModalComponent({
   type,
 }: any) {
   const router: NextRouter = useRouter();
-  const optionsList: any[] = dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
+  const optionsList: any[] =
+    dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
   const [selected, setSelected] = useState(defaultSelectedOption);
   const cancelButtonRef = useRef(null);
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -157,17 +158,17 @@ function FacilityDialogModalComponent({
         />
       </div>
       <div className="border-1 rounded-md border-gray-200">
-        <dl>
-          <div className="bg-gray-50 px-1 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dl className="m-0">
+          <div className="bg-gray-50 p-2 sm:grid sm:grid-cols-3 sm:gap-4 rounded-t-md items-center">
             <dt className="text-sm font-medium text-gray-500">Current Value</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              {getDefaultSelectedOptionText() ?? "-"}
+            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 m-0">
+              administrator
             </dd>
           </div>
-          <div className="bg-white px-1 py-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <div className="bg-white p-2 sm:grid sm:grid-cols-3 sm:gap-4 items-center rounded-b-md">
             <dt className="text-sm font-medium text-gray-500">New Value</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              {isChanged() ? getSelectedOptionText() : "-"}
+            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 m-0">
+              --
             </dd>
           </div>
         </dl>

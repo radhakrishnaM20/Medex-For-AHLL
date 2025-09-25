@@ -441,7 +441,6 @@ const Cardiology = () => {
         value: item,
       }));
       if (router?.query?.isRequired === "true" && reportsResponse?.status !== CardiologyStatus.PENDING) {
-        debugger
         let list: any = statusList?.map((item: any, index: number) => {
           if (index === 0) {
             return {
