@@ -150,7 +150,8 @@ export default function MedexUid() {
     medexUID: null,
     uhId: null,
     fullName: null,
-    mobileNumber:null
+    mobileNumber:null,
+    appUserId: null
   });
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
@@ -206,7 +207,7 @@ export default function MedexUid() {
     } else {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     }
-
+    debugger;
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
     SetMedexUID(medexUserData?.medexUID);
@@ -264,7 +265,8 @@ export default function MedexUid() {
         LName,
         name
       ),
-      mobileNumber:Mnumber
+      mobileNumber:Mnumber,
+      appUserId: AppUserId
     };
     setPrimaryUser((prev: any) => ({ ...prev, ...primaryFamily }));
     await familyRelationData(primaryFamily);
@@ -301,12 +303,13 @@ export default function MedexUid() {
         LName,
         name
       ),
-      mobileNumber:Mnumber
+      mobileNumber:Mnumber,
+      AppUserId: AppUserId
     };
     setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
   }
-
+  console.log(AppUserId, "AppUserIdAppUserIdAppUserId");
 
   useEffect(() => {
 
@@ -422,7 +425,7 @@ export default function MedexUid() {
           appUserId: medexUser?.appUserId,//AppUserId,
           appUserDisplayId: medexUser?.appUserDisplayId,//AppUserDisplayId,
           appUserInfo: medexUser?.appUserInfo,
-          reg_Date:medexUser?.metaInfo?.createdAt,
+          reg_Date: medexUser?.metaInfo?.createdAt,
         },
       ],
       orderType: flowName,
@@ -990,7 +993,7 @@ export default function MedexUid() {
                                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                   onClick={() =>
                                     router.push({
-                                      pathname: `/Registrations/registrationDashboard`,
+                                      pathname: `/Registrations/registrationDashboarAA3Wd`,
                                       query: {
                                         prismUHId: Prisamuhid,
                                         editStatus: true,

@@ -376,7 +376,7 @@ export const SearchCommandPalette = ({
         temporaryAddress: medexUser?.appUserInfo?.temporaryAddress,
         permanentAddress: medexUser?.appUserInfo?.permanentAddress,
         fullName: medexUser?.appUserInfo?.fullName,
-        appUserInfo:medexUser?.appUserInfo
+        appUserInfo: medexUser?.appUserInfo
       }
       // console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);
@@ -396,7 +396,7 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
-    // debugger;
+    debugger;
     const medexUser = await usersService.getUserByUHID(uhid);
     // console.log(medexUser, "medexUsermedexUser")
     // debugger;
@@ -656,6 +656,7 @@ export const SearchCommandPalette = ({
             medexUID: primaryUser?.medexUID,
             appUserDisplayId: primaryUser?.uhId,
             fullName: primaryUser?.fullName,
+            appUserId: primaryUser?.AppUserId,
             family: familyTag,
             mobileNumber:primaryUser?.mobileNumber
           };
@@ -712,7 +713,9 @@ export const SearchCommandPalette = ({
               appUserDisplayId: primaryUser?.uhId,
               fullName: primaryUser?.fullName,
               family: familyTag,
-              mobileNumber:primaryUser?.mobileNumber
+              mobileNumber:primaryUser?.mobileNumber,
+              appUserId: primaryUser?.AppUserId,
+              
             };
 
             const objfamily = await iamService
