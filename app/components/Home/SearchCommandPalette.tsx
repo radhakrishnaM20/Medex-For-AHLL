@@ -452,13 +452,14 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
-    setTimeout(() => {
-      relationMapping();
-    }, 1000);
+    // setTimeout(() => {
+    //   relationMapping();
+    // }, 1000);
     setUserDataOnClick(() => { });
   }, []);
   useEffect(() => {
     if (exchangeToken) {
+      relationMapping();
       getAhllAppScopes();
     }
     if (userUhid || capPhoneNumber) {

@@ -125,8 +125,7 @@ const CardiologyDashboardPage = () => {
     const preferences = userPreferences.find(
       (item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
     );
-    const tabPreferences =
-      preferences?.preferenceInfo?.cardiologyDashBoard?.config || {};
+    const tabPreferences = preferences?.preferenceInfo?.cardiologyDashBoard?.config || {};
     const cancelTabPreference =
       preferences?.preferenceInfo?.cardiologyActions?.config
         ?.isCardiologyCancelTestEnable;

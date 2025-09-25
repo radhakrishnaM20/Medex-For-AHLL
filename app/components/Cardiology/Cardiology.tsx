@@ -411,6 +411,7 @@ const Cardiology = () => {
   const [selectPriority, setSelectPriority] = useState<any>(null);
   const [preferenceActions, setPreferenceActions] = useState<any>(null);
   const [openChooseTemplate, setOpenChooseTemplate] = useState<boolean>(false);
+  const [openModal, setOpenModal] = useState<boolean>(false);
   const [isPacsRequired, setIsPacsRequired] = useState(false);
   const [doctorSelection, setDoctorSelection] = useState<any>({
     open: false,
@@ -434,13 +435,14 @@ const Cardiology = () => {
       const getStatusList = await cardiologyService.nextEvents(
         reportsResponse.status
       );
-      const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+      const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
         key: item,
         label: snakeToTitle(item),
         value: item,
       }));
       if (router?.query?.isRequired === "true" && reportsResponse?.status !== CardiologyStatus.PENDING) {
-        let list: any = statusList.map((item: any, index: number) => {
+        debugger
+        let list: any = statusList?.map((item: any, index: number) => {
           if (index === 0) {
             return {
               ...item,
@@ -710,7 +712,8 @@ const Cardiology = () => {
           const getStatusList = await cardiologyService.nextEvents(
             reportsResponse.status
           );
-          const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+          if (e === CardiologyStatus.CANCELLED) setOpenModal(false);
+          const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
             key: item,
             label: snakeToTitle(item),
             value: item,
@@ -757,7 +760,7 @@ const Cardiology = () => {
         const getStatusList = await cardiologyService.nextEvents(
           reportsResponse.status
         );
-        const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+        const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
           key: item,
           label: snakeToTitle(item),
           value: item,
@@ -859,7 +862,7 @@ const Cardiology = () => {
               ></Select>
               {statusValue && (
                 <Select
-                  onChange={(e: any) => handleStatusChange(e)}
+                  onChange={(e: any) => e === CardiologyStatus.CANCELLED ? setOpenModal(true) : handleStatusChange(e)}
                   className="w-48"
                   disabled={
                     !checkActionEnabled("isCardiologyUpdateStatusEnable")
@@ -1044,6 +1047,9 @@ const Cardiology = () => {
         ) : (
           "No Remarks Found!"
         )}
+      </Modal>
+      <Modal title="Cancel Test" open={openModal} onCancel={() => setOpenModal(false)} okText="Yes" cancelText="No" okButtonProps={{ danger: true }} onOk={() =>handleStatusChange(CardiologyStatus.CANCELLED)}>
+        Are you sure you want to cancel the test - "<strong>{reportInfo?.testName}</strong>"?
       </Modal>
       <DoctorSelection
         setLoading={setLoading}

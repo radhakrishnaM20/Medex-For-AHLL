@@ -57,7 +57,7 @@ const CardiologyPdf = ({
           }
           .page-header {
             position: fixed;
-            height: 230px;
+            height: 240px;
             top: 0mm;
             width: 100%;
           }
@@ -168,7 +168,7 @@ const CardiologyPdf = ({
             >
               <div
                 style={{ height: "230px" }}
-                className="flex print:h-[10rem] pt-2 items-start gap-2 w-[100%] flex-wrap"
+                className="flex print:h-[230px] pt-2 items-start gap-2 w-[100%] flex-wrap"
               >
                 {status === undefined || status === "true" ? (
                   <img
@@ -288,7 +288,7 @@ const CardiologyPdf = ({
 
                       {/* Employer Id if corporate */}
                       {cardiologyData?.orderInfo?.orderType ===
-                        OrderType?.CORPORATE_AGREEMENT && (
+                      OrderType?.CORPORATE_AGREEMENT ? (
                         <div className="flex w-full text-sm items-center">
                           <div className="w-5/12 text-sm text-left font-semibold">
                             Employer Id
@@ -298,19 +298,29 @@ const CardiologyPdf = ({
                             {cardiologyData?.employerInfo?.employeeId || "--"}
                           </div>
                         </div>
+                      ) : (
+                        <div className="flex w-full text-sm items-center">
+                          <div className="w-5/12 text-sm text-left font-semibold">
+                            &nbsp;
+                          </div>
+                          <div className="w-1/12 text-sm text-left">&nbsp;</div>
+                          <div className="w-6/12 text-sm text-left break-words -ml-4">
+                            &nbsp;
+                          </div>
+                        </div>
                       )}
                     </div>
                   </div>
                 </div>
 
                 <div
-                  style={{ height: "18px" }}
-                  className="department-title text-center w-full max-h-[18px]"
+                  style={{ height: "16px" }}
+                  className="department-title text-center w-full max-h-[16px]"
                 >
                   <div className="border border-black"></div>
                   {cardiologyData?.serviceType ===
                   "AHLL_CARDIOLOGY_CONSULTATION" ? (
-                    <h3 className="font-bold text-base">
+                    <h3 className="font-bold text-base m-0">
                       DEPARTMENT OF CARDIOLOGY
                     </h3>
                   ) : (

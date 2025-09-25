@@ -77,8 +77,9 @@ const StatusBadge = (props: {status: Status}) => {
           case CardiologyStatus.REPORT_SIGNED_OFF:
             return <Badge text={"Report Signed off"} color="green" className="bg-green-50 border-green-500 rounded-md px-2 border-2" />;
           case CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM:
+            return <Badge text={"Report reverted for Addendum"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT:
-            return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
+            return <Badge text={"Report reverted for Amendment"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case CardiologyStatus.ASSIGNED_TO_DOCTOR:
             return <Badge text={"Assigned To Doctor"} color="purple" className="bg-purple-50 px-2 border-purple-500 border-2 rounded-md" />;
           case ApprovalStatus.APPROVED:

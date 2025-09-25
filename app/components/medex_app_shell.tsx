@@ -1005,15 +1005,12 @@ import {
   CalendarOutlined,
   FileOutlined,
   FileTextOutlined,
-  ExclamationCircleOutlined,
   CopyOutlined,
   ProfileOutlined,
   TeamOutlined,
-  WalletOutlined,
-  ApartmentOutlined,
   MailOutlined,
 } from "@ant-design/icons";
-import { useRouter } from "next/router";
+import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
 import { OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
@@ -1036,6 +1033,7 @@ import CardiologyIcon from "../public/icons/cardiology-svgrepo.svg";
 import ProcedureIcon from "../public/icons/contract-sign.svg";
 import RefundDashboardIcon from "../public/icons/refund-svgrepo.svg";
 import TemplatesIcon from "../public/icons/template-svgrepo.svg";
+import AdminIcon from "../public/icons/user-admin-svgrepo.svg";
 import DepositIcon from "../public/icons/deposit-svgrepo.svg";
 import InvoiceIcon from "../public/icons/invoice-bill-svgrepo.svg";
 import PhleboIcon from "../public/icons/blood-test-svgrepo.svg";
@@ -1052,20 +1050,23 @@ function MedeXAppShell({
   clearLocalStorage,
   removeAppshellHtml,
 }: any) {
+  const router: NextRouter = useRouter();
+  const { isAuthenticated, isLoading } = useAuth0();
+  // state variables
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
-  const { titleToSnake } = useFormatLabel();
   const getScopes = useAppSelector((state: RootState) => state.preferences);
-  const [collapsed, setCollapsed] = useState(false);
-  const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth0();
-  const [searchText, setSearchText] = useState("");
-  const [searchField, setSearchField] = useState(false);
-  const [familyTag, setFamilyTag] = useState(false);
-  const [show, setShow] = useState(false);
+  // component variables
+  const { titleToSnake } = useFormatLabel();
+  const [show, setShow] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [searchField, setSearchField] = useState<boolean>(false);
+  const [selectedKey, setSelectedKey] = useState<string>("home");
+  const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any>([]);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
 
-  const menuItems = [
+  const menuItems: any[] = [
     {
       key: "home",
       label: "Home",
@@ -1076,9 +1077,9 @@ function MedeXAppShell({
     {
       key: "adminDashboard",
       label: "Admin",
-      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
+      icon: <AdminIcon width={20} height={20} fill={"#0081a0"} />,
       href: config.getIamUrl(),
-      iconClass: "color",
+      iconClass: "fill",
     },
     {
       key: "billing",
@@ -1351,10 +1352,6 @@ function MedeXAppShell({
     </div>
   );
 
-  const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any>([]);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
-  const [selectedKey, setSelectedKey] = useState<string>("home");
-
   useEffect(() => {
     if (getScopes) {
       getAhllAppScopes();
@@ -1414,7 +1411,8 @@ function MedeXAppShell({
     }
   };
 
-  function handleOnClick(item: any) {
+  function handleOnClick(val: any) {
+    const item = sideNavBarFromScopes.find((child: any) => titleToSnake(child.label) === val.key);
     switch (item.key) {
       case "emr":
         emrStudioHandler(item.href);
@@ -1441,7 +1439,7 @@ function MedeXAppShell({
           icon: IconComponent,
           iconClass: item.iconClass,
           label: (
-            <div className="" onClick={() => handleOnClick(item)}>
+            <div className="">
               <Tooltip title={item.label} placement="right">
                 <span className="text-md font-semibold">{item.label}</span>
               </Tooltip>
@@ -1452,29 +1450,37 @@ function MedeXAppShell({
     [sideNavBarFromScopes]
   );
 
-  // Handle Auth0 login & local exchange token
-  useEffect(() => {
+  async function authenticationHandler() {
+    if (!router.isReady) return; // wait until router is ready
+
     if (!isLoading && !isAuthenticated) {
-      if (!router?.query?.authToken) {
+      if (!router.query.authToken) {
         return clearLocalStorage();
       }
     }
+
     if (isAuthenticated) {
       const exchangeToken = localStorage.getItem("exchangeToken");
       if (exchangeToken) {
         const decoded: any = jwt_decode(exchangeToken);
-        localLogin({
+        await localLogin({
           facilityId: decoded?.facility?.facilityId,
           role: decoded?.role,
         });
+      } else {
+        await localLogin({});
       }
     }
-  }, [isAuthenticated, isLoading]);
+  }
+
+  // Handle Auth0 login & local exchange token
+  useEffect(() => {
+    authenticationHandler();
+  }, [isAuthenticated, isLoading, router.isReady]);
 
   function SearchModalViewHandler() {
     setSearchField(!searchField);
     setShow(true);
-    setFamilyTag(true);
   }
 
   return (
@@ -1487,6 +1493,7 @@ function MedeXAppShell({
               <Sider
                 collapsible
                 collapsed={collapsed}
+                width={240}
                 trigger={null}
                 className="bg-gray-50 custom-sider"
                 onCollapse={setCollapsed}
@@ -1503,7 +1510,7 @@ function MedeXAppShell({
               >
                 {/* Fixed Logo */}
                 <div
-                  className="logo flex p-2 border-b-1 border-gray-300 bg-gray-50 w-max h-max"
+                  className={`logo flex p-2 border-b-1 border-gray-300 bg-gray-50 h-max ${collapsed ? 'w-max': 'w-full justify-center'}`}
                   style={{
                     position: "sticky",
                     top: 0,
@@ -1520,7 +1527,7 @@ function MedeXAppShell({
                     <img
                       src="/ahll_logo.png"
                       alt="AHLL"
-                      style={{ maxWidth: "90%", paddingLeft: "6px" }}
+                      style={{ maxWidth: "100%", paddingLeft: "6px" }}
                     />
                   )}
                 </div>
@@ -1551,11 +1558,19 @@ function MedeXAppShell({
                       return (
                         <Menu.Item
                           key={item.key}
+                          onClick={() => handleOnClick(item)}
                           className={isSelected ? "bg-black text-white" : ""}
                           icon={cloneElement(item.icon, {
                             style: {
-                              [item.iconClass === "fill" ? (isSelected ? "fill" : "color") : item.iconClass === "background" ? ( isSelected ? "background" : "color" ) : "color"]:
-                                iconColor,
+                              [item.iconClass === "fill"
+                                ? isSelected
+                                  ? "fill"
+                                  : "color"
+                                : item.iconClass === "background"
+                                ? isSelected
+                                  ? "background"
+                                  : "color"
+                                : "color"]: iconColor,
                               fontSize: 20,
                             },
                           })}
@@ -1570,13 +1585,13 @@ function MedeXAppShell({
               </Sider>
 
               {/* Main Layout */}
-              <Layout style={{ marginLeft: collapsed ? 80 : 200 }}>
+              <Layout style={{ marginLeft: collapsed ? 80 : 240 }}>
                 {/* Fixed Header */}
                 <Header
                   style={{
                     position: "fixed",
                     zIndex: 10,
-                    width: `calc(100% - ${collapsed ? 80 : 200}px)`,
+                    width: `calc(100% - ${collapsed ? 80 : 240}px)`,
                     backgroundColor: "#fff",
                     display: "flex",
                     justifyContent: "space-between",
@@ -1588,7 +1603,6 @@ function MedeXAppShell({
                   <Space size="large" align="center">
                     <Input
                       placeholder="Search for Customer by Mobile Number or UHID"
-                      value={searchText}
                       className="w-96 rounded-md"
                       onClick={SearchModalViewHandler}
                       allowClear
@@ -1644,7 +1658,6 @@ function MedeXAppShell({
         show={show}
         setShow={setShow}
         setSearchField={setSearchField}
-        setFamilyTag={setFamilyTag}
       />
     </>
   );

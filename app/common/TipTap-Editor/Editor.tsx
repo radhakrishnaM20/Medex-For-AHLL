@@ -1,7 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { ChromePicker, ColorResult } from "react-color";
 import { useEditor, EditorContent, BubbleMenu } from "@tiptap/react";
-import ImageResize from 'tiptap-extension-resize-image';
+import ImageResize from "tiptap-extension-resize-image";
 import Color from "@tiptap/extension-color";
 import CharacterCount from "@tiptap/extension-character-count";
 import DragHandle from "@tiptap/extension-drag-handle-react";
@@ -61,12 +61,11 @@ import { nanoid } from "nanoid";
 
 import blobService from "../../services/blob.service";
 import TableInsertPopup from "./Table/Table";
-
-import "antd/dist/antd.css";
 import TableAlignmentButtons from "./Table/TableAlignments";
 import CustomTable from "./extensions/TableExtension";
 import CustomTableCell from "./extensions/TableCellExtension";
-import ResizableImage from "./extensions/ImageResizer";
+
+import "antd/dist/antd.css";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
@@ -82,116 +81,104 @@ const MenuBar = ({ editor }: any) => {
   };
 
   return (
-    <Space wrap size={[6, 6]}>
-      <Tooltip title="Bold">
-        <Button
-          icon={<BoldOutlined />}
-          className="rounded-md"
-          onClick={() => editor.chain().focus().toggleBold().run()}
-        />
-      </Tooltip>
-      <Tooltip title="Italic">
-        <Button
-          icon={<ItalicOutlined />}
-          className="rounded-md"
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-        />
-      </Tooltip>
-      <Tooltip title="Blockquote">
-        <Button
-          icon={<BlockOutlined />}
-          className="rounded-md"
-          onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        />
-      </Tooltip>
-      <Tooltip title="Bullet List">
-        <Button
-          icon={<UnorderedListOutlined />}
-          className="rounded-md"
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-        />
-      </Tooltip>
-      <Tooltip title="Ordered List">
-        <Button
-          icon={<OrderedListOutlined />}
-          className="rounded-md"
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        />
-      </Tooltip>
-      <TableInsertPopup editor={editor} />
-      <Space wrap>
-        <Tooltip title="Toggle Header Row">
-          <Button
-            icon={<BorderOuterOutlined />}
-            onClick={() => run("toggleHeaderRow")}
-          />
-        </Tooltip>
-        <Tooltip title="Merge Cell">
-          <Button
-            icon={<MergeCellsOutlined />}
-            onClick={() => run("mergeCells")}
-          />
-        </Tooltip>
-        <Tooltip title="Split Cell">
-          <Button
-            icon={<SplitCellsOutlined />}
-            onClick={() => run("splitCell")}
-          />
-        </Tooltip>
+    <>
+      <Space wrap size={[6, 6]}>
+        <div className="font-semibold italic">Table:</div>
+        <TableInsertPopup editor={editor} />
+        <Space wrap>
+          <Tooltip title="Toggle Header Row">
+            <Button
+              icon={<BorderOuterOutlined />}
+              onClick={() => run("toggleHeaderRow")}
+            />
+          </Tooltip>
+          <Tooltip title="Merge Cell">
+            <Button
+              icon={<MergeCellsOutlined />}
+              onClick={() => run("mergeCells")}
+            />
+          </Tooltip>
+          <Tooltip title="Split Cell">
+            <Button
+              icon={<SplitCellsOutlined />}
+              onClick={() => run("splitCell")}
+            />
+          </Tooltip>
 
-        <Tooltip title="Add Row Below">
-          <Button
-            icon={<ColumnHeightOutlined />}
-            onClick={() => run("addRowAfter")}
-          />
-        </Tooltip>
+          <Tooltip title="Add Row Below">
+            <Button
+              icon={<ColumnHeightOutlined />}
+              onClick={() => run("addRowAfter")}
+            />
+          </Tooltip>
 
-        <Tooltip title="Delete Row">
-          <Button
-            icon={<MinusSquareOutlined />}
-            onClick={() => run("deleteRow")}
-          />
-        </Tooltip>
+          <Tooltip title="Delete Row">
+            <Button
+              icon={<MinusSquareOutlined />}
+              onClick={() => run("deleteRow")}
+            />
+          </Tooltip>
 
-        <Tooltip title="Add Column After">
-          <Button
-            icon={<ColumnWidthOutlined />}
-            onClick={() => run("addColumnAfter")}
-          />
-        </Tooltip>
+          <Tooltip title="Add Column After">
+            <Button
+              icon={<ColumnWidthOutlined />}
+              onClick={() => run("addColumnAfter")}
+            />
+          </Tooltip>
 
-        <Tooltip title="Delete Column">
-          <Button
-            icon={<MinusSquareOutlined />}
-            onClick={() => run("deleteColumn")}
-          />
-        </Tooltip>
+          <Tooltip title="Delete Column">
+            <Button
+              icon={<MinusSquareOutlined />}
+              onClick={() => run("deleteColumn")}
+            />
+          </Tooltip>
 
-        <Tooltip title="Delete Table">
-          <Button
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() => run("deleteTable")}
-          />
-        </Tooltip>
+          <Tooltip title="Delete Table">
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => run("deleteTable")}
+            />
+          </Tooltip>
+        </Space>
+        <Divider type="vertical" />
+        <TableAlignmentButtons editor={editor} />
       </Space>
-      <Divider type="vertical" />
-      {[1, 2, 3, 4, 5, 6].map((level) => (
+      <div className="flex items-center gap-2">
+        <div className="font-semibold italic">Typography:</div>
+        {[1, 2, 3, 4, 5, 6].map((level) => (
+          <Button
+            key={level}
+            className="rounded-md p-2 text-xs"
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level }).run()
+            }
+          >
+            H{level}
+          </Button>
+        ))}
         <Button
-          key={level}
           className="rounded-md p-2 text-xs"
-          onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+          onClick={() => editor.chain().focus().setParagraph().run()}
         >
-          H{level}
+          P
         </Button>
-      ))}
-      <Button
-        className="rounded-md p-2 text-xs"
-        onClick={() => editor.chain().focus().setParagraph().run()}
-      >
-        P
-      </Button>
-    </Space>
+        <Tooltip title="Bullet List">
+          <Button
+            icon={<UnorderedListOutlined />}
+            className="rounded-md"
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+          />
+        </Tooltip>
+        <Tooltip title="Ordered List">
+          <Button
+            icon={<OrderedListOutlined />}
+            className="rounded-md"
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          />
+        </Tooltip>
+      </div>
+    </>
   );
 };
 
@@ -282,7 +269,8 @@ const EditorToolbar = ({ editor }: any) => {
   );
 
   return (
-    <div className="flex gap-2 py-2">
+    <div className="flex justify-start items-center gap-2 py-2">
+      <div className="italic font-semibold">Font Styles:</div>
       <Select
         defaultValue="Arial"
         style={{ width: 140 }}
@@ -294,6 +282,27 @@ const EditorToolbar = ({ editor }: any) => {
           { value: "Times New Roman", label: "Times New Roman" },
         ]}
       />
+      <Tooltip title="Bold">
+        <Button
+          icon={<BoldOutlined />}
+          className="rounded-md"
+          onClick={() => editor.chain().focus().toggleBold().run()}
+        />
+      </Tooltip>
+      <Tooltip title="Italic">
+        <Button
+          icon={<ItalicOutlined />}
+          className="rounded-md"
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+        />
+      </Tooltip>
+      <Tooltip title="Blockquote">
+        <Button
+          icon={<BlockOutlined />}
+          className="rounded-md"
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+        />
+      </Tooltip>
       <Tooltip title="Underline">
         <Button
           icon={<UnderlineOutlined />}
@@ -322,7 +331,7 @@ const EditorToolbar = ({ editor }: any) => {
         trigger={["click"]}
         placement="bottom"
       >
-        <Tooltip title="Highlight">
+        <Tooltip title="Text Highlight">
           <Button className="rounded-md" icon={<HighlightOutlined />}></Button>
         </Tooltip>
       </Dropdown>
@@ -388,7 +397,7 @@ const TiptapEditor = forwardRef((props: any, ref) => {
       ListItem,
       Link.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      ResizableImage,
+      // ResizableImage,
       CustomTable,
       TableRow,
       CustomTableCell,
@@ -491,12 +500,11 @@ const TiptapEditor = forwardRef((props: any, ref) => {
             />
           </Tooltip>
         </BubbleMenu>
-
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-start p-2 gap-2">
           <EditorToolbar editor={editor} />
-          <TableAlignmentButtons editor={editor} />
           <MenuBar editor={editor} />
           <div className="flex items-center gap-4 pb-2">
+            <div className="font-semibold italic">Miscellaneous:</div>
             <UploadImageButton editor={editor} />
             <Button
               type="primary"

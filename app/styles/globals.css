@@ -217,6 +217,10 @@
   body {
     height: 100%;
   }
+  mark {
+    -webkit-print-color-adjust: exact; /* Chrome, Safari */
+    color-adjust: exact;                /* Firefox */
+  }
 }
 
 .border-1 {
@@ -563,7 +567,7 @@ a:hover #iconWrapper {
 .ProseMirror th,
 .ProseMirror td {
   border: 1px solid #ccc;
-  padding: 8px;
+  padding: 4px;
 }
 
 .ProseMirror th {
@@ -633,7 +637,7 @@ a:hover #iconWrapper {
 }
 
 .ProseMirror p {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0rem;
 }
 
 .tiptap-table {
@@ -699,6 +703,10 @@ a:hover #iconWrapper {
     size: A4;
     margin: 2mm 8mm; /* adjust margins */
   }
+  mark {
+    -webkit-print-color-adjust: exact; /* Chrome, Safari */
+    color-adjust: exact;                /* Firefox */
+  }
 
   body {
     counter-reset: page;
@@ -749,7 +757,7 @@ a:hover #iconWrapper {
         .tiptap-content th,
         .tiptap-content td {
           border: 1px solid #ccc;
-          padding: 8px;
+          padding: 4px;
         }
       }
     }
@@ -784,7 +792,7 @@ a:hover #iconWrapper {
 .tiptap-content th,
 .tiptap-content td {
   border: 1px solid #ccc;
-  padding: 8px;
+  padding: 4px;
 }
 
 /* Screen view */
@@ -907,3 +915,6 @@ table[data-align="left"] {
   color: #fff !important; /* active text color */
 }
 
+.tiptap-content p {
+  margin: 0;
+}

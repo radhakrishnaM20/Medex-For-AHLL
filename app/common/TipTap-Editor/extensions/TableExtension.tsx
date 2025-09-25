@@ -1,5 +1,6 @@
 import Table from "@tiptap/extension-table";
 import { columnResizing, tableEditing } from "@tiptap/pm/tables";
+import "prosemirror-tables/style/tables.css";
 
 const CustomTable = Table.extend({
   addAttributes() {
