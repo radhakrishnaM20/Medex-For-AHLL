@@ -23,6 +23,7 @@ import "antd/dist/antd.css";
 const moment = require("moment");
 import 'moment-timezone';
 import dynamic from "next/dynamic";
+import { disableFutureDates } from "../../utilities/commons";
 
 const { RangePicker } = DatePicker;
 class TabNames {
@@ -2472,6 +2473,7 @@ const OrderStatus = () => {
                 </h5>
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  disabledDate={disableFutureDates}
                   ranges={{
                     Today: [moment().startOf("day"), moment().endOf("day")],
                     "Last Week": [

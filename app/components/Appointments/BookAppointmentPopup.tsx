@@ -118,7 +118,7 @@ export default function BookAppointmentPopup({
     let objSetOfRateCards: any = "";
     //below set of code finding the mapped consultation rate cards against facility or agreement
     // we are filtering the consultation ratecards along with provided doctor details to fetch exact ratecrds in UI
-debugger;
+// debugger;
     if (bookAppointmentData?.bookingFor !== 'corporate') {
       // it is for retail consultaion purpose
       const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
@@ -145,7 +145,7 @@ debugger;
       if (bookAppointmentData?.bookingFor === 'corporate') {
         const objAgrementRatecards: any = [];
         const objAgreementsData: any = await sponsorsService.getAgreementBySponsorId(bookAppointmentData?.employerInfo?.employerId, bookAppointmentData?.agreementInfo?.agreementName);
-        debugger;
+        // debugger;
         if (objAgreementsData?.agreements?.length === 0) {
           setAlertMessage(`agreement details  are not matched against ${bookAppointmentData?.agreementInfo?.agreementName}...!`);
           setAlertMessageStatus(() => true);
@@ -154,7 +154,7 @@ debugger;
         const objAgreementInfo: any = objAgreementsData?.agreements?.filter((objAgree: any) => objAgree?.agreementId === bookAppointmentData?.agreementInfo?.agreementId && objAgree?.agreementName === bookAppointmentData?.agreementInfo?.agreementName);
         if (objAgreementInfo?.length) {
           if (objAgreementInfo?.[0]?.isRetailBillApplied === true && objAgreementInfo?.[0]?.cntRateCards?.length > 0) {
-            debugger;
+            // debugger;
             if (objAgreementInfo?.[0]?.cntRateCards?.filter((objCnt: any) => objCnt?.appliedFacilities?.some((objFac: any) => objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId))) {
 
               let objRateCardsByFacility: any = [];
@@ -238,12 +238,12 @@ debugger;
         }
       }
     }
-    debugger;
+    // debugger;
     const objconsultDocRateCards = await ratecardService.getDoctorsFromRatecardByText(
       objSetOfRateCards,
       bookAppointmentData?.doctorInfo?.doctorName
     );
-    debugger;
+    // debugger;
     if (objconsultDocRateCards?.data?.ratecards?.length) {
       let objData: any = [];
       objconsultDocRateCards?.data?.ratecards?.map((objCards: any) => {
@@ -275,7 +275,7 @@ debugger;
   getScopes = useAppSelector((state: any) => state?.preferences);
 
   const checkVisitType = async () => {
-    debugger;
+    // debugger;
     if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
       let getConsultationDetails: any = {}
       getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(selectedRatecard?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);

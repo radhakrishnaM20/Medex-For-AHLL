@@ -622,7 +622,7 @@ export const SearchCommandPalette = ({
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
-    // debugger;
+    debugger;
     if (relation.length != 0) {
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(
@@ -657,6 +657,7 @@ export const SearchCommandPalette = ({
             appUserDisplayId: primaryUser?.uhId,
             fullName: primaryUser?.fullName,
             family: familyTag,
+            mobileNumber:primaryUser?.mobileNumber
           };
           const objfamily = await iamService
             .postFamilyTags({ ...familySchema });
@@ -711,6 +712,7 @@ export const SearchCommandPalette = ({
               appUserDisplayId: primaryUser?.uhId,
               fullName: primaryUser?.fullName,
               family: familyTag,
+              mobileNumber:primaryUser?.mobileNumber
             };
 
             const objfamily = await iamService
