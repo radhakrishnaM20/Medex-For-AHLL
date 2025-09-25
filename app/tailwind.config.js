@@ -33,7 +33,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        'sans': ['Poppins', '"Open Sans"'],
+        'sans': ['Inter', '"Open Sans"'],
         'serif':['New Times Roman', '"Open serif"'],
         'times': ['Times New Roman', 'serif'],
         'georgia': ['Georgia', 'serif'],

@@ -614,7 +614,7 @@ const DataTableComponent = () => {
             })
           }
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
-          style={{ width: "140px" }}
+          style={{ width: "180px" }}
           className="rounded-md shadow-sm text-sm" options={[{ label: "Retail", value: "pharmacy" }, { label: "Corporate", value: "pharmacy-sponsor" }]}>
         </Select>
         <Select
@@ -630,7 +630,7 @@ const DataTableComponent = () => {
             })
           }
           onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
-          style={{ width: "140px" }}
+          style={{ width: "180px" }}
           className="rounded-md shadow-sm text-sm"
         >
           {selectOptions.map((item) => (
@@ -655,7 +655,7 @@ const DataTableComponent = () => {
         <Input
           placeholder="Search by Order ID, Mobile and Customer Name"
           value={filterState.inputSearch}
-          className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+          className="lg:w-96 rounded-md h-8 mb-0 border-gray-200"
           onChange={(e) => {
             filterDispatch({ type: "inputSearch", value: e.target.value });
             if (e.target.value === "") {
@@ -706,18 +706,17 @@ const DataTableComponent = () => {
   }
 
   return (
-    <div className="bg-white shadow-md rounded-md h-max p-2">
+    <div className="bg-white shadow-md rounded-md h-max m-2">
       <DataTable
         columns={columns}
-        id={"pharmacyTable"}
         loading={loading}
         rowKey={"orderId"}
         title={title}
         footer={footer}
         dataSource={tableData}
-        scrollY={window.innerHeight - 320}
+        scrollY={window.innerHeight - 330}
         styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit"
+        className="rounded-md"
         emptyText="No Orders Found"
       />
       <Drawer

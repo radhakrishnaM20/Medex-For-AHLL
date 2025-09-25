@@ -1,14 +1,14 @@
+import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import { Button } from "antd";
 
-import PharmacyIcon from "../../../../public/images/pharmacy.svg";
-import { clearSlice } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { clearSlice } from "../../../../redux/slices/pharmacyorders";
+import PharmacyIcon from "../../../../public/images/pharmacy.svg";
 import { AppDispatch, RootState } from "../../../../redux/store";
+import { PREFERENCE_TYPES } from "../../../../constants";
 
 import "antd/dist/antd.css";
-import { useEffect, useState } from "react";
-import { PREFERENCE_TYPES } from "../../../../constants";
 
 const DashboardHeader = () => {
   const router: NextRouter = useRouter();
@@ -37,9 +37,9 @@ const DashboardHeader = () => {
 
   return (
     <div className="flex flex-col gap-4 bg-white">
-      <div className="flex justify-between items-center shadow-md p-4">
-        <div className="text-xl text-gray-900 font-bold flex gap-2 items-center"><PharmacyIcon width={30} height={30} />Pharmacy Orders</div>
-          { showCreate && <Button onClick={() => handleCreateOrder()} className="bg-[#00897B] border-[#00897B] text-md text-white font-bold rounded-md shadow-md" style={{ height: "40px" }}>
+      <div className="flex justify-between items-center shadow-md px-2 py-3">
+        <div className="text-base font-bold flex gap-2 items-center text-[#0081a0]"><PharmacyIcon width={30} height={30} />Pharmacy Orders</div>
+          { showCreate && <Button onClick={() => handleCreateOrder()} className="bg-[#0081a0] border-[#0081a0] text-md text-white font-bold rounded-md shadow-md" style={{ height: "40px" }}>
             Create Order
           </Button>}
       </div>

@@ -115,7 +115,7 @@ const cancellationDashboard = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
         <img
           src="/icons/annual-assessment-svgrepo.svg"
           alt="Empty Icon"
@@ -124,7 +124,7 @@ const cancellationDashboard = () => {
         />
         User Approvals Dashboard
       </div>
-      <div className="m-2">
+      <div className="shadow-md m-2">
         <Tabs
           className="my-2"
           animated={true}

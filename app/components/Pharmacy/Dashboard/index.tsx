@@ -5,9 +5,9 @@ const DashboardComponent = () => {
 
 
   return (
-    <div className="flex flex-col gap-4 bg-background overflow-auto">
+    <div className="flex flex-col bg-white overflow-auto">
       <DashboardHeader />
-      <div className="flex flex-col mb-4 px-4 flex-1 overflow-auto">
+      <div className="flex flex-col">
         <DataTableComponent />
       </div>
     </div>

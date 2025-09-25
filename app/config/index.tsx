@@ -139,9 +139,6 @@ class CONFIG {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType",
           addPreferences: 'preferences/add',
-
-          // getReportTypeList:'reports/templates/reportTemplatesIds'
-
         },
         facilities: {
           getFacilities: "facilities",

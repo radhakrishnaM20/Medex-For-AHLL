@@ -3,7 +3,6 @@ import { NextRouter, useRouter } from "next/router";
 import moment from "moment";
 import {
   Button,
-  Checkbox,
   DatePicker,
   Input,
   Pagination,
@@ -24,7 +23,6 @@ import StatusBadge from "../../common/Status/StatusBadge";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
-import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 import fulfillmentService from "../../services/fulfillment.service";
 import FullfillmentSlider from "./fullFillmentsSlider";
@@ -211,7 +209,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "itemName",
       key: "itemName",
       render(value, record, index) {
-        return <div className="w-32">{value}</div>;
+        return <div className="w-32">{value || "--"}</div>;
       },
     },
     {
@@ -219,7 +217,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "itemType",
       key: "itemType",
       render(value, record, index) {
-        return <div className="w-24">{value}</div>;
+        return <div className="w-24">{value || "--"}</div>;
       },
     },
     {
@@ -227,7 +225,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "group",
       key: "group",
       render(value, record, index) {
-        return <div className="w-24">{value}</div>;
+        return <div className="w-24">{value || "--"}</div>;
       },
     },
     {
@@ -235,7 +233,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "department",
       key: "department",
       render(value, record, index) {
-        return <div className="w-24">{value}</div>;
+        return <div className="w-24">{value || "--"}</div>;
       },
     },
     {
@@ -385,7 +383,7 @@ const FulfillmentsDashboard = () => {
 
   function headerComponent() {
     return (
-      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
         <div
           id="billingHeader"
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
@@ -617,7 +615,7 @@ const FulfillmentsDashboard = () => {
 
   function footer() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -636,27 +634,26 @@ const FulfillmentsDashboard = () => {
     <>
       {orderScopes ? (
         <>
-          <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-1 items-center text-green-900">
+          <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-1 items-center text-[#0081a0]">
             <img
-              src="/icons/fulfillment-order-svgrepo.svg"
+              src="/icons/fulfillment-order.svg"
               alt="Empty Icon"
               width={25}
               height={25}
             />
             Fulfillments Dashboard
           </div>
-          <div className="h-max m-2">
+          <div className="h-max shadow-md m-2">
             <DataTable
               title={headerComponent}
               footer={footer}
-              id="billingTable"
               loading={loading}
               columns={columns}
               dataSource={tableData}
               rowKey={"orderId"}
-              scrollY={window.innerHeight - 300}
-              styles={{ height: "calc(100vh - 156px)" }}
-              className="rounded-md h-inherit"
+              scrollY={window.innerHeight - 330}
+              styles={{ height: "calc(100vh - 146px)" }}
+              className="rounded-md"
               emptyText="No Fulfillments Found"
             />
             <FullfillmentSlider

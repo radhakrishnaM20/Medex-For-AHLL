@@ -477,7 +477,7 @@ const BillDataTable = () => {
 
   function headerComponent() {
     return (
-      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
         <div
           id="billingHeader"
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
@@ -683,7 +683,7 @@ const BillDataTable = () => {
 
   function footer() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -700,19 +700,19 @@ const BillDataTable = () => {
   }
 
   return (
-    <div className="h-max">
+    <div className="h-full shadow-md">
       {orderScopes ? 
       <DataTable
         title={headerComponent}
         footer={footer}
-        id="billingTable"
+        // id="billingTable"
         loading={loading}
         columns={columns}
         dataSource={tableData}
         rowKey={"orderId"}
-        scrollY={window.innerHeight - 300}
+        scrollY={window.innerHeight - 330}
         styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit"
+        className="rounded-md"
         emptyText="No Orders Found"
       /> : <NotAuthorized />
       }

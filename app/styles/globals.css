@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans&family=Poppins:wght@300;400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,16 +7,18 @@
 @layer base {
   html {
     background-color: #fafbfc;
-    font-family: "Open Sans", sans-serif;
+    font-family: "Inter", sans-serif;
   }
+
   .text-lg,
-  text-xl,
-  text-2xl,
-  text-3xl,
-  text-4xl {
-    font-family: "Poppins", sans-serif;
+  .text-xl,
+  .text-2xl,
+  .text-3xl,
+  .text-4xl {
+    font-family: "Inter", sans-serif;
   }
 }
+
 
 @font-face {
   font-family: "Bahnschrift Condensed";
@@ -438,13 +440,13 @@ a:hover #iconWrapper {
 }
 
 .ant-tabs-tab:hover {
-  color: #00897b !important;
+  color: #0081a0 !important;
 }
 
 .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #00897b !important;
+  color: #0081a0 !important;
   font-weight: 600 !important;
-  text-shadow: 0 0 0.25px #00897b !important;
+  text-shadow: 0 0 0.25px #0081a0 !important;
 }
 
 #customizeProfile {
@@ -500,8 +502,8 @@ a:hover #iconWrapper {
   .ant-checkbox-wrapper
   .ant-checkbox.ant-checkbox-checked
   .ant-checkbox-inner {
-  background-color: #00897b;
-  border-color: #00897b;
+  background-color: #fdba31;
+  border-color: #fdba31;
 }
 
 #billingTable .ant-table-footer {
@@ -673,7 +675,7 @@ a:hover #iconWrapper {
   .ant-segmented-item.ant-segmented-item-selected
   .ant-segmented-item-label {
   font-weight: 700;
-  color: #00897b;
+  color: #0081a0;
 }
 
 .drag-handle {
@@ -885,3 +887,23 @@ table[data-align="left"] {
   /* background for visibility during dev */
   /* background: rgba(0,0,0,0.08); */
 }
+
+
+/* styles.css or module.css */
+.custom-sider .ant-menu-item {
+  color: #000; /* default text color */
+  transition: opacity 0.25s ease, transform 0.25s ease;
+
+}
+
+.custom-sider .ant-menu-item:hover {
+  background-color: #0081A0; /* hover background */
+  /* color: #FDBA31 !important; hover text color */
+  color: #fff !important;
+}
+
+.custom-sider .ant-menu-item-selected {
+  background-color: #0081A0 !important; /* active background */
+  color: #fff !important; /* active text color */
+}
+

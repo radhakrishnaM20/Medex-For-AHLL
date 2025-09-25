@@ -144,7 +144,7 @@ const CommonPharmacyApprovalDashboard = () => {
       ),
     },
     {
-      title: "Payment",
+      title: "Status",
       dataIndex: "payment",
       className: "w-40",
       key: "payment",
