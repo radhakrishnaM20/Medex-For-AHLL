@@ -608,18 +608,16 @@ class CONFIG {
         consume_inventory: "individual_inv_consumption/",
         report_columns: "SupplyChainManagement/report_columns",
         report_data: "SupplyChainManagement/report_data",
-        emp_access_stores: "/SupplyChainManagement/emp_access_stores",
+        emp_access_stores: "SupplyChainManagement/emp_access_stores",
         pharmacy_item_by_location: "get_item_masters_by_location",
         pharmacy_item_search_by_location: "get_item_masters_by_loc_search",
         pharmacy_available_item_quantity: "available_item_qty",
         pharmacy_item_consumption: "consumption_item_qty",
         pharmacy_item_return: "consumption_upon_return",
-        emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
-        emp_sub_access_stores: "/SupplyChainManagement/emp_sub_access_stores",
-        emp_carecenters_access: "/SupplyChainManagement/emp_carecenters_access",
-        emp_stores_access: "/SupplyChainManagement/emp_stores_access",
-
-
+        emp_main_access_stores: "SupplyChainManagement/emp_main_access_stores",
+        emp_sub_access_stores: "SupplyChainManagement/emp_sub_access_stores",
+        emp_carecenters_access: "SupplyChainManagement/emp_carecenters_access",
+        emp_stores_access: "SupplyChainManagement/emp_stores_access",
       },
     };
   }
