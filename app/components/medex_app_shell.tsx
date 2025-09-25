@@ -309,7 +309,7 @@
 //     name: "Invoice DashBoard",
 //     href: "/invoiceDashBoard/invoiceDashBoard",
 //     iconForeground: "text-purple-700",
-//     iconBackground: "bg-purple-50",
+//     iconcolor: "bg-purple-50",
 //     value: "invoiceDashboard",
 //   },
 //   {
@@ -317,7 +317,7 @@
 //     name: "Credit Note DashBoard",
 //     href: "/creditNoteDashBoard/creditNoteDashBoard",
 //     iconForeground: "text-purple-700",
-//     iconBackground: "bg-purple-50",
+//     iconcolor: "bg-purple-50",
 //     value: "creditNoteDashBoard",
 //   },
 //   {
@@ -982,7 +982,7 @@
 // //   }
 // // },300)
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, cloneElement } from "react";
 import {
   Layout,
   Menu,
@@ -1016,19 +1016,32 @@ import {
 import { useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
-
-import withAuthHoc from "./hoc/authHoc";
-import { useAppSelector } from "../redux/hooks";
-import { RootState } from "../redux/store";
-import config from "../config";
-import { PREFERENCE_TYPES } from "../constants";
-import SearchCommandPalette from "./Home/SearchCommandPalette";
 import { OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
-import emrService from "../services/emr.service";
+
+import config from "../config";
+import withAuthHoc from "./hoc/authHoc";
 import packageInfo from "../package.json";
+import { RootState } from "../redux/store";
+import { useAppSelector } from "../redux/hooks";
+import { PREFERENCE_TYPES } from "../constants";
+import emrService from "../services/emr.service";
+import { useFormatLabel } from "../hooks/useFormatLabel";
+import SearchCommandPalette from "./Home/SearchCommandPalette";
+import BillingIcon from "../public/icons/bill-list.svg";
+import FulfillmentIcon from "../public/icons/fulfillment-order.svg";
+import PharmacyIcon from "../public/images/pharmacy.svg";
+import ApporvalsIcon from "../public/icons/annual-assessment-svgrepo.svg";
+import RadiologyIcon from "../public/icons/x-ray.svg";
+import CardiologyIcon from "../public/icons/cardiology-svgrepo.svg";
+import ProcedureIcon from "../public/icons/contract-sign.svg";
+import RefundDashboardIcon from "../public/icons/refund-svgrepo.svg";
+import TemplatesIcon from "../public/icons/template-svgrepo.svg";
+import DepositIcon from "../public/icons/deposit-svgrepo.svg";
+import InvoiceIcon from "../public/icons/invoice-bill-svgrepo.svg";
+import PhleboIcon from "../public/icons/blood-test-svgrepo.svg";
+import TemporalIcon from "../public/icons/temporal.svg";
 
 import "antd/dist/antd.css";
-import { useFormatLabel } from "../hooks/useFormatLabel";
 
 const { Header, Sider, Content } = Layout;
 
@@ -1053,204 +1066,243 @@ function MedeXAppShell({
   const [show, setShow] = useState(false);
 
   const menuItems = [
-    { key: "home", label: "Home", icon: <HomeOutlined />, href: "/home" },
+    {
+      key: "home",
+      label: "Home",
+      icon: <HomeOutlined />,
+      href: "/home",
+      iconClass: "color",
+    },
     {
       key: "adminDashboard",
       label: "Admin",
-      icon: <CalendarOutlined />,
+      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
       href: config.getIamUrl(),
+      iconClass: "color",
     },
     {
       key: "billing",
       label: "Billing",
-      icon: <ShoppingCartOutlined />,
+      icon: <BillingIcon width={20} height={20} />,
       href: "/billing/openBill",
+      iconClass: "fill",
     },
     {
       key: "fullfillment",
       label: "Fulfillment",
-      icon: <WalletOutlined />,
+      icon: <FulfillmentIcon width={20} height={20} />,
       href: "/fulfillments/dashboard",
+      iconClass: "fill",
     },
     {
       key: "pharmacy",
       label: "Pharmacy",
-      icon: <ApartmentOutlined />,
+      icon: <PharmacyIcon width={20} height={20} fill={"#0081a0"} />,
       href: "/pharmacy",
+      iconClass: "fill",
     },
     {
       key: "emr",
       label: "EMR Studio",
-      icon: <CalendarOutlined />,
+      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
       href: config.getEmrStudioUrl(),
+      iconClass: "color",
     },
     {
       key: "emrStrapi",
       label: "EMR Strapi",
-      icon: <CalendarOutlined />,
+      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
       href: config.getEmrStrapiUrl(),
+      iconClass: "color",
     },
     {
       key: "scmDashBoard",
       label: "S.C.M.",
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: config.getScmUrl(),
+      iconClass: "color",
     },
     {
       key: "approvals",
-      label: "Approval Desk For User",
-      icon: <ExclamationCircleOutlined />,
+      label: "User Approval Desk",
+      icon: <ApporvalsIcon width={20} height={20} />,
       href: "/cancellation/cancellationDashboard",
+      iconClass: "background",
     },
     {
       key: "approvals",
       label: "Approval Desk For All",
-      icon: <ExclamationCircleOutlined />,
+      icon: <ApporvalsIcon width={20} height={20} />,
       href: "/commanApprovalDashboard/commanApproval",
+      iconClass: "background",
     },
     {
       key: "reportsDashboard",
       label: "Patient Reports",
-      icon: <ProfileOutlined />,
+      icon: <ProfileOutlined style={{ color: "#0081a0" }} />,
       href: "/patientReports/reportsDashboard",
+      iconClass: "color",
     },
     {
       key: "discount_plans",
       label: "Discount Plans",
-      icon: <CopyOutlined />,
+      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
       href: "/discountPlan/getAllDiscountPlans",
+      iconClass: "color",
     },
     {
       key: "ordersChart",
       label: "Orders Charts",
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: "/billing/OrdersStatusPage",
+      iconClass: "color",
     },
     {
       key: "regenerateInvoice",
       label: "Regenerate Invoice Dashboard",
-      icon: <FileOutlined />,
+      icon: <FileOutlined style={{ color: "#0081a0" }} />,
       href: "/regenerateBill/regenerateBill",
+      iconClass: "color",
     },
     {
       key: "updateCancelDays",
       label: "Order Cancel Days",
-      icon: <FileOutlined />,
+      icon: <FileOutlined style={{ color: "#0081a0" }} />,
       href: "/regenerateBill/updateCancelDay",
+      iconClass: "color",
     },
     {
       key: "regenerateReports",
       label: "Regenerate Report(s) Dashboard",
-      icon: <CopyOutlined />,
+      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
       href: "/patientReports/signOffReports",
+      iconClass: "color",
     },
     {
       key: "leads",
       label: "Leads",
-      icon: <TeamOutlined />,
+      icon: <TeamOutlined style={{ color: "#0081a0" }} />,
       href: "/leads/dashboard",
+      iconClass: "color",
     },
     {
       key: "phlebo",
       label: "Phlebo",
-      icon: <FileTextOutlined />,
+      icon: <PhleboIcon width={20} height={20} />,
       href: "/phlebo/phleboDashboard",
+      iconClass: "fill",
     },
     {
       key: "sampleTransfer",
       label: "Sample Transfer",
-      icon: <ShoppingCartOutlined />,
+      icon: <ShoppingCartOutlined style={{ color: "#0081a0" }} />,
       href: "/phlebo/sampleTransfer",
+      iconClass: "color",
     },
     {
       key: "radiologyDashBoard",
       label: "Radiology Dashboard",
-      icon: <FileTextOutlined />,
+      icon: <RadiologyIcon width={20} height={20} />,
       href: "/Radiology/radiologyDashboard",
+      iconClass: "fill",
     },
     {
       key: "quickEnquiry",
       label: "Quick Enquiry",
-      icon: <ShoppingCartOutlined />,
+      icon: <ShoppingCartOutlined style={{ color: "#0081a0" }} />,
       href: "/enquiry/quickEnquiry",
+      iconClass: "color",
     },
     {
       key: "cardiologyDashBoard",
       label: "Cardiology Dashboard",
-      icon: <FileTextOutlined />,
+      icon: <CardiologyIcon width={20} height={20} />,
       href: "/cardiology/cardiologyDashboard",
+      iconClass: "fill",
     },
     {
       key: "procedureDashBoard",
       label: "Procedure Dashboard",
-      icon: <FileTextOutlined />,
+      icon: <ProcedureIcon width={20} height={20} />,
       href: "/procedure/dashboard",
+      iconClass: "fill",
     },
     {
       key: "skuGroupConfig",
       label: "Sub Group Configuration",
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: "/sku/skuSubgroup",
+      iconClass: "color",
     },
     {
       key: "reportsDashboard",
       label: "Reports Dashboard",
       icon: <FileOutlined />,
       href: "/reportDashboard/reportDashboard",
+      iconClass: "color",
     },
     {
       key: "misDashboard",
       label: "MIS Reports",
-      icon: <FileOutlined />,
+      icon: <FileOutlined style={{ color: "#0081a0" }} />,
       href: "/reports/reportsExample",
+      iconClass: "color",
     },
     {
       key: "refundDashBoard",
       label: "Refund Dashboard",
-      icon: <FileTextOutlined />,
+      icon: <RefundDashboardIcon width={20} height={20} />,
       href: "/refundDashboard/refundDashboard",
+      iconClass: "fill",
     },
     {
       key: "deposits",
       label: "Deposits",
-      icon: <CopyOutlined />,
+      icon: <DepositIcon width={20} height={20} />,
       href: "/Deposits/depositDashboard",
+      iconClass: "fill",
     },
     {
       key: "templates",
       label: "Templates Dashboard",
-      icon: <ProfileOutlined />,
+      icon: <TemplatesIcon width={20} height={20} />,
       href: "/specialityTemplates/templatesDashboard",
+      iconClass: "background",
     },
     {
       key: "scmTemplate",
       label: "SCM Dashboard",
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: "/scm/scmDashboard",
+      iconClass: "color",
     },
     {
       key: "ratecard_approvals",
       label: "RateCard Approval",
-      icon: <CopyOutlined />,
+      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
       href: "/rateCardApprovalDashBoard/approvalDashboard",
+      iconClass: "color",
     },
     {
       key: "invoiceDashboard",
       label: "Invoice DashBoard",
-      icon: <FileTextOutlined />,
+      icon: <InvoiceIcon width={20} height={20} />,
       href: "/invoiceDashBoard/invoiceDashBoard",
+      iconClass: "fill",
     },
     {
       key: "creditNoteDashBoard",
       label: "Credit Note DashBoard",
-      icon: <FileTextOutlined />,
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: "/creditNoteDashBoard/creditNoteDashBoard",
+      iconClass: "color",
     },
     {
       key: "temporal",
       label: "Temporal",
-      icon: <FileOutlined />,
+      icon: <TemporalIcon width={20} height={20} fill={"#0081a0"} />,
       href: config.getTemporalInfo(),
+      iconClass: "fill",
     },
   ];
 
@@ -1387,6 +1439,7 @@ function MedeXAppShell({
         return {
           key: titleToSnake(item.label),
           icon: IconComponent,
+          iconClass: item.iconClass,
           label: (
             <div className="" onClick={() => handleOnClick(item)}>
               <Tooltip title={item.label} placement="right">
@@ -1475,7 +1528,7 @@ function MedeXAppShell({
                 {/* Scrollable Menu */}
                 <div
                   className="bg-gray-50"
-                  style={{ overflowY: "auto", height: "calc(100vh - 64px)" }}
+                  style={{ overflowY: "auto", height: "calc(100vh - 80px)" }}
                 >
                   <Menu
                     mode="inline"
@@ -1483,17 +1536,37 @@ function MedeXAppShell({
                     selectedKeys={[selectedKey]}
                     onSelect={({ key }: any) => setSelectedKey(key)}
                   >
-                    {siderMenuItems.map((item: any) => (
-                      <Menu.Item
-                        className={selectedKey === item.value ? "bg-black" : ""}
-                        key={item.key}
-                        icon={item.icon}
-                      >
-                        {item.label}
-                      </Menu.Item>
-                    ))}
+                    {siderMenuItems.map((item: any) => {
+                      const isSelected = selectedKey === item.key;
+
+                      // Define colors based on collapsed & selected states
+                      const iconColor = collapsed
+                        ? isSelected
+                          ? "#fff" // collapsed + selected
+                          : "#0081a0" // collapsed + not selected
+                        : isSelected
+                        ? "#fff" // expanded + selected
+                        : "#0081a0"; // expanded + not selected
+
+                      return (
+                        <Menu.Item
+                          key={item.key}
+                          className={isSelected ? "bg-black text-white" : ""}
+                          icon={cloneElement(item.icon, {
+                            style: {
+                              [item.iconClass === "fill" ? (isSelected ? "fill" : "color") : item.iconClass === "background" ? ( isSelected ? "background" : "color" ) : "color"]:
+                                iconColor,
+                              fontSize: 20,
+                            },
+                          })}
+                        >
+                          {item.label}
+                        </Menu.Item>
+                      );
+                    })}
                   </Menu>
                 </div>
+                <div className="p-2 h-4">&nbsp;</div>
               </Sider>
 
               {/* Main Layout */}
