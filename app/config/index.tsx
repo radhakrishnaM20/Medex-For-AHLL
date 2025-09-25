@@ -614,12 +614,10 @@ class CONFIG {
         pharmacy_available_item_quantity: "available_item_qty",
         pharmacy_item_consumption: "consumption_item_qty",
         pharmacy_item_return: "consumption_upon_return",
-        emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
-        emp_sub_access_stores: "/SupplyChainManagement/emp_sub_access_stores",
-        emp_carecenters_access: "/SupplyChainManagement/emp_carecenters_access",
-        emp_stores_access: "/SupplyChainManagement/emp_stores_access",
-
-
+        emp_main_access_stores: "SupplyChainManagement/emp_main_access_stores",
+        emp_sub_access_stores: "SupplyChainManagement/emp_sub_access_stores",
+        emp_carecenters_access: "SupplyChainManagement/emp_carecenters_access",
+        emp_stores_access: "SupplyChainManagement/emp_stores_access",
       },
     };
   }
