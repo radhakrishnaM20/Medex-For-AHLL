@@ -145,9 +145,9 @@ const RadiologyDashboardPage = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
         <img
-          src="/icons/x-ray-02-svgrepo.svg"
+          src="/icons/x-ray.svg"
           alt="Empty Icon"
           width={25}
           height={25}
@@ -156,7 +156,7 @@ const RadiologyDashboardPage = () => {
       </div>
 
       <Tabs
-        className="my-2"
+        className="mt-2"
         animated
         tabPosition="top"
         type="card"

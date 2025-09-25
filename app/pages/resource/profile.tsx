@@ -1,31 +1,30 @@
-import type { NextPage } from "next";
 import { useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
-import FacilityDialogModal from "../../components/dailogModals/facilityDialogModal";
-import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
+import type { NextPage } from "next";
 import { Card, Descriptions } from "antd";
+
+import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
+import FacilityDialogModal from "../../components/dailogModals/facilityDialogModal";
 import { getDetailedAgeFromEpoch } from "../../utilities/commons";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
+
 import "antd/dist/antd.css";
+import { UserCircleIcon } from "@heroicons/react/outline";
 
 const UserProfile: NextPage = () => {
-  let loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
-
-  const [showFacilityModal, setShowFacilityModal] = useState(false);
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-
-  // console.log({ loggedInUserInProfile: loggedInUser });
-  // let sortedFacilityName = loggedInUser?.facilities?.sort((a:any, b:any) => a.decodedTokenInfo?.facility?.facilityName?.localeCompare(b.decodedTokenInfo?.facility?.facilityName));
-  // let sortedFacilityName = loggedInUser?.facilities.sort((a:any, b:any) => a.facilityName.localeCompare(b.facilityName));
+  // state variables
+  const loggedInUser: any = useAppSelector((state: RootState) => state?.loggedInUserInfo);
+  // component variables
+  const [showRoleModal, setShowRoleModal] = useState<boolean>(false);
+  const [showFacilityModal, setShowFacilityModal] = useState<boolean>(false);
+  const [showPasswordModal, setShowPasswordModal] = useState<boolean>(false);
 
   function sortFacilitiesByName(facilitiesArray: any) {
     // Create a copy of the array to avoid modifying the original array
     const arrayCopy = [...facilitiesArray];
-
     return arrayCopy.sort((a, b) => {
       const nameA = a?.facilityName?.toUpperCase();
       const nameB = b?.facilityName?.toUpperCase();
-
       if (nameA < nameB) {
         return -1;
       }
@@ -35,13 +34,12 @@ const UserProfile: NextPage = () => {
       return 0;
     });
   }
-  console.log(loggedInUser);
+
   const sortedFacilities = sortFacilitiesByName(loggedInUser?.facilities);
 
   function sortByRole(roles: any) {
     // Create a copy of the array to avoid modifying the original array
     const sortedRoles = [...roles];
-
     // Sort the array based on the 'roles' property
     sortedRoles?.sort((roleA, roleB) => {
       // Extract the roles from the objects
@@ -66,8 +64,9 @@ const UserProfile: NextPage = () => {
   // console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
   return (
     <div className="bg-white overflow-hidden grid gap-2">
-      <div className="text-lg font-semibold px-2 py-4 bg-[#B8CFB5] shadow-md">
-        Profile Information
+      <div className="text-base flex gap-2 items-center font-semibold px-2 py-3 bg-gray-50 shadow-md text-[#0081a0]">
+        <UserCircleIcon width={24} height={24} />
+        <span>Profile Information</span>
       </div>
       <div className="flex w-full">
         {/* Left Column - Cards (70%) */}
@@ -122,7 +121,7 @@ const UserProfile: NextPage = () => {
                   <div className="flex items-center justify-between capitalize">
                     {loggedInUser?.decodedTokenInfo?.role || "--"}
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-medium text-[#0081a0]"
                       onClick={() => setShowRoleModal(true)}
                     >
                       Change Role
@@ -137,7 +136,7 @@ const UserProfile: NextPage = () => {
                     {loggedInUser?.decodedTokenInfo?.facility?.facilityName ||
                       "--"}
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-medium text-[#0081a0]"
                       onClick={() => setShowFacilityModal(true)}
                     >
                       Change Facility
@@ -151,7 +150,7 @@ const UserProfile: NextPage = () => {
                   <div className="flex items-center justify-between">
                     &nbsp;
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-medium text-[#0081a0]"
                       onClick={() => setShowPasswordModal(true)}
                     >
                       Change Password

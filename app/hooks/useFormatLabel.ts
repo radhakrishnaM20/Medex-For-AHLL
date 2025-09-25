@@ -19,5 +19,15 @@ export function useFormatLabel() {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }, []);
 
-  return { snakeToTitle, snakeToSentence };
+  // Converts Title Case / Sentence case → snake_case
+  const titleToSnake = useCallback((str: string): string => {
+    if (!str) return "";
+    return str
+      .trim()
+      .replace(/\s+/g, "_")      // replace spaces with underscores
+      .replace(/([a-z])([A-Z])/g, "$1_$2") // handle camel-like words
+      .toLowerCase();
+  }, []);
+
+  return { snakeToTitle, snakeToSentence, titleToSnake };
 }

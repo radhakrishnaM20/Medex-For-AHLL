@@ -1191,7 +1191,7 @@ const DepositDashboard = () => {
       rowKey={(item: any) => `${item.id}`}
       columns={columnsList}
       dataSource={tableData}
-      emptyText="No Data Found"
+      emptyText="No Deposits Found"
       scrollY={window.innerHeight - 290}
       styles={{ height: "calc(100vh - 146px)" }}
     />

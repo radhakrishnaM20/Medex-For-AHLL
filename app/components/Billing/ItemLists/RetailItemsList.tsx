@@ -2155,7 +2155,7 @@ const RetailItemsList = ({
                       >
                         <div className="flex flex-col items-center justify-center my-4">
                           <img
-                            src="/icons/emptystate.svg"
+                            src="/icons/undraw_no-data.svg"
                             alt="Empty Icon"
                             width={100}
                             height={100}

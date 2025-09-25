@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Tabs } from "antd";
 
-import ProcedureIcon from "../../public/icons/contract-svgrepo-com.svg";
+import ProcedureIcon from "../../public/icons/contract-sign.svg";
 import AllTestsComponent from "./AllTests";
 import InProgressComponent from "./InProgress";
 import PatientArrivedComponent from "./PatientArrived";
@@ -130,8 +130,8 @@ const ProcedureDashboardComponent = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
-        <ProcedureIcon width={20} height={20} />
+      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
+        <ProcedureIcon width={24} height={24} />
         Procedures Dashboard
       </div>
       <Tabs

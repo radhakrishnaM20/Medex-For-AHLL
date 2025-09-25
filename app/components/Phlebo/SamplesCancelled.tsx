@@ -252,7 +252,7 @@ const SamplesCancelled = (props: any) => {
 
   function headerComponent() {
     return (
-      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
         <div
           id="billingHeader"
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
@@ -398,7 +398,7 @@ const SamplesCancelled = (props: any) => {
 
   function footer() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -421,7 +421,6 @@ const SamplesCancelled = (props: any) => {
         ?.isPhleboDashBoardEnable ? (
         <DataTable
           columns={columns}
-          id="billingTable"
           dataSource={tableData}
           title={headerComponent}
           footer={footer}

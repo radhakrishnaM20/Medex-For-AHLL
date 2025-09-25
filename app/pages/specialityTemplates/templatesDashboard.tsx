@@ -26,7 +26,7 @@ const templatesDashboard = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
         <img
           src="/icons/template-svgrepo.svg"
           alt="Empty Icon"

@@ -323,7 +323,7 @@ function InvoiceDashBoard() {
 
   function renderHeader() {
     return (
-      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
         <div
           id="billingHeader"
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
@@ -446,7 +446,7 @@ function InvoiceDashBoard() {
 
   function renderFooter() {
     return (
-      <div className="bg-[#B8CFB5] p-2">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -466,7 +466,7 @@ function InvoiceDashBoard() {
     <>
       {orderScopes ? (
         <>
-          <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-1 items-center text-green-900">
+          <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-1 items-center text-[#0081a0]">
             <img
               src="/icons/invoice-bill-svgrepo.svg"
               alt="Empty Icon"
@@ -480,7 +480,6 @@ function InvoiceDashBoard() {
               title={renderHeader}
               footer={renderFooter}
               loading={loading}
-              id="billingTable"
               columns={columns}
               dataSource={tableData}
               rowKey={"invoiceId"}

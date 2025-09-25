@@ -1388,7 +1388,7 @@ function QuickEnquiry() {
                 {
                     selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0 ? (
 
-                        <div>
+                        <div className="px-2">
                             {
                                 <BillAddItem
                                     searchItemFrom={SearchItemFrom.RATE_CARD}

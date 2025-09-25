@@ -994,6 +994,7 @@ import {
   Card,
   Tooltip,
   Popover,
+  message,
 } from "antd";
 import {
   HomeOutlined,
@@ -1012,10 +1013,10 @@ import {
   ApartmentOutlined,
   MailOutlined,
 } from "@ant-design/icons";
-
 import { useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
+
 import withAuthHoc from "./hoc/authHoc";
 import { useAppSelector } from "../redux/hooks";
 import { RootState } from "../redux/store";
@@ -1023,9 +1024,11 @@ import config from "../config";
 import { PREFERENCE_TYPES } from "../constants";
 import SearchCommandPalette from "./Home/SearchCommandPalette";
 import { OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
+import emrService from "../services/emr.service";
 import packageInfo from "../package.json";
 
 import "antd/dist/antd.css";
+import { useFormatLabel } from "../hooks/useFormatLabel";
 
 const { Header, Sider, Content } = Layout;
 
@@ -1039,6 +1042,7 @@ function MedeXAppShell({
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
+  const { titleToSnake } = useFormatLabel();
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   const [collapsed, setCollapsed] = useState(false);
   const router = useRouter();
@@ -1088,7 +1092,7 @@ function MedeXAppShell({
     },
     {
       key: "scmDashBoard",
-      label: "SCM",
+      label: "S.C.M.",
       icon: <FileTextOutlined />,
       href: config.getScmUrl(),
     },
@@ -1264,7 +1268,7 @@ function MedeXAppShell({
       <div className="flex items-center mb-2 space-x-2">
         <UsersIcon className="text-gray-500" width={20} height={20} />
         <span className="font-medium capitalize">
-          {loggedInUser?.defaultRole}
+          {loggedInUser?.decodedTokenInfo?.role}
         </span>
       </div>
       <div className="flex items-center mb-2 space-x-2">
@@ -1338,9 +1342,36 @@ function MedeXAppShell({
     setSideNavBarFromScopes(filteredMenu);
   };
 
+  const emrStudioHandler = async (href: any) => {
+    const checkResource = await emrService.getEmrResourceInfo(
+      loggedInUser?.resourceId
+    );
+    if (
+      checkResource?.data?.data?.some(
+        (objUser: any) =>
+          objUser?.attributes?.providerId === loggedInUser?.resourceId
+      )
+    ) {
+      window.open(`${href}`);
+    } else {
+      message.error(
+        "This user is not configured at EMR Strapi.Check it once and try again...!",
+        2
+      );
+      return;
+    }
+  };
+
   function handleOnClick(item: any) {
     switch (item.key) {
       case "emr":
+        emrStudioHandler(item.href);
+        break;
+      case "adminDashboard":
+      case "scmDashBoard":
+      case "temporal":
+      case "emrStrapi":
+        window.open(item.href);
         break;
       default:
         router.push(item.href);
@@ -1354,7 +1385,7 @@ function MedeXAppShell({
       sideNavBarFromScopes?.map((item: any) => {
         const IconComponent = item.icon;
         return {
-          key: item.key,
+          key: titleToSnake(item.label),
           icon: IconComponent,
           label: (
             <div className="" onClick={() => handleOnClick(item)}>
@@ -1370,6 +1401,11 @@ function MedeXAppShell({
 
   // Handle Auth0 login & local exchange token
   useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      if (!router?.query?.authToken) {
+        return clearLocalStorage();
+      }
+    }
     if (isAuthenticated) {
       const exchangeToken = localStorage.getItem("exchangeToken");
       if (exchangeToken) {
@@ -1445,11 +1481,11 @@ function MedeXAppShell({
                     mode="inline"
                     className="bg-gray-50 custom-menu"
                     selectedKeys={[selectedKey]}
-                    onSelect={({ key }) => setSelectedKey(key)}
+                    onSelect={({ key }: any) => setSelectedKey(key)}
                   >
                     {siderMenuItems.map((item: any) => (
                       <Menu.Item
-                        className={selectedKey === item.key ? "bg-black" : ""}
+                        className={selectedKey === item.value ? "bg-black" : ""}
                         key={item.key}
                         icon={item.icon}
                       >
