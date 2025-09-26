@@ -40,13 +40,15 @@ const Login = () => {
         </div>
         {/* Footer */}
         <div className="text-center text-gray-500 text-sm">
-          <p className="flex items-center justify-center gap-2">
-            {/* Powered by */}
-            {/* <img
-              src="/images/hng_logo.png"
-              alt="Company Logo"
-              className="h-5"
-            /> */}
+          <p className="flex flex-col items-center justify-center gap-2">
+            <span className="flex items-end gap-2">
+                Powered by
+                <img
+                src="/images/hng_logo.png"
+                alt="Company Logo"
+                className="w-max h-12"
+                />
+            </span>
             <span>
               © 2025 HealthNet Global Pvt. Ltd. | All Rights Reserved.
             </span>
