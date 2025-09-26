@@ -53,20 +53,17 @@ const RadiologyPdf = ({
           }
           @page {
             size: A4 portrait;
-            margin: 5mm 5mm 5mm 5mm;
-          }
-          body {
-            margin: 5mm 5mm 5mm 5mm;
+            margin: 2mm 8mm;
           }
           .page-footer {
             position: fixed;
             height: 100px;
-            bottom: 0mm;
+            bottom: 0;
             width: 100%;
           }
           .page-header {
             position: fixed;
-            height: 230px;
+            height: 240px;
             top: 0mm;
             width: 100%;
           }
@@ -129,27 +126,70 @@ const RadiologyPdf = ({
           .empty-header {
             height: 260px;
           }
+          .value-padding {
+            padding-left: 4px; /* Adjust the value as needed */
+          }
+          .signature-container {
+            text-align: right;
+          }
+          .grid-container {
+            display: grid;
+            row-gap: 2px;
+            grid-template-columns: auto auto auto auto;
+            padding: 2px;
+            font-family: "Times New Roman", Times, serif;
+          }
+          .grid-item {
+            padding: 2px;
+            text-align: left;
+          }
+          .center {
+            text-align: center;
+          }
+          .tiptap-content table[data-align="center"] {
+            margin-left: auto;
+            margin-right: auto;
+          }
+
+          .tiptap-content table[data-align="right"] {
+            margin-left: auto;
+            margin-right: 0;
+          }
+
+          .tiptap-content table[data-align="left"] {
+            margin-left: 0;
+            margin-right: auto;
+          }
         `}
       </style>
-
-      <div className="scroll-to-top">
+      <div
+        className="scroll-to-top;"
+        style={{ height: "100vh", overflowY: "auto" }}
+      >
         <div id="data">
-          <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full" style={{ paddingBottom: "4px" }}>
-              <div style={{ height: "230px" }} className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+          <div className="flex flex-col bg-onPrimary">
+            <div
+              className="radioheader1 w-full"
+              style={{ paddingBottom: "4px" }}
+            >
+              <div
+                style={{ height: "230px" }}
+                className="flex print:h-[230px] pt-2 items-start gap-2 w-[100%] flex-wrap"
+              >
                 {status === undefined || status === "true" ? (
                   <img
+                    style={{ height: "60px" }}
                     className="w-full print:w-[49rem]"
                     src={headerPref}
-                    style={{ height: "60px" }}
-                    alt="header"
                   />
                 ) : (
                   <div style={{ height: "60px" }}></div>
                 )}
-
                 {/* Single Card Container */}
-                <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
+                <div
+                  style={{ height: "150px" }}
+                  className="border border-gray-300 rounded p-2 w-full max-h-[175px]"
+                >
                   <div className="w-full flex justify-between">
                     {/* Left Column */}
                     <div className="w-1/2 space-y-1">
@@ -162,7 +202,9 @@ const RadiologyPdf = ({
                           "Age/ Gender",
                           (() => {
                             let age: any = "--";
-                            if (radiologyData?.customerInfo?.appUserInfo?.dob) {
+                            if (
+                              radiologyData?.customerInfo?.appUserInfo?.dob
+                            ) {
                               age = formatAgeByDOB(
                                 radiologyData.customerInfo.appUserInfo.dob
                               );
@@ -171,7 +213,8 @@ const RadiologyPdf = ({
                             ) {
                               age = formatAge(
                                 radiologyData.customerInfo.appUserInfo.ageDay,
-                                radiologyData.customerInfo.appUserInfo.ageMonth,
+                                radiologyData.customerInfo.appUserInfo
+                                  .ageMonth,
                                 radiologyData.customerInfo.appUserInfo.ageYear
                               );
                             }
@@ -185,7 +228,8 @@ const RadiologyPdf = ({
                         ],
                         [
                           "UHID",
-                          radiologyData?.customerInfo?.appUserDisplayId || "--",
+                          radiologyData?.customerInfo?.appUserDisplayId ||
+                            "--",
                         ],
                         [
                           "OP Visit No.",
@@ -195,10 +239,10 @@ const RadiologyPdf = ({
                           "Printed On",
                           radiologyData?.reportNotes?.length
                             ? formatDateIST(
-                              radiologyData.reportNotes[
-                                radiologyData.reportNotes.length - 1
-                              ].updatedAt
-                            )
+                                radiologyData.reportNotes[
+                                  radiologyData.reportNotes.length - 1
+                                ].updatedAt
+                              )
                             : "--",
                         ],
                       ].map(([label, value]) => (
@@ -250,30 +294,43 @@ const RadiologyPdf = ({
 
                       {/* Employer Id if corporate */}
                       {radiologyData?.orderInfo?.orderType ===
-                        OrderType?.CORPORATE_AGREEMENT && (
-                          <div className="flex w-full items-center">
-                            <div className="w-5/12 text-sm text-left font-semibold">
-                              Employer Id
-                            </div>
-                            <div className="w-1/12 text-sm text-left">:</div>
-                            <div className="w-6/12 text-sm text-left break-words -ml-4">
-                              {radiologyData?.employerInfo?.employeeId || "--"}
-                            </div>
+                      OrderType?.CORPORATE_AGREEMENT ? (
+                        <div className="flex w-full text-sm items-center">
+                          <div className="w-5/12 text-sm text-left font-semibold">
+                            Employer Id
                           </div>
-                        )}
+                          <div className="w-1/12 text-sm text-left">:</div>
+                          <div className="w-6/12 text-sm text-left break-words -ml-4">
+                            {radiologyData?.employerInfo?.employeeId || "--"}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex w-full text-sm items-center">
+                          <div className="w-5/12 text-sm text-left font-semibold">
+                            &nbsp;
+                          </div>
+                          <div className="w-1/12 text-sm text-left">&nbsp;</div>
+                          <div className="w-6/12 text-sm text-left break-words -ml-4">
+                            &nbsp;
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
+                <div
+                  style={{ height: "16px" }}
+                  className="department-title text-center w-full max-h-[16px]"
+                >
                   <div className="border border-black"></div>
                   {radiologyData?.serviceType ===
-                    "AHLL_CARDIOLOGY_CONSULTATION" ? (
-                    <h3 className="font-bold text-base">
+                  "AHLL_CARDIOLOGY_CONSULTATION" ? (
+                    <h3 className="font-bold text-base m-0">
                       DEPARTMENT OF CARDIOLOGY
                     </h3>
                   ) : (
-                    <h3 className="font-bold text-base">
+                    <h3 className="font-bold text-base m-0">
                       DEPARTMENT OF RADIOLOGY
                     </h3>
                   )}
@@ -285,7 +342,7 @@ const RadiologyPdf = ({
               <thead>
                 <tr>
                   <td>
-                    <div className="empty-header"></div>
+                    <div className="empty-header">&nbsp;</div>
                   </td>
                 </tr>
               </thead>
@@ -294,48 +351,36 @@ const RadiologyPdf = ({
                   <td>
                     <div className="content">
                       <div>
-                        <div>
-                          <div id="background">
-                            {radiologyData?.status !== "report_signed_off" ? (
-                              <p id="bg-text"> Provisional Report</p>
-                            ) : null}
-                          </div>
-                          <div className="notes p-1 py-2">
-                            {radiologyData?.reportNotes?.length > 0 ? (
-                              <div
-                                key={
-                                  radiologyData.reportNotes[
-                                    radiologyData.reportNotes.length - 1
-                                  ]?.noteId
-                                }
-                                className="mb-4 mt-4"
-                              >
-                                <div
-                                  className=""
-                                  dangerouslySetInnerHTML={{
-                                    __html:
-                                      radiologyData.reportNotes[
-                                        radiologyData.reportNotes.length - 1
-                                      ]?.notes,
-                                  }}
-                                />
-                              </div>
-                            ) : (
-                              "No Reports Available"
-                            )}
-                          </div>
-                          <p className="text-center">---End Of The Report---</p>
-                          {/* <div className="p-1">
-                            {radiologyData?.conductingDoctorInfo?.signUrl ? (
-                                <img className="urlImg" src={radiologyData?.conductingDoctorInfo?.signUrl} alt="Doctor's Signature" />
-                            ) : null}
-                            <p className="text-right">{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</p>
-                            <div style={{ textAlign: "right" }}>
-                                {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
-                            </div>
-                            <div style={{ textAlign: "right" }}>{"Cardiology"}</div>
-                        </div> */}
+                        <div id="background">
+                          {radiologyData?.status !== "report_signed_off" ? (
+                            <p id="bg-text"> Provisional Report</p>
+                          ) : null}
                         </div>
+                        <div className="notes p-1">
+                          {radiologyData?.reportNotes?.length > 0 ? (
+                            <div
+                              key={
+                                radiologyData.reportNotes[
+                                  radiologyData.reportNotes.length - 1
+                                ]?.noteId
+                              }
+                              className="mb-4"
+                            >
+                              <div
+                                className="tiptap-content p-2"
+                                dangerouslySetInnerHTML={{
+                                  __html:
+                                    radiologyData.reportNotes[
+                                      radiologyData.reportNotes.length - 1
+                                    ]?.notes,
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            "No Reports Available"
+                          )}
+                        </div>
+                        <p className="text-center">---End Of The Report---</p>
                       </div>
                     </div>
                   </td>
@@ -357,27 +402,32 @@ const RadiologyPdf = ({
                 </tr>
                 <tr>
                   <td className="text-right">
-                    <div className="mt-1">
+                    <div>
                       {radiologyData?.conductingDoctorInfo?.conductedByName ||
                         "--"}
                     </div>
-                    <div className="mt-1">
+                    <div
+                      style={{ whiteSpace: "normal", wordBreak: "break-word" }}
+                    >
                       {getEmrDoctorInfoFromEMR?.qualification
                         ? getEmrDoctorInfoFromEMR?.qualification
                         : "--"}
                     </div>
-                    <div className="mt-1">
+                    <div>
                       {getEmrDoctorInfoFromEMR?.registrationId
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div className="mt-1">{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
-                      ? getEmrDoctorInfoFromEMR?.specialization : "Radiology"}</div>
+                    <div>
+                      {getEmrDoctorInfoFromEMR?.specialization !== "" ||
+                      getEmrDoctorInfoFromEMR?.specialization !== null ||
+                      getEmrDoctorInfoFromEMR?.specialization !== undefined
+                        ? getEmrDoctorInfoFromEMR?.specialization
+                        : "Cardiology"}
+                    </div>
                   </td>
-                  
                 </tr>
               </tbody>
-
               <tfoot>
                 <tr>
                   <td>
@@ -387,11 +437,15 @@ const RadiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              {status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
+              {status === undefined || status === "true" ? (
+                <div className="border border-gray-900"></div>
+              ) : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />
-                ) : <div style={{ height: "60px" }}></div>}
+                ) : (
+                  <div style={{ height: "60px" }}></div>
+                )}
               </div>
             </div>
           </div>

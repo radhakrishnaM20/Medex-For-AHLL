@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
-import React, { useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
+import React, { useEffect } from "react";
 import {
   formatAgeByDOB,
   formatAge,
@@ -16,6 +15,13 @@ const CardiologyPdf = ({
   getEmrDoctorInfoFromEMR,
 }: any) => {
   const { status }: any = useRouter().query;
+
+  useEffect(() => {
+    const dataElements = document.querySelectorAll(".scroll-to-top");
+    dataElements.forEach((element) => {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
 
   const beforePrint = () => {
     const printContentsElement = document.getElementById("data");
