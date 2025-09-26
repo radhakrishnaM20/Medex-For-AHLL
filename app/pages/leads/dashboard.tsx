@@ -11,12 +11,11 @@ import AppointmentDashboard from "../../components/Appointments/appointmentDashB
 import { useRouter } from "next/router";
 import PharmacyLeads from "../../components/Leads/PharmacyLeads";
 
-
 enum TabNames {
   LEADS = "Leads",
   CAP_DASHBOARD = "CAP Appointments",
   BOOK_DASHBOARD = "BOOK Appointments",
-  PHARMACY_LEADS = 'Pharmacy Leads',
+  PHARMACY_LEADS = "Pharmacy Leads",
 }
 
 export default function createLeads() {
@@ -56,7 +55,7 @@ export default function createLeads() {
         })
       );
     }
-  }, [router?.query?.bookAppointment])
+  }, [router?.query?.bookAppointment]);
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -109,21 +108,35 @@ export default function createLeads() {
 
   return (
     <>
-      {oneHubUserPreferences?.preferenceInfo.leads.isEnabled === true ? <>
-        <div className="p-2 flex flex-col gap-2">
-          <Segmented
-            value={activeTab}
-            options={tabNamesList}
-            block
-            onChange={(value) => setActiveTab(value as TabNames)}
-          />
-          <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
-            {renderActiveTab()}
-          </Card>
-        </div></> : <>
-        <NotAuthorized />
-      </>
-      }
+      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
+        <img
+          src="/icons/man-succesing.svg"
+          alt="Empty Icon"
+          width={25}
+          height={25}
+          color={"#0081a0"}
+        />
+        Leads Dashboard
+      </div>
+      {oneHubUserPreferences?.preferenceInfo.leads.isEnabled === true ? (
+        <>
+          <div className="p-2 flex flex-col gap-2">
+            <Segmented
+              value={activeTab}
+              options={tabNamesList}
+              block
+              onChange={(value) => setActiveTab(value as TabNames)}
+            />
+            <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
+              {renderActiveTab()}
+            </Card>
+          </div>
+        </>
+      ) : (
+        <>
+          <NotAuthorized />
+        </>
+      )}
     </>
   );
 }

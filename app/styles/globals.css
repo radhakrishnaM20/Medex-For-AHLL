@@ -19,7 +19,6 @@
   }
 }
 
-
 @font-face {
   font-family: "Bahnschrift Condensed";
   src: url("/app/public/fonts/BAHNSCHRIFT.TTF") format("truetype");
@@ -219,7 +218,7 @@
   }
   mark {
     -webkit-print-color-adjust: exact; /* Chrome, Safari */
-    color-adjust: exact;                /* Firefox */
+    print-color-adjust: exact; /* Firefox */
   }
 }
 
@@ -673,7 +672,7 @@ a:hover #iconWrapper {
   }
   mark {
     -webkit-print-color-adjust: exact; /* Chrome, Safari */
-    color-adjust: exact;                /* Firefox */
+    print-color-adjust: exact; /* Firefox */
   }
 
   body {
@@ -746,10 +745,10 @@ a:hover #iconWrapper {
   min-height: 170px;
   padding: 1rem;
   overflow: visible;
-  max-width: 100%;          /* Prevent exceeding container */
-  box-sizing: border-box;   /* Include padding in width */
-  word-wrap: break-word;    /* Break long words */
-  word-break: break-word;   /* For older browsers */
+  max-width: 100%; /* Prevent exceeding container */
+  box-sizing: border-box; /* Include padding in width */
+  word-wrap: break-word; /* Break long words */
+  word-break: break-word; /* For older browsers */
 }
 
 .tiptap-content table {
@@ -814,10 +813,9 @@ a:hover #iconWrapper {
   }
 }
 
-
 .top-radius {
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
 }
 
 .bottom-radius {
@@ -864,22 +862,20 @@ table[data-align="left"] {
   /* background: rgba(0,0,0,0.08); */
 }
 
-
 /* styles.css or module.css */
 .custom-sider .ant-menu-item {
   color: #000; /* default text color */
   transition: opacity 0.25s ease, transform 0.25s ease;
-
 }
 
 .custom-sider .ant-menu-item:hover {
-  background-color: #0081A0; /* hover background */
+  background-color: #0081a0; /* hover background */
   /* color: #FDBA31 !important; hover text color */
   color: #fff !important;
 }
 
 .custom-sider .ant-menu-item-selected {
-  background-color: #0081A0 !important; /* active background */
+  background-color: #0081a0 !important; /* active background */
   color: #fff !important; /* active text color */
 }
 

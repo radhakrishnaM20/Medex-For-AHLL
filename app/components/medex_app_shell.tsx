@@ -995,6 +995,7 @@ import {
   Tooltip,
   Popover,
   message,
+  Tag,
 } from "antd";
 import {
   HomeOutlined,
@@ -1009,6 +1010,7 @@ import {
   ProfileOutlined,
   TeamOutlined,
   MailOutlined,
+  BuildOutlined,
 } from "@ant-design/icons";
 import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -1038,6 +1040,9 @@ import DepositIcon from "../public/icons/deposit-svgrepo.svg";
 import InvoiceIcon from "../public/icons/invoice-bill-svgrepo.svg";
 import PhleboIcon from "../public/icons/blood-test-svgrepo.svg";
 import TemporalIcon from "../public/icons/temporal.svg";
+import RegenerateInvoiceIcon from "../public/icons/invoice-circulation.svg";
+import LeadsIcon from "../public/icons/man-succesing.svg";
+import QuickEnquiryIcon from "../public/icons/performance-inquiry.svg";
 
 import "antd/dist/antd.css";
 
@@ -1060,7 +1065,7 @@ function MedeXAppShell({
   // component variables
   const { titleToSnake } = useFormatLabel();
   const [show, setShow] = useState<boolean>(false);
-  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(true);
   const [searchField, setSearchField] = useState<boolean>(false);
   const [selectedKey, setSelectedKey] = useState<string>("home");
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any>([]);
@@ -1161,9 +1166,9 @@ function MedeXAppShell({
     {
       key: "regenerateInvoice",
       label: "Regenerate Invoice Dashboard",
-      icon: <FileOutlined style={{ color: "#0081a0" }} />,
+      icon: <RegenerateInvoiceIcon width={20} height={20} />,
       href: "/regenerateBill/regenerateBill",
-      iconClass: "color",
+      iconClass: "background",
     },
     {
       key: "updateCancelDays",
@@ -1182,9 +1187,9 @@ function MedeXAppShell({
     {
       key: "leads",
       label: "Leads",
-      icon: <TeamOutlined style={{ color: "#0081a0" }} />,
+      icon: <LeadsIcon width={20} height={20} />,
       href: "/leads/dashboard",
-      iconClass: "color",
+      iconClass: "fill",
     },
     {
       key: "phlebo",
@@ -1210,9 +1215,9 @@ function MedeXAppShell({
     {
       key: "quickEnquiry",
       label: "Quick Enquiry",
-      icon: <ShoppingCartOutlined style={{ color: "#0081a0" }} />,
+      icon: <QuickEnquiryIcon width={20} height={20} />,
       href: "/enquiry/quickEnquiry",
-      iconClass: "color",
+      iconClass: "background",
     },
     {
       key: "cardiologyDashBoard",
@@ -1437,6 +1442,13 @@ function MedeXAppShell({
     }
   }
 
+  function handleSelectionKey(keyVal: any) {
+    let notForSelection = ["emr", "admin_dashboard", "scm_dashBoard", "temporal", "emr_strapi"];
+    if (!notForSelection.includes(keyVal)){
+      setSelectedKey(keyVal);
+    }
+  }
+
   // Prepare sidebar menu items
   const siderMenuItems = useMemo(
     () =>
@@ -1503,7 +1515,7 @@ function MedeXAppShell({
                 collapsed={collapsed}
                 width={240}
                 trigger={null}
-                className="bg-gray-50 custom-sider"
+                className="bg-[#f2fafc] custom-sider"
                 onCollapse={setCollapsed}
                 style={{
                   position: "fixed",
@@ -1518,7 +1530,7 @@ function MedeXAppShell({
               >
                 {/* Fixed Logo */}
                 <div
-                  className={`logo flex p-2 border-b-1 border-gray-300 bg-gray-50 h-max ${collapsed ? 'w-max': 'w-full justify-center'}`}
+                  className={`logo flex p-2 border-b-1 border-gray-300 bg-[#f2fafc] h-max ${collapsed ? 'w-max': 'w-full justify-center'}`}
                   style={{
                     position: "sticky",
                     top: 0,
@@ -1533,23 +1545,23 @@ function MedeXAppShell({
                     />
                   ) : (
                     <img
-                      src="/ahll_logo.png"
+                      src="/images/AHLL LOGO.png"
                       alt="AHLL"
-                      style={{ maxWidth: "100%", paddingLeft: "6px" }}
+                      style={{ maxWidth: "90%", paddingLeft: "6px" }}
                     />
                   )}
                 </div>
 
                 {/* Scrollable Menu */}
                 <div
-                  className="bg-gray-50"
+                  className="bg-[#f2fafc]"
                   style={{ overflowY: "auto", height: "calc(100vh - 80px)" }}
                 >
                   <Menu
                     mode="inline"
-                    className="bg-gray-50 custom-menu"
+                    className="bg-[#f2fafc] custom-menu"
                     selectedKeys={[selectedKey]}
-                    onSelect={({ key }: any) => setSelectedKey(key)}
+                    onSelect={({ key }: any) => handleSelectionKey(key)}
                   >
                     {siderMenuItems.map((item: any) => {
                       const isSelected = selectedKey === item.key;
@@ -1616,13 +1628,13 @@ function MedeXAppShell({
                       allowClear
                     />
                   </Space>
-                  <Space size="middle" align="center">
+                  <Space size="small" align="center">
                     <Popover placement="bottomRight" title={notifyTitle} content={notifyContent}>
                       <Badge count={0}>
                         <Button type="text" icon={<BellOutlined width={20} height={20} />} />
                       </Badge>
                     </Popover>
-
+                    <Tag icon={<OfficeBuildingIcon width={16} height={16} />} color="#0081a0" className="flex items-center gap-1 rounded-md font-semibold border-[#0081a0]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</Tag>
                     <Popover
                       placement="bottomRight"
                       title={title}

@@ -1,62 +1,68 @@
-import { useAuth0 } from '@auth0/auth0-react';
-import { useEffect } from 'react';
-import {useRouter} from "next/router";
-import {ArrowCircleRightIcon} from "@heroicons/react/outline";
-
+import { useAuth0 } from "@auth0/auth0-react";
+import { useEffect } from "react";
+import { useRouter } from "next/router";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 
 const Login = () => {
-    const router = useRouter();
-    const {
-        isAuthenticated,
-        loginWithRedirect,
-    } = useAuth0();
+  const router = useRouter();
+  const { isAuthenticated, loginWithRedirect } = useAuth0();
 
-    useEffect(()=>{
-        if(isAuthenticated) {
-            router.push('/');
-        }else{
-            if(window.location.pathname !== '/login'){
-                router.push('/login')
-            }
-        }
-    },[isAuthenticated])
-    return !isAuthenticated ? (
-        <div className="min-h-screen bg-[#00897b] flex">
-            <div className="flex-1 flex flex-col justify-center py-12 px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
-                <div className="mx-auto w-full max-w-sm lg:w-96">
-                    <div>
-                        <img
-                            className="h-24 w-auto mb-12"
-                            src="/ahll_logo_white.png"
-                            alt="Workflow"
-                           
-                        />
-                        {/* <p className="mt-2 text-sm text-gray-600">
-                            Or{' '}
-                            <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-                                Request Administrator for access
-                            </a>
-                        </p> */}
-                    </div>
-                    <div className="h-32 w-full p-8 flex flex-row justify-between center bg-white rounded-3xl pt-8 pb-8 cursor-pointer" onClick={loginWithRedirect}>
-                        <div>
-                            <h2 className="text-xl text-gray-900">Sign in to</h2>
-                            <h2 className="text-xl text-gray-900 font-extrabold text-3xl">One Hub</h2>
-                        </div>
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/");
+    } else {
+      if (window.location.pathname !== "/login") {
+        router.push("/login");
+      }
+    }
+  }, [isAuthenticated]);
+  return !isAuthenticated ? (
+    <div className="min-h-screen bg-gray-50 flex w-full">
+      {/* Left side - Login form (45%) */}
+      <div className="lg:w-[45%] bg-[#f2fafc] md:w-full flex flex-col justify-between px-6 lg:px-20 xl:px-24">
+        <div></div>
+        <div className="mx-auto w-full max-w-md">
+          <img src="/images/AHLL LOGO.png" alt="Logo" className="h-24 mb-4" />
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">
+            Welcome Back
+          </h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Sign in to access your One Hub account
+          </p>
 
-                        <div className="pt-6"><ArrowCircleRightIcon className="h-8"></ArrowCircleRightIcon></div>
-                    </div>
-                </div>
-            </div>
-            <div className="hidden lg:block relative w-0 flex-1">
-                <img
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src="/images/banner.svg"
-                    alt=""
-                />
-            </div>
+          <button
+            onClick={loginWithRedirect}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-between"
+          >
+            <span>Sign in</span>
+            <ArrowCircleRightIcon className="h-6 w-6" />
+          </button>
         </div>
-    ) : null
-}
+        {/* Footer */}
+        <div className="text-center text-gray-500 text-sm">
+          <p className="flex items-center justify-center gap-2">
+            {/* Powered by */}
+            {/* <img
+              src="/images/hng_logo.png"
+              alt="Company Logo"
+              className="h-5"
+            /> */}
+            <span>
+              © 2025 HealthNet Global Pvt. Ltd. | All Rights Reserved.
+            </span>
+          </p>
+        </div>
+      </div>
+      {/* Right side - Illustration (55%) */}
+      <div className="w-[55%] md:none hidden lg:block relative">
+        <img
+          src="/images/login.svg"
+          alt="Login Illustration"
+          className="absolute inset-0 h-full w-full object-contain"
+        />
+      </div>
+    </div>
+  ) : null;
+};
 
-export default Login
+export default Login;

@@ -313,7 +313,7 @@
 
 // export default Cardiology;
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Breadcrumb,
@@ -431,7 +431,8 @@ const Cardiology = () => {
         reportId
       );
       setReportInfo(reportsResponse);
-      if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
+      if (router?.query?.isRequired === "true")
+        setSelectPriority(reportsResponse?.Req_Proc_Priority);
       const getStatusList = await cardiologyService.nextEvents(
         reportsResponse.status
       );
@@ -440,13 +441,16 @@ const Cardiology = () => {
         label: snakeToTitle(item),
         value: item,
       }));
-      if (router?.query?.isRequired === "true" && reportsResponse?.status !== CardiologyStatus.PENDING) {
+      if (
+        router?.query?.isRequired === "true" &&
+        reportsResponse?.status !== CardiologyStatus.PENDING
+      ) {
         let list: any = statusList?.map((item: any, index: number) => {
           if (index === 0) {
             return {
               ...item,
               disabled: true,
-            }
+            };
           }
           return { ...item };
         });
@@ -604,7 +608,9 @@ const Cardiology = () => {
         return (
           <div className="w-16 flex items-center justify-center">
             {index === 0 &&
-            reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF ? (
+            reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF &&
+            reportInfo?.status !==
+              CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
               <Tooltip title="Edit">
                 <Button
                   onClick={() =>
@@ -693,33 +699,41 @@ const Cardiology = () => {
             ...payload,
             isPacsRequired: true,
             Req_Proc_Priority: selectPriority,
-          }
+          };
         }
         const result = await cardiologyService.addCardiologyReport({
           cardiologyData: payload,
         });
-        if (result?.data?.Report === 'Please configure the modality and try again once') {
-          message.error("Error while updating, Configure the modality and try again.", 2);
+        if (
+          result?.data?.Report ===
+          "Please configure the modality and try again once"
+        ) {
+          message.error(
+            "Error while updating, Configure the modality and try again.",
+            2
+          );
         } else if (result?.data?.success) {
-           message.success("Status updated Successfully", 2);
+          message.success("Status updated Successfully", 2);
           const reportsResponse =
             await cardiologyService.cardiologyTestByReportId(
               reportInfo.reportId
             );
           setReportInfo(reportsResponse);
-          if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
+          if (router?.query?.isRequired === "true")
+            setSelectPriority(reportsResponse?.Req_Proc_Priority);
           const getStatusList = await cardiologyService.nextEvents(
             reportsResponse.status
           );
           if (e === CardiologyStatus.CANCELLED) setOpenModal(false);
-          const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
-            key: item,
-            label: snakeToTitle(item),
-            value: item,
-          }));
+          const statusList = getStatusList.data.nextEvents?.map(
+            (item: any) => ({
+              key: item,
+              label: snakeToTitle(item),
+              value: item,
+            })
+          );
           setStateEvents(statusList);
-        } 
-        else {
+        } else {
           message.error("Error while updating Status", 2);
         }
         setLoading(false);
@@ -755,7 +769,8 @@ const Cardiology = () => {
         const reportsResponse =
           await cardiologyService.cardiologyTestByReportId(reportInfo.reportId);
         setReportInfo(reportsResponse);
-        if (router?.query?.isRequired === "true") setSelectPriority(reportsResponse?.Req_Proc_Priority);
+        if (router?.query?.isRequired === "true")
+          setSelectPriority(reportsResponse?.Req_Proc_Priority);
         const getStatusList = await cardiologyService.nextEvents(
           reportsResponse.status
         );
@@ -817,6 +832,35 @@ const Cardiology = () => {
     }
   }, [stateEvents, reportInfo]);
 
+  const handleDisableSelection = useCallback(
+    (type: string) => {
+      if (type === "choose") {
+        const status = reportInfo?.status;
+        if (
+          status === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+          status === CardiologyStatus.PATIENT_ARRIVED
+        ) {
+          return false; // enabled
+        }
+
+        return true; // disabled
+      }
+      if (type === "edit") {
+        const status = reportInfo?.status;
+        if (
+          status === CardiologyStatus.REPORT_DRAFTED ||
+          status === CardiologyStatus.ASSIGNED_TO_DOCTOR ||
+          status === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+        ) {
+          return false;
+        }
+        return true;
+      }
+      return true;
+    },
+    [reportInfo] // 👈 dependencies
+  );
+
   return (
     <>
       <div className="sticky top-0 bg-white p-2" style={{ zIndex: 6 }}>
@@ -861,7 +905,11 @@ const Cardiology = () => {
               ></Select>
               {statusValue && (
                 <Select
-                  onChange={(e: any) => e === CardiologyStatus.CANCELLED ? setOpenModal(true) : handleStatusChange(e)}
+                  onChange={(e: any) =>
+                    e === CardiologyStatus.CANCELLED
+                      ? setOpenModal(true)
+                      : handleStatusChange(e)
+                  }
                   className="w-48"
                   disabled={
                     !checkActionEnabled("isCardiologyUpdateStatusEnable")
@@ -935,8 +983,7 @@ const Cardiology = () => {
                     <Button
                       type="text"
                       disabled={
-                        reportInfo?.status !==
-                        CardiologyStatus.ASSIGNED_TO_DOCTOR
+                        handleDisableSelection("edit") && !checkActionEnabled("isCardiologyEdittemplateEnable")
                       }
                       onClick={() =>
                         setDoctorSelection({ open: true, type: "edit" })
@@ -952,8 +999,21 @@ const Cardiology = () => {
           {isPacsRequired ? (
             <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
               <div className="flex flex-col gap-1">
-                <label htmlFor="pacsPriority" className="text-md font-semibold">Priority</label>
-                <Select value={selectPriority} disabled={selectPriority !== null && reportInfo?.status !== CardiologyStatus.PENDING} onChange={(val: any) => setSelectPriority(val)} id="pacsPriority" className="w-60" options={PacsOptions} placeholder="Select Priority" />
+                <label htmlFor="pacsPriority" className="text-md font-semibold">
+                  Priority
+                </label>
+                <Select
+                  value={selectPriority}
+                  disabled={
+                    selectPriority !== null &&
+                    reportInfo?.status !== CardiologyStatus.PENDING
+                  }
+                  onChange={(val: any) => setSelectPriority(val)}
+                  id="pacsPriority"
+                  className="w-60"
+                  options={PacsOptions}
+                  placeholder="Select Priority"
+                />
               </div>
             </div>
           ) : (
@@ -961,11 +1021,7 @@ const Cardiology = () => {
               <Button
                 className="rounded-md bg-blue-500 text-white font-semibold border-none"
                 onClick={() => setOpenChooseTemplate(true)}
-                disabled={
-                  reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
-                  reportInfo?.reportNotes !== undefined ||
-                  !checkActionEnabled("isCardiologyChooseTemplateEnable")
-                }
+                disabled={handleDisableSelection("choose")}
                 style={{ height: "36px" }}
               >
                 Choose Template
@@ -1047,8 +1103,17 @@ const Cardiology = () => {
           "No Remarks Found!"
         )}
       </Modal>
-      <Modal title="Cancel Test" open={openModal} onCancel={() => setOpenModal(false)} okText="Yes" cancelText="No" okButtonProps={{ danger: true }} onOk={() =>handleStatusChange(CardiologyStatus.CANCELLED)}>
-        Are you sure you want to cancel the test - "<strong>{reportInfo?.testName}</strong>"?
+      <Modal
+        title="Cancel Test"
+        open={openModal}
+        onCancel={() => setOpenModal(false)}
+        okText="Yes"
+        cancelText="No"
+        okButtonProps={{ danger: true }}
+        onOk={() => handleStatusChange(CardiologyStatus.CANCELLED)}
+      >
+        Are you sure you want to cancel the test - "
+        <strong>{reportInfo?.testName}</strong>"?
       </Modal>
       <DoctorSelection
         setLoading={setLoading}

@@ -27,11 +27,11 @@ const RadiologyDashboardPage = () => {
   useEffect(() => {
     (async () => {
       const departs: any = await radiologyService.getDepartmentsList();
-      const data = departs.data.data.departments.map((item: any) => ({
+      const data = departs?.data?.data?.departments.map((item: any) => ({
         label: item.departmentName,
         value: item.departmentId,
       }));
-      setDepartments(data);
+      setDepartments(data || []);
     })();
   }, []);
 

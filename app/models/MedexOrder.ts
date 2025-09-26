@@ -483,8 +483,8 @@ export class RadiologyStatus {
   static REPORT_REVERTED_FOR_ADDENDUM = 'report_reverted_for_addendum';
   static REPORT_SIGNED_OFF = 'report_signed_off';
   static REPORT_REJECTED = 'report_rejected';
-  static REPORT_CANCELLED = "cancelled";
-  static CANCEL = "cancel";
+  static REPORT_CANCELLED = 'cancelled';
+  static CANCELLED = 'cancel';
 }
 
 export class CardiologyStatus {

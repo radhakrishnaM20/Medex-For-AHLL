@@ -1214,7 +1214,7 @@ function QuickEnquiry() {
     }
 
     return (
-        <div>
+        <div className="mt-2">
             {open ? (
                 <AlertMesseages
                     open={open}
@@ -1228,11 +1228,11 @@ function QuickEnquiry() {
                 setShow={setShow}
                 agreementData={selectedAgreement}
             />
-            <div className="col-span-1 flex justify-between">
+            {/* <div className="col-span-1 flex justify-between">
                 <h3 className="text-lg leading-6 font-medium text-gray-900 mt-2 ml-3">
                     Quick Enquiry
                 </h3>
-            </div>
+            </div> */}
 
             <div className="flex flex-col gap-1 h-screen w-full">
                 <div className="px-2 flex flex-col gap-1">

@@ -1,6 +1,6 @@
 import { Badge } from "antd";
 
-import { ApprovalStatus, CardiologyStatus, CreditNoteStatus, DepositStatus, LeadsStatus, MedexFulfillmentStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalStatus, CardiologyStatus, CreditNoteStatus, DepositStatus, LeadsStatus, MedexFulfillmentStatus, MedexOrderStatus, MedexOrderType, RadiologyStatus } from "../../models/MedexOrder";
 
 import "antd/dist/antd.css";
 
@@ -61,7 +61,6 @@ const StatusBadge = (props: {status: Status}) => {
           case CardiologyStatus.CANCELLED:
           case MedexOrderStatus?.CANCELLED:
             return <Badge text={"Cancelled"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
-          case CardiologyStatus.REPORT_REJECTED:
           case CardiologyStatus.REPORT_CANCELLED:
             return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case MedexOrderStatus?.CANCELLATION_IN_PROGRESS:
@@ -82,6 +81,9 @@ const StatusBadge = (props: {status: Status}) => {
             return <Badge text={"Report reverted for Amendment"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case CardiologyStatus.ASSIGNED_TO_DOCTOR:
             return <Badge text={"Assigned To Doctor"} color="purple" className="bg-purple-50 px-2 border-purple-500 border-2 rounded-md" />;
+          case RadiologyStatus.REPORT_REJECTED:
+          case CardiologyStatus.REPORT_REJECTED:
+            return <Badge text={"Report Rejected"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case ApprovalStatus.APPROVED:
             return <Badge text={"Approved"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           case ApprovalStatus.PENDING:

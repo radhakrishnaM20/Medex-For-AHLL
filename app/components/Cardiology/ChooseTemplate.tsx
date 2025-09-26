@@ -4,6 +4,7 @@ import moment from "moment";
 
 import cardiologyService from "../../services/cardiology.service";
 import TiptapEditor from "../../common/TipTap-Editor/Editor";
+import { CardiologyStatus } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 
 import "antd/dist/antd.css";
@@ -17,7 +18,6 @@ const ChooseTemplate = (props: any) => {
     setLoading,
     checkActionEnabled,
     loggedInUserInfo,
-    setStateEvents,
   } = props;
   const [templatesList, setTemplatesList] = useState<any[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
@@ -61,19 +61,52 @@ const ChooseTemplate = (props: any) => {
       updatedBy: loggedInUserInfo?.user_metadata?.fullName,
       updatedAt: moment(new Date()).add(5, "hours").add(30, "minutes").unix(),
     };
-    let payload: any = {
-      ...reportInfo,
-      reportNotes: [notesItem],
-    };
-    let result = await cardiologyService.addCardiologyReport({
-      cardiologyData: payload,
-    });
-    if (result.data?.success) {
-      message.success("Template selected successfully.", 2);
-      setOpenChooseTemplate(false);
-      setReportInfo(result?.data?.Report);
-    } else {
-      message.error("Failed to update Template.", 2);
+    if (reportInfo?.status === CardiologyStatus.PATIENT_ARRIVED) {
+      let payload: any = {
+        ...reportInfo,
+        reportNotes: [notesItem],
+      };
+      let result = await cardiologyService.addCardiologyReport({
+        cardiologyData: payload,
+      });
+      if (result.data?.success) {
+        message.success("Template selected successfully.", 2);
+        setOpenChooseTemplate(false);
+        setReportInfo(result?.data?.Report);
+      } else {
+        message.error("Failed to update Template.", 2);
+      }
+    } else if (
+      reportInfo?.status === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
+    ) {
+      let reversedNotes = reportInfo?.reportNotes.reverse();
+      const addendumDoneAt = moment(new Date()).format(
+        "DD MMMM YYYY, HH:mm:ss"
+      );
+      const addendumHTML = `
+        <div style="border: 1px solid #000; padding: 10px; text-align: center; margin-top: 10px; margin-bottom: 10px;">
+          <p style="color: #000; font-weight: bold;">Addendum Done by: ${loggedInUserInfo?.user_metadata?.fullName}</p>
+          <p style="color: #000; font-weight: bold;">Addendum Done at: ${addendumDoneAt}</p>
+        </div>
+      `;
+      notesItem.createdAt = reversedNotes?.[0]?.createdAt;
+      notesItem.createdBy = reversedNotes?.[0]?.createdBy;
+      notesItem.notes = ` ${reversedNotes?.[0]?.notes} ${addendumHTML} ${editorRef.current?.getHTML() || ""} `;
+      let payload = {
+        ...reportInfo,
+        status: CardiologyStatus.REPORT_DRAFTED,
+        reportNotes: [...reportInfo?.reportNotes, notesItem],
+      };
+      let result = await cardiologyService.addCardiologyReport({
+        cardiologyData: payload,
+      });
+      if (result.data?.success) {
+        message.success("Template selected successfully.", 2);
+        setOpenChooseTemplate(false);
+        setReportInfo(result?.data?.Report);
+      } else {
+        message.error("Failed to update Template.", 2);
+      }
     }
     setLoading(false);
   }
