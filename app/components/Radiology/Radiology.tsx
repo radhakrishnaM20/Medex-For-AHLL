@@ -623,7 +623,8 @@ const Radiology = () => {
                     })
                   }
                   disabled={
-                    handleDisableSelection("edit") && !checkActionEnabled("isRadiologyEdittemplateEnable")
+                    handleDisableSelection("edit") &&
+                    !checkActionEnabled("isRadiologyEdittemplateEnable")
                   }
                   className="w-max flex items-center justify-center"
                   type="text"
@@ -841,14 +842,24 @@ const Radiology = () => {
           status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
           status === RadiologyStatus.PATIENT_ARRIVED
         ) {
+          if (
+            status === RadiologyStatus.PATIENT_ARRIVED &&
+            reportInfo?.reportNotes?.length > 0
+          ) {
+            return true;
+          }
           return false;
         }
         return true;
       }
       if (type === "edit") {
         const status = reportInfo?.status;
-        if (status === RadiologyStatus.REPORT_DRAFTED || status === RadiologyStatus.ASSIGNED_TO_DOCTOR || status === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) {
-          return false
+        if (
+          status === RadiologyStatus.REPORT_DRAFTED ||
+          status === RadiologyStatus.ASSIGNED_TO_DOCTOR ||
+          status === RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+        ) {
+          return false;
         }
         return true;
       }

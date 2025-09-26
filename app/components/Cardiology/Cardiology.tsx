@@ -840,6 +840,9 @@ const Cardiology = () => {
           status === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
           status === CardiologyStatus.PATIENT_ARRIVED
         ) {
+          if (status === CardiologyStatus.PATIENT_ARRIVED && reportInfo?.reportNotes?.length > 0) {
+            return true;
+          }
           return false; // enabled
         }
 

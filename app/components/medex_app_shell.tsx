@@ -1631,10 +1631,10 @@ function MedeXAppShell({
                   <Space size="small" align="center">
                     <Popover placement="bottomRight" title={notifyTitle} content={notifyContent}>
                       <Badge count={0}>
-                        <Button type="text" icon={<BellOutlined width={20} height={20} />} />
+                        <Button type="text" className="" icon={<BellOutlined width={20} height={20} />} />
                       </Badge>
                     </Popover>
-                    <Tag icon={<OfficeBuildingIcon width={16} height={16} />} color="#0081a0" className="flex items-center gap-1 rounded-md font-semibold border-[#0081a0]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</Tag>
+                    <Tag icon={<OfficeBuildingIcon width={16} height={16} />} color="#0081a0" className="flex items-center gap-1 text-md font-semibold text-[#0081a0] bg-[#F2FAFC] mt-1 rounded-md font-semibold border-[#0081a0]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</Tag>
                     <Popover
                       placement="bottomRight"
                       title={title}

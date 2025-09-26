@@ -1,320 +1,1142 @@
-//@ts-nocheck
+// //@ts-nocheck
 
-import React, { useEffect, useState } from "react";
-import ActionCentre from "./ActionCentre";
-import CustomerInfo from "./CustomerInfo";
-import TestInfo from "./TestInfo";
-import router from "next/router";
-import { useAppSelector } from "../../../redux/hooks";
-import ordersService from "../../../services/orders.service";
+// import React, { useEffect, useState } from "react";
+// import ActionCentre from "./ActionCentre";
+// import CustomerInfo from "./CustomerInfo";
+// import TestInfo from "./TestInfo";
+// import router from "next/router";
+// import { useAppSelector } from "../../../redux/hooks";
+// import ordersService from "../../../services/orders.service";
+// import {
+//   MedexDiagnosisStatus,
+//   CardiologyStatus,
+// } from "../../../models/MedexOrder";
+// import { lineItemsSchema } from "../../../schemaFiles/orderLineItems";
+// import { CardiologyReportSchema } from "../../../schemaFiles/cardiologySchema";
+// import { toast } from "react-toastify";
+// import TestInfoSCM from "./TestInfoSCM";
+// import blobService from "../../../services/blob.service";
+// import { dobInEpochToAge } from "../../../utilities/commons";
+// import { dateNew } from "../../Billing/ReUsableFunctions";
+// import moment from "moment";
+// import { PREFERENCE_TYPES } from "../../../constants";
+// import ahllCustomerReports from "../../../services/reports.service";
+// import { REPORT_TYPE } from "../../../constants/index";
+// import emrService from "../../../services/emr.service";
+// import Model from "../../Billing/model";
+// import AlertMesseages from "../../Billing/AlertMesseages";
+// import iamService from "../../../services/iam.service";
+// import procedureService from "../../../services/procedures.service";
+// import StatusActionCenter from "./StatusActionCenter";
+// import TemplatesInfo from "./TemplatesInfo";
+// import TemplateEditLog from "./TemplateEditLog";
+
+// function ProcedureComponent() {
+//   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+//   const [facilityId, setFacilityId] = useState(
+//     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+//   );
+//   const [openCommentBox, setOpenCommentBox] = useState(false);
+//   const [cardiologyData, setCardiologyData] = useState<any>();
+//   const [reversedReportNotes, setReversedReportNotes] = useState<any>();
+//   const [reportBlobUrl, setReportBlobUrl] = useState({});
+//   const [finalReport, setFinalReport] = useState("");
+//   const [logo, setLogo] = useState<any>();
+//   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+//   const [openDocModal, setOpenDocModal] = useState(false);
+//   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
+//   const [loading, setLoading] = useState(false);
+//   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+//   const [disableSaveButton, setDisableSaveButton] = useState(false);
+//   const [reportStatus, setReportStatus] = useState(null);
+//   const [openModal, setOpenModal] = useState(false);
+//   const [open, setOpen] = useState(false);
+//   const [alertMessage, setAlertMessage] = useState<any>("")
+//   const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
+//   const userPreferences: any = useAppSelector(
+//     (state: any) => state.preferences
+//   );
+//   const getAhllAppScopes = () => {
+//     let cardiologyPreferences = userPreferences?.find(
+//       (AllScopes: any) =>
+//         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+//     );
+//     // console.log(cardiologyPreferences, `cardiologyPreferencess`);
+//     setOneHubUserPreferences(cardiologyPreferences);
+//     if (userPreferences?.length > 0) {
+//       let Logo = userPreferences?.find(
+//         (AllScopes: any) =>
+//           AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+//       );
+//       setLogo(Logo);
+//     }
+//   };
+//   useEffect(() => {
+//     if (userPreferences) {
+//       getAhllAppScopes();
+//     }
+//   }, [userPreferences]);
+
+//   const apiBody = CardiologyReportSchema;
+
+//   const getDiagnosisItems = async (reportId: any) => {
+//     let filters: any = {};
+//     filters["reportId"] = router?.query?.reportId;
+//     const getData = await procedureService.procedureTestByReportId(reportId);
+//     // console.log("getData444455", getData);
+//     setCardiologyData({ ...getData });
+//     (apiBody.clientId = getData?.clientId),
+//       (apiBody.reportId = reportId),
+//       (apiBody.status = getData?.status);
+//     apiBody.conductingDoctorInfo = getData?.conductingDoctorInfo;
+//     apiBody.customerInfo = getData?.customerInfo;
+//     apiBody.departmentInfo = getData?.departmentInfo;
+//     apiBody.facilityInfo = getData?.facilityInfo;
+//     apiBody.fulfillmentDisplayId = getData?.fulfillmentDisplayId;
+//     apiBody.fulfillmentId = getData?.fulfillmentId;
+//     apiBody.group = getData?.group;
+//     apiBody.subStatus = getData?.subStatus;
+//     apiBody.orderInfo = getData?.orderInfo;
+//     apiBody.reportDocuments = getData?.reportDocuments;
+//     apiBody.reportImages = getData?.reportImages;
+//     apiBody.isPacsRequired = getData?.isPacsRequired;
+//     apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+//     apiBody.pacsStatus = getData?.pacsStatus;
+//     apiBody.reportNotes = getData?.reportNotes?.length
+//       ? getData?.reportNotes
+//       : [];
+//     apiBody.serviceType = getData?.serviceType;
+//     apiBody.statusLog = getData?.statusLog;
+//     apiBody.subGroup = getData?.subGroup;
+//     apiBody.technicianNotes = getData?.technicianNotes;
+//     apiBody.testCode = getData?.testCode;
+//     apiBody.testId = getData?.testId;
+//     apiBody.testName = getData?.testName;
+//     apiBody.testType = getData?.testType;
+//     apiBody.requiredFilms = getData?.requiredFilms;
+//     apiBody.suggestedScmItems = getData?.suggestedScmItems
+//       ? getData?.suggestedScmItems
+//       : [];
+//     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
+//     apiBody.isProHealth = getData?.isProHealth;
+//     setReportStatus(() => getData?.status);
+//     // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+//     if (getData?.reportNotes?.length > 0) {
+//       let reportNotes: any = getData?.reportNotes;
+//       setReversedReportNotes([...reportNotes]?.reverse());
+//     }
+//     if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true) {
+//       setIsPacsRequired(() => getData?.isPacsRequired);
+//     }
+//     if (getData?.conductingDoctorInfo?.conductedById) {
+//       if (
+//         getData?.conductingDoctorInfo?.conductedById ===
+//         loggedInUser?.resourceId
+//       ) {
+//         setHideScmTestInfo(true);
+//       } else {
+//         setHideScmTestInfo(false);
+//       }
+//     } else {
+//       setHideScmTestInfo(false);
+//     }
+//   };
+
+
+
+//   useEffect(() => {
+//     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+//     getDiagnosisItems(router?.query?.reportId);
+//     if (apiBody?.conductingDoctorInfo?.conductedById) {
+//       getDoctorInfo();
+//     }
+//   }, [router?.query?.reportId, loggedInUser]);
+
+//   const getDoctorInfo = async () => {
+//     let ResourceInfoFromEMRSchema: any;
+//     await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
+//       if (objDoc?.data?.resource?.length > 0) {
+//         ResourceInfoFromEMRSchema = {
+//           qualification: objDoc?.data?.resource?.qualification,
+//           registrationId: objDoc?.data?.resource?.registrationId,
+//           fullName: objDoc?.data?.resource?.user_metadata?.fullName
+//         };
+//       }
+//       // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
+//       setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+//     });
+//     // await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
+//     //   // console.log(res?.data?.data, `ress===>1`)
+//     //   if (res?.data?.data?.length > 0) {
+//     //     let ResourceInfoFromEMRSchema: any = {};
+//     //     res?.data?.data?.map(item => {
+//     //       if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+//     //         ResourceInfoFromEMRSchema = {
+//     //           qualification: item?.attributes?.qualification,
+//     //           registrationId: item?.attributes?.registrationId,
+//     //           fullName: item?.attributes?.fullName
+//     //         }
+//     //         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+//     //         // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+//     //       }
+//     //     }
+//     //     );
+//     //   }
+//     // })
+//   }
+
+
+//   const updateCardiologyData = async (e: any) => {
+//     // console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
+//     if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR) {
+//       apiBody.status = reportStatus;
+//       if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+//         setOpen(true);
+//         setAlertMessage('Please select doctor and try again once.');
+//         return;
+//       }
+//     }
+//     else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
+//       apiBody.status = reportStatus;
+//       if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+//         setOpen(true);
+//         setAlertMessage('Please select doctor properly and try again once.');
+//         return;
+//       }
+//     }
+//     else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
+//       apiBody.status = reportStatus;
+//     }
+//     if (isPacsRequired === 'true' && reportStatus === CardiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+//       setOpen(true);
+//       setAlertMessage('Please select Priority');
+//       return;
+//     }
+//     setOpenModal(() => true);
+//     setOpenCommentBox(false);
+//     setOpenDocModal(false);
+//     let cardiologyData = apiBody;
+//     cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
+//     // console.log(cardiologyData?.status, `changedStatus`);
+//     try {
+//       const response: any = await procedureService.addProcedureReport({ ProcedureData: cardiologyData });
+//       if (response?.data?.Report === 'Please configure the modality and try again once') {
+//         // const message = `Error Updating report status`;
+//         // console.log(response?.data?.Report);
+//         toast.error(response?.data?.Report);
+//       } else {
+//         // console.log("next response", response);
+//         const message = "Updated Successfully";
+//         toast.success(message);
+//       }
+//     }
+//     catch (error) {
+//       const message = `Error Updating report status`;
+//       // console.log(message, err);
+//       toast.error(message);
+//     }
+
+
+//     // console.log(
+//     //   `cardiologyDatareport`,
+//     //   cardiologyData
+//     // );
+//     await getDiagnosisItems(router?.query?.reportId);
+//     setOpenModal(() => false);
+//   };
+
+//   // console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
+//   return (
+//     <div>
+//       <AlertMesseages
+//         open={open}
+//         setOpen={setOpen}
+//         message={alertMessage}
+//       />
+//       <div>
+//         <Model onClose={() => setOpenModal(false)} show={openModal} />
+//       </div>
+//       <StatusActionCenter
+//         cardiologyData={cardiologyData}
+//         openCommentBox={openCommentBox}
+//         setOpenCommentBox={setOpenCommentBox}
+//         getDiagnosisItems={getDiagnosisItems}
+//         updateCardiologyData={updateCardiologyData}
+//         apiBody={apiBody}
+//         loading={loading}
+//         setLoading={setLoading}
+//         setReportStatus={setReportStatus}
+//         setCardiologyData={setCardiologyData}
+//         isPacs={isPacsRequired}
+//       />
+//       <TemplatesInfo
+//         cardiologyData={cardiologyData}
+//         apiBody={apiBody}
+//         setCardiologyData={setCardiologyData}
+//         reversedReportNotes={reversedReportNotes}
+//         setReversedReportNotes={setReversedReportNotes}
+//         setReportBlobUrl={setReportBlobUrl}
+//         reportBlobUrl={reportBlobUrl}
+//         finalReport={finalReport}
+//         setFinalReport={setFinalReport}
+//         openCommentBox={openCommentBox}
+//         setOpenCommentBox={setOpenCommentBox}
+//         updateCardiologyData={updateCardiologyData}
+//         openDocModal={openDocModal}
+//         setOpenDocModal={setOpenDocModal}
+//         loading={loading}
+//         setLoading={setLoading}
+//         disableSaveButton={disableSaveButton}
+//         setDisableSaveButton={setDisableSaveButton}
+//         isPacs={isPacsRequired}
+//       />
+
+//       <div className="overflow-y-scroll lg:h-full">
+//         <TemplateEditLog
+//           cardiologyData={cardiologyData}
+//           apiBody={apiBody}
+//           reversedReportNotes={reversedReportNotes}
+//           setCardiologyData={setCardiologyData}
+//           setReversedReportNotes={setReversedReportNotes}
+//           loading={loading}
+//           setLoading={setLoading}
+//           disableSaveButton={disableSaveButton}
+//           setDisableSaveButton={setDisableSaveButton}
+//         />
+//       </div>
+//       {/* {console.log("hideScmTestInfo", hideScmTestInfo)}
+//       {hideScmTestInfo ? null : (
+//         <TestInfoSCM
+//           cardiologyData={cardiologyData}
+//           setCardiologyData={setCardiologyData}
+//           apiBody={apiBody}
+//           setReversedReportNotes={setReversedReportNotes}
+//         />
+//       )} */}
+//     </div>
+//   );
+// }
+
+// export default ProcedureComponent;
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
-  MedexDiagnosisStatus,
-  CardiologyStatus,
-} from "../../../models/MedexOrder";
-import { lineItemsSchema } from "../../../schemaFiles/orderLineItems";
-import { CardiologyReportSchema } from "../../../schemaFiles/cardiologySchema";
-import { toast } from "react-toastify";
-import TestInfoSCM from "./TestInfoSCM";
-import blobService from "../../../services/blob.service";
-import { dobInEpochToAge } from "../../../utilities/commons";
-import { dateNew } from "../../Billing/ReUsableFunctions";
-import moment from "moment";
-import { PREFERENCE_TYPES } from "../../../constants";
-import ahllCustomerReports from "../../../services/reports.service";
-import { REPORT_TYPE } from "../../../constants/index";
-import emrService from "../../../services/emr.service";
-import Model from "../../Billing/model";
-import AlertMesseages from "../../Billing/AlertMesseages";
-import iamService from "../../../services/iam.service";
-import procedureService from "../../../services/procedures.service";
-import StatusActionCenter from "./StatusActionCenter";
-import TemplatesInfo from "./TemplatesInfo";
-import TemplateEditLog from "./TemplateEditLog";
+  Breadcrumb,
+  Button,
+  Card,
+  Collapse,
+  Descriptions,
+  Dropdown,
+  Input,
+  MenuProps,
+  message,
+  Modal,
+  Select,
+  TableProps,
+  Tooltip,
+} from "antd";
+import { PencilAltOutline } from "heroicons-react";
+import {
+  ChevronDownIcon,
+  InformationCircleIcon,
+} from "@heroicons/react/outline";
+import Link from "next/link";
+import { EditOutlined } from "@ant-design/icons";
 
-function ProcedureComponent() {
-  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const [facilityId, setFacilityId] = useState(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId
+import { useAppSelector } from "../../../redux/hooks";
+import { RootState } from "../../../redux/store";
+import { useFormatLabel } from "../../../hooks/useFormatLabel";
+import procedureService from "../../../services/procedures.service";
+import { CardiologyStatus } from "../../../models/MedexOrder";
+import { PREFERENCE_TYPES } from "../../../constants";
+import { formatUnixToDDMMYYYYWithTime } from "../../../utilities/commons";
+import StatusBadge from "../../../common/Status/StatusBadge";
+import BillCustomerInfo from "../../Billing/BillCustomerInfo";
+import BillSponsorInfo from "../../Billing/BillSponsorInfo";
+import DataTable from "../../../common/DataTable/DataTableComponent";
+import DoctorSelection from "./DoctorSelection";
+import EditTemplateModal from "./EditTemplate";
+import ChooseTemplate from "./ChooseTemplate";
+
+
+
+const { Panel } = Collapse;
+const { TextArea } = Input;
+
+const subStatusOptions = [
+  {
+    key: "1",
+    label: "Customer Did not Turn-Up",
+    value: "Customer didnot turn up",
+  },
+  {
+    key: "2",
+    label: "Customer Biologically Not ready",
+    value: "Customer Biologically not ready",
+  },
+  { key: "3", label: "Machine Issue", value: "Machine Issue" },
+  { key: "4", label: "Customer Consented", value: "Customer Consented" },
+  {
+    key: "5",
+    label: "Machine / Equipment Down",
+    value: "Machine/Equipment Down",
+  },
+];
+
+enum PacsOptionsEnums {
+  Stat = "STAT",
+  High = "HIGH",
+  Routine = "ROUTINE",
+  Medium = "MEDIUM",
+  Low = "LOW",
+}
+
+const PacsOptions = Object.values(PacsOptionsEnums).map(
+  (value: any, index: number) => ({
+    key: `${index + 1}`,
+    label: value,
+    value,
+  })
+);
+
+const ProcedureComponent = () => {
+  const router: NextRouter = useRouter();
+  // state variables
+  const userPreferences = useAppSelector(
+    (state: RootState) => state.preferences
   );
-  const [openCommentBox, setOpenCommentBox] = useState(false);
-  const [cardiologyData, setCardiologyData] = useState<any>();
-  const [reversedReportNotes, setReversedReportNotes] = useState<any>();
-  const [reportBlobUrl, setReportBlobUrl] = useState({});
-  const [finalReport, setFinalReport] = useState("");
-  const [logo, setLogo] = useState<any>();
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const [openDocModal, setOpenDocModal] = useState(false);
-  const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-  const [disableSaveButton, setDisableSaveButton] = useState(false);
-  const [reportStatus, setReportStatus] = useState(null);
-  const [openModal, setOpenModal] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [alertMessage, setAlertMessage] = useState<any>("")
-  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
   );
-  const getAhllAppScopes = () => {
-    let cardiologyPreferences = userPreferences?.find(
-      (AllScopes: any) =>
-        AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
-    );
-    // console.log(cardiologyPreferences, `cardiologyPreferencess`);
-    setOneHubUserPreferences(cardiologyPreferences);
-    if (userPreferences?.length > 0) {
-      let Logo = userPreferences?.find(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+  // component variables
+  const { snakeToTitle } = useFormatLabel();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [rateCards, setRateCards] = useState<any>(null);
+  const [reportInfo, setReportInfo] = useState<any>(null);
+  const [stateEvents, setStateEvents] = useState<any>(null);
+  const [showRemarks, setShowRemarks] = useState<boolean>(false);
+  const [selectPriority, setSelectPriority] = useState<any>(null);
+  const [preferenceActions, setPreferenceActions] = useState<any>(null);
+  const [openChooseTemplate, setOpenChooseTemplate] = useState<boolean>(false);
+  const [openModal, setOpenModal] = useState<boolean>(false);
+  const [isPacsRequired, setIsPacsRequired] = useState(false);
+  const [doctorSelection, setDoctorSelection] = useState<any>({
+    open: false,
+    type: "select",
+  });
+  const [editTemplateModal, setEditTemplateModal] = useState<any>({
+    open: false,
+    record: null,
+    mode: "edit",
+  });
+
+  // side-effects
+  useEffect(() => {
+    (async () => {
+      const reportId: any = router?.query?.reportId;
+      const reportsResponse = await procedureService.procedureTestByReportId(
+        reportId
       );
-      setLogo(Logo);
-    }
-  };
+      setReportInfo(reportsResponse);
+      if (router?.query?.isRequired === "true")
+        setSelectPriority(reportsResponse?.Req_Proc_Priority);
+      const getStatusList = await procedureService.nextEvents(
+        reportsResponse.status
+      );
+      const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
+        key: item,
+        label: snakeToTitle(item),
+        value: item,
+      }));
+      if (
+        router?.query?.isRequired === "true" &&
+        reportsResponse?.status !== CardiologyStatus.PENDING
+      ) {
+        let list: any = statusList?.map((item: any, index: number) => {
+          if (index === 0) {
+            return {
+              ...item,
+              disabled: true,
+            };
+          }
+          return { ...item };
+        });
+        setStateEvents(list);
+      } else {
+        setStateEvents(statusList);
+      }
+      setIsPacsRequired(router.query?.isRequired === "true" ? true : false);
+      setLoading(false);
+    })();
+  }, []);
+
   useEffect(() => {
     if (userPreferences) {
-      getAhllAppScopes();
+      getPreferences();
     }
   }, [userPreferences]);
 
-  const apiBody = CardiologyReportSchema;
-
-  const getDiagnosisItems = async (reportId: any) => {
-    let filters: any = {};
-    filters["reportId"] = router?.query?.reportId;
-    const getData = await procedureService.procedureTestByReportId(reportId);
-    // console.log("getData444455", getData);
-    setCardiologyData({ ...getData });
-    (apiBody.clientId = getData?.clientId),
-      (apiBody.reportId = reportId),
-      (apiBody.status = getData?.status);
-    apiBody.conductingDoctorInfo = getData?.conductingDoctorInfo;
-    apiBody.customerInfo = getData?.customerInfo;
-    apiBody.departmentInfo = getData?.departmentInfo;
-    apiBody.facilityInfo = getData?.facilityInfo;
-    apiBody.fulfillmentDisplayId = getData?.fulfillmentDisplayId;
-    apiBody.fulfillmentId = getData?.fulfillmentId;
-    apiBody.group = getData?.group;
-    apiBody.subStatus = getData?.subStatus;
-    apiBody.orderInfo = getData?.orderInfo;
-    apiBody.reportDocuments = getData?.reportDocuments;
-    apiBody.reportImages = getData?.reportImages;
-    apiBody.isPacsRequired = getData?.isPacsRequired;
-    apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
-    apiBody.pacsStatus = getData?.pacsStatus;
-    apiBody.reportNotes = getData?.reportNotes?.length
-      ? getData?.reportNotes
-      : [];
-    apiBody.serviceType = getData?.serviceType;
-    apiBody.statusLog = getData?.statusLog;
-    apiBody.subGroup = getData?.subGroup;
-    apiBody.technicianNotes = getData?.technicianNotes;
-    apiBody.testCode = getData?.testCode;
-    apiBody.testId = getData?.testId;
-    apiBody.testName = getData?.testName;
-    apiBody.testType = getData?.testType;
-    apiBody.requiredFilms = getData?.requiredFilms;
-    apiBody.suggestedScmItems = getData?.suggestedScmItems
-      ? getData?.suggestedScmItems
-      : [];
-    apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
-    apiBody.isProHealth = getData?.isProHealth;
-    setReportStatus(() => getData?.status);
-    // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
-    if (getData?.reportNotes?.length > 0) {
-      let reportNotes: any = getData?.reportNotes;
-      setReversedReportNotes([...reportNotes]?.reverse());
-    }
-    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true) {
-      setIsPacsRequired(() => getData?.isPacsRequired);
-    }
-    if (getData?.conductingDoctorInfo?.conductedById) {
-      if (
-        getData?.conductingDoctorInfo?.conductedById ===
-        loggedInUser?.resourceId
-      ) {
-        setHideScmTestInfo(true);
-      } else {
-        setHideScmTestInfo(false);
-      }
-    } else {
-      setHideScmTestInfo(false);
-    }
-  };
-
-
-
-  useEffect(() => {
-    setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    getDiagnosisItems(router?.query?.reportId);
-    if (apiBody?.conductingDoctorInfo?.conductedById) {
-      getDoctorInfo();
-    }
-  }, [router?.query?.reportId, loggedInUser]);
-
-  const getDoctorInfo = async () => {
-    let ResourceInfoFromEMRSchema: any;
-    await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
-      if (objDoc?.data?.resource?.length > 0) {
-        ResourceInfoFromEMRSchema = {
-          qualification: objDoc?.data?.resource?.qualification,
-          registrationId: objDoc?.data?.resource?.registrationId,
-          fullName: objDoc?.data?.resource?.user_metadata?.fullName
-        };
-      }
-      // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
-      setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+  function getPreferences() {
+    let scopesList: any = userPreferences?.find((item: any) => {
+      return item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS;
     });
-    // await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-    //   // console.log(res?.data?.data, `ress===>1`)
-    //   if (res?.data?.data?.length > 0) {
-    //     let ResourceInfoFromEMRSchema: any = {};
-    //     res?.data?.data?.map(item => {
-    //       if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
-    //         ResourceInfoFromEMRSchema = {
-    //           qualification: item?.attributes?.qualification,
-    //           registrationId: item?.attributes?.registrationId,
-    //           fullName: item?.attributes?.fullName
-    //         }
-    //         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-    //         // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
-    //       }
-    //     }
-    //     );
-    //   }
-    // })
+    let rateCardsList = userPreferences?.find((item: any) => {
+      return item.preferenceType === PREFERENCE_TYPES.CONSULTATION_RATE_CARDS;
+    });
+    let passingRateCards = "";
+    rateCardsList?.preferenceInfo?.rateCards?.map((id: any) => {
+      passingRateCards = id?.doctorRateCardId
+        ? passingRateCards?.length
+          ? passingRateCards + "," + id?.doctorRateCardId
+          : id?.doctorRateCardId
+        : passingRateCards?.length
+        ? passingRateCards + "," + id?.rateCardId
+        : id?.rateCardId;
+    });
+    setRateCards(passingRateCards);
+    let actions = scopesList
+      ? scopesList.preferenceInfo?.procedureActions?.config
+      : [];
+    setPreferenceActions(actions);
   }
 
+  function renderHeader(data: any) {
+    return (
+      <div className="flex">
+        <span className="">Customer Info: &nbsp;</span>
+        <span className="font-semibold">
+          {data?.customerInfo?.fullName} &nbsp;-&nbsp;
+        </span>
+        <Button
+          onClick={() =>
+            router.push(`/customer/${data?.customerInfo?.medexUID}`)
+          }
+          type="text"
+          className="h-max p-0 m-0 text-blue-500 underline font-semibold"
+        >
+          {data?.customerInfo?.appUserDisplayId}
+        </Button>
+      </div>
+    );
+  }
 
-  const updateCardiologyData = async (e: any) => {
-    // console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
-    if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR) {
-      apiBody.status = reportStatus;
-      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
-        setOpen(true);
-        setAlertMessage('Please select doctor and try again once.');
-        return;
-      }
-    }
-    else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
-      apiBody.status = reportStatus;
-      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
-        setOpen(true);
-        setAlertMessage('Please select doctor properly and try again once.');
-        return;
-      }
-    }
-    else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
-      apiBody.status = reportStatus;
-    }
-    if (isPacsRequired === 'true' && reportStatus === CardiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
-      setOpen(true);
-      setAlertMessage('Please select Priority');
-      return;
-    }
-    setOpenModal(() => true);
-    setOpenCommentBox(false);
-    setOpenDocModal(false);
-    let cardiologyData = apiBody;
-    cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
-    // console.log(cardiologyData?.status, `changedStatus`);
-    try {
-      const response: any = await procedureService.addProcedureReport({ ProcedureData: cardiologyData });
-      if (response?.data?.Report === 'Please configure the modality and try again once') {
-        // const message = `Error Updating report status`;
-        // console.log(response?.data?.Report);
-        toast.error(response?.data?.Report);
-      } else {
-        // console.log("next response", response);
-        const message = "Updated Successfully";
-        toast.success(message);
-      }
-    }
-    catch (error) {
-      const message = `Error Updating report status`;
-      // console.log(message, err);
-      toast.error(message);
-    }
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
-
-    // console.log(
-    //   `cardiologyDatareport`,
-    //   cardiologyData
-    // );
-    await getDiagnosisItems(router?.query?.reportId);
-    setOpenModal(() => false);
+  const handleMenuClick: MenuProps["onClick"] = (e) => {
+    if (e.key === "1") {
+      window.open(
+        `/print/procedurePdf?reportRefId=${
+          reportInfo?.fulfillmentDisplayId
+        }&authToken=${exchangeToken}&status=${false}&facilityId=${
+          reportInfo?.facilityInfo?.facilityId
+        }`
+      );
+    }
   };
 
-  // console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
-  return (
-    <div>
-      <AlertMesseages
-        open={open}
-        setOpen={setOpen}
-        message={alertMessage}
-      />
-      <div>
-        <Model onClose={() => setOpenModal(false)} show={openModal} />
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">
+          &nbsp;{reportInfo?.employerInfo?.employerName}
+        </span>
       </div>
-      <StatusActionCenter
-        cardiologyData={cardiologyData}
-        openCommentBox={openCommentBox}
-        setOpenCommentBox={setOpenCommentBox}
-        getDiagnosisItems={getDiagnosisItems}
-        updateCardiologyData={updateCardiologyData}
-        apiBody={apiBody}
-        loading={loading}
-        setLoading={setLoading}
-        setReportStatus={setReportStatus}
-        setCardiologyData={setCardiologyData}
-        isPacs={isPacsRequired}
-      />
-      <TemplatesInfo
-        cardiologyData={cardiologyData}
-        apiBody={apiBody}
-        setCardiologyData={setCardiologyData}
-        reversedReportNotes={reversedReportNotes}
-        setReversedReportNotes={setReversedReportNotes}
-        setReportBlobUrl={setReportBlobUrl}
-        reportBlobUrl={reportBlobUrl}
-        finalReport={finalReport}
-        setFinalReport={setFinalReport}
-        openCommentBox={openCommentBox}
-        setOpenCommentBox={setOpenCommentBox}
-        updateCardiologyData={updateCardiologyData}
-        openDocModal={openDocModal}
-        setOpenDocModal={setOpenDocModal}
-        loading={loading}
-        setLoading={setLoading}
-        disableSaveButton={disableSaveButton}
-        setDisableSaveButton={setDisableSaveButton}
-        isPacs={isPacsRequired}
-      />
+    );
+  }
 
-      <div className="overflow-y-scroll lg:h-full">
-        <TemplateEditLog
-          cardiologyData={cardiologyData}
-          apiBody={apiBody}
-          reversedReportNotes={reversedReportNotes}
-          setCardiologyData={setCardiologyData}
-          setReversedReportNotes={setReversedReportNotes}
-          loading={loading}
-          setLoading={setLoading}
-          disableSaveButton={disableSaveButton}
-          setDisableSaveButton={setDisableSaveButton}
-        />
-      </div>
-      {/* {console.log("hideScmTestInfo", hideScmTestInfo)}
-      {hideScmTestInfo ? null : (
-        <TestInfoSCM
-          cardiologyData={cardiologyData}
-          setCardiologyData={setCardiologyData}
-          apiBody={apiBody}
-          setReversedReportNotes={setReversedReportNotes}
-        />
-      )} */}
-    </div>
+  const items: MenuProps["items"] = [
+    {
+      label: "Print Report Without Header & Footer",
+      key: "1",
+    },
+  ];
+
+  function renderTitle() {
+    return <div>Templates Log</div>;
+  }
+
+  const columns: TableProps<any>["columns"] = [
+    {
+      key: "key",
+      dataIndex: "key",
+      title: "S.No",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+    },
+    {
+      key: "createdBy",
+      dataIndex: "createdBy",
+      title: "Created By",
+      render(value, record, index) {
+        return <div className="w-24">{value}</div>;
+      },
+    },
+    {
+      key: "updatedBy",
+      dataIndex: "updatedBy",
+      title: "Updated By",
+      render(value, record, index) {
+        return <div className="w-24">{value}</div>;
+      },
+    },
+    {
+      key: "updatedAt",
+      dataIndex: "updatedAt",
+      title: "Updated At",
+      render(value, record, index) {
+        return (
+          <div className="w-44">{formatUnixToDDMMYYYYWithTime(value)}</div>
+        );
+      },
+    },
+    {
+      key: "notes",
+      dataIndex: "notes",
+      title: "Updated Notes",
+      render(value, record, index) {
+        return (
+          <div className="w-max">
+            <TextArea
+              value={value}
+              style={{ height: 120, width: 320, resize: "none" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      dataIndex: "actions",
+      align: "center",
+      title: "Actions",
+      render(value, record, index) {
+        return (
+          <div className="w-16 flex items-center justify-center">
+            {index === 0 &&
+            reportInfo?.status !== CardiologyStatus.REPORT_SIGNED_OFF &&
+            reportInfo?.status !==
+              CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+              <Tooltip title="Edit">
+                <Button
+                  onClick={() =>
+                    setEditTemplateModal({
+                      open: true,
+                      record: record,
+                      mode: "edit",
+                    })
+                  }
+                  disabled={
+                    !checkActionEnabled("isProcedureEdittemplateEnable")
+                  }
+                  className="w-max flex items-center justify-center"
+                  type="text"
+                  icon={<PencilAltOutline width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            ) : (
+              <Tooltip title="View">
+                <Button
+                  onClick={() =>
+                    setEditTemplateModal({
+                      open: true,
+                      record: record,
+                      mode: "view",
+                    })
+                  }
+                  className="w-max flex items-center justify-center"
+                  type="text"
+                  icon={<InformationCircleIcon width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  async function handleStatusChange(e: any) {
+    let check = checkActionEnabled("isProcedureUpdateStatusEnable");
+    if (!check) {
+      message.error("You are not authorized to perform this action", 2);
+    } else {
+      let proceedWithStatusChange = true;
+      let errorMessage = "";
+      switch (e) {
+        case CardiologyStatus.PATIENT_ARRIVED:
+          if (isPacsRequired) {
+            if (!selectPriority) {
+              proceedWithStatusChange = false;
+              errorMessage = "Invalid Selection. Select Priority to continue.";
+            }
+          }
+          break;
+        case CardiologyStatus.ASSIGNED_TO_DOCTOR:
+          setDoctorSelection({ open: true, type: "select" });
+          proceedWithStatusChange = false;
+          break;
+        case CardiologyStatus.REPORT_DRAFTED:
+          proceedWithStatusChange = reportInfo?.reportNotes !== undefined;
+          if (!proceedWithStatusChange) {
+            errorMessage = "Please choose template before proceeding";
+          }
+          break;
+        case CardiologyStatus.CANCELLED:
+          proceedWithStatusChange = checkActionEnabled(
+            "isProcedureCancelTestEnable"
+          );
+          if (!proceedWithStatusChange) {
+            errorMessage = "You are not authorized to cancel the test";
+          }
+          break;
+        default:
+          proceedWithStatusChange = true;
+          break;
+      }
+      if (proceedWithStatusChange) {
+        setLoading(true);
+        let payload: any = {
+          ...reportInfo,
+          status: e,
+        };
+        if (isPacsRequired) {
+          payload = {
+            ...payload,
+            isPacsRequired: true,
+            Req_Proc_Priority: selectPriority,
+          };
+        }
+        const result = await procedureService.addProcedureReport({
+          ProcedureData: payload,
+        });
+        if (
+          result?.data?.Report ===
+          "Please configure the modality and try again once"
+        ) {
+          message.error(
+            "Error while updating, Configure the modality and try again.",
+            2
+          );
+        } else if (result?.data?.success) {
+          message.success("Status updated Successfully", 2);
+          const reportsResponse =
+            await procedureService.procedureTestByReportId(
+              reportInfo.reportId
+            );
+          setReportInfo(reportsResponse);
+          if (router?.query?.isRequired === "true")
+            setSelectPriority(reportsResponse?.Req_Proc_Priority);
+          const getStatusList = await procedureService.nextEvents(
+            reportsResponse.status
+          );
+          if (e === CardiologyStatus.CANCELLED) setOpenModal(false);
+          const statusList = getStatusList.data.nextEvents?.map(
+            (item: any) => ({
+              key: item,
+              label: snakeToTitle(item),
+              value: item,
+            })
+          );
+          setStateEvents(statusList);
+        } else {
+          message.error("Error while updating Status", 2);
+        }
+        setLoading(false);
+      } else {
+        errorMessage.length > 0 ? message.error(errorMessage, 2) : null;
+      }
+    }
+  }
+
+  function checkActionEnabled(action: string): boolean {
+    if (preferenceActions) {
+      return preferenceActions[action];
+    }
+    return false;
+  }
+
+  async function handleSubStatusChange(e: any) {
+    let check = checkActionEnabled("isProcedureUpdateStatusEnable");
+    if (!check) {
+      message.error("You are not authorized to perform this action", 2);
+    } else {
+      setLoading(true);
+      let payload: any = {
+        ...reportInfo,
+        subStatus: e,
+      };
+      const result = await procedureService.addProcedureReport({
+        ProcedureData: payload,
+      });
+      setLoading(false);
+      if (result.data?.success) {
+        message.success("Sub-Status updated Successfully", 2);
+        const reportsResponse =
+          await procedureService.procedureTestByReportId(reportInfo.reportId);
+        setReportInfo(reportsResponse);
+        if (router?.query?.isRequired === "true")
+          setSelectPriority(reportsResponse?.Req_Proc_Priority);
+        const getStatusList = await procedureService.nextEvents(
+          reportsResponse.status
+        );
+        const statusList = getStatusList.data.nextEvents?.map((item: any) => ({
+          key: item,
+          label: snakeToTitle(item),
+          value: item,
+        }));
+        setStateEvents(statusList);
+      } else {
+        message.error("Error while updating Sub-Status", 2);
+      }
+    }
+  }
+
+  const subStatusValue = useMemo(() => {
+    if (reportInfo) {
+      let statusLogs = reportInfo?.statusLog;
+      if (statusLogs) {
+        let lastLog = statusLogs[statusLogs?.length - 1];
+        if (lastLog.status === reportInfo.status) {
+          return lastLog.subStatus || null;
+        }
+      }
+      return null;
+    }
+    return null;
+  }, [reportInfo]);
+
+  const statusValue = useMemo(() => {
+    if (reportInfo) {
+      if (
+        reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
+        loggedInUserInfo.resourceId ===
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return true;
+      } else if (
+        reportInfo.status === CardiologyStatus.REPORT_SIGNED_OFF &&
+        loggedInUserInfo.resourceId !==
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return false;
+      } else if (
+        reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
+        loggedInUserInfo.resourceId ===
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return true;
+      } else if (
+        reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
+        loggedInUserInfo.resourceId !==
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }, [stateEvents, reportInfo]);
+
+  const handleDisableSelection = useCallback(
+    (type: string) => {
+      if (type === "choose") {
+        const status = reportInfo?.status;
+        if (
+          status === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+          status === CardiologyStatus.PATIENT_ARRIVED
+        ) {
+          if (status === CardiologyStatus.PATIENT_ARRIVED && reportInfo?.reportNotes?.length > 0) {
+            return true;
+          }
+          return false; // enabled
+        }
+
+        return true; // disabled
+      }
+      if (type === "edit") {
+        const status = reportInfo?.status;
+        if (
+          status === CardiologyStatus.REPORT_DRAFTED ||
+          status === CardiologyStatus.ASSIGNED_TO_DOCTOR ||
+          status === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+        ) {
+          return false;
+        }
+        return true;
+      }
+      return true;
+    },
+    [reportInfo] // 👈 dependencies
   );
-}
+
+  return (
+    <>
+      <div className="sticky top-0 bg-white p-2" style={{ zIndex: 6 }}>
+        <Card
+          bodyStyle={{ padding: "8px" }}
+          loading={loading}
+          className="rounded-md shadow-md bg-blue-50 border-blue-50"
+        >
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <Breadcrumb>
+                <Breadcrumb.Item key={"home"}>
+                  <Link href={"/home"}>
+                    <span className="cursor-pointer">Home</span>
+                  </Link>
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={"procedureDashboard"}>
+                  <Link href="/procedure/dashboard">
+                    <span className="cursor-pointer">Procedure Dashboard</span>
+                  </Link>
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={reportInfo?.orderInfo?.visitDisplayId}>
+                  {reportInfo?.orderInfo?.visitDisplayId}
+                </Breadcrumb.Item>
+              </Breadcrumb>
+              <StatusBadge status={reportInfo?.status} />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm text-gray-600 italic">Bill No</label>
+              <div className="text-md text-gray-900 font-semibold">
+                {reportInfo?.orderInfo?.orderBillId}
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Select
+                placeholder="Select the Sub-Status"
+                className="w-max"
+                value={subStatusValue}
+                disabled={subStatusValue !== null}
+                options={subStatusOptions}
+                onChange={(e: any) => handleSubStatusChange(e)}
+              ></Select>
+              {statusValue && (
+                <Select
+                  onChange={(e: any) =>
+                    e === CardiologyStatus.CANCELLED
+                      ? setOpenModal(true)
+                      : handleStatusChange(e)
+                  }
+                  className="w-48"
+                  disabled={
+                    !checkActionEnabled("isProcedureUpdateStatusEnable")
+                  }
+                  value={null}
+                  options={stateEvents}
+                  placeholder="Select the Status"
+                ></Select>
+              )}
+            </div>
+          </div>
+        </Card>
+      </div>
+      <div className="mx-2 mb-2">
+        <div
+          className={`grid gap-1 ${
+            reportInfo?.employerInfo?.employerId ? "grid-cols-1" : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse defaultActiveKey={["0"]} className="mt-1 customCollapse">
+            <Panel
+              header={renderHeader(reportInfo)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={reportInfo} />
+            </Panel>
+          </Collapse>
+
+          {/* Sponsor (only if present) */}
+          {reportInfo?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel header={renderSponsorInfo()} key="1" className="bg-white">
+                <BillSponsorInfo sponsorInfo={reportInfo?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
+        </div>
+        <Card
+          bodyStyle={{ padding: "8px" }}
+          loading={loading}
+          className="rounded-md shadow-md mt-2"
+        >
+          <Descriptions
+            title="Test Info"
+            className="rounded-md"
+            bordered
+            layout="vertical"
+          >
+            <Descriptions.Item label="Test Name">
+              <div className="text-md font-semibold italic">
+                {reportInfo?.testName}
+              </div>
+            </Descriptions.Item>
+            <Descriptions.Item label="Department">
+              <div className="text-md font-semibold italic">
+                {reportInfo?.departmentInfo?.departmentName}
+              </div>
+            </Descriptions.Item>
+            <Descriptions.Item label="Conducting Doctor">
+              <div className="flex items-center gap-2 italic">
+                <span className="text-md font-semibold">
+                  {reportInfo?.conductingDoctorInfo?.conductedByName || "--"}
+                </span>
+                {reportInfo?.conductingDoctorInfo?.conductedByName && (
+                  <Tooltip placement="right" title="Edit">
+                    <Button
+                      type="text"
+                      disabled={
+                        handleDisableSelection("edit") && !checkActionEnabled("isProcedureEdittemplateEnable")
+                      }
+                      onClick={() =>
+                        setDoctorSelection({ open: true, type: "edit" })
+                      }
+                      className="text-blue-500"
+                      icon={<EditOutlined style={{ fontSize: 20 }} />}
+                    ></Button>
+                  </Tooltip>
+                )}
+              </div>
+            </Descriptions.Item>
+          </Descriptions>
+          {isPacsRequired ? (
+            <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="pacsPriority" className="text-md font-semibold">
+                  Priority
+                </label>
+                <Select
+                  value={selectPriority}
+                  disabled={
+                    selectPriority !== null &&
+                    reportInfo?.status !== CardiologyStatus.PENDING
+                  }
+                  onChange={(val: any) => setSelectPriority(val)}
+                  id="pacsPriority"
+                  className="w-60"
+                  options={PacsOptions}
+                  placeholder="Select Priority"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
+              <Button
+                className="rounded-md bg-blue-500 text-white font-semibold border-none"
+                onClick={() => setOpenChooseTemplate(true)}
+                disabled={handleDisableSelection("choose")}
+                style={{ height: "36px" }}
+              >
+                Choose Template
+              </Button>
+              <Dropdown.Button
+                className="btnDropDownClass w-max"
+                icon={<ChevronDownIcon width={20} height={20} />}
+                disabled={
+                  reportInfo?.reportNotes === undefined ||
+                  !checkActionEnabled("isProcedurePrintReportEnable")
+                }
+                onClick={() =>
+                  window.open(
+                    `/print/procedurePdf?reportRefId=${
+                      reportInfo?.fulfillmentDisplayId
+                    }&authToken=${exchangeToken}&status=${true}&facilityId=${
+                      reportInfo?.facilityInfo?.facilityId
+                    }`
+                  )
+                }
+                menu={{ items, onClick: handleMenuClick }}
+              >
+                Print Report
+              </Dropdown.Button>
+              <Button
+                className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
+                onClick={() => setShowRemarks(true)}
+                disabled={!checkActionEnabled("isProcedureViewRemarksEnable")}
+                style={{ height: "36px" }}
+              >
+                View Remarks
+              </Button>
+            </div>
+          )}
+          <DataTable
+            columns={columns}
+            dataSource={[...(reportInfo?.reportNotes || [])].reverse()}
+            title={renderTitle}
+            loading={false}
+            rowKey={(item: any) => item.noteId}
+            emptyText="No Logs Found"
+            scrollY={300}
+          />
+        </Card>
+      </div>
+      <ChooseTemplate
+        setLoading={setLoading}
+        setOpenChooseTemplate={setOpenChooseTemplate}
+        openChooseTemplate={openChooseTemplate}
+        setReportInfo={setReportInfo}
+        reportInfo={reportInfo}
+        checkActionEnabled={checkActionEnabled}
+        loggedInUserInfo={loggedInUserInfo}
+        setStateEvents={setStateEvents}
+      />
+      <EditTemplateModal
+        openModal={editTemplateModal}
+        reportInfo={reportInfo}
+        setLoading={setLoading}
+        setReportInfo={setReportInfo}
+        setOpenModal={setEditTemplateModal}
+        checkActionEnabled={checkActionEnabled}
+        loggedInUserInfo={loggedInUserInfo}
+      />
+      <Modal
+        title="Remarks"
+        key={"remakrsModals"}
+        open={showRemarks}
+        footer={null}
+        onCancel={() => setShowRemarks(false)}
+      >
+        {reportInfo?.technicianNotes ? (
+          <div className="border border-gray-200 p-2">
+            <p className="m-0">
+              Technician notes : {reportInfo?.technicianNotes}
+            </p>
+          </div>
+        ) : (
+          "No Remarks Found!"
+        )}
+      </Modal>
+      <Modal
+        title="Cancel Test"
+        open={openModal}
+        onCancel={() => setOpenModal(false)}
+        okText="Yes"
+        cancelText="No"
+        okButtonProps={{ danger: true }}
+        onOk={() => handleStatusChange(CardiologyStatus.CANCELLED)}
+      >
+        Are you sure you want to cancel the test - "
+        <strong>{reportInfo?.testName}</strong>"?
+      </Modal>
+      <DoctorSelection
+        setLoading={setLoading}
+        open={doctorSelection}
+        rateCards={rateCards}
+        setOpen={setDoctorSelection}
+        reportInfo={reportInfo}
+        setReportInfo={setReportInfo}
+        setStateEvents={setStateEvents}
+      />
+    </>
+  );
+};
 
 export default ProcedureComponent;
