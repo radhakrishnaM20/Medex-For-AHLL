@@ -6,6 +6,7 @@ import {
   formatAge,
 } from "../../utilities/commons";
 import { OrderType } from "../../models/MedexOrder";
+import router from "next/router";
 
 const RadiologyPdf = ({
   radiologyData,
@@ -42,6 +43,28 @@ const RadiologyPdf = ({
   }
 
   window.onafterprint = afterPrint;
+
+  const PrintFun = () => {
+    if (router?.query?.authToken) {
+      window.print();
+    }
+  };
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        // HeaderFun(),
+        // FooterFun(),
+        // OrderDataFun(),
+        // InvoicePdfData(),
+        // CreditNoteData(),
+      ]);
+      setTimeout(PrintFun, 2000);
+    };
+    if (radiologyData && typeof window !== "undefined") {
+      fetchData();
+    }
+  }, [router?.query?.authToken])
 
   return (
     <>
@@ -347,19 +370,34 @@ const RadiologyPdf = ({
                   </td>
                 </tr>
                 <tr>
+                {radiologyData?.status !== "report_signed_off" ? (
+                    <td className="signature-container">
+                        <img
+                          src=""
+                          alt="Static Image"
+                          style={{
+                            height: "50px",
+                            width: "100px",
+                            float: "right",
+                          }}
+                        />
+                    </td>
+                  ) : 
                   <td className="signature-container">
-                    {radiologyData?.conductingDoctorInfo?.signUrl ? (
-                      <img
-                        src={radiologyData?.conductingDoctorInfo?.signUrl}
-                        alt="Dynamic Image"
-                        style={{
-                          height: "50px",
-                          width: "100px",
-                          float: "right",
-                        }}
-                      />
-                    ) : null}
-                  </td>
+                  {radiologyData?.conductingDoctorInfo?.signUrl ? (
+                    <img
+                      src={radiologyData?.conductingDoctorInfo?.signUrl}
+                      alt="Dynamic Image"
+                      style={{
+                        height: "50px",
+                        width: "100px",
+                        float: "right",
+                      }}
+                    />
+                  ) : null}
+                </td>
+                  }
+                 
                 </tr>
                 <tr>
                   <td className="text-right">

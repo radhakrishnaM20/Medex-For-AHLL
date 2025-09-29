@@ -255,12 +255,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         }
       }
       let age = `${yearAge > 0
-          ? yearAge + "Y"
-          : monthAge > 0
-            ? monthAge + "M"
-            : daysAge > 0
-              ? daysAge + "D"
-              : ""
+        ? yearAge + "Y"
+        : monthAge > 0
+          ? monthAge + "M"
+          : daysAge > 0
+            ? daysAge + "D"
+            : ""
         }`;
 
       // console.log(age, diffDays, diffMonths, diffYears, currentDay, "dobInEpochToAgedobInEpochToAge");

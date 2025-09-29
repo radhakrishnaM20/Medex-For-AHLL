@@ -1962,6 +1962,37 @@ const CorporateBill = () => {
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
   };
+
+  const submitRemarksHandler = async (remarks: any) => {
+    apiSchemaData.remarks = remarks;
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        let tempApiData = { ...apiSchemaData };
+        tempApiData.orderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
+        setEstimateOrderId(res?.data?.orderId);
+        setApiSchemaData({ ...tempApiData });
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true);
+        }
+        setTitleDatavalue("Submited Remarks Successfully");
+        setOpen(true);
+
+        router.push({
+          pathname: "/billing/corporatebill",
+          query: {
+            orderId: apiSchemaData?.orderId
+              ? apiSchemaData?.orderId
+              : res?.data?.orderId,
+          },
+        });
+      } else {
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+    });
+  }
+
   // Loader component
   const Loader1 = () => (
     <div>
@@ -2190,24 +2221,48 @@ const CorporateBill = () => {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-1 w-full pb-2">
-            <label className="text-md font-semibold">Remarks</label>
-            <TextArea
-              id="txtRemarks"
-              disabled={
-                apiSchemaData?.status === MedexOrderStatus?.OPEN ||
-                  apiSchemaData?.status === MedexOrderStatus?.NEW ||
-                  apiSchemaData?.status === MedexOrderStatus?.PENDING
-                  ? false
-                  : true
-              }
-              style={{ resize: "none" }}
-              name="txtRemarks"
-              value={remarks ? remarks : apiSchemaData?.remarks}
-              onChange={(e: any) => onChangeRemarksHandler(e)}
-              placeholder="Enter Remarks"
-              className="w-1/2 rounded-md"
-            ></TextArea>
+<div className="py-2 flex flex-col gap-1 items-start content-center">
+            <label
+              htmlFor="txtRemarks"
+              className="text-md font-semibold"
+            >
+              Remarks
+            </label>
+
+            <div className="flex flex-row items-center gap-2 w-full">
+              <textarea
+                id="txtRemarks"
+                disabled={
+                  apiSchemaData?.status === MedexOrderStatus?.OPEN ||
+                    apiSchemaData?.status === MedexOrderStatus?.NEW ||
+                    apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                    apiSchemaData?.status === MedexOrderStatus?.CLOSED
+                    ? false
+                    : true
+                }
+                style={{ resize: "none" }}
+                name="txtRemarks"
+                value={remarks ? remarks : apiSchemaData?.remarks}
+                onChange={(e: any) => onChangeRemarksHandler(e)}
+                placeholder="Enter Remarks"
+                className="border pl-4 w-2/4 rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              />
+
+              {apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+                <Button
+                  id="submitRemarks"
+                  onClick={() =>
+                    submitRemarksHandler(
+                      remarks ? remarks : apiSchemaData?.remarks
+                    )
+                  }
+                  className="bg-primary-300 border-primary-300 px-4 h-8 text-white text-sm w-max font-semibold rounded-md"
+                >
+                  Submit Remarks
+                </Button>
+              ) : null}
+            </div>
           </div>
           {apiSchemaData?.employerInfo?.employerId ? (
             <BillCoorporate
