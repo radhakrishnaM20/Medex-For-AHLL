@@ -882,3 +882,7 @@ table[data-align="left"] {
 .tiptap-content p {
   margin: 0;
 }
+
+.custom-statistic .ant-statistic-title {
+  color: #fff;
+}

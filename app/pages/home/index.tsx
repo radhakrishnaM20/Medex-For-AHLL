@@ -1,11 +1,28 @@
-import { useEffect, useState } from "react";
-import { Avatar, Button, Card, Col, Row, TableProps, Tooltip } from "antd";
+import { lazy, Suspense, useEffect, useState } from "react";
+import {
+  Avatar,
+  Button,
+  Card,
+  Col,
+  Row,
+  Statistic,
+  TableProps,
+  Tooltip,
+} from "antd";
 import { OfficeBuildingIcon } from "@heroicons/react/outline";
-import { Sun, Moon, UsersIcon, Megaphone } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  UsersIcon,
+  Megaphone,
+  StoreIcon,
+  CalendarIcon,
+  TrendingUpIcon,
+  BuildingIcon,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import moment from "moment";
 import parse from "html-react-parser";
-import { Pie } from "@ant-design/charts";
 
 import DataTable from "../../common/DataTable/DataTableComponent";
 import ordersService from "../../services/orders.service";
@@ -19,6 +36,10 @@ import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
 
+const LazyPieChart = lazy(() =>
+  import("@ant-design/charts").then((module) => ({ default: module.Pie }))
+);
+
 const HomePage = () => {
   // state variables
   const userPreferences = useAppSelector(
@@ -28,9 +49,84 @@ const HomePage = () => {
     (state: RootState) => state.loggedInUserInfo
   );
   // component variables
-  const [recentOrders, setRecentOrders] = useState<any>({ list: [], pie: [] });
   const [announcements, setAnnouncements] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [ordersCount, setOrdersCount] = useState({
+    retail: 0,
+    corporate: 0,
+    appointments: 0,
+    capLeads: 0,
+  });
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+  const [pieData, setPieData] = useState<any>({
+    data: [
+      { key: "1", type: "Draft", value: 1 },
+      { key: "2", type: "Success", value: 12 },
+      { key: "3", type: "Cancelled", value: 8 },
+    ],
+    angleField: "value",
+    colorField: "type",
+    label: {
+      text: "value",
+      style: {
+        fontWeight: "bold",
+      },
+    },
+    width: 250,
+    height: 250,
+    innerRadius: 0.6,
+    legend: {
+      color: {
+        title: false,
+        position: "top",
+        rowPadding: 5,
+      },
+    },
+    annotations: [
+      {
+        type: "text",
+        style: {
+          text: "Orders",
+          x: "50%",
+          y: "50%",
+          textAlign: "center",
+          fontSize: 20,
+          fontStyle: "bold",
+        },
+      },
+    ],
+  });
+  const ordersCountDisplay: any[] = [
+    {
+      key: "1",
+      label: "Retail Orders",
+      icon: <StoreIcon width={24} height={24} fill="#22c55e" />,
+      color: "#22c55e",
+      value: ordersCount.retail,
+    },
+    {
+      key: "2",
+      label: "Corporate Orders",
+      icon: <BuildingIcon width={24} height={24} color="#facc15" />,
+      color: "#facc15",
+      value: ordersCount.corporate,
+    },
+    {
+      key: "3",
+      label: "Appointments",
+      icon: <CalendarIcon width={24} height={24} color="#ef4444" />,
+      color: "#ef4444",
+      value: ordersCount.appointments,
+    },
+    {
+      key: "4",
+      label: "CAP Leads",
+      color: "#a855f7",
+      icon: <TrendingUpIcon width={24} height={24} color="#a855f7" />,
+      value: ordersCount.capLeads,
+    },
+  ];
 
   const hour = new Date().getHours();
   const isDay = hour >= 6 && hour < 18;
@@ -54,7 +150,15 @@ const HomePage = () => {
         startDate: moment().startOf("day"),
         endDate: moment().endOf("day"),
       });
-      setRecentOrders((prev: any) => ({ ...prev, list: res.list, pie: list }));
+      const countsList = await ordersService.getOrdersCount({
+        startDate: moment().startOf("day"),
+        endDate: moment().endOf("day"),
+      });
+      setRecentOrders(res.list);
+      setPieData((prev: any) => ({ ...prev, data: list }));
+      debugger
+      setOrdersCount(countsList);
+      setLoading(false);
     }
   };
 
@@ -90,7 +194,7 @@ const HomePage = () => {
       dataIndex: "orderBillId",
       title: "Bill No",
       render(value, record, index) {
-        return <div className="w-32">{value}</div>;
+        return <div className="w-36">{value || "--"}</div>;
       },
     },
     {
@@ -146,7 +250,7 @@ const HomePage = () => {
           }
         }
         return (
-          <div className="w-16">
+          <div className="w-12">
             <Tooltip placement="right" title="View Order Info">
               <Button
                 className="flex justify-center items-center"
@@ -161,28 +265,11 @@ const HomePage = () => {
     },
   ];
 
-  const pieConfig = {
-    appendPadding: 10,
-    data: recentOrders?.pie,
-    angleField: "value",
-    colorField: "type",
-    radius: 1,
-    innerRadius: 0.6,
-    label: {
-      type: "inner",
-      content: "{percentage}",
-      style: {
-        fontSize: 14,
-        textAlign: "center",
-      },
-    },
-    interactions: [{ type: "element-active" }],
-  };
-
   return (
     <div className="m-4">
       <Card
         className="rounded-md mb-4 w-full bg-[#F2FAFC]"
+        loading={loading}
         bodyStyle={{ padding: "12px" }}
       >
         <div className="flex items-center text-white justify-between">
@@ -231,26 +318,35 @@ const HomePage = () => {
         </div>
       </Card>
       <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} md={12} lg={6} xl={6}>
-          <Card title="Card 1" className="rounded-md">
-            Content 1
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={12} lg={6} xl={6}>
-          <Card title="Card 2" className="rounded-md">
-            Content 2
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={12} lg={6} xl={6}>
-          <Card title="Card 3" className="rounded-md">
-            Content 3
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={12} lg={6} xl={6}>
-          <Card title="Card 4" className="rounded-md">
-            Content 4
-          </Card>
-        </Col>
+        {ordersCountDisplay.map((item: any) => (
+          <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+            <Card
+              key={`${item.label}_${item.key}`}
+              loading={loading}
+              className="shadow-md rounded-md"
+              style={{ height: "90px", background: item.color, border: "none" }}
+            >
+              <div
+                className="flex items-center justify-between"
+                id="dashboardCard"
+              >
+                <Statistic
+                  title={item.label}
+                  className="custom-statistic"
+                  style={{ color: "white" }}
+                  value={item.value}
+                  valueStyle={{ color: "white" }}
+                  precision={0}
+                />
+                <Button
+                  icon={item.icon}
+                  className={`text-white flex items-center justify-center w-10 h-10`}
+                  style={{ borderRadius: "50%", border: "none" }}
+                ></Button>
+              </div>
+            </Card>
+          </Col>
+        ))}
       </Row>
       {oneHubUserPreferences?.preferenceInfo?.home?.config
         ?.isRecentOrderEnable && (
@@ -258,18 +354,18 @@ const HomePage = () => {
           <Col span={17}>
             <Card
               className="rounded-md"
-              bodyStyle={{ height: "300px", padding: "4px" }}
+              bodyStyle={{ height: "380px", padding: "4px" }}
             >
               <DataTable
                 columns={columns}
                 title={() => (
                   <div className="text-base font-semibold">Recent Orders</div>
                 )}
-                dataSource={recentOrders?.list}
+                dataSource={recentOrders}
                 emptyText="No Orders Found"
                 scrollY={500}
                 className="h-40"
-                loading={false}
+                loading={loading}
                 rowKey={"orderId"}
               />
             </Card>
@@ -277,9 +373,16 @@ const HomePage = () => {
           <Col span={7}>
             <Card
               className="rounded-md"
-              bodyStyle={{ height: "300px", padding: "4px" }}
+              loading={loading}
+              bodyStyle={{ height: "380px", padding: "4px" }}
             >
-              <Pie {...pieConfig} />
+              <Suspense fallback={<></>}>
+                {loading ? (
+                  <></>
+                ) : (
+                  <LazyPieChart {...pieData} loading={loading} />
+                )}
+              </Suspense>
             </Card>
           </Col>
         </Row>
@@ -291,6 +394,7 @@ const HomePage = () => {
             <span>Announcements</span>
           </div>
         }
+        loading={loading}
         className="mt-4 rounded-md"
       >
         <ul className="list-disc pl-5 space-y-2">

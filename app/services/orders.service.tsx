@@ -778,6 +778,27 @@ class OrdersService {
     }
   };
 
+  async getOrdersCount(payload: any): Promise<any> {
+    try {
+      const { phoneNumber, startDate, endDate } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (phoneNumber) params.append("phoneNumber", phoneNumber);
+      if (startDate) params.append("startDate", moment(startDate).unix());
+      if (endDate) params.append("endDate", moment(endDate).unix());
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      const result = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderCountList}${queryString}`
+      });
+      return result?.data;
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error.message);
+    }
+  };
 
   getTemplateByFacility(testId: string, departmentId: string, facilityId: string) {
     return axios({
