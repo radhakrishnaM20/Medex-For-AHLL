@@ -1,12 +1,12 @@
-import React from 'react'
-import Radiology from '../../components/Radiology/Radiology'
+import React from "react";
+import Radiology from "../../components/Radiology/Radiology";
 
 function radiology() {
   return (
-    <div>
-        <Radiology />
-    </div>
-  )
+    <>
+      <Radiology />
+    </>
+  );
 }
 
-export default radiology
+export default radiology;

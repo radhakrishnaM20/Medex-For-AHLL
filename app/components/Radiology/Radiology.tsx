@@ -329,6 +329,7 @@ import {
   message,
   Modal,
   Select,
+  Statistic,
   TableProps,
   Tooltip,
 } from "antd";
@@ -354,6 +355,7 @@ import ChooseTemplate from "./ChooseTemplate";
 import DoctorSelection from "./DoctorSelection";
 import radiologyService from "../../services/radiology.service";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import scmService from "../../services/scm.service";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -394,6 +396,7 @@ const PacsOptions = Object.values(PacsOptionsEnums).map(
   })
 );
 
+const { Option } = Select;
 const Radiology = () => {
   const router: NextRouter = useRouter();
   // state variables
@@ -410,6 +413,7 @@ const Radiology = () => {
   const [reportInfo, setReportInfo] = useState<any>(null);
   const [stateEvents, setStateEvents] = useState<any>(null);
   const [showRemarks, setShowRemarks] = useState<boolean>(false);
+  const [selectedFilm, setSelectedFilm] = useState<any>(null);
   const [selectPriority, setSelectPriority] = useState<any>(null);
   const [preferenceActions, setPreferenceActions] = useState<any>(null);
   const [openChooseTemplate, setOpenChooseTemplate] = useState<boolean>(false);
@@ -868,6 +872,24 @@ const Radiology = () => {
     [reportInfo?.status]
   );
 
+  async function handleFilmSelection(val:any) {
+    try {
+      setSelectedFilm(val);
+      if (val) {
+        let payload: any = {
+          location_id: loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId,
+          item_variant_id: val,
+          department_id: reportInfo?.departmentInfo?.departmentId
+        }
+        let findQuantity = await scmService.availableQuantity(payload);
+        debugger
+      }
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while getting Quantity.`, 2);
+    }
+  }
+
   return (
     <>
       <div className="sticky top-0 bg-white p-2" style={{ zIndex: 6 }}>
@@ -1063,6 +1085,63 @@ const Radiology = () => {
                 View Remarks
               </Button>
             </div>
+          )}
+          {reportInfo?.requiredFilms > 0 && (
+            <Card
+              bodyStyle={{ padding: "8px" }}
+              loading={loading}
+              title="Films Required"
+              className="rounded-md shadow-md my-2"
+            >
+              <div className="flex gap-4">
+                <div>
+                  <Statistic
+                    title="Films Required"
+                    value={reportInfo?.requiredFilms}
+                    className="font-gray-700"
+                    valueStyle={{ fontSize: "18px" }}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label
+                    className="font-normal text-md text-neutral-500"
+                    htmlFor="filmType"
+                  >
+                    Film Type
+                  </label>
+                  <Select
+                    id="filmType"
+                    className="w-60"
+                    value={selectedFilm}
+                    allowClear
+                    placeholder="Select Film Type"
+                    onChange={(e: any) => handleFilmSelection(e)}
+                  >
+                    {reportInfo?.suggestedScmItems.map((item: any) => (
+                      <Option key={item.id} value={item.id}>
+                        <div className="flex flex-col gap-1">
+                          <span className="font-semibold">{item.item_name}</span>
+                          <span className="text-xs italic">{item.manufacture_name}</span>
+                        </div>
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label
+                    className="font-normal text-md text-neutral-500"
+                    htmlFor="quantity"
+                  >
+                    Quantity
+                  </label>
+                  <Input
+                    id="quantity"
+                    className="w-60 rounded-md"
+                    placeholder="Enter Quantity"
+                  />
+                </div>
+              </div>
+            </Card>
           )}
           <DataTable
             columns={columns}
