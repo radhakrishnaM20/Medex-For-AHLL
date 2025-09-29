@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { XIcon } from "@heroicons/react/solid";
-import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
-import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
-import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
+// import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
+// import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
+// import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
+// import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
 import AlertMesseages from "../Billing/AlertMesseages";
 import TiptapEditor from "../../common/TipTap-Editor/Editor";
 

@@ -1,32 +1,24 @@
-import "../styles/globals.css";
-import "tailwindcss/tailwind.css";
-import "../styles/Regstration.css";
-import type { AppProps } from "next/app";
-// import {UserProvider} from "@auth0/nextjs-auth0";
+import Router from "next/router";
 import { Auth0Provider } from "@auth0/auth0-react";
+import { ToastContainer } from 'react-toastify';
+import type { AppProps } from "next/app";
+import { Provider } from 'react-redux';
 import NProgress from "nprogress";
-import Router, { useRouter } from "next/router";
-import MedeXAppShell from "../components/medex_app_shell";
 import axios from 'axios';
-import { store } from '../redux/store'
-import { Provider } from 'react-redux'
-import configService from "../config";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { useEffect, useState } from 'react';
-//@ts-ignore
-import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
-//@ts-ignore
 
-import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import { useAppSelector } from "../redux/hooks";
 import AfterReduxProvider from "./after_redux_provider";
+import { store } from '../redux/store';
+import configService from "../config";
 
-// @ts-ignore
+import 'react-toastify/dist/ReactToastify.css';
+import "../styles/Regstration.css";
+import "tailwindcss/tailwind.css";
+import "../styles/globals.css";
+
 
 if (typeof window !== 'undefined') {
   NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR === 'true' ? true : false });
-  Router.events.on("routeChangeStart", (url) => {
+  Router.events.on("routeChangeStart", (url: any) => {
     NProgress.start();
   });
 
@@ -34,7 +26,7 @@ if (typeof window !== 'undefined') {
   Router.events.on("routeChangeError", () => NProgress.done());
 
   // Request interceptor. Do something before request is sent
-  axios.interceptors.request.use(function (request) {
+  axios.interceptors.request.use(function (request: any) {
     const headers = JSON.parse(JSON.stringify(request.headers));
     // const router = useRouter();
     let token: any;
@@ -44,23 +36,14 @@ if (typeof window !== 'undefined') {
       request.headers = { ...request.headers, Authorization: `Bearer ${token}` }
     }
     return request;
-  }, function (error) {
-    // Do something with request error
+  }, function (error: any) {
     return Promise.reject(error);
   });
 }
 
 
 function MyApp({ Component, pageProps }: AppProps) {
-  // const [token, setToken] = useState<string | null>(null);
 
-  // useEffect(() => {
-  //   // Only runs on the client side
-  //   if (typeof window !== 'undefined') {
-  //     const storedToken = localStorage.getItem('exchangeToken');
-  //     setToken(storedToken);
-  //   }
-  // }, []);
   return (
     <Provider store={store}>
       <Auth0Provider
@@ -71,10 +54,6 @@ function MyApp({ Component, pageProps }: AppProps) {
         audience={`${configService.getAudience()}`}
       >
         <AfterReduxProvider Component={Component} pageProps={pageProps}></AfterReduxProvider>
-        {/* <MedeXAppShell>
-          <Component {...pageProps} />
-        </MedeXAppShell> */}
-        {/* <ResetPassword /> */}
       </Auth0Provider>
       <ToastContainer />
     </Provider>

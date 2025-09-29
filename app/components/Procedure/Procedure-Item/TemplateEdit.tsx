@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { XIcon } from "@heroicons/react/solid";
-import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
-import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
-import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
+// import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
+// import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
+// import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
+// import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
 import AlertMesseages from "../../Billing/AlertMesseages";
 
 function classNames(...classes) {
@@ -27,13 +27,13 @@ export default function TemplateEdit({
   }, []);
 
   const editorRef: any = useRef();
-  const { CKEditor, ClassicEditor, Essentials } = editorRef.current || {};
+  // const { CKEditor, ClassicEditor, Essentials } = editorRef.current || {};
 
   useEffect(() => {
-    editorRef.current = {
-      CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
-      ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-    };
+    // editorRef.current = {
+    //   CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
+    //   ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
+    // };
   }, []);
 
   return (
@@ -42,7 +42,7 @@ export default function TemplateEdit({
         {editorLoaded ? (
           <div>
             <div className="p-2">
-              <CKEditor
+              {/* <CKEditor
                 type=""
                 name="cardiology"
                 editor={ClassicEditor}
@@ -54,7 +54,7 @@ export default function TemplateEdit({
                   setTemplateContent(data1);
                  
                 }}
-              />
+              /> */}
             </div>
           </div>
         ) : (
