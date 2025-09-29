@@ -201,6 +201,12 @@ const RadiologyPdf = ({
                             )
                             : "--",
                         ],
+                        [
+                          "Bill No",
+                          radiologyData?.orderInfo?.orderBillId
+                            ? radiologyData?.orderInfo?.orderBillId
+                            : "--",
+                        ],
                       ].map(([label, value]) => (
                         <div key={label} className="flex w-full items-center">
                           <div className="w-4/12 text-sm text-left font-semibold">
