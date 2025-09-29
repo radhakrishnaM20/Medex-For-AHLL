@@ -1,12 +1,7 @@
-import React from 'react'
-import UpdateCancelDay from '../../components/RegenerateBill/UpdateCancelDay'
+import UpdateCancelDay from "../../components/RegenerateBill/UpdateCancelDay";
 
-function updateCancelDay() {
-  return (
-    <div>
-       <UpdateCancelDay/>
-    </div>
-  )
+function UpdateCancelDayPage() {
+  return <UpdateCancelDay />;
 }
 
-export default updateCancelDay
+export default UpdateCancelDayPage;

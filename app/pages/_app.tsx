@@ -1,3 +1,6 @@
+import "../styles/globals.css";
+import "tailwindcss/tailwind.css";
+import "../styles/Regstration.css";
 import Router from "next/router";
 import { Auth0Provider } from "@auth0/auth0-react";
 import { ToastContainer } from 'react-toastify';
@@ -11,9 +14,6 @@ import { store } from '../redux/store';
 import configService from "../config";
 
 import 'react-toastify/dist/ReactToastify.css';
-import "../styles/Regstration.css";
-import "tailwindcss/tailwind.css";
-import "../styles/globals.css";
 
 
 if (typeof window !== 'undefined') {

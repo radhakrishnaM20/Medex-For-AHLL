@@ -772,7 +772,7 @@ const RegenerateBill = () => {
 
   return (
     <>
-      <div className="m-2 shadow-md rounded-md p-2 flex flex-col gap-4">
+      <div className="m-2 shadow-md rounded-md border-gray-200 border-1 p-2 flex flex-col gap-4">
         <div className="flex gap-2 items-center justify-center w-full">
           <div className="flex flex-col gap-1">
             <label className="text-md font-semibold" htmlFor="input">

@@ -1142,13 +1142,13 @@ function MedeXAppShell({
       href: "/commanApprovalDashboard/commanApproval",
       iconClass: "background",
     },
-    {
-      key: "reportsDashboard",
-      label: "Patient Reports",
-      icon: <ProfileOutlined style={{ color: "#0081a0" }} />,
-      href: "/patientReports/reportsDashboard",
-      iconClass: "color",
-    },
+    // {
+    //   key: "reportsDashboard",
+    //   label: "Patient Reports",
+    //   icon: <ProfileOutlined style={{ color: "#0081a0" }} />,
+    //   href: "/patientReports/reportsDashboard",
+    //   iconClass: "color",
+    // },
     {
       key: "discount_plans",
       label: "Discount Plans",
@@ -1199,7 +1199,7 @@ function MedeXAppShell({
       iconClass: "fill",
     },
     {
-      key: "sampleTransfer",
+      key: "phlebo",
       label: "Sample Transfer",
       icon: <ShoppingCartOutlined style={{ color: "#0081a0" }} />,
       href: "/phlebo/sampleTransfer",

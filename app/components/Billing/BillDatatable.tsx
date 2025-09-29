@@ -245,7 +245,7 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-32 underline text-blue-500 cursor-pointer"
+              className="w-36 underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
@@ -260,7 +260,7 @@ const BillDataTable = () => {
       dataIndex: "billDate",
       key: "billDate",
       render: (value: any, record: any, index: number) => (
-        <div className="w-40">{formatDateIST(value)}</div>
+        <div className="w-44">{formatDateIST(value)}</div>
       ),
     },
     {
