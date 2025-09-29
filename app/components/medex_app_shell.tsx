@@ -1030,6 +1030,7 @@ import BillingIcon from "../public/icons/bill-list.svg";
 import FulfillmentIcon from "../public/icons/fulfillment-order.svg";
 import PharmacyIcon from "../public/images/pharmacy.svg";
 import ApporvalsIcon from "../public/icons/annual-assessment-svgrepo.svg";
+import QuickEnquiryIcon from "../public/icons/performance-inquiry.svg";
 import RadiologyIcon from "../public/icons/x-ray.svg";
 import CardiologyIcon from "../public/icons/cardiology-svgrepo.svg";
 import ProcedureIcon from "../public/icons/contract-sign.svg";
@@ -1042,7 +1043,7 @@ import PhleboIcon from "../public/icons/blood-test-svgrepo.svg";
 import TemporalIcon from "../public/icons/temporal.svg";
 import RegenerateInvoiceIcon from "../public/icons/invoice-circulation.svg";
 import LeadsIcon from "../public/icons/man-succesing.svg";
-import QuickEnquiryIcon from "../public/icons/performance-inquiry.svg";
+import CancelInfoIcon from "../public/icons/cancel-file-request.svg";
 
 import "antd/dist/antd.css";
 
@@ -1067,7 +1068,7 @@ function MedeXAppShell({
   const [show, setShow] = useState<boolean>(false);
   const [collapsed, setCollapsed] = useState<boolean>(true);
   const [searchField, setSearchField] = useState<boolean>(false);
-  const [selectedKey, setSelectedKey] = useState<string>("home");
+  const [selectedKey, setSelectedKey] = useState<any>("home");
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any>([]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
 
@@ -1173,9 +1174,9 @@ function MedeXAppShell({
     {
       key: "updateCancelDays",
       label: "Order Cancel Days",
-      icon: <FileOutlined style={{ color: "#0081a0" }} />,
+      icon: <CancelInfoIcon width={20} height={20} />,
       href: "/regenerateBill/updateCancelDay",
-      iconClass: "color",
+      iconClass: "fill",
     },
     {
       key: "regenerateReports",
@@ -1449,6 +1450,15 @@ function MedeXAppShell({
     }
   }
 
+  useEffect(() => {
+    let checkOne: any = siderMenuItems.find((item: any) => router.pathname.includes(item.href));
+    if (checkOne) {
+      setSelectedKey(checkOne.key);
+    } else {
+      setSelectedKey(null);
+    }
+  },[router.pathname]);
+
   // Prepare sidebar menu items
   const siderMenuItems = useMemo(
     () =>
@@ -1457,6 +1467,7 @@ function MedeXAppShell({
         return {
           key: titleToSnake(item.label),
           icon: IconComponent,
+          href: item.href,
           iconClass: item.iconClass,
           label: (
             <div className="">
