@@ -1365,7 +1365,7 @@ const CapDashboard = () => {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      debouncedFetchProducts({ dates: filters.dateRange, status: null, skip: filters?.skip, limit: filters?.limit });
+      debouncedFetchProducts({ dates: filters.dateRange, status: null, skip: filters?.skip, limit: filters?.limit, inputSearch: filters?.inputSearch });
     })();
 
     if (userPreferences) {
@@ -1416,6 +1416,7 @@ const CapDashboard = () => {
   function searchFilter(): void {
     const { dateRange, inputSearch, department, status } = filterState;
     let payload: any = {};
+    debugger;
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: paginationState.pageSize,
