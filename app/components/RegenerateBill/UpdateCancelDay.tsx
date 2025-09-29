@@ -540,6 +540,14 @@ const UpdateCancelDay = () => {
     }
   }
 
+  function handleSearch(val: any) {
+    setSearchBill(val);
+    if (!val) {
+        setDataSource([]);
+        setUpdatedCount(0);
+    }
+  }
+
   return (
     <>
       <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
@@ -565,8 +573,9 @@ const UpdateCancelDay = () => {
               id="billId"
               value={searchBill}
               placeholder="Search by Order Bill Id"
+              allowClear
               className="rounded-md w-60"
-              onChange={(e: any) => setSearchBill(e.target.value)}
+              onChange={(e: any) => handleSearch(e.target.value)}
             />
           </div>
           <div className="flex flex-col gap-1">
