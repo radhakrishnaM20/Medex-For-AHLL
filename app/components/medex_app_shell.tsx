@@ -1635,6 +1635,7 @@ function MedeXAppShell({
                       </Badge>
                     </Popover>
                     <Tag icon={<OfficeBuildingIcon width={16} height={16} />} color="#0081a0" className="flex items-center gap-1 text-md font-semibold text-[#0081a0] bg-[#F2FAFC] mt-1 rounded-md font-semibold border-[#0081a0]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</Tag>
+                    <Tag icon={<UsersIcon width={16} height={16} />} color="#fbb900" className="flex items-center gap-1 text-md font-semibold text-[#fbb900] bg-[#fff8e5] mt-1 rounded-md font-semibold border-[#fbb900]">{loggedInUser?.decodedTokenInfo?.role}</Tag>
                     <Popover
                       placement="bottomRight"
                       title={title}

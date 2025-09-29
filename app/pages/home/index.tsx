@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
-  Avatar,
   Button,
   Card,
   Col,
@@ -9,18 +8,13 @@ import {
   TableProps,
   Tooltip,
 } from "antd";
-import { OfficeBuildingIcon } from "@heroicons/react/outline";
 import {
-  Sun,
-  Moon,
-  UsersIcon,
   Megaphone,
   StoreIcon,
   CalendarIcon,
   TrendingUpIcon,
   BuildingIcon,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import moment from "moment";
 import parse from "html-react-parser";
 
@@ -37,7 +31,7 @@ import { RootState } from "../../redux/store";
 import "antd/dist/antd.css";
 
 const LazyPieChart = lazy(() =>
-  import("@ant-design/charts").then((module) => ({ default: module.Pie }))
+  import("@ant-design/plots").then((module) => ({ default: module.Pie }))
 );
 
 const HomePage = () => {
@@ -128,9 +122,6 @@ const HomePage = () => {
     },
   ];
 
-  const hour = new Date().getHours();
-  const isDay = hour >= 6 && hour < 18;
-
   const getAnnouncements = async () => {
     const objAnnouncemnets = await iamService.getAnnouncements();
     setAnnouncements(() => objAnnouncemnets?.data?.announcements);
@@ -156,7 +147,6 @@ const HomePage = () => {
       });
       setRecentOrders(res.list);
       setPieData((prev: any) => ({ ...prev, data: list }));
-      debugger
       setOrdersCount(countsList);
       setLoading(false);
     }
@@ -267,56 +257,6 @@ const HomePage = () => {
 
   return (
     <div className="m-4">
-      <Card
-        className="rounded-md mb-4 w-full bg-[#F2FAFC]"
-        loading={loading}
-        bodyStyle={{ padding: "12px" }}
-      >
-        <div className="flex items-center text-white justify-between">
-          <div>
-            <h2 className="text-base text-[#0081a0] m-0">
-              Hello, {loggedInUser?.user_metadata?.fullName}
-            </h2>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center mb-2 space-x-2">
-                <Avatar
-                  className="flex items-center justify-center bg-white border-1 border-[#fbb900]"
-                  icon={<UsersIcon color="#fbb900" width={20} height={20} />}
-                />
-                <span className="text-[#fbb900] font-medium capitalize">
-                  {loggedInUser?.decodedTokenInfo?.role}
-                </span>
-              </div>
-              <div className="flex items-center mb-2 space-x-2">
-                <Avatar
-                  className="flex items-center justify-center bg-white border-1 border-[#fbb900]"
-                  icon={
-                    <OfficeBuildingIcon
-                      color="#fbb900"
-                      width={20}
-                      height={20}
-                    />
-                  }
-                />
-                <span className="text-[#fbb900] font-medium">
-                  {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
-                </span>
-              </div>
-            </div>
-          </div>
-          <motion.div
-            initial={{ rotate: -20, opacity: 0 }}
-            animate={{ rotate: 0, opacity: 1 }}
-            transition={{ duration: 1 }}
-          >
-            {isDay ? (
-              <Sun size={32} color="#facc15" />
-            ) : (
-              <Moon size={32} color="#0081a0" />
-            )}
-          </motion.div>
-        </div>
-      </Card>
       <Row gutter={[16, 16]}>
         {ordersCountDisplay.map((item: any) => (
           <Col xs={24} sm={12} md={12} lg={6} xl={6}>
