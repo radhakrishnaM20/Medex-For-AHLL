@@ -305,7 +305,7 @@ class OrdersService {
     });
   }
 
-  async pendingApprovalsList(queryParams: any) {
+  async pendingApprovalsList(queryParams: any, CUSTOM_APPROVAL: string) {
     try {
       const { email, approvalType, from, to, limit, skip, status, search } = queryParams;
       // Create a new URLSearchParams object
