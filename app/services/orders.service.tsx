@@ -584,7 +584,7 @@ class OrdersService {
   }
   async appointmentsList(objFilters: any) {
     try {
-      const { dates, inputSearch, status, limit, skip } = objFilters;
+      const { dates, search, status, limit, skip } = objFilters;
 
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
@@ -597,7 +597,7 @@ class OrdersService {
       };
 
       if (status) params.append("status", status);
-      if (inputSearch) params.append("inputSearch", inputSearch);
+      if (search) params.append("inputSearch", search);
 
 
       // Build the request URL with query parameters

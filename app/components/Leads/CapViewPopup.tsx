@@ -148,7 +148,7 @@ export default function CapViewPopup({
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     // console.log(`OrderSchema-1111`, capAppointment, customerDetails);
-
+    // debugger;
     try {
       setLoading(true);
       //Patient Info
@@ -539,6 +539,7 @@ export default function CapViewPopup({
           }
         }
         else {
+          debugger;
           setAlertMessage('Agreement and Package details are not matched.Please try again once...!');
           setAlertMessageStatus(true);
           setCreateOrderButton(() => false);
@@ -549,6 +550,7 @@ export default function CapViewPopup({
         // console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
 
       } else {
+        debugger;
         setAlertMessage('Agreement is not available.Please try again once...!');
         setAlertMessageStatus(true);
         setCreateOrderButton(() => false);
@@ -765,13 +767,13 @@ export default function CapViewPopup({
               </Dialog.Panel>
             </Transition.Child>
           </div>
-          <div>
+          {/* <div>
             <DailogBox
               open={alertMessageStatus}
               setOpen={setAlertMessageStatus}
               titleDataValue={titleDataValue}
             />
-          </div>
+          </div> */}
           <div>
             <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSearchButtonClick} contentMessage={`Are you sure want to update Bill No ${searchOrderId}`} />
           </div>
