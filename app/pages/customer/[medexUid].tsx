@@ -993,7 +993,7 @@ export default function MedexUid() {
                                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                   onClick={() =>
                                     router.push({
-                                      pathname: `/Registrations/registrationDashboarAA3Wd`,
+                                      pathname: `/Registrations/registrationDashboard`,
                                       query: {
                                         prismUHId: Prisamuhid,
                                         editStatus: true,
