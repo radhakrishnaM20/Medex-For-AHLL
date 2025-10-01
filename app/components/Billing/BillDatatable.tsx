@@ -410,9 +410,9 @@ const BillDataTable = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getOrdersFromDashboard(payload);
-    paginationDispatch({ type: "totalItems", value: result.count });
+    paginationDispatch({ type: "totalItems", value: result?.count || 0 });
     setLoading(false);
-    setTableData([...result.list]);
+    setTableData([...result?.list]);
   }
 
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);

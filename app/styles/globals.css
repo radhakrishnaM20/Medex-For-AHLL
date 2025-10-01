@@ -886,3 +886,7 @@ table[data-align="left"] {
 .custom-statistic .ant-statistic-title {
   color: #fff;
 }
+
+#customheader .ant-card-head .ant-card-head-wrapper .ant-card-head-title {
+  padding: 4px;
+}

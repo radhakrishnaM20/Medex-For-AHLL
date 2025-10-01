@@ -55,9 +55,7 @@ const HomePage = () => {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
   const [pieData, setPieData] = useState<any>({
     data: [
-      { key: "1", type: "Draft", value: 1 },
-      { key: "2", type: "Success", value: 12 },
-      { key: "3", type: "Cancelled", value: 8 },
+      { key: "1", type: "No Orders", value: 1 },
     ],
     angleField: "value",
     colorField: "type",
@@ -303,8 +301,7 @@ const HomePage = () => {
                 )}
                 dataSource={recentOrders}
                 emptyText="No Orders Found"
-                scrollY={500}
-                className="h-40"
+                scrollY={240}
                 loading={loading}
                 rowKey={"orderId"}
               />
@@ -320,7 +317,11 @@ const HomePage = () => {
                 {loading ? (
                   <></>
                 ) : (
-                  <LazyPieChart {...pieData} loading={loading} />
+                  <>{pieData?.data?.length > 0 ? <LazyPieChart {...pieData} loading={loading} /> : 
+                  <div className="flex font-semibold text-md flex-col w-full h-full items-center justify-center">
+                    <img src="/icons/undraw_no-data.svg" width={80} height={100} />
+                    No Orders Found
+                  </div>}</>
                 )}
               </Suspense>
             </Card>

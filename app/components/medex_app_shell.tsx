@@ -1044,6 +1044,7 @@ import TemporalIcon from "../public/icons/temporal.svg";
 import RegenerateInvoiceIcon from "../public/icons/invoice-circulation.svg";
 import LeadsIcon from "../public/icons/man-succesing.svg";
 import CancelInfoIcon from "../public/icons/cancel-file-request.svg";
+import MISReportsIcon from "../public/icons/mis-report.svg";
 
 import "antd/dist/antd.css";
 
@@ -1251,9 +1252,9 @@ function MedeXAppShell({
     {
       key: "misDashboard",
       label: "MIS Reports",
-      icon: <FileOutlined style={{ color: "#0081a0" }} />,
+      icon: <MISReportsIcon width={20} height={20} />,
       href: "/reports/reportsExample",
-      iconClass: "color",
+      iconClass: "fill",
     },
     {
       key: "refundDashBoard",
