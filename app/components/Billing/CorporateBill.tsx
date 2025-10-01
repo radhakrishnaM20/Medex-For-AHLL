@@ -868,7 +868,7 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
+        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -1009,7 +1009,7 @@ const CorporateBill = () => {
           return;
         } else {
           apiSchemaData.orderId = res?.data?.orderId;
-          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
+          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
@@ -1051,7 +1051,7 @@ const CorporateBill = () => {
             setAlertMessageStatus(true);
             return;
           } else {
-            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
+            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
               setTitleDatavalue("Updated Successfully");
@@ -1352,7 +1352,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
+    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -1964,33 +1964,54 @@ const CorporateBill = () => {
   };
 
   const submitRemarksHandler = async (remarks: any) => {
-    apiSchemaData.remarks = remarks;
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        let tempApiData = { ...apiSchemaData };
-        tempApiData.orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = res?.data?.orderId;
-        setEstimateOrderId(res?.data?.orderId);
-        setApiSchemaData({ ...tempApiData });
-        if (estimateRoutingStatus) {
-          setShowPopupEstimate(true);
-        }
-        setTitleDatavalue("Submited Remarks Successfully");
-        setOpen(true);
 
-        router.push({
-          pathname: "/billing/corporatebill",
-          query: {
-            orderId: apiSchemaData?.orderId
-              ? apiSchemaData?.orderId
-              : res?.data?.orderId,
-          },
-        });
-      } else {
-        setTitleDatavalue("Something went wrong");
-        setOpen(true);
-      }
-    });
+    let objupdateRemarks = await ordersService.updateOrderRemarks(
+      apiSchemaData?.orderId,
+      remarks,apiSchemaData?.status
+    );
+    debugger;
+    if (objupdateRemarks?.data?.result?.modifiedCount === 1) {
+      setTitleDatavalue("Submited Remarks Successfully");
+      setOpen(true);
+
+      router.push({
+        pathname: "/billing/corporatebill",
+        query: {
+          orderId: apiSchemaData?.orderId
+        },
+      });
+
+    } else {
+      setTitleDatavalue("this action is failed.Please try again once...!!!");
+      setOpen(true);
+    }
+
+    // ordersService.createOrdersData(apiSchemaData).then((res) => {
+    //   if (res?.data?.status == "Success") {
+    //     let tempApiData = { ...apiSchemaData };
+    //     tempApiData.orderId = res?.data?.orderId;
+    //     paymentOrderCreate.orderRefId = res?.data?.orderId;
+    //     setEstimateOrderId(res?.data?.orderId);
+    //     setApiSchemaData({ ...tempApiData });
+    //     if (estimateRoutingStatus) {
+    //       setShowPopupEstimate(true);
+    //     }
+    //     setTitleDatavalue("Submited Remarks Successfully");
+    //     setOpen(true);
+
+    //     router.push({
+    //       pathname: "/billing/corporatebill",
+    //       query: {
+    //         orderId: apiSchemaData?.orderId
+    //           ? apiSchemaData?.orderId
+    //           : res?.data?.orderId,
+    //       },
+    //     });
+    //   } else {
+    //     setTitleDatavalue("Something went wrong");
+    //     setOpen(true);
+    //   }
+    // });
   }
 
   // Loader component
@@ -2108,8 +2129,8 @@ const CorporateBill = () => {
         </div>
         <div
           className={`grid gap-1 ${apiSchemaData?.employerInfo?.employerId
-              ? "grid-cols-1"
-              : "grid-cols-1"
+            ? "grid-cols-1"
+            : "grid-cols-1"
             }`}
         >
           {/* Customer */}
@@ -2149,7 +2170,7 @@ const CorporateBill = () => {
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
-          {apiSchemaData?.status === MedexOrderStatus?.CLOSED||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ? (
+          {apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ? (
             <div className="flex gap-4 items-center">
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-1 items-start">
@@ -2221,7 +2242,7 @@ const CorporateBill = () => {
             </div>
           ) : null}
 
-<div className="py-2 flex flex-col gap-1 items-start content-center">
+          <div className="py-2 flex flex-col gap-1 items-start content-center">
             <label
               htmlFor="txtRemarks"
               className="text-md font-semibold"
@@ -2248,8 +2269,8 @@ const CorporateBill = () => {
                 className="border pl-4 w-2/4 rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               />
 
-              {apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-                apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+              {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT) && oneHubUserPreferences?.preferenceInfo?.billing?.billingPage?.config?.isEditBillRemarksEnable ? (
                 <Button
                   id="submitRemarks"
                   onClick={() =>
