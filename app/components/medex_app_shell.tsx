@@ -1306,6 +1306,13 @@ function MedeXAppShell({
       iconClass: "color",
     },
     {
+      key: "allfacilityBills",
+      label: "All Facility Bills",
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
+      href: "/billing/allBills",
+      iconClass: "color",
+    },
+    {
       key: "temporal",
       label: "Temporal",
       icon: <TemporalIcon width={20} height={20} fill={"#0081a0"} />,
