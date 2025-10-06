@@ -2432,33 +2432,56 @@ const RetailBill = () => {
     setRemarks(() => e?.target?.value);
   }
   const submitRemarksHandler = async (remarks: any) => {
-    apiSchemaData.remarks = remarks;
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        let tempApiData = { ...apiSchemaData };
-        tempApiData.orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = res?.data?.orderId;
-        setEstimateOrderId(res?.data?.orderId);
-        setApiSchemaData({ ...tempApiData });
-        if (estimateRoutingStatus) {
-          setShowPopupEstimate(true);
-        }
-        setTitleDatavalue("Submited Remarks Successfully");
-        setOpen(true);
 
-        router.push({
-          pathname: "/billing/retailBill",
-          query: {
-            orderId: apiSchemaData?.orderId
-              ? apiSchemaData?.orderId
-              : res?.data?.orderId,
-          },
-        });
-      } else {
-        setTitleDatavalue("Something went wrong");
-        setOpen(true);
-      }
-    });
+    let objupdateRemarks = await ordersService.updateOrderRemarks(
+      apiSchemaData?.orderId,
+      remarks, apiSchemaData?.status
+    );
+    // debugger;
+    if (objupdateRemarks?.data?.result?.modifiedCount === 1) {
+      setTitleDatavalue("Submited Remarks Successfully");
+      setOpen(true);
+
+      router.push({
+        pathname: "/billing/retailBill",
+        query: {
+          orderId: apiSchemaData?.orderId
+        },
+      });
+
+    } else {
+      setTitleDatavalue("this action is failed.Please try again once...!!!");
+      setOpen(true);
+    }
+
+    // apiSchemaData.remarks = remarks;
+
+    // ordersService.createOrdersData(apiSchemaData).then((res) => {
+    //   if (res?.data?.status == "Success") {
+    //     let tempApiData = { ...apiSchemaData };
+    //     tempApiData.orderId = res?.data?.orderId;
+    //     paymentOrderCreate.orderRefId = res?.data?.orderId;
+    //     setEstimateOrderId(res?.data?.orderId);
+    //     setApiSchemaData({ ...tempApiData });
+    //     if (estimateRoutingStatus) {
+    //       setShowPopupEstimate(true);
+    //     }
+    //     setTitleDatavalue("Submited Remarks Successfully");
+    //     setOpen(true);
+
+    //     router.push({
+    //       pathname: "/billing/retailBill",
+    //       query: {
+    //         orderId: apiSchemaData?.orderId
+    //           ? apiSchemaData?.orderId
+    //           : res?.data?.orderId,
+    //       },
+    //     });
+    //   } else {
+    //     setTitleDatavalue("Something went wrong");
+    //     setOpen(true);
+    //   }
+    // });
   }
   // Loader component
   const Loader = () => (
@@ -2728,8 +2751,8 @@ const RetailBill = () => {
                 className="border pl-4 w-2/4 rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               />
 
-              {apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-                apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+              {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT) && oneHubUserPreferences?.preferenceInfo?.billing?.billingPage?.config?.isEditBillRemarksEnable ? (
                 <Button
                   id="submitRemarks"
                   onClick={() =>

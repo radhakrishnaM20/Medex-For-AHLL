@@ -1209,7 +1209,7 @@ const BillActionCenter = ({
           ApiData?.facilityInfo?.facilityId,
           ApprovalType?.DISCRETIONARY_DISCOUNT
         );
-        if (!objApproval?.data?.list ||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
+        if (!objApproval?.data?.list || objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
           // setTitleDatavalue(
           //   "Please add approval(s) before applying discount"
           // );
@@ -1224,7 +1224,7 @@ const BillActionCenter = ({
       else {
         // debugger;
         objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
-        if (!objApproval?.data?.list||objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
+        if (!objApproval?.data?.list || objApproval?.data?.list === null || objApproval?.data?.list?.length === 0) {
           setAlertMessageStatus(true);
           setAlertMessage("Please add approval heirarchy before applying discount");
           // setTitleDatavalue(
@@ -2932,7 +2932,7 @@ const BillActionCenter = ({
                           <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">
                             {log?.emailId}
                           </td>
-                          <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">
+                          <td className="whitespace-normal break-words text-center p-3 text-sm text-gray-700">
                             {log?.remarks ? log?.remarks : "--"}
                           </td>
                           <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">

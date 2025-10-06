@@ -517,7 +517,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // communicationService.sendSMS(smsSchema);
       setMedexUID(medexUID);
       settingRoutesAfterRegistration(medexUID);
-      debugger;
+      // debugger;
       if (router?.query.registrationType === "newBookAppointment") {
         let customerInfo = {
           appUserDisplayId: addUser?.appUserDisplay||schemaPassing?.appUserDisplayId,

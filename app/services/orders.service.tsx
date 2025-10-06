@@ -590,7 +590,7 @@ class OrdersService {
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
       if (limit) params.append("limit", limit);
-      if (skip) params.append("skip", skip*limit);
+      if (skip) params.append("skip", skip * limit);
       if (dates) {
         params.append("from", moment(dates[0]).unix())
         params.append("to", moment(dates[1]).unix())
@@ -603,7 +603,7 @@ class OrdersService {
       // Build the request URL with query parameters
       const queryString = params.toString() ? `?${params.toString()}` : "";
 
-      const objresult: any =await axios({
+      const objresult: any = await axios({
         method: HTTP_METHODS.GET,
         url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}${queryString}`,
       });
@@ -828,6 +828,13 @@ class OrdersService {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderDetailsByBookAppointmentId}/${bookAppointmentId}`,
+    });
+  }
+  updateOrderRemarks(orderId: any, objRemarks: string, objStatus: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderRemarks}/${orderId}`,
+      data: { remarks: objRemarks, status: objStatus },
     });
   }
 }
