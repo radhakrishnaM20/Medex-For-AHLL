@@ -1879,6 +1879,7 @@ import DragDropExample from "./DragAndDrop";
 import configService from "../../config";
 
 import "antd/dist/antd.css";
+import reportCongif from "../../services/reportConfig.service";
 
 registerTitilliumFont();
 registerTitilliumSemiBoldFont();
@@ -1888,11 +1889,10 @@ const { RangePicker } = DatePicker;
 const OrdersReports = () => {
   // state variables
   const scopes = useAppSelector((state: RootState) => state.preferences);
-  const loggedInUserInfo = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [loading, setLoading] = useState<boolean>(false);
+  const [favourites, setFavourites] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [facilitiesList, setFacilitesList] = useState<any[]>([]);
   const [subStoresList, setSubStoresList] = useState<any[]>([]);
@@ -1906,6 +1906,7 @@ const OrdersReports = () => {
     selectedSubStores: [],
     dateRange: [moment().startOf("day"), moment().endOf("day")],
     selectedColumns: [],
+    selectedFavourite: null,
   });
   const [dailySummaryModal, setDailySummaryModal] = useState<any>({
     open: false,
@@ -1983,6 +1984,7 @@ const OrdersReports = () => {
         selectedSubStores: [],
         dateRange: [moment().startOf("day"), moment().endOf("day")],
         selectedColumns: [],
+        selectedFavourite: null,
       });
     }
   }
@@ -2001,99 +2003,112 @@ const OrdersReports = () => {
     filters.map((date) => date.replace(/1$/, "").replace(/"/g, ""));
 
   async function handleReportSelection(val: any) {
-    let repName: any = null;
-    if (val) {
-      repName = reportsList.find((item: any) => item.view_name === val);
-      if (repName?.reporttype === "scm") {
-        const dateQuery = {
-          query: `query MyQuery {
-              ahll_reports_ahll_reports(where: { reportname: { _ilike: "%${repName?.reportname}%" } })  {
-                datefilter
-                reportname
-              }
-            }`,
-        };
-        let datefilters = await hasuraService.reports(dateQuery);
-        const care_centers = await scmService.scmEmpCareCenterData({
-          emp_email: loggedInUserInfo?.email,
-        });
-        let columnsFilters = await scmService.scmReports({ view_name: val });
-        let dateFilters = parseDateFilter(
-          datefilters?.data?.data?.ahll_reports_ahll_reports[0]?.datefilter
-        );
-        setFacilitesList(["Select All", ...care_centers.data]);
-        setFilters((prev: any) => ({
-          ...prev,
-          columns: columnsFilters?.data,
-          dateFilters,
-          selectedDateFilters: null,
-          selectedColumns: [],
-          dateRange: [moment().startOf("day"), moment().endOf("day")],
-          selectedFacility: [],
-          selectedSubStores: [],
-        }));
-      } else if (repName?.reporttype === "Financial") {
-        const datefiltersItem: any = await misReportsService.getDateFilters(
-          repName.reportname
-        );
-        let dateFiltersList: any = parseDateFilter(datefiltersItem[0]);
-        dateFiltersList = processDateFilters(dateFiltersList);
-        let availableFields: any = [];
-        let excludedReports: any = [
-          "Daily Summary",
-          "Doctor Wise Report",
-          "Service Wise Report",
-        ];
-        if (
-          !excludedReports.some((item: any) => item === repName?.reportname)
-        ) {
-          const response = await misReportsService.getTableColumns(
-            repName.view_name
+    try {
+      setLoading(true);
+      let repName: any = null;
+      if (val) {
+        repName = reportsList.find((item: any) => item.view_name === val);
+        if (repName?.reporttype === "scm") {
+          const dateQuery = {
+            query: `query MyQuery {
+                ahll_reports_ahll_reports(where: { reportname: { _ilike: "%${repName?.reportname}%" } })  {
+                  datefilter
+                  reportname
+                }
+              }`,
+          };
+          let datefilters = await hasuraService.reports(dateQuery);
+          const care_centers = await scmService.scmEmpCareCenterData({
+            emp_email: loggedInUserInfo?.email,
+          });
+          let columnsFilters = await scmService.scmReports({ view_name: val });
+          let dateFilters = parseDateFilter(
+            datefilters?.data?.data?.ahll_reports_ahll_reports[0]?.datefilter
           );
-          const toRemove: any = [];
-          availableFields = response
-            .filter(
-              (field: any) =>
-                !Array.from(toRemove).some((date) =>
-                  field.column_name
-                    .replace(/ /g, "_")
-                    .toLowerCase()
-                    .includes(date)
-                )
-            )
-            .map((item: any) => item.column_name);
+          setFacilitesList(["Select All", ...care_centers.data]);
+          setFilters((prev: any) => ({
+            ...prev,
+            columns: columnsFilters?.data.sort((a: any, b: any) => a.localeCompare(b)),
+            dateFilters,
+            selectedDateFilters: null,
+            selectedColumns: [],
+            dateRange: [moment().startOf("day"), moment().endOf("day")],
+            selectedFacility: [],
+            selectedSubStores: [],
+            selectedFavourite: null,
+          }));
+        } else if (repName?.reporttype === "Financial") {
+          const datefiltersItem: any = await misReportsService.getDateFilters(
+            repName.reportname
+          );
+          let dateFiltersList: any = parseDateFilter(datefiltersItem[0]);
+          dateFiltersList = processDateFilters(dateFiltersList);
+          let availableFields: any = [];
+          let excludedReports: any = [
+            "Daily Summary",
+            "Doctor Wise Report",
+            "Service Wise Report",
+          ];
+          if (
+            !excludedReports.some((item: any) => item === repName?.reportname)
+          ) {
+            const response = await misReportsService.getTableColumns(
+              repName.view_name
+            );
+            const toRemove: any = [];
+            availableFields = response
+              .filter(
+                (field: any) =>
+                  !Array.from(toRemove).some((date) =>
+                    field.column_name
+                      .replace(/ /g, "_")
+                      .toLowerCase()
+                      .includes(date)
+                  )
+              )
+              .map((item: any) => item.column_name);
+          }
+          setFilters((prev: any) => ({
+            ...prev,
+            columns: availableFields.sort((a: any, b: any) => a.localeCompare(b)),
+            dateFilters: dateFiltersList,
+            selectedDateFilter: null,
+            dateRange: [moment().startOf("day"), moment().endOf("day")],
+            selectedFacility: [],
+            selectedSubStores: [],
+            selectedColumns: [],
+            selectedFavourite: null,
+          }));
+          setFacilitesList([
+            "Select All",
+            ...loggedInUserInfo?.facilities.map((item: any) => item.facilityName),
+          ]);
         }
-        setFilters((prev: any) => ({
-          ...prev,
-          columns: availableFields,
-          dateFilters: dateFiltersList,
+        const favouritesRes: any = await reportCongif.getFavoriteList(repName.reportname, localStorage.getItem('exchangeToken'));
+        setFavourites(favouritesRes?.data?.reportTemplate || []);
+      } else {
+        setFilters({
+          columns: [],
+          dateFilters: [],
           selectedDateFilter: null,
-          dateRange: [moment().startOf("day"), moment().endOf("day")],
           selectedFacility: [],
           selectedSubStores: [],
+          dateRange: [moment().startOf("day"), moment().endOf("day")],
           selectedColumns: [],
-        }));
-        setFacilitesList([
-          "Select All",
-          ...loggedInUserInfo?.facilities.map((item: any) => item.facilityName),
-        ]);
+          selectedFavourite: null,
+        });
       }
-    } else {
-      setFilters({
-        columns: [],
-        dateFilters: [],
-        selectedDateFilter: null,
-        selectedFacility: [],
-        selectedSubStores: [],
-        dateRange: [moment().startOf("day"), moment().endOf("day")],
-        selectedColumns: [],
-      });
+      setSelectedFormat((prev: any) => ({
+        ...prev,
+        report: val,
+        reportInfo: repName,
+      }));
+      setLoading(false);
+    } catch (error: any) {
+      console.error(error);
+      setLoading(false);
+      message.error('Something went wrong. Try again.', 2);
     }
-    setSelectedFormat((prev: any) => ({
-      ...prev,
-      report: val,
-      reportInfo: repName,
-    }));
   }
 
   async function handleFacilityChange(val: any) {
@@ -2818,6 +2833,7 @@ const OrdersReports = () => {
       selectedSubStores: [],
       dateRange: [moment().startOf("day"), moment().endOf("day")],
       selectedColumns: [],
+      selectedFavourite: null,
     });
     setSelectedFormat({ category: null, report: null, reportInfo: null });
   }
@@ -2826,11 +2842,18 @@ const OrdersReports = () => {
     return moment.unix(epochTimestamp).utc().format("DD-MM-YYYY");
   }
 
+  function handleFavouriteSelection(val: any) {
+    const favInfo: any = favourites.find((item: any) => item.favReportId === val);
+    let columnsFromFav = favInfo.favReportColumns.sort((a: any, b: any) => a.localeCompare(b));
+    let columnsFromList = [...filters.columns];
+    let columns = columnsFromList.filter((item: any) => !columnsFromFav.includes(item)).sort((a: any, b: any) => a.localeCompare(b));
+    setFilters((prev: any) => ({ ...prev, selectedFavourite: val, columns: [ ...columns ], selectedColumns: [ ...columnsFromFav ] }));
+  };
+
   return (
     <>
       <Card
         className="m-4 rounded-md"
-        loading={loading}
         bodyStyle={{ padding: 0 }}
       >
         <div className="flex flex-col gap-2">
@@ -2842,6 +2865,7 @@ const OrdersReports = () => {
               <Select
                 value={selectedFormat.category}
                 allowClear
+                loading={loading}
                 onChange={(e: any) => handleCategorySelection(e)}
                 id="category"
                 className="w-60"
@@ -2860,6 +2884,7 @@ const OrdersReports = () => {
               </label>
               <Select
                 showSearch
+                loading={loading}
                 value={selectedFormat.report}
                 id="reports"
                 filterOption={(input: any, option: any) =>
@@ -2886,6 +2911,7 @@ const OrdersReports = () => {
                 <Select
                   value={filters.selectedDateFilter}
                   allowClear
+                  loading={loading}
                   onChange={(e: any) =>
                     setFilters((prev: any) => ({
                       ...prev,
@@ -2986,6 +3012,7 @@ const OrdersReports = () => {
                   </label>
                   <Select
                     mode="multiple"
+                    loading={loading}
                     showSearch
                     optionFilterProp="children"
                     filterOption={(input, option: any) =>
@@ -2993,7 +3020,7 @@ const OrdersReports = () => {
                         input.toLowerCase()
                       )
                     }
-                    placeholder="Select facility"
+                    placeholder="Select Facility"
                     value={filters.selectedFacility}
                     className="rounded-md relative pt-1 w-60"
                     onChange={handleFacilityChange}
@@ -3013,6 +3040,7 @@ const OrdersReports = () => {
                   </label>
                   <Select
                     mode="multiple"
+                    loading={loading}
                     showSearch
                     optionFilterProp="children"
                     filterOption={(input, option: any) =>
@@ -3033,6 +3061,20 @@ const OrdersReports = () => {
                   />
                 </div>
               )}
+              {
+                favourites.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="favouritesList" className="font-normal text-md">Favourites</label>
+                    <Select id="favouritesList" loading={loading} onChange={(e: any) => handleFavouriteSelection(e)} className="w-60" placeholder="Select Favourites">
+                      {
+                        favourites.map((favourite: any) => (
+                          <Option key={favourite.favReportId} value={favourite.favReportId}>{favourite?.favReportName}</Option>
+                        ))
+                      }
+                    </Select>
+                  </div>
+                )
+              }
             </div>
             {showButtons && (
               <div className="flex justify-end gap-4">
@@ -3040,6 +3082,7 @@ const OrdersReports = () => {
                   <label>&nbsp;</label>
                   <Button
                     onClick={() => handleGenerateReport()}
+                    loading={loading}
                     className="rounded-md text-white font-semibold bg-[#0081a0] border-[#0081a0]"
                   >
                     Generate Report
@@ -3049,6 +3092,7 @@ const OrdersReports = () => {
                   <label>&nbsp;</label>
                   <Button
                     className="rounded-md font-semibold"
+                    loading={loading}
                     onClick={() => resetFilters()}
                   >
                     Reset Filters
@@ -3061,8 +3105,11 @@ const OrdersReports = () => {
             <div className="border-t border-gray-200 p-4">
               <DragDropExample
                 filters={filters}
+                loading={loading}
                 selectedFormat={selectedFormat}
                 setFilters={setFilters}
+                favourites={favourites}
+                setFavourites={setFavourites}
               />
             </div>
           )}

@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import { Row, Col, Card, Button, Input, Tooltip, message } from "antd";
 import { DeleteOutlined, DragOutlined } from "@ant-design/icons";
 
 import reportCongif from "../../services/reportConfig.service";
 
-const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
+const DragDropExample = ({ filters, loading, selectedFormat, setFilters, favourites, setFavourites }: any) => {
   const [favName, setFavName] = useState<any>(null);
+
+  useEffect(() => {
+    if (filters.selectedFavourite) {
+      let favItem: any = favourites.find((item: any) => item.favReportId === filters.selectedFavourite);
+      setFavName(favItem.favReportName);
+    }
+  },[filters.selectedFavourite]);
 
   const onDragEnd = (result: any) => {
     const { source, destination } = result;
@@ -18,7 +25,6 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
     let newSelected = Array.from(
       filters.selectedColumns.sort((a: string, b: string) => a.localeCompare(b))
     );
-
     if (
       source.droppableId === "available" &&
       destination.droppableId === "selected"
@@ -49,7 +55,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
     }
     newAvailable = newAvailable.sort((a: any, b: any) => a.localeCompare(b));
     newSelected = newSelected.sort((a: any, b: any) => a.localeCompare(b));
-    setFilters({ columns: newAvailable, selectedColumns: newSelected });
+    setFilters((prev: any) => ({ ...prev, columns: newAvailable, selectedColumns: newSelected }));
   };
 
   const removeSelected = (index: number) => {
@@ -63,6 +69,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
       a.localeCompare(b)
     );
     setFilters((prev: any) => ({
+      ...prev,
       columns: columns,
       selectedColumns: selctedColumns,
     }));
@@ -87,7 +94,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
     } catch (error: any) {
       message.error(`Something went wrong. Try again.`, 2);
     }
-  }
+  };
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
@@ -97,6 +104,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
           <Card
             id="customheader"
             title="Available Fields"
+            loading={loading}
             className="rounded-md"
             headStyle={{
               padding: "4px",
@@ -160,6 +168,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
           <Card
             id="customheader"
             className="rounded-md"
+            loading={loading}
             title="Selected Fields"
             headStyle={{
               padding: "4px",
@@ -212,8 +221,8 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
 
         {/* Other Card */}
         <Col style={{ width: "30%" }} className="flex justify-end items-end">
-          <div className="flex items-end gap-2">
-            <div className="flex flex-col gap-1">
+          <div className="flex items-end gap-2 w-full">
+            <div className="flex flex-col gap-1 w-full">
               <label htmlFor="favourite" className="font-normal text-md">
                 Favourite Name
               </label>
@@ -222,7 +231,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
                 value={favName}
                 onChange={(e: any) => setFavName(e.target.value)}
                 placeholder="Enter Favourite Name"
-                className="rounded-md w-60"
+                className="rounded-md w-full"
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -231,6 +240,7 @@ const DragDropExample = ({ filters, selectedFormat, setFilters }: any) => {
               </label>
               <Button
                 disabled={!(favName && favName?.trim()?.length > 0)}
+                loading={loading}
                 onClick={() => handleFavouriteSelection()}
                 className="w-max rounded-md font-semibold text-white bg-[#fbb900] border-[#fbb900]"
               >
