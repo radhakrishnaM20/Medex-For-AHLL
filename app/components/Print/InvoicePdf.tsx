@@ -1408,7 +1408,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       : data?.paymentMethod || "--"}
                                   </div>
                                   <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
-                                    {data?.gatewayReferenceNo
+                                    {data?.paymentMethod === PAYMENT_MODES?.CASH ? "--" : data?.gatewayReferenceNo
                                       ? data?.gatewayReferenceNo
                                       : "--"}
                                   </div>
