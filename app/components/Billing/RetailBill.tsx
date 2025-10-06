@@ -282,7 +282,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.customerInfo?.appUserInfo;
 
-          apiSchemaFormat.customerInfo.reg_Date =
+        apiSchemaFormat.customerInfo.reg_Date =
           medexOrder?.customerInfo?.reg_Date;
 
         apiSchemaFormat.rateCardInfo.rateCardId =
@@ -569,7 +569,7 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           getLead?.data?.lead?.customerInfo?.gender;
-          apiSchemaFormat.customerInfo.reg_Date =
+        apiSchemaFormat.customerInfo.reg_Date =
           getLead?.data?.lead?.customerInfo?.reg_Date;
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo.employerId =
@@ -967,7 +967,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
-          apiSchemaFormat.customerInfo.reg_Date =
+        apiSchemaFormat.customerInfo.reg_Date =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.reg_Date;
 
         apiSchemaFormat.customerInfo.address =
@@ -2431,6 +2431,35 @@ const RetailBill = () => {
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
   }
+  const submitRemarksHandler = async (remarks: any) => {
+    apiSchemaData.remarks = remarks;
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        let tempApiData = { ...apiSchemaData };
+        tempApiData.orderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
+        setEstimateOrderId(res?.data?.orderId);
+        setApiSchemaData({ ...tempApiData });
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true);
+        }
+        setTitleDatavalue("Submited Remarks Successfully");
+        setOpen(true);
+
+        router.push({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId: apiSchemaData?.orderId
+              ? apiSchemaData?.orderId
+              : res?.data?.orderId,
+          },
+        });
+      } else {
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+    });
+  }
   // Loader component
   const Loader = () => (
     <div>
@@ -2566,8 +2595,8 @@ const RetailBill = () => {
 
           <div
             className={`grid gap-1 ${apiSchemaData?.employerInfo?.employerId
-                ? "grid-cols-1"
-                : "grid-cols-1"
+              ? "grid-cols-1"
+              : "grid-cols-1"
               }`}
           >
             {/* Customer */}
@@ -2671,10 +2700,72 @@ const RetailBill = () => {
               setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
             />
           ) : null}
+
           <div className="py-2 flex flex-col gap-1 items-start content-center">
-            <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
-            <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
+            <label
+              htmlFor="txtRemarks"
+              className="text-md font-semibold"
+            >
+              Remarks
+            </label>
+
+            <div className="flex flex-row items-center gap-2 w-full">
+              <textarea
+                id="txtRemarks"
+                disabled={
+                  apiSchemaData?.status === MedexOrderStatus?.OPEN ||
+                    apiSchemaData?.status === MedexOrderStatus?.NEW ||
+                    apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                    apiSchemaData?.status === MedexOrderStatus?.CLOSED
+                    ? false
+                    : true
+                }
+                style={{ resize: "none" }}
+                name="txtRemarks"
+                value={remarks ? remarks : apiSchemaData?.remarks}
+                onChange={(e: any) => onChangeRemarksHandler(e)}
+                placeholder="Enter Remarks"
+                className="border pl-4 w-2/4 rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              />
+
+              {apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+                <Button
+                  id="submitRemarks"
+                  onClick={() =>
+                    submitRemarksHandler(
+                      remarks ? remarks : apiSchemaData?.remarks
+                    )
+                  }
+                  className="bg-primary-300 border-primary-300 px-4 h-8 text-white text-sm w-max font-semibold rounded-md"
+                >
+                  Submit Remarks
+                </Button>
+              ) : null}
+            </div>
           </div>
+
+          {/* <div className="py-2 flex flex-col gap-1 items-start content-center">
+            <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
+            <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
+            {
+              apiSchemaData?.status === MedexOrderStatus?.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED ?
+                <div className="flex flex-col items-start gap-1">
+                  <label className="text-md font-semibold" htmlFor="submitRemarks">
+                    &nbsp;
+                  </label>
+                  <Button
+                    id="submitRemarks"
+                    onClick={() => submitRemarksHandler(remarks ? remarks : apiSchemaData?.remarks)}
+                    className="bg-primary-300 border-primary-300 px-4 h-8 text-white text-sm w-max font-semibold rounded-md"
+                  >
+                    Submit Remarks
+                  </Button>
+                </div>
+                : null
+            }
+
+          </div> */}
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}

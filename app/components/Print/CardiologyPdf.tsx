@@ -1,5 +1,7 @@
 import { useRouter } from "next/router";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import router from "next/router";
 import {
   formatAgeByDOB,
   formatAge,
@@ -42,6 +44,28 @@ const CardiologyPdf = ({
   }
 
   window.onafterprint = afterPrint;
+
+  const PrintFun = () => {
+    if (router?.query?.authToken) {
+      window.print();
+    }
+  };
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      await Promise.all([
+        // HeaderFun(),
+        // FooterFun(),
+        // OrderDataFun(),
+        // InvoicePdfData(),
+        // CreditNoteData(),
+      ]);
+      setTimeout(PrintFun, 2000);
+    };
+    if (cardiologyData && typeof window !== "undefined") {
+      fetchData();
+    }
+  }, [router?.query?.authToken])
 
   return (
     <>
@@ -245,6 +269,12 @@ const CardiologyPdf = ({
                               )
                             : "--",
                         ],
+                        [
+                          "Bill No",
+                          cardiologyData?.orderInfo?.orderBillId
+                            ? cardiologyData?.orderInfo?.orderBillId
+                            : "--",
+                        ],
                       ].map(([label, value]) => (
                         <div key={label} className="flex w-full items-center">
                           <div className="w-4/12 text-sm text-left font-semibold">
@@ -386,7 +416,19 @@ const CardiologyPdf = ({
                   </td>
                 </tr>
                 <tr>
-                  <td className="signature-container">
+                  {cardiologyData?.status !== "report_signed_off" ? (
+                    <td className="signature-container">
+                        <img
+                          src=""
+                          alt="Static Image"
+                          style={{
+                            height: "50px",
+                            width: "100px",
+                            float: "right",
+                          }}
+                        />
+                    </td>
+                  ) : <td className="signature-container">
                     {cardiologyData?.conductingDoctorInfo?.signUrl ? (
                       <img
                         src={cardiologyData?.conductingDoctorInfo?.signUrl}
@@ -398,7 +440,8 @@ const CardiologyPdf = ({
                         }}
                       />
                     ) : null}
-                  </td>
+                  </td>}
+
                 </tr>
                 <tr>
                   <td className="text-right">
@@ -418,13 +461,8 @@ const CardiologyPdf = ({
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div>
-                      {getEmrDoctorInfoFromEMR?.specialization !== "" ||
-                      getEmrDoctorInfoFromEMR?.specialization !== null ||
-                      getEmrDoctorInfoFromEMR?.specialization !== undefined
-                        ? getEmrDoctorInfoFromEMR?.specialization
-                        : "Cardiology"}
-                    </div>
+                    <div>{getEmrDoctorInfoFromEMR?.specialization !== "" || getEmrDoctorInfoFromEMR?.specialization !== null || getEmrDoctorInfoFromEMR?.specialization !== undefined
+                      ? getEmrDoctorInfoFromEMR?.specialization : "Cardiology"}</div>
                   </td>
                 </tr>
               </tbody>

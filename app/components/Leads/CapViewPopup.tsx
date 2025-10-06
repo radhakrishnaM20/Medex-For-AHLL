@@ -539,7 +539,7 @@ export default function CapViewPopup({
           }
         }
         else {
-          debugger;
+          // debugger;
           setAlertMessage('Agreement and Package details are not matched.Please try again once...!');
           setAlertMessageStatus(true);
           setCreateOrderButton(() => false);
@@ -550,7 +550,7 @@ export default function CapViewPopup({
         // console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
 
       } else {
-        debugger;
+        // debugger;
         setAlertMessage('Agreement is not available.Please try again once...!');
         setAlertMessageStatus(true);
         setCreateOrderButton(() => false);

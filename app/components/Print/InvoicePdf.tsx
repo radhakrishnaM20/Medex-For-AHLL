@@ -1401,6 +1401,11 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       ? "Deposit"
                                       : data?.paymentMethod || "--"}
                                   </div>
+                                  <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
+                                    {data?.gatewayReferenceNo
+                                      ? data?.gatewayReferenceNo
+                                      : "--"}
+                                  </div>
                                   <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-right pl-2">
                                     {isFloat(Number(data?.paymentAmount / 100))
                                       ? Number(data?.paymentAmount / 100).toFixed(2)
@@ -1435,7 +1440,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             ))}
                           </>}
                         </div>
-{console.log((Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)) , Number(objOrderData?.postBillDiscount?.refundOnPostBill||0),"objOrderData?.postBillDiscount?.refundOnPostBill")}
+                        {console.log((Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)), Number(objOrderData?.postBillDiscount?.refundOnPostBill || 0), "objOrderData?.postBillDiscount?.refundOnPostBill")}
                         <div className="">
                           <div className="flex">
                             <div className="flex">
@@ -1443,7 +1448,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 <div className="lg:text-xs print:text-[.8rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                   Bill Amount
                                 </div>
-                                {(Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)) + Number(objOrderData?.postBillDiscount?.refundOnPostBill||0) > 0 ?
+                                {(Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)) + Number(objOrderData?.postBillDiscount?.refundOnPostBill || 0) > 0 ?
                                   <div className="lg:text-xs print:text-[.8rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Total Discount
                                   </div> : null}
