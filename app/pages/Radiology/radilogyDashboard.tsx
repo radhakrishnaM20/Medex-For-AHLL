@@ -1,19 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import RadilogyDashboard from '../../components/Radiology/RadilogyDashboard'
 import TabInProgress from '../../components/Radiology/TabInProgress';
-
-
-/* eslint-disable react-hooks/rules-of-hooks */
-import CancellationOrdersDashboard from "../../components/Billing/CancellationOrdersDashboard";
-import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
-import "react-tabs/style/react-tabs.css";
-import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
-import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
-import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import TabReportCompleted from '../../components/Radiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Radiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Radiology/TabSignedOffReports';
-import TabValidated from '../../components/Radiology/TabPatientArrived';
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
