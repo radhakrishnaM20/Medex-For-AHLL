@@ -184,7 +184,7 @@ export const MapTemplates = () => {
       // debugger;
       // console.log(assignedTemplates?.data?.templates, "assignedTemplates");
       assignedTemplates?.data?.templates?.map((objtemp) => {
-        debugger;
+        // debugger;
         if (!objtemp?.facilities || objtemp?.facilities?.some((objFac: any) => objFac?.facilityId === loggedInUser?.decodedTokenInfo?.facility?.facilityId)) {
           dataBindingSchema.templates.push({
             templateId: objtemp?.templateId,

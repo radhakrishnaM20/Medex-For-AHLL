@@ -396,7 +396,7 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
-    debugger;
+    // debugger;
     const medexUser = await usersService.getUserByUHID(uhid);
     // console.log(medexUser, "medexUsermedexUser")
     // debugger;
@@ -622,7 +622,7 @@ export const SearchCommandPalette = ({
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
-    debugger;
+    // debugger;
     if (relation.length != 0) {
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(

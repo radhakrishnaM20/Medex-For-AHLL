@@ -207,7 +207,7 @@ export default function MedexUid() {
     } else {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     }
-    debugger;
+    // debugger;
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
     SetMedexUID(medexUserData?.medexUID);

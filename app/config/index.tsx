@@ -334,6 +334,7 @@ class CONFIG {
           updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
           updateReferralInfo: 'orders/updateReferralInfo',
           getOrderDetailsByBookAppointmentId: "orders/getOrderDetailsByBookAppointmentId",
+          updateOrderRemarks: "orders/updateOrderRemarks",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

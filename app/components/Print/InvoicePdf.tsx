@@ -6,7 +6,7 @@ import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import {
@@ -1365,6 +1365,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   Mode
                                 </div>
                                 <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
+                                  Ref.No
+                                </div>
+                                <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
                                   Amount
                                 </div>
                               </div>
@@ -1377,6 +1380,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                               </div>
                               <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
                                 Mode
+                              </div>
+                              <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
+                                Ref.No
                               </div>
                               <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
                                 Amount
@@ -1430,6 +1436,11 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   {data?.paymentMethod === "medex_patientDeposit"
                                     ? "Deposit"
                                     : data?.paymentMethod || "--"}
+                                </div>
+                                <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
+                                  {data?.paymentMethod === PAYMENT_MODES?.CASH ? "--" : data?.gatewayReferenceNo
+                                    ? data?.gatewayReferenceNo
+                                    : "--"}
                                 </div>
                                 <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-right pl-2">
                                   {isFloat(Number(data?.paymentAmount / 100))
