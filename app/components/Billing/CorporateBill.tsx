@@ -1961,6 +1961,7 @@ const CorporateBill = () => {
   };
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
+    setApiSchemaData((objApi:any)=>({...objApi,remarks:e?.target?.value}));
   };
 
   const submitRemarksHandler = async (remarks: any) => {
