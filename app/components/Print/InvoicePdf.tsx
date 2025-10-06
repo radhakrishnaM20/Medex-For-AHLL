@@ -1441,7 +1441,6 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   {data?.paymentMethod === PAYMENT_MODES?.CASH ? "--" : data?.gatewayReferenceNo
                                     ? data?.gatewayReferenceNo
                                     : "--"}
-                                    
                                 </div>
                                 <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-right pl-2">
                                   {isFloat(Number(data?.paymentAmount / 100))
