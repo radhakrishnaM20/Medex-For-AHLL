@@ -4,14 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: 'Select branch to build from'
+        description: 'Enter branch name to build from (e.g. main, play, feature/new-ui)'
         required: true
         default: 'main'
-        type: choice
-        options:
-          - main
-          - play
-          - dev
 
 jobs:
   build:
@@ -38,7 +33,7 @@ jobs:
           echo "version=$curr_version" >> $GITHUB_OUTPUT
           cd ..
           git add -A
-          git commit -m "Manual build version: $curr_version"
+          git commit -m "manual build version : $curr_version"
           git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
 
       - name: Login to ghcr
