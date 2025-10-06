@@ -2437,7 +2437,7 @@ const RetailBill = () => {
       apiSchemaData?.orderId,
       remarks, apiSchemaData?.status
     );
-    debugger;
+    // debugger;
     if (objupdateRemarks?.data?.result?.modifiedCount === 1) {
       setTitleDatavalue("Submited Remarks Successfully");
       setOpen(true);

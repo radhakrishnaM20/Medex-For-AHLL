@@ -1416,7 +1416,7 @@ const CapDashboard = () => {
   function searchFilter(): void {
     const { dateRange, inputSearch, department, status } = filterState;
     let payload: any = {};
-    debugger;
+    // debugger;
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: paginationState.pageSize,

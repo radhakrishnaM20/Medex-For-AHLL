@@ -6,7 +6,7 @@ import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import {
@@ -1438,7 +1438,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                     : data?.paymentMethod || "--"}
                                 </div>
                                 <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
-                                  {data?.gatewayReferenceNo
+                                  {data?.paymentMethod === PAYMENT_MODES?.CASH ? "--" : data?.gatewayReferenceNo
                                     ? data?.gatewayReferenceNo
                                     : "--"}
                                 </div>

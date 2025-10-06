@@ -320,7 +320,7 @@ export default function GenerateSummaryReportPopup({
         ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes", "Employer Amount", "Customer Amount"]
       ];
 
-      debugger;
+      // debugger;
       const dataWithInsurance = [
         ...facilityIDsForSummaryData
           ?.filter(item => item.pri_Sponsor !== "Retail(s)")
