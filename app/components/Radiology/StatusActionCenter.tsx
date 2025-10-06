@@ -79,7 +79,7 @@ function StatusActionCenter({
 
       if (isPacs === "true") {
         if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
-          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED || status === RadiologyStatus?.CANCEL);
+          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED || status === RadiologyStatus?.CANCELLED);
         }
         else {
           events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED);
@@ -88,7 +88,7 @@ function StatusActionCenter({
         if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
         }
         else {
-          events = events?.filter((status: any) => status !== RadiologyStatus?.CANCEL);
+          events = events?.filter((status: any) => status !== RadiologyStatus?.CANCELLED);
         }
       }
       setUpdateStatusVisible(
@@ -177,7 +177,7 @@ function StatusActionCenter({
   }
   const updateStatus = async (e: any) => {
 
-    if (e.target.value === RadiologyStatus?.CANCEL || e.target.value === RadiologyStatus?.REPORT_CANCELLED) {
+    if (e.target.value === RadiologyStatus?.CANCELLED || e.target.value === RadiologyStatus?.REPORT_CANCELLED) {
       setSelectedStatus(e.target.value);
       setOpenAlert(true);
       return
@@ -185,7 +185,7 @@ function StatusActionCenter({
     // if (e.target.value !== RadiologyStatus?.ASSIGNED_TO_DOCTOR) {
     //   apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
     // }
-    setReportStatus(() => e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value);
+    setReportStatus(() => e.target.value === RadiologyStatus?.CANCELLED ? RadiologyStatus?.REPORT_CANCELLED : e.target.value);
 
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -204,7 +204,7 @@ function StatusActionCenter({
       subStatus: subStatusState
     };
 
-    if (e.target.value !== RadiologyStatus?.CANCEL) {
+    if (e.target.value !== RadiologyStatus?.CANCELLED) {
       if (radiologyData?.status === RadiologyStatus.ASSIGNED_TO_DOCTOR) {
         apiBody.conductingDoctorInfo.signUrl = loggedInUser?.signUrl;
       }
@@ -327,7 +327,7 @@ function StatusActionCenter({
                     className={
                       radiologyData?.status === RadiologyStatus.PENDING
                         ? "bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                        : radiologyData?.status === RadiologyStatus.REPORT_CANCELLED || radiologyData?.status === RadiologyStatus.CANCEL
+                        : radiologyData?.status === RadiologyStatus.REPORT_CANCELLED || radiologyData?.status === RadiologyStatus.CANCELLED
                           ? "bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                           : radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED
                             ? "bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
@@ -344,7 +344,7 @@ function StatusActionCenter({
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                     }
                   >
-                    {radiologyData?.status === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : radiologyData?.status}
+                    {radiologyData?.status === RadiologyStatus?.CANCELLED ? RadiologyStatus?.REPORT_CANCELLED : radiologyData?.status}
                   </span>
                 </dd>
               </div>
