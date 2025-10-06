@@ -46,4 +46,4 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run-script publish:ghcr:${{ github.event.inputs.branch }}
+          npm run-script publish:ghcr:play
