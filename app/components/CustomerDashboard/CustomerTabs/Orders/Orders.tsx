@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { Badge, Button, Statistic, TableColumnsType, Tooltip } from "antd";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
+import dayjs from "dayjs";
+
+import DataTableComponent from "../../../../common/DataTable/DataTable";
+import ordersService from "../../../../services/orders.service";
+import { useAppSelector } from "../../../../redux/hooks";
+import { RootState } from "../../../../redux/store";
+import OrderStatusBadge from "../../../../common/OrderStatusBadge/OrderStatusBadge";
+
+const Orders = (props: any) => {
+  const { customerInfo } = props;
+  const [loading, setLoading] = useState<boolean>(true);
+  const loggedInUser = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const [tableData, setTableData] = useState<any[]>([]);
+
+  function convertEpochToFormattedDate(epoch: any) {
+    return dayjs.unix(epoch).format("DD/MM/YYYY");
+  };
+
+  const columns: TableColumnsType<any[]> = [
+    { key: "key", dataIndex: "key", title: "S.NO", fixed: "left",width: 100, render(value: any) { return <div className="w-12">{value}</div> } },
+    { key: "visitId", dataIndex: "visitId", title: "Visit Id", fixed: "left", width: 200 },
+    { key: "billNo", dataIndex: "billNo", title: "Bill No.", width: 200, render(value: any) { return <div className="w-36">{value && value.length > 0 ? value : "--"}</div> } },
+    { key: "date", dataIndex: "date", title: "Date", width: 200, render(value: any) {
+        return (
+            <div className="w-44">{convertEpochToFormattedDate(value)}</div>
+        )
+    } },
+    {
+      key: "totalAmount",
+      dataIndex: "totalAmount",
+      title: "Total Amount(Rs.)",
+      width: 160,
+      render(value: any) {
+        return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
+      }
+    },
+    { key: "netAmount", dataIndex: "netAmount", title: "Net Amount(Rs.)", width: 160, render(value: any) {
+      return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
+    } },
+    { key: "orderType", dataIndex: "orderType", title: "Order Type", width: 140, render(value, record, index) {
+      return <OrderStatusBadge status={value} />
+    }, },
+    { key: "status", dataIndex: "status", title: "Status", width: 160, render(value: any) {
+        return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
+    } },
+    { key: "", dataIndex: "", title: "Actions",width: 100, render() {
+      return (
+        <Tooltip title="Open Order" placement="right">
+          <Button className="flex items-center" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button>
+        </Tooltip>
+      )
+    } },
+  ];
+
+  async function getOrderDetails() {
+    let data: any = {
+      patientId: customerInfo?.appUserId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    };
+    const ordersResult: any = await ordersService.Getordersbyid(data);
+    let orders: any = ordersResult?.data?.ahllOrder;
+    orders = orders.map((item: any, index: number) => {
+      return {
+        key: index + 1,
+        date: item.metaInfo.createdAt,
+        visitId: item.visitDisplayId,
+        billNo: item.orderBillId,
+        totalAmount: item.totalAfterDiscount,
+        netAmount: item.totalAmount,
+        orderType: item.orderType,
+        status: item.status,
+      };
+    });
+    setTableData(orders);
+    setTimeout(() => setLoading(false), 500);
+  }
+
+  useEffect(() => {
+    if (Object.keys(customerInfo).length > 0 && loggedInUser) {
+      getOrderDetails();
+    }
+  }, [customerInfo]);
+
+  return (
+    <div className="mt-4">
+      <DataTableComponent isVirtual={true} scrollY={430} columns={columns} tableData={tableData} loading={loading} emptyText="No Orders Found" />
+    </div>
+  );
+};
+
+export default Orders;
