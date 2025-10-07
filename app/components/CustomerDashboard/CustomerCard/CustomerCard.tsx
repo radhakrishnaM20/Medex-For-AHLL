@@ -368,6 +368,7 @@ const CustomerCard = (props: any) => {
                 <Button
                   className="bg-white border-red-500 font-semibold text-white flex items-center justify-center rounded-md"
                   disabled={!customerRights?.config?.isDeactivatePatientEnable}
+                  onClick={() => router.push(`/Registrations/patientDeath?medexUid=${customerInfo.medexUID}`)}
                   icon={
                     <UserRemoveIcon width={24} color="#ef4444" height={24} />
                   }
