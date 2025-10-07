@@ -1961,6 +1961,7 @@ const CorporateBill = () => {
   };
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
+    setApiSchemaData((objApi:any)=>({...objApi,remarks:e?.target?.value}));
   };
 
   const submitRemarksHandler = async (remarks: any) => {
@@ -2257,6 +2258,7 @@ const CorporateBill = () => {
                   apiSchemaData?.status === MedexOrderStatus?.OPEN ||
                     apiSchemaData?.status === MedexOrderStatus?.NEW ||
                     apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                    apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ||
                     apiSchemaData?.status === MedexOrderStatus?.CLOSED
                     ? false
                     : true
