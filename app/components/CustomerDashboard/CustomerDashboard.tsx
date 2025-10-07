@@ -45,6 +45,7 @@ const CustomerDashboard = () => {
         {/* Sticky Header */}
         <CustomerCard
           loading={loading}
+          setLoading={setLoading}
           customerInfo={activeCustomer}
           customerRights={customerRights}
         />
@@ -55,6 +56,7 @@ const CustomerDashboard = () => {
         >
           <CustomerTabs
             loading={loading}
+            setLoading={setLoading}
             customerInfo={activeCustomer}
             customerRights={customerRights}
           />

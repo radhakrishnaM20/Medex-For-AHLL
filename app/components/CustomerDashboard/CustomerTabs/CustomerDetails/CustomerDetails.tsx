@@ -23,10 +23,11 @@ import ordersService from "../../../../services/orders.service";
 import usersService from "../../../../services/users.service";
 import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
-import { useAppSelector } from "../../../../redux/hooks";
-import { RootState } from "../../../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { AppDispatch, RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
+import { setActiveCustomer } from "../../../../redux/slices/customer";
 
 const LazyPieChart = lazy(() =>
   import("@ant-design/charts").then((module) => ({ default: module.Pie }))
@@ -50,7 +51,8 @@ const icons: any[] = [
 const { Option } = Select;
 
 const CustomerDetails = (props: any) => {
-  const { loading, customerInfo, customerRights } = props;
+  const { loading, setLoading, customerInfo, customerRights } = props;
+  const dispatch: AppDispatch = useAppDispatch();
   const [loyaltyPoints, setLoyaltyPoints] = useState<any>({});
   const [activeIcons, setActiveIcons] = useState<string[]>([]); // selected icons
   const [savedIcons, setSavedIcons] = useState<string[]>([]); // icons saved in DB
@@ -116,7 +118,9 @@ const CustomerDetails = (props: any) => {
         customerInfo.medexUID
       );
       setFamilyMembers(faimlyMembers?.data?.familyTag?.family || []);
-      setSavedIcons(customerInfo?.appUserInfo?.fdeFeedback.map((item: any) => item.id));
+      setSavedIcons(
+        customerInfo?.appUserInfo?.fdeFeedback.map((item: any) => item.id)
+      );
       setLoyaltyPoints({
         ...loyaltyPoints,
         isActive: isActive,
@@ -171,13 +175,17 @@ const CustomerDetails = (props: any) => {
 
   async function handleFDEFeedback() {
     try {
+      debugger
       if (activeIcons.length === 0) return;
       // save to DB
+      const iconsToSave = [...new Set([...savedIcons, ...activeIcons])];
+      setLoading(true);
+      debugger
       let payload: any = {
         ...customerInfo,
         appUserInfo: {
           ...customerInfo.appUserInfo,
-          fdeFeedback: activeIcons.map((item: any) => ({
+          fdeFeedback: iconsToSave.map((item: any) => ({
             id: item,
             title: item,
             isChecked: true,
@@ -187,13 +195,34 @@ const CustomerDetails = (props: any) => {
       const result: any = await usersService.addUser(payload);
       if (result) {
         message.success("Feedback Saved successfully!", 2);
+        let result: any = await usersService.getMedexUser(customerInfo?.medexUID);
+        dispatch(setActiveCustomer(result));
         setSavedIcons(activeIcons);
         setActiveIcons([]);
       }
     } catch (error) {
       message.error(`Something went wrong. Try again.`, 2);
+    } finally {
+      setLoading(false);
     }
   }
+
+  const isIconActive = (key: string) => activeIcons.includes(key) || savedIcons.includes(key);
+
+  const handleIconClick = (key: string) => {
+    if (activeIcons.includes(key)) {
+      // Remove from activeIcons
+      setActiveIcons((prev) => prev.filter((k) => k !== key));
+    } else if (savedIcons.includes(key)) {
+      // Remove from savedIcons (uncheck previously saved)
+      setSavedIcons((prev) => prev.filter((k) => k !== key));
+      // setActiveIcons((prev) => [...prev, key]);
+    } else {
+      setActiveIcons((prev) => [...prev, key]);
+    }
+  };
+
+  console.log(activeIcons);
 
   return (
     <div className="mt-4">
@@ -326,35 +355,48 @@ const CustomerDetails = (props: any) => {
             bordered
             bodyStyle={{ padding: "12px" }}
           >
-            <div className="flex justify-around items-center">
-              {icons.map(({ key, label, icon }) => {
-                const isActive =
-                  activeIcons.includes(key) || savedIcons.includes(key);
-                return (
-                  <Tooltip title={label} key={key}>
-                    <Button
-                      type="text"
-                      disabled={!customerRights?.config?.isCustomerFeedbackEnable}
-                      onClick={() => {
-                        setActiveIcons((prev) =>
-                          prev.includes(key)
-                            ? prev.filter((k) => k !== key)
-                            : [...prev, key]
-                        );
-                      }}
-                      className={`cursor-pointer h-max transition-transform duration-200`}
-                      style={isActive ? { fill: "#0081a0" } : {}}
-                    >
-                      {icon}
-                    </Button>
-                  </Tooltip>
-                );
-              })}
-              {activeIcons.length > 0 && (
+            <div className="flex flex-wrap gap-4 justify-start items-center">
+              {icons.map(
+                ({
+                  key,
+                  label,
+                  icon,
+                  bgColor,
+                  selectedBgColor,
+                  iconColor,
+                  selectedColor,
+                }) => {
+                  const isActive = isIconActive(key);
+                  return (
+                    <Tooltip title={label} key={key}>
+                      <Button
+                        type="text"
+                        disabled={
+                          !customerRights?.config?.isCustomerFeedbackEnable
+                        }
+                        onClick={() => handleIconClick(key)}
+                        className={`cursor-pointer h-max p-2 transition-all duration-200 rounded-full flex items-center justify-center`}
+                        style={{
+                          
+                          backgroundColor: isActive
+                            ? selectedBgColor || "#f0f0f0"
+                            : bgColor || "#f0f0f0",
+                          fill: isActive
+                            ? selectedColor || "#0081a0"
+                            : iconColor || "#000",
+                        }}
+                      >
+                        {icon}
+                      </Button>
+                    </Tooltip>
+                  );
+                }
+              )}
+
+              {/* Submit button only if at least one icon is active */}
+              {(activeIcons.length > 0) && (
                 <Button
-                  type="primary"
-                  className="rounded-md"
-                  disabled={activeIcons.length === 0} // enable only if at least one is selected
+                  className="rounded-md bg-blue-50 border-blue-500 font-semibold w-max text-blue-500"
                   onClick={() => handleFDEFeedback()}
                 >
                   Submit

@@ -51,9 +51,7 @@ const CustomerCard = (props: any) => {
     );
   }
 
-  async function displayuserDetails() {
-    
-  }
+  async function displayuserDetails() {}
 
   const Placeorder = async (flowName: any) => {
     if (
@@ -77,7 +75,12 @@ const CustomerCard = (props: any) => {
       }
       return;
     }
-    let isValid = isValidPhoneNumber(customerInfo?.appUserInfo?.mobileNumber);
+    let phoneNum: any = customerInfo?.appUserInfo?.mobileNumber;
+    if (!phoneNum.startsWith("+") && /^\d+$/.test(phoneNum)) {
+      phoneNum = `+91${phoneNum}`;
+    }
+    let isValid = isValidPhoneNumber(phoneNum);
+
     if (!isValid) {
       message.error(
         `Update Mobile Number in Patient Registration and Try Again.`,
@@ -368,7 +371,11 @@ const CustomerCard = (props: any) => {
                 <Button
                   className="bg-white border-red-500 font-semibold text-white flex items-center justify-center rounded-md"
                   disabled={!customerRights?.config?.isDeactivatePatientEnable}
-                  onClick={() => router.push(`/Registrations/patientDeath?medexUid=${customerInfo.medexUID}`)}
+                  onClick={() =>
+                    router.push(
+                      `/Registrations/patientDeath?medexUid=${customerInfo.medexUID}`
+                    )
+                  }
                   icon={
                     <UserRemoveIcon width={24} color="#ef4444" height={24} />
                   }

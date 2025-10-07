@@ -57,7 +57,7 @@ const tabs: any[] = [
 ];
 
 const CustomerTabs = (props: any) => {
-  const { loading, customerInfo, customerRights } = props;
+  const { loading, setLoading, customerInfo, customerRights } = props;
   const [tabsList, setTabsList] = useState<any[]>([
     {
       key: "1",
@@ -119,6 +119,7 @@ const CustomerTabs = (props: any) => {
           <Suspense fallback={<Spin size="large" />}>
             {createElement(activeTabContent, {
               loading,
+              setLoading,
               customerInfo,
               customerRights,
             })}
