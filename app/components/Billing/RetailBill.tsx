@@ -2740,6 +2740,7 @@ const RetailBill = () => {
                   apiSchemaData?.status === MedexOrderStatus?.OPEN ||
                     apiSchemaData?.status === MedexOrderStatus?.NEW ||
                     apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                    apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ||
                     apiSchemaData?.status === MedexOrderStatus?.CLOSED
                     ? false
                     : true
