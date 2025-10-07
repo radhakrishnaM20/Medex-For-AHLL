@@ -1486,11 +1486,15 @@
 // export default SearchCommandPalette;
 
 import { useState } from "react";
-import { Input, message, Modal } from "antd";
-import usersService from "../../services/users.service";
+import { Avatar, Button, Divider, Input, List, message, Modal, Spin } from "antd";
+import { SearchIcon, UserCircleIcon } from "lucide-react";
 import { isValidPhoneNumber } from "libphonenumber-js";
+
+import { formatUnixToDDMMYYYY } from "../../utilities/commons";
+import usersService from "../../services/users.service";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
+import EmptyIcon from "../../public/icons/undraw_no-data.svg";
 
 const { Search } = Input;
 const SearchCommandPalette = (props: any) => {
@@ -1520,6 +1524,8 @@ const SearchCommandPalette = (props: any) => {
   const [showLoader, setShowLoader] = useState<boolean>(false);
   const [usersData, setUsersData] = useState<any[]>([]);
   const [searchedValue, setSearchedValue] = useState<any>(null);
+  const [activeCustomer, setActiveCustomer] = useState<any>(null);
+  const [patientJSONData, setPatientJSONData] = useState<any>(null);
   const userUhid = localStorage.getItem("userUhid");
 
   function close() {
@@ -1583,29 +1589,137 @@ const SearchCommandPalette = (props: any) => {
   return (
     <>
       <Modal
-        title={<div>&nbsp;</div>}
-        footer={null}
-        open={show}
-        onCancel={() => close()}
-      >
-        <Search
-          loading={showLoader}
-          allowClear
-          onSearch={(e: any) => onKeyDownHandler(e)}
-          maxLength={30}
-          value={
-            searchedValue ? searchedValue : userUhid ? userUhid : undefined
-          }
-          className="rounded-md"
-          placeholder="Enter Mobile Number or UHID of the Customer"
-          onChange={(e: any) => handleInputChange(e)}
-        />
-        {
-          usersData.length > 0 ? <div>
-            
-          </div> : <div></div>
-        }
-      </Modal>
+      title="Search for Customer"
+      open={show}
+      onCancel={() => setShow(false)}
+      className="p-0 w-3/5"
+      footer={null}
+    >
+      <Divider className="w-full mt-0 mb-4" />
+      <Search
+        allowClear
+        suffix={<SearchIcon width={18} height={18} />}
+        value={searchedValue}
+        onChange={(e: any) => handleInputChange(e)}
+        onSearch={(e: any) => onKeyDownHandler(e)}
+        className="rounded-md border-gray-200 w-full h-8 text-sm"
+        placeholder="Search for Customer by UHID or Mobile Number"
+        maxLength={10}
+      />
+      {usersData.length === 0 ? (
+        <div className="flex flex-col justify-center items-center gap-2">
+          <EmptyIcon width={120} height={120} />
+          <div className="flex text-base flex-col">
+            <span className="text-gray-900 font-semibold">Patient Details Not Found</span>
+            <span className="text-sm text-gray-600">Patient is not registered in AHLL</span>
+          </div>
+          <Button className="bg-[#0A91B1] text-white border-[#0A91B1]">
+            Register New Customer
+          </Button>
+        </div>
+      ) : (
+        <>
+          {showLoader ? (
+            <Spin className="flex justify-center items-center mt-4" />
+          ) : (
+            <>
+              {usersData ? (
+                usersData.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 mt-4">
+                    <div className="flex flex-col gap-2">
+                      <List
+                        id="customersList"
+                        bordered
+                        style={{ height: 300, overflow: "auto" }}
+                        header={
+                          <div className="text-base font-semibold">
+                            Customers
+                          </div>
+                        }
+                        footer=""
+                        itemLayout="horizontal"
+                        dataSource={usersData}
+                        renderItem={(userInfo: any) => (
+                          <List.Item
+                            actions={[
+                              <a
+                                className="text-blue-400"
+                                onClick={() =>
+                                  setPatientJSONData(userInfo.uhid)
+                                }
+                                key="list-loadmore-edit"
+                              >
+                                View Profile
+                              </a>,
+                              <a
+                                className="text-green-400"
+                                key="list-loadmore-more"
+                              >
+                                Book Appointment
+                              </a>,
+                            ]}
+                            onClick={() => setActiveCustomer(userInfo)}
+                          >
+                            <List.Item.Meta
+                              avatar={
+                                userInfo.dp && userInfo.dp.length > 0 ? (
+                                  <Avatar
+                                    size={48}
+                                    className="bg-white"
+                                    src={userInfo.dp}
+                                  />
+                                ) : (
+                                  <Avatar
+                                    size={48}
+                                    className="bg-white"
+                                    icon={
+                                      <UserCircleIcon
+                                        width={48}
+                                        height={48}
+                                        color="#111827"
+                                      />
+                                    }
+                                  />
+                                )
+                              }
+                              title={
+                                <div className="text-base">
+                                  {userInfo.fullName
+                                    ? userInfo.fullName
+                                    : userInfo.firstName +
+                                      " " +
+                                      userInfo.lastName}
+                                </div>
+                              }
+                              description={`${userInfo.uhid} | ${
+                                userInfo.gender
+                              } | ${userInfo.email ? userInfo.email : "--"} | ${
+                                userInfo.ahllDobInEpoch
+                                  ? formatUnixToDDMMYYYY(
+                                      userInfo.ahllDobInEpoch
+                                    )
+                                  : "--"
+                              }`}
+                            />
+                          </List.Item>
+                        )}
+                      ></List>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col justify-center items-center">
+                    <EmptyIcon />
+                    <span>No Users Found</span>
+                  </div>
+                )
+              ) : (
+                <></>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </Modal>
     </>
   );
 };
