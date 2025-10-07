@@ -1098,7 +1098,7 @@ function MedeXAppShell({
       label: "Billing",
       icon: <BillingIcon width={20} height={20} />,
       href: "/billing/openBill",
-      iconClass: "fill",
+      iconClass: "color",
     },
     {
       key: "fullfillment",
@@ -1140,14 +1140,14 @@ function MedeXAppShell({
       label: "User Approval Desk",
       icon: <ApporvalsIcon width={20} height={20} />,
       href: "/cancellation/cancellationDashboard",
-      iconClass: "background",
+      iconClass: "color",
     },
     {
       key: "approvals",
       label: "Approval Desk For All",
       icon: <ApporvalsIcon width={20} height={20} />,
       href: "/commanApprovalDashboard/commanApproval",
-      iconClass: "background",
+      iconClass: "color",
     },
     // {
     //   key: "reportsDashboard",
@@ -1175,14 +1175,14 @@ function MedeXAppShell({
       label: "Regenerate Invoice Dashboard",
       icon: <RegenerateInvoiceIcon width={20} height={20} />,
       href: "/regenerateBill/regenerateBill",
-      iconClass: "background",
+      iconClass: "color",
     },
     {
       key: "updateCancelDays",
       label: "Order Cancel Days",
       icon: <CancelInfoIcon width={20} height={20} />,
       href: "/regenerateBill/updateCancelDay",
-      iconClass: "fill",
+      iconClass: "color",
     },
     {
       key: "regenerateReports",
@@ -1196,14 +1196,14 @@ function MedeXAppShell({
       label: "Leads",
       icon: <LeadsIcon width={20} height={20} />,
       href: "/leads/dashboard",
-      iconClass: "fill",
+      iconClass: "color",
     },
     {
       key: "phlebo",
       label: "Phlebo",
       icon: <PhleboIcon width={20} height={20} />,
       href: "/phlebo/phleboDashboard",
-      iconClass: "fill",
+      iconClass: "color",
     },
     {
       key: "phlebo",
@@ -1217,14 +1217,14 @@ function MedeXAppShell({
       label: "Radiology Dashboard",
       icon: <RadiologyIcon width={20} height={20} />,
       href: "/Radiology/radiologyDashboard",
-      iconClass: "fill",
+      iconClass: "color",
     },
     {
       key: "quickEnquiry",
       label: "Quick Enquiry",
       icon: <QuickEnquiryIcon width={20} height={20} />,
       href: "/enquiry/quickEnquiry",
-      iconClass: "background",
+      iconClass: "color",
     },
     {
       key: "cardiologyDashBoard",
@@ -1238,7 +1238,7 @@ function MedeXAppShell({
       label: "Procedure Dashboard",
       icon: <ProcedureIcon width={20} height={20} />,
       href: "/procedure/dashboard",
-      iconClass: "background",
+      iconClass: "color",
     },
     {
       key: "skuGroupConfig",
@@ -1280,7 +1280,7 @@ function MedeXAppShell({
       label: "Templates Dashboard",
       icon: <TemplatesIcon width={20} height={20} />,
       href: "/specialityTemplates/templatesDashboard",
-      iconClass: "background",
+      iconClass: "color",
     },
     {
       key: "scmTemplate",
@@ -1557,7 +1557,7 @@ function MedeXAppShell({
                 collapsed={collapsed}
                 width={240}
                 trigger={null}
-                className="bg-[#f2fafc] custom-sider"
+                className="bg-white custom-sider"
                 onCollapse={setCollapsed}
                 style={{
                   position: "fixed",
@@ -1570,7 +1570,7 @@ function MedeXAppShell({
               >
                 {/* Fixed Logo */}
                 <div
-                  className={`logo flex items-center justify-center p-2 border-b border-gray-300 bg-[#f2fafc] transition-all duration-300 ${
+                  className={`logo flex items-center justify-center p-2 border-b border-gray-300 bg-white transition-all duration-300 ${
                     collapsed ? "w-[80px]" : "w-full"
                   }`}
                   style={{
@@ -1588,7 +1588,7 @@ function MedeXAppShell({
                     }
                     alt="AHLL"
                     style={{
-                      width: collapsed ? "36px" : "85%",
+                      width: collapsed ? "64px" : "85%",
                       height: "auto",
                       transition: "all 0.3s ease",
                       objectFit: "contain",
@@ -1597,12 +1597,12 @@ function MedeXAppShell({
                 </div>
                 {/* Scrollable Menu */}
                 <div
-                  className="bg-[#f2fafc]"
+                  className="bg-white"
                   style={{ overflowY: "auto", height: "calc(100vh - 80px)" }}
                 >
                   <Menu
                     mode="inline"
-                    className="bg-[#f2fafc] custom-menu"
+                    className="bg-white custom-menu"
                     selectedKeys={[selectedKey]}
                     onSelect={({ key }: any) => handleSelectionKey(key)}
                   >
@@ -1612,33 +1612,65 @@ function MedeXAppShell({
                       // Define colors based on collapsed & selected states
                       const iconColor = collapsed
                         ? isSelected
-                          ? "#fff" // collapsed + selected
+                          ? "#0081a0" // collapsed + selected
                           : "#0081a0" // collapsed + not selected
                         : isSelected
-                        ? "#fff" // expanded + selected
+                        ? "#0081a0" // expanded + selected
                         : "#0081a0"; // expanded + not selected
 
                       return (
                         <Menu.Item
                           key={item.key}
+                          
                           onClick={() => handleOnClick(item)}
-                          className={isSelected ? "bg-black text-white" : ""}
-                          icon={cloneElement(item.icon, {
-                            style: {
-                              [item.iconClass === "fill"
-                                ? isSelected
-                                  ? "fill"
-                                  : "color"
-                                : item.iconClass === "background"
-                                ? isSelected
-                                  ? "background"
-                                  : "color"
-                                : "color"]: iconColor,
-                              fontSize: 20,
-                            },
-                          })}
+                          className={` !flex !items-center !gap-3 !py-2 hover:!bg-transparent ${
+                            collapsed ? "!justify-center" : "p-0"
+                          }`}
+                          style={{ background: "transparent" }}
                         >
-                          {item.label}
+                          {/* Icon button style */}
+                          <div
+                            className={`flex items-center gap-2 ${
+                              !collapsed ? isSelected ? "bg-[#f2fafc] rounded-md pl-4" : "pl-4" : ""
+                            }`}
+                          >
+                            <div
+                              className={`flex items-center justify-center rounded-full p-2 transition-all duration-200 ${
+                                isSelected
+                                  ? collapsed ? "bg-[#e0f9ff]" : "text-white"
+                                  : "text-[#0081a0]"
+                              }`}
+                              style={{ width: 36, height: 36 }}
+                            >
+                              {cloneElement(item.icon, {
+                                style: {
+                                  fontSize: 20,
+                                  [item.iconClass === "fill"
+                                    ? isSelected
+                                      ? "fill"
+                                      : "color"
+                                    : item.iconClass === "background"
+                                    ? isSelected
+                                      ? "background"
+                                      : "color"
+                                    : "color"]: iconColor,
+                                },
+                              })}
+                            </div>
+
+                            {/* Label only visible when expanded */}
+                            {!collapsed && (
+                              <span
+                                className={`transition-all duration-300 ${
+                                  isSelected
+                                    ? "text-[#0081a0] font-semibold"
+                                    : "text-gray-700"
+                                }`}
+                              >
+                                {item.label}
+                              </span>
+                            )}
+                          </div>
                         </Menu.Item>
                       );
                     })}

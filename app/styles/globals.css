@@ -869,13 +869,13 @@ table[data-align="left"] {
 }
 
 .custom-sider .ant-menu-item:hover {
-  background-color: #0081a0; /* hover background */
+  background-color: #f2fafc; /* hover background */
   /* color: #FDBA31 !important; hover text color */
   color: #fff !important;
 }
 
 .custom-sider .ant-menu-item-selected {
-  background-color: #0081a0 !important; /* active background */
+  background-color: #f2fafc !important; /* active background */
   color: #fff !important; /* active text color */
 }
 
@@ -889,4 +889,12 @@ table[data-align="left"] {
 
 #customheader .ant-card-head .ant-card-head-wrapper .ant-card-head-title {
   padding: 4px;
+}
+
+.custom-menu .ant-menu-item {
+  background: transparent !important;
+}
+
+.custom-menu .ant-menu-item-selected {
+  background: transparent !important;
 }
