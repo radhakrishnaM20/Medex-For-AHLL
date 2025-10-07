@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import ahllCustomerReports from "../../../../services/reports.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
-import DataTableComponent from "../../../../common/DataTable/DataTable";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
 
 const Reports = () => {
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
@@ -71,7 +71,7 @@ const Reports = () => {
 
   return (
     <div className="mt-4">
-      <DataTableComponent isVirtual={true} loading={loading} tableData={tableData} columns={columns} scrollY={500} emptyText="No Reports Found" />
+      <DataTable rowKey={"reportId"} loading={loading} dataSource={tableData} columns={columns} scrollY={500} emptyText="No Reports Found" />
     </div>
   );
 };

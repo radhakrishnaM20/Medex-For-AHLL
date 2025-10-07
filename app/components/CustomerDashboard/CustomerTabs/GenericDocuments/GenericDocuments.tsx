@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { TableColumnsType } from "antd";
 
-import DataTableComponent from "../../../../common/DataTable/DataTable";
 import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
 
 const GenericDocuments = () => {
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
@@ -36,7 +36,7 @@ const GenericDocuments = () => {
 
   return (
     <div className="mt-4">
-      <DataTableComponent scrollY={500} isVirtual={true} loading={loading} tableData={tableData} columns={columns} emptyText="No Generic Documents Found" />
+      <DataTable rowKey={"documentId"} scrollY={500} loading={loading} dataSource={tableData} columns={columns} emptyText="No Generic Documents Found" />
     </div>
   );
 };

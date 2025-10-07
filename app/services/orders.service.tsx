@@ -758,11 +758,11 @@ class OrdersService {
 
   async getOrdersCharts(payload: any): Promise<any> {
     try {
-      const { phoneNumber, startDate, endDate } = payload;
+      const { prismUHID, startDate, endDate } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
-      if (phoneNumber) params.append("phoneNumber", phoneNumber);
+      if (prismUHID) params.append("prismUHID", prismUHID);
       if (startDate) params.append("startDate", moment(startDate).unix());
       if (endDate) params.append("endDate", moment(endDate).unix());
       // Build the request URL with query parameters
@@ -780,11 +780,11 @@ class OrdersService {
 
   async getOrdersCount(payload: any): Promise<any> {
     try {
-      const { phoneNumber, startDate, endDate } = payload;
+      const { prismUHID, startDate, endDate } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
-      if (phoneNumber) params.append("phoneNumber", phoneNumber);
+      if (prismUHID) params.append("prismUHID", prismUHID);
       if (startDate) params.append("startDate", moment(startDate).unix());
       if (endDate) params.append("endDate", moment(endDate).unix());
       // Build the request URL with query parameters

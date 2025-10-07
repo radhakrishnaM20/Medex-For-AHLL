@@ -1,18 +1,32 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Button, Card, Col, Row, Select, Spin, Statistic, Tooltip } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  message,
+  Row,
+  Select,
+  Spin,
+  Statistic,
+  Tooltip,
+} from "antd";
 import { HomeIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
-import RichIcon from "../../../../public/images/rich.svg";
-import HappyIcon from "../../../../public/images/happy.svg";
-import GreedyIcon from "../../../../public/images/greedy.svg";
 import ArrogantIcon from "../../../../public/images/arrogant.svg";
+import GreedyIcon from "../../../../public/images/greedy.svg";
+import HappyIcon from "../../../../public/images/happy.svg";
+import RichIcon from "../../../../public/images/rich.svg";
 
-import { RootState } from "../../../../redux/store";
+import patientDepositService from "../../../../services/patientDeposit.service";
+import loyaltyPointsService from "../../../../services/loyaltyPoints.service";
+import ordersService from "../../../../services/orders.service";
+import usersService from "../../../../services/users.service";
+import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { useAppSelector } from "../../../../redux/hooks";
-import ordersService from "../../../../services/orders.service";
-import loyaltyPointsService from "../../../../services/loyaltyPoints.service";
-import patientDepositService from "../../../../services/patientDeposit.service";
+import { RootState } from "../../../../redux/store";
+
+import "antd/dist/antd.css";
 
 const LazyPieChart = lazy(() =>
   import("@ant-design/charts").then((module) => ({ default: module.Pie }))
@@ -33,16 +47,21 @@ const icons: any[] = [
   { key: "happy", label: "Happy", icon: <HappyIcon width={36} height={36} /> },
 ];
 
+const { Option } = Select;
+
 const CustomerDetails = (props: any) => {
-  const { loading, customerInfo } = props;
+  const { loading, customerInfo, customerRights } = props;
   const [loyaltyPoints, setLoyaltyPoints] = useState<any>({});
-  const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
+  const [activeIcons, setActiveIcons] = useState<string[]>([]); // selected icons
+  const [savedIcons, setSavedIcons] = useState<string[]>([]); // icons saved in DB
+
+  const [familyMembers, setFamilyMembers] = useState<any[]>([]);
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   const [pieData, setPieData] = useState<any>({
     data: [{ key: "1", type: "Orders", value: 1 }],
     angleField: "value",
-    height: 400,
-    width: 400,
+    height: 200,
+    width: 200,
     colorField: "type",
     label: {
       text: "value",
@@ -72,26 +91,32 @@ const CustomerDetails = (props: any) => {
       },
     ],
   });
-  const handleClick = (iconKey: string) => {
-    setSelectedIcon(iconKey === selectedIcon ? null : iconKey); // Toggle selection
-  };
 
   const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
     try {
       const objLoyaltyPoints =
         await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      // const dataCharts: any = await ordersService.getCustomerOrderInfo({
-      //   phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
-      // });
-      // setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
+      const dataCharts: any = await ordersService.getOrdersCharts({
+        prismUHID: customerInfo?.appUserDisplayId,
+      });
+      setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
       const depositBalance =
         await patientDepositService.getPatientDepositByAppUserDisplayId(
           customerInfo?.appUserDisplayId
         );
-      let totalAmount = Number(
-        parseFloat(depositBalance.data.singlePatientDepositData.totalBalance) /
-          100
-      ).toFixed(2);
+      let totalAmount: string = "0";
+      if (depositBalance.data.singlePatientDepositData) {
+        totalAmount = Number(
+          parseFloat(
+            depositBalance.data.singlePatientDepositData.totalBalance
+          ) / 100
+        ).toFixed(2);
+      }
+      const faimlyMembers = await iamService.getFamilyTags(
+        customerInfo.medexUID
+      );
+      setFamilyMembers(faimlyMembers?.data?.familyTag?.family || []);
+      setSavedIcons(customerInfo?.appUserInfo?.fdeFeedback.map((item: any) => item.id));
       setLoyaltyPoints({
         ...loyaltyPoints,
         isActive: isActive,
@@ -144,14 +169,44 @@ const CustomerDetails = (props: any) => {
     }
   }, [customerInfo]);
 
+  async function handleFDEFeedback() {
+    try {
+      if (activeIcons.length === 0) return;
+      // save to DB
+      let payload: any = {
+        ...customerInfo,
+        appUserInfo: {
+          ...customerInfo.appUserInfo,
+          fdeFeedback: activeIcons.map((item: any) => ({
+            id: item,
+            title: item,
+            isChecked: true,
+          })),
+        },
+      };
+      const result: any = await usersService.addUser(payload);
+      if (result) {
+        message.success("Feedback Saved successfully!", 2);
+        setSavedIcons(activeIcons);
+        setActiveIcons([]);
+      }
+    } catch (error) {
+      message.error(`Something went wrong. Try again.`, 2);
+    }
+  }
+
   return (
     <div className="mt-4">
       <Row gutter={16} className="h-full">
-        <Col span={17} className="h-full">
+        <Col span={16} className="h-full">
           <Card title="General Info" bordered className="h-full mb-4">
             <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
               <Suspense fallback={<Spin />}>
-                { loading ? <></> : <LazyPieChart {...pieData} loading={loading} />}
+                {loading ? (
+                  <></>
+                ) : (
+                  <LazyPieChart {...pieData} loading={loading} />
+                )}
               </Suspense>
               <div className="ml-4 flex flex-col gap-4">
                 <Statistic
@@ -172,7 +227,7 @@ const CustomerDetails = (props: any) => {
             </div>
           </Card>
           {customerInfo?.employerInfo?.employerName.length > 0 && (
-            <Card title="Sponsor Info">
+            <Card title="Sponsor Info" bodyStyle={{ padding: "8px" }}>
               <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
                 <Statistic
                   title="Sponsor Name/ TPA Details"
@@ -189,11 +244,12 @@ const CustomerDetails = (props: any) => {
             </Card>
           )}
         </Col>
-        <Col span={7} style={{ height: "100%" }}>
+        <Col span={8} style={{ height: "100%" }}>
           <Card
             title="Contact Info"
             bordered
             className="mb-4"
+            bodyStyle={{ padding: "8px" }}
             style={{ height: "33.3%" }}
           >
             <div
@@ -203,21 +259,36 @@ const CustomerDetails = (props: any) => {
               <Statistic
                 title="Contact Details"
                 prefix={<PhoneIcon width={16} height={16} />}
-                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
+                valueStyle={{
+                  fontSize: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                }}
                 formatter={(value: any) => <>{value}</>}
                 value={customerInfo?.appUserInfo?.mobileNumber.toString()}
               />
               <Statistic
                 title=""
                 prefix={<MailIcon width={16} height={16} />}
-                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
+                valueStyle={{
+                  fontSize: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                }}
                 value={customerInfo?.appUserInfo?.email}
               />
               <Statistic
                 title=""
                 prefix={<HomeIcon width={16} height={16} />}
-                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
-                value={customerInfo?.appUserInfo?.temporaryAddress?.address}
+                valueStyle={{
+                  fontSize: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+                value={customerInfo?.appUserInfo?.temporaryAddress?.address.replaceAll(
+                  "null",
+                  ""
+                )}
               />
             </div>
           </Card>
@@ -225,6 +296,7 @@ const CustomerDetails = (props: any) => {
             title="Family Info"
             bordered
             className="mb-4"
+            bodyStyle={{ padding: "8px" }}
             style={{ height: "33.3%" }}
           >
             <div className="mb-2 w-[100%]">
@@ -232,24 +304,62 @@ const CustomerDetails = (props: any) => {
               <Select
                 id="familyMembers"
                 className="w-full"
-                placeholder="Select Family Members"
-              />
+                placeholder="View Family Members"
+              >
+                {familyMembers.map((item: any) => (
+                  <Option key={item.medexUID} value={item.medexUID}>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-base font-semibold">
+                        {item.fullName}
+                      </span>
+                      <span className="text-md font-normal italic">
+                        {item.relation}
+                      </span>
+                    </div>
+                  </Option>
+                ))}
+              </Select>
             </div>
           </Card>
-          <Card title="Customer Feedback" bordered style={{ height: "33.3%" }}>
-            <div className="flex justify-around overflow-x-auto scrollbar-hide my-3 py-2">
-              {icons.map(({ key, label, icon }) => (
-                <Tooltip title={label}>
-                  <Button
-                    key={key}
-                    type="link"
-                    onClick={() => handleClick(key)}
-                    className="cursor-pointer"
-                  >
-                    {icon}
-                  </Button>
-                </Tooltip>
-              ))}
+          <Card
+            title="Customer Feedback"
+            bordered
+            bodyStyle={{ padding: "12px" }}
+          >
+            <div className="flex justify-around items-center">
+              {icons.map(({ key, label, icon }) => {
+                const isActive =
+                  activeIcons.includes(key) || savedIcons.includes(key);
+                return (
+                  <Tooltip title={label} key={key}>
+                    <Button
+                      type="text"
+                      disabled={!customerRights?.config?.isCustomerFeedbackEnable}
+                      onClick={() => {
+                        setActiveIcons((prev) =>
+                          prev.includes(key)
+                            ? prev.filter((k) => k !== key)
+                            : [...prev, key]
+                        );
+                      }}
+                      className={`cursor-pointer h-max transition-transform duration-200`}
+                      style={isActive ? { fill: "#0081a0" } : {}}
+                    >
+                      {icon}
+                    </Button>
+                  </Tooltip>
+                );
+              })}
+              {activeIcons.length > 0 && (
+                <Button
+                  type="primary"
+                  className="rounded-md"
+                  disabled={activeIcons.length === 0} // enable only if at least one is selected
+                  onClick={() => handleFDEFeedback()}
+                >
+                  Submit
+                </Button>
+              )}
             </div>
           </Card>
         </Col>

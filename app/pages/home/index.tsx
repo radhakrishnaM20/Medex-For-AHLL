@@ -1,13 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import {
-  Button,
-  Card,
-  Col,
-  Row,
-  Statistic,
-  TableProps,
-  Tooltip,
-} from "antd";
+import { Button, Card, Col, Row, Statistic, TableProps, Tooltip } from "antd";
 import {
   Megaphone,
   StoreIcon,
@@ -54,37 +46,34 @@ const HomePage = () => {
   });
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
   const [pieData, setPieData] = useState<any>({
-    data: [
-      { key: "1", type: "No Orders", value: 1 },
-    ],
+    data: [{ key: "1", type: "No Orders", value: 1 }],
     angleField: "value",
     colorField: "type",
-    label: {
-      text: "value",
-      style: {
-        fontWeight: "bold",
-      },
-    },
-    width: 250,
-    height: 250,
-    innerRadius: 0.6,
+    width: 300, // pie chart width
+    height: 350, // pie chart height
+    autoFit: false, // prevent auto resize
+    innerRadius: 0.7,
+    label: false, // hide labels on pie slices
+    appendPadding: [20, 0, 20, 0],
     legend: {
-      color: {
-        title: false,
-        position: "top",
-        rowPadding: 5,
+      position: "bottom", // legend below pie
+      layout: "horizontal", // horizontal legend
+      itemSpacing: 20,
+      flipPage: false,
+      formatter: (text: string, item: any) => {
+        // text = type, item = the data object
+        return `${item.type} (${item.value})`;
       },
     },
     annotations: [
       {
         type: "text",
+        position: ["50%", "50%"],
+        content: "",
         style: {
-          text: "Orders",
-          x: "50%",
-          y: "50%",
           textAlign: "center",
-          fontSize: 20,
-          fontStyle: "bold",
+          fontSize: 18,
+          fontWeight: "bold",
         },
       },
     ],
@@ -219,7 +208,7 @@ const HomePage = () => {
       title: "Status",
       render(value, record, index) {
         return (
-          <div className="w-24">
+          <div className="w-32">
             <StatusBadge status={value} />
           </div>
         );
@@ -228,7 +217,9 @@ const HomePage = () => {
     {
       key: "orderId",
       dataIndex: "orderId",
+      fixed: "right",
       title: "Actions",
+      align: "center",
       render(value, record, index) {
         function routeToOrder() {
           if (record.orderType === MedexOrderType.RETAIL) {
@@ -238,10 +229,10 @@ const HomePage = () => {
           }
         }
         return (
-          <div className="w-12">
+          <div className="w-16">
             <Tooltip placement="right" title="View Order Info">
               <Button
-                className="flex justify-center items-center"
+                className="flex justify-center items-center w-full"
                 type="text"
                 onClick={() => routeToOrder()}
                 icon={<Envelope width={20} height={20} />}
@@ -292,7 +283,7 @@ const HomePage = () => {
           <Col span={17}>
             <Card
               className="rounded-md"
-              bodyStyle={{ height: "380px", padding: "4px" }}
+              bodyStyle={{ height: "420px", padding: "4px" }}
             >
               <DataTable
                 columns={columns}
@@ -301,7 +292,7 @@ const HomePage = () => {
                 )}
                 dataSource={recentOrders}
                 emptyText="No Orders Found"
-                scrollY={240}
+                scrollY={300}
                 loading={loading}
                 rowKey={"orderId"}
               />
@@ -311,17 +302,26 @@ const HomePage = () => {
             <Card
               className="rounded-md"
               loading={loading}
-              bodyStyle={{ height: "380px", padding: "4px" }}
+              bodyStyle={{
+                height: 420,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
-              <Suspense fallback={<></>}>
-                {loading ? (
-                  <></>
+              <Suspense fallback={null}>
+                {loading ? null : pieData.data.length > 0 ? (
+                  <LazyPieChart {...pieData} loading={loading} />
                 ) : (
-                  <>{pieData?.data?.length > 0 ? <LazyPieChart {...pieData} loading={loading} /> : 
-                  <div className="flex font-semibold text-md flex-col w-full h-full items-center justify-center">
-                    <img src="/icons/undraw_no-data.svg" width={80} height={100} />
+                  <div className="flex flex-col items-center justify-center w-full h-full font-semibold text-md">
+                    <img
+                      src="/icons/undraw_no-data.svg"
+                      width={80}
+                      height={100}
+                    />
                     No Orders Found
-                  </div>}</>
+                  </div>
                 )}
               </Suspense>
             </Card>

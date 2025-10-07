@@ -41,7 +41,7 @@ const CustomerDashboard = () => {
 
   return (
     <div className="relative p-2">
-      <div className="bg-white flex flex-col gap-2 rounded-sm m-2 p-4">
+      <div className="bg-white flex flex-col gap-2 rounded-sm m-2">
         {/* Sticky Header */}
         <CustomerCard
           loading={loading}

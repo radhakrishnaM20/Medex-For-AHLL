@@ -3,10 +3,10 @@ import { Badge, Button, Statistic, Tooltip } from "antd";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
 
-import DataTableComponent from "../../../../../common/DataTable/DataTable";
 import depositservice from "../../../../../services/deposit.service";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
+import DataTable from "../../../../../common/DataTable/DataTableComponent";
 
 const DepositsTable = () => {
   function convertEpochToFormattedDate(epoch: any) {
@@ -108,7 +108,7 @@ const DepositsTable = () => {
   }, []);
 
   return (
-    <DataTableComponent columns={columns} loading={loading} tableData={tableData} scrollY={380} emptyText="No Deposits Found" isVirtual={true} />
+    <DataTable rowKey={"depositId"} columns={columns} loading={loading} dataSource={tableData} scrollY={380} emptyText="No Deposits Found" />
   );
 };
 

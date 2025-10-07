@@ -6,7 +6,9 @@ const Orders = lazy(() => import("./Orders/Orders"));
 const Deposits = lazy(() => import("./Deposits/Deposits"));
 const Appointments = lazy(() => import("./Appointments/Appointments"));
 const Reports = lazy(() => import("./Reports/Reports"));
-const GenericDocuments = lazy(() => import("./GenericDocuments/GenericDocuments"));
+const GenericDocuments = lazy(
+  () => import("./GenericDocuments/GenericDocuments")
+);
 const CAPAppointments = lazy(() => import("./CAPAppointments/CAPAppointments"));
 
 const tabs: any[] = [
@@ -22,16 +24,36 @@ const tabs: any[] = [
     value: "isCustomerOrdersEnable",
     content: Orders,
   },
-  { key: "3", label: "Deposits", value: "isCustomerDepositsEnable", content: Deposits },
-  { key: "4", label: "Appointments", value: "isCustomerAppointmentsEnable", content: Appointments },
-  { key: "5", label: "Reports", value: "isCustomerReportsEnable", content: Reports },
+  {
+    key: "3",
+    label: "Deposits",
+    value: "isCustomerDepositsEnable",
+    content: Deposits,
+  },
+  {
+    key: "4",
+    label: "Appointments",
+    value: "isCustomerAppointmentsEnable",
+    content: Appointments,
+  },
+  {
+    key: "5",
+    label: "Reports",
+    value: "isCustomerReportsEnable",
+    content: Reports,
+  },
   {
     key: "6",
     label: "Generic Documents",
     value: "isCustomerGenericDocumentsEnable",
     content: GenericDocuments,
   },
-  { key: "7", label: "CAP Appointments", value: "isCustomerCAPLeadsEnable", content: CAPAppointments },
+  {
+    key: "7",
+    label: "CAP Appointments",
+    value: "isCustomerCAPLeadsEnable",
+    content: CAPAppointments,
+  },
 ];
 
 const CustomerTabs = (props: any) => {
@@ -63,7 +85,7 @@ const CustomerTabs = (props: any) => {
             key: "7",
             label: "CAP Appointments",
             value: "isCustomerCAPLeadsEnable",
-            content: CAPAppointments
+            content: CAPAppointments,
           },
         ]
       );
@@ -78,24 +100,31 @@ const CustomerTabs = (props: any) => {
 
   return (
     <>
-      <Segmented
-        value={activeTab}
-        className="sticky top-0" 
-        style={{ zIndex: 99 }}
-        options={tabsList.map((tab) => ({
-          label: tab.label,
-          value: tab.value,
-        }))}
-        onChange={(e: any) => setActiveTab(e)}
-        block
-      />
-      <Suspense fallback={<Spin size="large" />}>
-        {createElement(activeTabContent, {
-          loading,
-          customerInfo,
-          customerRights,
-        })}
-      </Suspense>
+      <div className="flex flex-col h-full overflow-hidden">
+        {/* Sticky Segmented Control */}
+        <Segmented
+          value={activeTab}
+          className="sticky top-0 shadow-sm z-[99]"
+          style={{ zIndex: 99 }}
+          options={tabsList.map((tab) => ({
+            label: tab.label,
+            value: tab.value,
+          }))}
+          onChange={(e: any) => setActiveTab(e)}
+          block
+        />
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto">
+          <Suspense fallback={<Spin size="large" />}>
+            {createElement(activeTabContent, {
+              loading,
+              customerInfo,
+              customerRights,
+            })}
+          </Suspense>
+        </div>
+      </div>
     </>
   );
 };

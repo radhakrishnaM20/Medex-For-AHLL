@@ -83,6 +83,7 @@
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",
     "jwt-decode": "^3.1.2",
+    "libphonenumber-js": "^1.12.23",
     "lodash": "^4.17.21",
     "lucide-react": "^0.544.0",
     "luxon": "^3.6.1",

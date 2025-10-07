@@ -3,11 +3,11 @@ import { Badge, Button, Statistic, TableColumnsType, Tooltip } from "antd";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
 
-import DataTableComponent from "../../../../common/DataTable/DataTable";
 import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
-import OrderStatusBadge from "../../../../common/OrderStatusBadge/OrderStatusBadge";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
+import StatusBadge from "../../../../common/Status/StatusBadge";
 
 const Orders = (props: any) => {
   const { customerInfo } = props;
@@ -43,15 +43,15 @@ const Orders = (props: any) => {
       return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
     } },
     { key: "orderType", dataIndex: "orderType", title: "Order Type", width: 140, render(value, record, index) {
-      return <OrderStatusBadge status={value} />
+      return <StatusBadge status={value} />
     }, },
-    { key: "status", dataIndex: "status", title: "Status", width: 160, render(value: any) {
+    { key: "status", dataIndex: "status", title: "Status", fixed: "right", width: 160, render(value: any) {
         return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
     } },
-    { key: "", dataIndex: "", title: "Actions",width: 100, render() {
+    { key: "", dataIndex: "", title: "Actions", fixed: "right", align: "center", width: 100, render() {
       return (
-        <Tooltip title="Open Order" placement="right">
-          <Button className="flex items-center" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button>
+        <Tooltip title="View Order Info" placement="right">
+          <Button className="flex items-center justify-center w-full" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button>
         </Tooltip>
       )
     } },
@@ -88,7 +88,7 @@ const Orders = (props: any) => {
 
   return (
     <div className="mt-4">
-      <DataTableComponent isVirtual={true} scrollY={430} columns={columns} tableData={tableData} loading={loading} emptyText="No Orders Found" />
+      <DataTable rowKey={"orderId"} scrollY={430} columns={columns} dataSource={tableData} loading={loading} emptyText="No Orders Found" />
     </div>
   );
 };
