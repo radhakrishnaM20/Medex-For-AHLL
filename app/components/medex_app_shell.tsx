@@ -982,7 +982,7 @@
 // //   }
 // // },300)
 
-import { useState, useEffect, useMemo, cloneElement } from "react";
+import { useState, useEffect, useMemo, cloneElement, useRef } from "react";
 import {
   Layout,
   Menu,
@@ -1015,7 +1015,12 @@ import {
 import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
-import { ArrowCircleLeftIcon, ArrowCircleRightIcon, OfficeBuildingIcon, UsersIcon } from "@heroicons/react/outline";
+import {
+  ArrowCircleLeftIcon,
+  ArrowCircleRightIcon,
+  OfficeBuildingIcon,
+  UsersIcon,
+} from "@heroicons/react/outline";
 
 import config from "../config";
 import withAuthHoc from "./hoc/authHoc";
@@ -1325,13 +1330,9 @@ function MedeXAppShell({
     <div className="text-base">{loggedInUser?.user_metadata?.fullName}</div>
   );
 
-  const notifyTitle = (
-    <div className="text-md">Notifications</div>
-  )
+  const notifyTitle = <div className="text-md">Notifications</div>;
 
-  const notifyContent = (
-    <div>No Notifications Found.</div>
-  )
+  const notifyContent = <div>No Notifications Found.</div>;
 
   // Prepare user menu
   const content = (
@@ -1434,7 +1435,9 @@ function MedeXAppShell({
   };
 
   function handleOnClick(val: any) {
-    const item = sideNavBarFromScopes.find((child: any) => titleToSnake(child.label) === val.key);
+    const item = sideNavBarFromScopes.find(
+      (child: any) => titleToSnake(child.label) === val.key
+    );
     switch (item.key) {
       case "emr":
         emrStudioHandler(item.href);
@@ -1452,20 +1455,28 @@ function MedeXAppShell({
   }
 
   function handleSelectionKey(keyVal: any) {
-    let notForSelection = ["emr", "admin_dashboard", "scm_dashBoard", "temporal", "emr_strapi"];
-    if (!notForSelection.includes(keyVal)){
+    let notForSelection = [
+      "emr",
+      "admin_dashboard",
+      "scm_dashBoard",
+      "temporal",
+      "emr_strapi",
+    ];
+    if (!notForSelection.includes(keyVal)) {
       setSelectedKey(keyVal);
     }
   }
 
   useEffect(() => {
-    let checkOne: any = siderMenuItems.find((item: any) => router.pathname.includes(item.href));
+    let checkOne: any = siderMenuItems.find((item: any) =>
+      router.pathname.includes(item.href)
+    );
     if (checkOne) {
       setSelectedKey(checkOne.key);
     } else {
       setSelectedKey(null);
     }
-  },[router.pathname]);
+  }, [router.pathname]);
 
   // Prepare sidebar menu items
   const siderMenuItems = useMemo(
@@ -1522,6 +1533,18 @@ function MedeXAppShell({
     setShow(true);
   }
 
+  const collapseTimeout = useRef<any>(null);
+
+  function handleMouseEnter() {
+    clearTimeout(collapseTimeout.current);
+    collapseTimeout.current = setTimeout(() => setCollapsed(false), 200);
+  }
+
+  function handleMouseLeave() {
+    clearTimeout(collapseTimeout.current);
+    collapseTimeout.current = setTimeout(() => setCollapsed(true), 300);
+  }
+
   return (
     <>
       {!removeAppshellHtml ? (
@@ -1541,36 +1564,37 @@ function MedeXAppShell({
                   left: 0,
                   top: 0,
                   bottom: 0,
-                  overflow: "hidden",
-                  transition: "all 0.2s ease-in-out",
                 }}
-                onMouseEnter={() => setCollapsed(false)}
-                onMouseLeave={() => setCollapsed(true)}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
               >
                 {/* Fixed Logo */}
                 <div
-                  className={`logo flex p-2 border-b-1 border-gray-300 bg-[#f2fafc] h-max ${collapsed ? 'w-max': 'w-full justify-center'}`}
+                  className={`logo flex items-center justify-center p-2 border-b border-gray-300 bg-[#f2fafc] transition-all duration-300 ${
+                    collapsed ? "w-[80px]" : "w-full"
+                  }`}
                   style={{
                     position: "sticky",
                     top: 0,
                     zIndex: 10,
+                    overflow: "hidden", // prevent overflow when collapsed
                   }}
                 >
-                  {collapsed ? (
-                    <img
-                      src="/apple-touch-icon.png"
-                      alt="AHLL"
-                      style={{ maxWidth: "40%" }}
-                    />
-                  ) : (
-                    <img
-                      src="/images/AHLL LOGO.png"
-                      alt="AHLL"
-                      style={{ maxWidth: "90%", paddingLeft: "6px" }}
-                    />
-                  )}
+                  <img
+                    src={
+                      collapsed
+                        ? "/apple-touch-icon.png"
+                        : "/images/AHLL LOGO.png"
+                    }
+                    alt="AHLL"
+                    style={{
+                      width: collapsed ? "36px" : "85%",
+                      height: "auto",
+                      transition: "all 0.3s ease",
+                      objectFit: "contain",
+                    }}
+                  />
                 </div>
-
                 {/* Scrollable Menu */}
                 <div
                   className="bg-[#f2fafc]"
@@ -1648,13 +1672,33 @@ function MedeXAppShell({
                     />
                   </Space>
                   <Space size="small" align="center">
-                    <Popover placement="bottomRight" title={notifyTitle} content={notifyContent}>
+                    <Popover
+                      placement="bottomRight"
+                      title={notifyTitle}
+                      content={notifyContent}
+                    >
                       <Badge count={0}>
-                        <Button type="text" className="" icon={<BellOutlined width={20} height={20} />} />
+                        <Button
+                          type="text"
+                          className=""
+                          icon={<BellOutlined width={20} height={20} />}
+                        />
                       </Badge>
                     </Popover>
-                    <Tag icon={<OfficeBuildingIcon width={16} height={16} />} color="#0081a0" className="flex items-center gap-1 text-md font-semibold text-[#0081a0] bg-[#F2FAFC] mt-1 rounded-md font-semibold border-[#0081a0]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</Tag>
-                    <Tag icon={<UsersIcon width={16} height={16} />} color="#fbb900" className="flex items-center gap-1 text-md font-semibold text-[#fbb900] bg-[#fff8e5] mt-1 rounded-md font-semibold border-[#fbb900]">{loggedInUser?.decodedTokenInfo?.role}</Tag>
+                    <Tag
+                      icon={<OfficeBuildingIcon width={16} height={16} />}
+                      color="#0081a0"
+                      className="flex items-center gap-1 text-md font-semibold text-[#0081a0] bg-[#F2FAFC] mt-1 rounded-md font-semibold border-[#0081a0]"
+                    >
+                      {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
+                    </Tag>
+                    <Tag
+                      icon={<UsersIcon width={16} height={16} />}
+                      color="#fbb900"
+                      className="flex items-center gap-1 text-md font-semibold text-[#fbb900] bg-[#fff8e5] mt-1 rounded-md font-semibold border-[#fbb900]"
+                    >
+                      {loggedInUser?.decodedTokenInfo?.role}
+                    </Tag>
                     <Popover
                       placement="bottomRight"
                       title={title}

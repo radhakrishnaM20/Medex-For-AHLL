@@ -80,10 +80,10 @@ const CustomerDetails = (props: any) => {
     try {
       const objLoyaltyPoints =
         await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      const dataCharts: any = await ordersService.getCustomerOrderInfo({
-        phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
-      });
-      setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
+      // const dataCharts: any = await ordersService.getCustomerOrderInfo({
+      //   phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
+      // });
+      // setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
       const depositBalance =
         await patientDepositService.getPatientDepositByAppUserDisplayId(
           customerInfo?.appUserDisplayId

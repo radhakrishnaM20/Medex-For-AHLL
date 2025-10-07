@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { TableColumnsType } from "antd";
 
-import DataTableComponent from "../../../../common/DataTable/DataTable";
 import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
 
 const CAPAppointments = () => {
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
@@ -52,7 +52,7 @@ const CAPAppointments = () => {
 
   return (
     <div className="mt-4">
-      <DataTableComponent isVirtual={true} loading={loading} tableData={tableData} columns={columns} scrollY={500} emptyText="No CAP Appointments Found" />
+      <DataTable rowKey={"appointmentId"} loading={loading} dataSource={tableData} columns={columns} scrollY={500} emptyText="No CAP Appointments Found" />
     </div>
   );
 };

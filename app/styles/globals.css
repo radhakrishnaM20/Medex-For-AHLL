@@ -865,7 +865,7 @@ table[data-align="left"] {
 /* styles.css or module.css */
 .custom-sider .ant-menu-item {
   color: #000; /* default text color */
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  /* transition: opacity 0.25s ease, transform 0.25s ease; */
 }
 
 .custom-sider .ant-menu-item:hover {

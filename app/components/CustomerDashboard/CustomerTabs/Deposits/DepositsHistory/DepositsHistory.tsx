@@ -12,9 +12,9 @@ import { PrinterIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
 
 import patientDepositService from "../../../../../services/patientDeposit.service";
-import DataTableComponent from "../../../../../common/DataTable/DataTable";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
+import DataTable from "../../../../../common/DataTable/DataTableComponent";
 
 const DepositsHistory = () => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -257,7 +257,7 @@ const DepositsHistory = () => {
         </div>
       </div>
       <div className="content">
-        <DataTableComponent columns={columns} isVirtual={true} title={renderHeader} scrollY={240} tableData={tableData} loading={loading} emptyText="No History Found" />
+        <DataTable rowKey={"depositId"} columns={columns} title={renderHeader} scrollY={240} dataSource={tableData} loading={loading} emptyText="No History Found" />
       </div>
     </div>
   );
