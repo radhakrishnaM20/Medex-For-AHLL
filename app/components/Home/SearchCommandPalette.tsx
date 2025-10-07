@@ -803,7 +803,7 @@ export const SearchCommandPalette = ({
                             setDataFound(() => true);
                             setUserDataOnClickState(false);
                           }}
-                          onKeyDown={(e) => onKeyDownHandler(e)}
+                          onKeyDown={(e: any) => onKeyDownHandler(e)}
                         />
                         <button
                           className="absolute right-10 h-8 w-8 flex items-center justify-center text-gray-400"
