@@ -16,22 +16,20 @@ function PatientDetailsFloatBox({ routerDetails, patientDetails }: any) {
   }, []);
   // console.log(patientDetails, "patientDetails");
   return (
-    <div className="border h-auto z-10 justify-between text-xl flex ml-4 flex-col-3  bg-cyan-600 text-white  md:w-auto py-1 px-2 fixed shadow sm:rounded-lg lg:w-[80%] max-w-full">
-      <div className="font-bold">{registrationType}</div>
-      <div className="ml-8">
+    <div className="border w-full h-auto z-10 flex justify-between items-center bg-cyan-600 text-white py-2 px-2 shadow sm:rounded-lg">
+      <div className="text-base font-semibold">{registrationType}</div>
+      <div className="text-base truncate">
         {utilService.getDisplayName(
-            patientDetails?.appUserInfo?.title,
-            "",
-            patientDetails?.appUserInfo?.firstName,
-            patientDetails?.appUserInfo?.middleName,
-            patientDetails?.appUserInfo?.lastName,
-            patientDetails?.appUserInfo?.babyOf
-          )}
+          patientDetails?.appUserInfo?.title,
+          "",
+          patientDetails?.appUserInfo?.firstName,
+          patientDetails?.appUserInfo?.middleName,
+          patientDetails?.appUserInfo?.lastName,
+          patientDetails?.appUserInfo?.babyOf
+        )}
       </div>
-      <div className="ml-8">
-        {patientDetails?.appUserInfo?.mobileNumber
-          ? `${patientDetails?.appUserInfo?.mobileNumber}`
-          : null}
+      <div className="text-base">
+        {patientDetails?.appUserInfo?.mobileNumber || null}
       </div>
     </div>
   );

@@ -1976,6 +1976,7 @@ const OrdersReports = () => {
     } else {
       setReportsList([]);
       setFacilitesList([]);
+      setFavourites([]);
       setFilters({
         columns: [],
         dateFilters: [],
@@ -3065,7 +3066,7 @@ const OrdersReports = () => {
                 favourites.length > 0 && (
                   <div className="flex flex-col gap-1">
                     <label htmlFor="favouritesList" className="font-normal text-md">Favourites</label>
-                    <Select id="favouritesList" loading={loading} onChange={(e: any) => handleFavouriteSelection(e)} className="w-60" placeholder="Select Favourites">
+                    <Select value={filters.selectedFavourite} id="favouritesList" loading={loading} onChange={(e: any) => handleFavouriteSelection(e)} className="w-60" placeholder="Select Favourites">
                       {
                         favourites.map((favourite: any) => (
                           <Option key={favourite.favReportId} value={favourite.favReportId}>{favourite?.favReportName}</Option>

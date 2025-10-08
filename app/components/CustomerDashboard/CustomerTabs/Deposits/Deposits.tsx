@@ -26,9 +26,7 @@ const Deposits = () => {
     },
   ];
 
-  return (
-        <Tabs items={tabItems} />
-  )
+  return <Tabs destroyInactiveTabPane={true} items={tabItems} />;
 };
 
 export default Deposits;

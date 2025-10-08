@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Statistic, Tooltip } from "antd";
+import { NextRouter, useRouter } from "next/router";
+import { Button, Statistic, Tooltip } from "antd";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
 
@@ -7,8 +8,11 @@ import depositservice from "../../../../../services/deposit.service";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
 import DataTable from "../../../../../common/DataTable/DataTableComponent";
+import StatusBadge from "../../../../../common/Status/StatusBadge";
 
 const DepositsTable = () => {
+  const router: NextRouter = useRouter();
+
   function convertEpochToFormattedDate(epoch: any) {
     return dayjs.unix(epoch).format("DD/MM/YYYY"); // 'A' is for AM/PM
   };
@@ -42,26 +46,16 @@ const DepositsTable = () => {
       key: "depositStatus",
       dataIndex: "depositStatus",
       title: "Deposit Status",
-      width: 200,
+      fixed: "right",
+      width: 140,
       render(value: any) {
-        switch (value) {
-          case "Closed":
-            return <Badge status="error" text="Closed" className="bg-red-50 border-red-500 border-2 flex items-center px-2 rounded-md" />
-          case "New":
-            return <Badge status="success" text="New" className="bg-green-50 border-green-500 border-2 flex items-center px-2 rounded-md" />
-          case "Deposited":
-            return <Badge status="processing" text="Deposited" className="bg-blue-50 border-blue-500 border-2 flex items-center px-2 rounded-md" />
-          case "Partially_Converted":
-            return <Badge color="yellow" text="Partially Converted" className="bg-yellow-50 border-yellow-500 border-2 flex items-center px-2 rounded-md" />
-          default:
-            break;
-        }
+        return <StatusBadge status={value} />
       }
     },
-    { key: "", dataIndex: "", title: "Actions", width: 100 , render() {
+    { key: "id", dataIndex: "id", title: "Actions", align: "center", width: 100, fixed: "right", render(value: any) {
       return (
         <Tooltip title="Open Deposit Service" placement="right">
-          <Button className="flex" type="text" icon={<ArrowCircleRightIcon width={20} height={20} />}></Button>
+          <Button onClick={() => router.push(`/Deposits/createDeposit?depositId=${value}`)} className="flex items-center justify-center w-full" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button>
         </Tooltip>
       )
     } },
@@ -78,6 +72,7 @@ const DepositsTable = () => {
     payload.forEach((item: any, index: number) => {
       let obj = {
         key: (index + 1).toString(),
+        id: item.depositId,
         depositId: item.depositDisplayId,
         serviceName: item.skus[0].itemName,
         serviceType: item.skus[0].itemType,

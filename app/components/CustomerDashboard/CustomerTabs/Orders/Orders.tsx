@@ -46,7 +46,7 @@ const Orders = (props: any) => {
       return <StatusBadge status={value} />
     }, },
     { key: "status", dataIndex: "status", title: "Status", fixed: "right", width: 160, render(value: any) {
-        return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
+        return <StatusBadge status={value} />
     } },
     { key: "", dataIndex: "", title: "Actions", fixed: "right", align: "center", width: 100, render() {
       return (

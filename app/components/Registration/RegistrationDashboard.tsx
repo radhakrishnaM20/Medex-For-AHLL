@@ -4681,26 +4681,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           ></iframe>
         </div>
       </PatientConsentFormModal>
-      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
           routingPath={route}
         />
-      </div>
-      <div>
+      <div className="w-full px-2 sticky top-0 z-[80] bg-white pt-2">
         <PatientDetailsFloatBox
           routerDetails={router}
           patientDetails={schemaData}
         />
       </div>
 
-      <div className="flex flex-col h-screen overflow-scroll">
-        <div></div>
+      <div className="flex flex-col overflow-auto gap-2 w-full">
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="space-y-3 container mt-2"
+          className=""
         >
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">

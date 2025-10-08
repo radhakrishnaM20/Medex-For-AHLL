@@ -248,6 +248,7 @@ const CustomerDetails = (props: any) => {
                 />
                 <Statistic
                   title="Deposit Balance"
+                  prefix={"₹"}
                   value={
                     loyaltyPoints?.depositAmt ? loyaltyPoints?.depositAmt : 0
                   }
@@ -255,7 +256,7 @@ const CustomerDetails = (props: any) => {
               </div>
             </div>
           </Card>
-          {customerInfo?.employerInfo?.employerName.length > 0 && (
+          {customerInfo?.employerInfo?.employerName?.length > 0 && (
             <Card title="Sponsor Info" bodyStyle={{ padding: "8px" }}>
               <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
                 <Statistic
