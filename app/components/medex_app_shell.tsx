@@ -992,7 +992,6 @@ import {
   Input,
   Space,
   Card,
-  Tooltip,
   Popover,
   message,
   Tag,
@@ -1001,23 +1000,18 @@ import {
   HomeOutlined,
   UserOutlined,
   BellOutlined,
-  LogoutOutlined,
   ShoppingCartOutlined,
   CalendarOutlined,
   FileOutlined,
   FileTextOutlined,
   CopyOutlined,
-  ProfileOutlined,
-  TeamOutlined,
   MailOutlined,
-  BuildOutlined,
 } from "@ant-design/icons";
 import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
 import {
   ArrowCircleLeftIcon,
-  ArrowCircleRightIcon,
   OfficeBuildingIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
@@ -1489,10 +1483,8 @@ function MedeXAppShell({
           href: item.href,
           iconClass: item.iconClass,
           label: (
-            <div className="">
-              <Tooltip title={item.label} placement="right">
-                <span className="text-md font-semibold">{item.label}</span>
-              </Tooltip>
+            <div title={item.label} className="text-md font-semibold">
+              {item.label}
             </div>
           ),
         };
@@ -1621,7 +1613,6 @@ function MedeXAppShell({
                       return (
                         <Menu.Item
                           key={item.key}
-                          
                           onClick={() => handleOnClick(item)}
                           className={` !flex !items-center !gap-3 !py-2 hover:!bg-transparent ${
                             collapsed ? "!justify-center" : "p-0"
@@ -1631,13 +1622,19 @@ function MedeXAppShell({
                           {/* Icon button style */}
                           <div
                             className={`flex items-center gap-2 ${
-                              !collapsed ? isSelected ? "bg-[#f2fafc] rounded-md pl-4" : "pl-4" : ""
+                              !collapsed
+                                ? isSelected
+                                  ? "bg-[#f2fafc] rounded-md pl-4"
+                                  : "pl-4"
+                                : ""
                             }`}
                           >
                             <div
                               className={`flex items-center justify-center rounded-full p-2 transition-all duration-200 ${
                                 isSelected
-                                  ? collapsed ? "bg-[#e0f9ff]" : "text-white"
+                                  ? collapsed
+                                    ? "bg-[#e0f9ff]"
+                                    : "text-white"
                                   : "text-[#0081a0]"
                               }`}
                               style={{ width: 36, height: 36 }}
