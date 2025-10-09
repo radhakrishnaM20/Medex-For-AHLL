@@ -10,7 +10,7 @@ export default function BillTotal({
   tableItemData,
   selectedOrderItems,
   convertToOrder,
-  setpartialAmount,
+  // setpartialAmount,
   partialAmount
 }: any) {
 
@@ -25,7 +25,7 @@ export default function BillTotal({
       ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
       totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount: (Number(tableItemData?.[0]?.netValue))
     }))
-    setpartialAmount(() => truncateToFixed((Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), 2))
+    // setpartialAmount(() => truncateToFixed((Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), 2))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
 

@@ -667,9 +667,7 @@ import {
   formatUnixToDDMMYYYY,
   getDirtyValues,
 } from "../../utilities/commons";
-import {
-  DepositStatus,
-} from "../../models/MedexOrder";
+import { DepositStatus } from "../../models/MedexOrder";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import depositservice from "../../services/deposit.service";
@@ -892,7 +890,9 @@ const DepositDashboard = () => {
       title: "Date",
       dataIndex: "depositDate",
       render(value, record, index) {
-        return <div className="w-20">{formatUnixToDDMMYYYY(value) || "--"}</div>;
+        return (
+          <div className="w-20">{formatUnixToDDMMYYYY(value) || "--"}</div>
+        );
       },
     },
     {
@@ -900,7 +900,7 @@ const DepositDashboard = () => {
       title: "Service Item",
       dataIndex: "serviceItem",
       render(value, record, index) {
-        return <div className="w-40">{(value) || "--"}</div>;
+        return <div className="w-40">{value || "--"}</div>;
       },
     },
     {
@@ -958,11 +958,7 @@ const DepositDashboard = () => {
       title: "Quantity",
       dataIndex: "quantity",
       render(value, record, index) {
-        return (
-          <div className="w-16">
-            {value}
-          </div>
-        );
+        return <div className="w-16">{value}</div>;
       },
     },
     {
@@ -970,11 +966,7 @@ const DepositDashboard = () => {
       title: "Services Used",
       dataIndex: "servicesUsed",
       render(value, record, index) {
-        return (
-          <div className="w-24">
-            {value || 0}
-          </div>
-        );
+        return <div className="w-24">{value || 0}</div>;
       },
     },
     {
@@ -996,17 +988,17 @@ const DepositDashboard = () => {
       dataIndex: "actions",
       fixed: "right",
       render(value, record, index) {
+        function handleRouteInfo() {
+          router.push(`/Deposits/createDeposit?depositId=${record.id}`);
+        }
+
         return (
           <Tooltip title="View Deposit Info">
             <Button
               className="flex items-center justify-center w-16"
               type="text"
               icon={<ArrowCircleRightIcon width={24} height={24} />}
-              onClick={() =>
-                router.push(
-                  `/Deposits/depositToOrder?depositId=${record.id}`
-                )
-              }
+              onClick={() => handleRouteInfo()}
             ></Button>
           </Tooltip>
         );
