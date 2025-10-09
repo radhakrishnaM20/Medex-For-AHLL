@@ -31,7 +31,7 @@ export default function DepositDashboardPage() {
     <>
       {oneHubUserPreferences?.preferenceInfo.deposits.isDepositDashBoard ? (
         <>
-          <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0]">
+          <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
             <img
               src="/icons/deposit-svgrepo.svg"
               alt="Empty Icon"
