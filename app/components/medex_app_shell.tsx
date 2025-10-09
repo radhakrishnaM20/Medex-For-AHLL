@@ -1745,7 +1745,6 @@ function MedeXAppShell({
                 <Content
                   style={{
                     marginTop: 64, // height of header
-                    marginBottom: 16,
                     padding: 8,
                     overflow: "auto",
                     height: `calc(100vh - 64px)`, // full height minus header

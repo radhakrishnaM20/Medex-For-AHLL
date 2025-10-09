@@ -2697,15 +2697,16 @@ const OrdersReports = () => {
           },
         });
       }
-
       doc.save(
         `${selectedFormat.reportInfo.reportname.replaceAll(
           " ",
           "_"
         )}_${new Date()}.pdf`
       );
+      message.success(`Report fetched successfully.`, 2);
     } catch (error: any) {
       console.error(error);
+      message.error(`Something went wrong. Try again.`, 2);
       throw new Error("Something went wrong. Try again.");
     }
   }
