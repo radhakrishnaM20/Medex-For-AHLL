@@ -38,6 +38,16 @@
   z-index: 9 !important;
 }
 
+::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none; /* IE */
+  scrollbar-width: none; /* Firefox */
+}
+
+
 #nprogress .bar {
   background: #29d;
 
