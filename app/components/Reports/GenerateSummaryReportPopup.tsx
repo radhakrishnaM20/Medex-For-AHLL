@@ -37,7 +37,7 @@ export default function GenerateSummaryReportPopup({
   );
   // console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
 
-  const selectedFields = ["employerName", "count", "gross_Amt", "discount_Amt", "net_Amt", "Customer Amount", "Employer Amount"];
+  const selectedFields = ["employerName", "count", "gross_Amt", "discount_Amt", "cancelled_Amt", "net_Amt", "Customer Amount", "Employer Amount"];
 
   //   const handleDownloadPDF = () => {
   //     if (!facilityIDsForSummaryData || facilityIDsForSummaryData.length === 0) {
@@ -76,6 +76,7 @@ export default function GenerateSummaryReportPopup({
   //         "count",
   //         "gross_Amt",
   //         "discount_Amt",
+  //         "cancelled_Amt",
   //         "net_Amt",
   //         "employerAmount",
   //         "customerAmount"
@@ -172,6 +173,7 @@ export default function GenerateSummaryReportPopup({
       "count",
       "gross_Amt",
       "discount_Amt",
+      "cancelled_Amt",
       "net_Amt",
       "employerAmount",
       "customerAmount"
@@ -190,6 +192,7 @@ export default function GenerateSummaryReportPopup({
       "Count",
       "Gross Amount",
       "Discount Amount",
+      "Cancelled Amount",
       "Net Amount",
       "Employer Amount",
       "Customer Amount"
@@ -225,11 +228,31 @@ export default function GenerateSummaryReportPopup({
 
       startY = doc.autoTable.previous.finalY + 10; // Update startY for the next section
     }
+    const grandTotal = [
+      ["Grand Total",
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.gross_Amt), 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.discount_Amt), 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.cancelled_Amt), 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.net_Amt), 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.employerAmount), 0)),
+        formatNumber(facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.customerAmount), 0))
+      ]
+    ];
+
+    doc.autoTable({
+      // head: [tableColumns],
+      body: grandTotal,
+      startY: startY
+    });
+
+    startY = doc.autoTable.previous.finalY + 10; // Update startY for the next section
 
     doc.save(`${reportInfo?.reportname}.pdf`);
   };
 
   const formatNumber = (value: number) => {
+    // debugger;
     if (isNaN(value)) return "0.00";
     return value.toLocaleString("en-US", {
       minimumFractionDigits: 2,
@@ -238,27 +261,34 @@ export default function GenerateSummaryReportPopup({
   };
 
   const toNumber = (val: any) =>
-  val ? Number(String(val).replace(/,/g, "")) : 0;
+    val ? Number(String(val).replace(/,/g, "")) : 0;
 
 
-  let totalWithInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
-  let totalWithoutInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
+  let totalWithInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, cancelled_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
+  let totalWithoutInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, cancelled_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
 
   facilityIDsForSummaryData?.forEach(item => {
+    // debugger;
     if (item.pri_Sponsor !== "Retail(s)") {
       totalWithInsurance.count += item.count;
-      totalWithInsurance.gross_Amt += parseFloat(item.gross_Amt.replace(/,/g, ""));
-      totalWithInsurance.discount_Amt += parseFloat(item.discount_Amt.replace(/,/g, ""));
-      totalWithInsurance.net_Amt += parseFloat(item.net_Amt.replace(/,/g, ""));
-      totalWithInsurance.customerAmount += parseFloat(item.customerAmount.replace(/,/g, ""));
-      totalWithInsurance.employerAmount += parseFloat(item.employerAmount.replace(/,/g, ""));
+      totalWithInsurance.gross_Amt += parseFloat((item?.gross_Amt ?? "0").toString()?.replace(/,/g, ""));
+      totalWithInsurance.discount_Amt += parseFloat((item?.discount_Amt ?? "0").toString()?.replace(/,/g, ""));
+      totalWithInsurance.cancelled_Amt += parseFloat(
+        (item?.cancelled_Amt ?? "0").toString().replace(/,/g, "")
+      ) || 0;
+      totalWithInsurance.net_Amt += parseFloat((item?.net_Amt ?? "0").toString()?.replace(/,/g, ""));
+      totalWithInsurance.customerAmount += parseFloat((item?.customerAmount ?? "0").toString()?.replace(/,/g, ""));
+      totalWithInsurance.employerAmount += parseFloat((item?.employerAmount ?? "0").toString()?.replace(/,/g, ""));
     } else {
       totalWithoutInsurance.count += item.count;
-      totalWithoutInsurance.gross_Amt += parseFloat(item.gross_Amt.replace(/,/g, ""));
-      totalWithoutInsurance.discount_Amt += parseFloat(item.discount_Amt.replace(/,/g, ""));
-      totalWithoutInsurance.net_Amt += parseFloat(item.net_Amt.replace(/,/g, ""));
-      totalWithoutInsurance.customerAmount += parseFloat(item.customerAmount.replace(/,/g, ""));
-      totalWithoutInsurance.employerAmount += parseFloat(item.employerAmount.replace(/,/g, ""));
+      totalWithoutInsurance.gross_Amt += parseFloat((item?.gross_Amt ?? "0")?.toString()?.replace(/,/g, ""));
+      totalWithoutInsurance.discount_Amt += parseFloat((item?.discount_Amt ?? "0")?.toString()?.replace(/,/g, ""));
+      totalWithoutInsurance.cancelled_Amt += parseFloat(
+        (item?.cancelled_Amt ?? "0").toString().replace(/,/g, "")
+      ) || 0;
+      totalWithoutInsurance.net_Amt += parseFloat((item?.net_Amt ?? "0").toString()?.replace(/,/g, ""));
+      totalWithoutInsurance.customerAmount += parseFloat((item?.customerAmount ?? "0").toString()?.replace(/,/g, ""));
+      totalWithoutInsurance.employerAmount += parseFloat((item?.employerAmount ?? "0").toString()?.replace(/,/g, ""));
     }
   });
 
@@ -266,30 +296,32 @@ export default function GenerateSummaryReportPopup({
     count: totalWithInsurance.count + totalWithoutInsurance.count,
     gross_Amt: totalWithInsurance.gross_Amt + totalWithoutInsurance.gross_Amt,
     discount_Amt: totalWithInsurance.discount_Amt + totalWithoutInsurance.discount_Amt,
+    cancelled_Amt: totalWithInsurance.cancelled_Amt + totalWithoutInsurance.cancelled_Amt,
     net_Amt: totalWithInsurance.net_Amt + totalWithoutInsurance.net_Amt,
     customerAmount: totalWithInsurance.customerAmount + totalWithoutInsurance.customerAmount,
     employerAmount: totalWithInsurance.employerAmount + totalWithoutInsurance.employerAmount,
   };
-
+// debugger;
   const rowsWithTotals = [
     // Facilities with pri_Sponsor not equal to "Retail(s)"
     ...facilityIDsForSummaryData
       .filter(item => item.pri_Sponsor !== "Retail(s)")
-      .map(item => [item.employerName, item.count, item.gross_Amt, item.discount_Amt, item.net_Amt, item.customerAmount, item.employerAmount]),
+      .map(item => [item.employerName, item.count, item.gross_Amt, item.discount_Amt, item.cancelled_Amt, item.net_Amt, item.customerAmount, item.employerAmount]),
 
     // Total for facilities with insurance
-    ["Total", totalWithInsurance.count, formatNumber(totalWithInsurance.gross_Amt), formatNumber(totalWithInsurance.discount_Amt), formatNumber(totalWithInsurance.net_Amt), formatNumber(totalWithInsurance.customerAmount), formatNumber(totalWithInsurance.employerAmount)],
+    ["Total", totalWithInsurance.count, formatNumber(totalWithInsurance.gross_Amt), formatNumber(totalWithInsurance.discount_Amt), formatNumber(totalWithInsurance.cancelled_Amt), formatNumber(totalWithInsurance.net_Amt), formatNumber(totalWithInsurance.customerAmount), formatNumber(totalWithInsurance.employerAmount)],
 
+    
     // Facilities with pri_Sponsor equal to "Retail(s)"
     ...facilityIDsForSummaryData
       .filter(item => item.pri_Sponsor === "Retail(s)")
-      .map(item => ["Retail(s)", item.count, formatNumber(item.gross_Amt), formatNumber(item.discount_Amt), formatNumber(item.net_Amt), formatNumber(item.customerAmount), formatNumber(item.employerAmount)]),
+      .map(item => ["Retail(s)", item.count, item.gross_Amt, item.discount_Amt, item.cancelled_Amt, item.net_Amt, item.customerAmount, item.employerAmount]),
 
     // Total for facilities without insurance
-    ["Total", totalWithoutInsurance.count, formatNumber(totalWithoutInsurance.gross_Amt), formatNumber(totalWithoutInsurance.discount_Amt), formatNumber(totalWithoutInsurance.net_Amt), formatNumber(totalWithoutInsurance.customerAmount), formatNumber(totalWithoutInsurance.employerAmount)],
+    ["Total", totalWithoutInsurance.count, formatNumber(totalWithoutInsurance.gross_Amt), formatNumber(totalWithoutInsurance.discount_Amt), formatNumber(totalWithoutInsurance.cancelled_Amt), formatNumber(totalWithoutInsurance.net_Amt), formatNumber(totalWithoutInsurance.customerAmount), formatNumber(totalWithoutInsurance.employerAmount)],
 
     // Grand total for all facilities
-    ["Grand Total", grandTotal.count, formatNumber(grandTotal.gross_Amt), formatNumber(grandTotal.discount_Amt), formatNumber(grandTotal.net_Amt), formatNumber(grandTotal.customerAmount), formatNumber(grandTotal.employerAmount)],
+    ["Grand Total", grandTotal.count, formatNumber(grandTotal.gross_Amt), formatNumber(grandTotal.discount_Amt), formatNumber(grandTotal.cancelled_Amt), formatNumber(grandTotal.net_Amt), formatNumber(grandTotal.customerAmount), formatNumber(grandTotal.employerAmount)],
   ];
 
   const handleDownloadExcel = async () => {
@@ -317,18 +349,19 @@ export default function GenerateSummaryReportPopup({
         ],
         [`${formattedStartDate} to ${formattedEndDate}`],
         [],
-        ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes", "Employer Amount", "Customer Amount"]
+        ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Cancelled Amt", "Net Amt w/o Taxes", "Employer Amount", "Customer Amount"]
       ];
 
       // debugger;
       const dataWithInsurance = [
         ...facilityIDsForSummaryData
           ?.filter(item => item.pri_Sponsor !== "Retail(s)")
-          .map(item => [item.employerName, item.count, item.gross_Amt, item.discount_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
+          .map(item => [item.employerName, item.count, item.gross_Amt, item.discount_Amt, item.cancelled_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
         ["Total",
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => sum + item.count, 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.gross_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.discount_Amt), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.cancelled_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.net_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.employerAmount), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor !== "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.customerAmount), 0)
@@ -339,14 +372,15 @@ export default function GenerateSummaryReportPopup({
       const dataWithoutInsurance = [
         ...facilityIDsForSummaryData
           ?.filter(item => item.pri_Sponsor === "Retail(s)")
-          .map(item => [item.pri_Sponsor, item.count, item.gross_Amt, item.discount_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
+          .map(item => [item.pri_Sponsor, item.count, item.gross_Amt, item.discount_Amt, item.cancelled_Amt, item.net_Amt, item.employerAmount, item.customerAmount]),
         ["Total",
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => sum + item.count, 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.gross_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.discount_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.net_Amt), 0),
           facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.employerAmount), 0),
-          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.customerAmount), 0)
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.customerAmount), 0),
+          facilityIDsForSummaryData.filter(item => item.pri_Sponsor === "Retail(s)").reduce((sum, item) => (sum) + toNumber(item.cancelled_Amt), 0)
         ]
       ];
 
@@ -355,6 +389,7 @@ export default function GenerateSummaryReportPopup({
           facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0),
           facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.gross_Amt), 0),
           facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.discount_Amt), 0),
+          facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.cancelled_Amt), 0),
           facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.net_Amt), 0),
           facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.employerAmount), 0),
           facilityIDsForSummaryData.reduce((sum, item) => sum + toNumber(item.customerAmount), 0)
@@ -504,6 +539,7 @@ export default function GenerateSummaryReportPopup({
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Count</th>
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Gross Amt</th>
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Discount Amt</th>
+                            <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Cancelled Amt</th>
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Net Amt w/o Taxes</th>
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Customer Amount</th>
                             <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">Employer Amount</th>
