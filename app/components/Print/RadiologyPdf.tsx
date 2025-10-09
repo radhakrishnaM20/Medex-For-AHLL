@@ -16,7 +16,7 @@ const RadiologyPdf = ({
   getEmrDoctorInfoFromEMR,
 }: any) => {
   const { status }: any = useRouter().query;
-
+  debugger
   useEffect(() => {
     const dataElements = document.querySelectorAll(".scroll-to-top");
     dataElements.forEach((element) => {
@@ -415,10 +415,9 @@ const RadiologyPdf = ({
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div className="mt-1">{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
+                    <div className="mt-1">{getEmrDoctorInfoFromEMR?.specialization!=="" && getEmrDoctorInfoFromEMR?.specialization!==null && getEmrDoctorInfoFromEMR?.specialization!==undefined
                       ? getEmrDoctorInfoFromEMR?.specialization : "Radiology"}</div>
                   </td>
-                  
                 </tr>
               </tbody>
 
