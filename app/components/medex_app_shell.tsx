@@ -1044,6 +1044,7 @@ import RegenerateInvoiceIcon from "../public/icons/invoice-circulation.svg";
 import LeadsIcon from "../public/icons/man-succesing.svg";
 import CancelInfoIcon from "../public/icons/cancel-file-request.svg";
 import MISReportsIcon from "../public/icons/mis-report.svg";
+import ChartsIcon from "../public/icons/line-chart.svg";
 
 import "antd/dist/antd.css";
 
@@ -1160,7 +1161,7 @@ function MedeXAppShell({
     {
       key: "ordersChart",
       label: "Orders Charts",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
+      icon: <ChartsIcon width={20} height={20} />,
       href: "/billing/OrdersStatusPage",
       iconClass: "color",
     },

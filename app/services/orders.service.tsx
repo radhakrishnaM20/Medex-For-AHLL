@@ -419,7 +419,7 @@ class OrdersService {
 
   async getTemplatesList(payload: any) {
     try {
-      const { limit, skip, from, to, departmentId, templateIds } = payload;
+      const { limit, skip, from, to, departmentId, templateIds, search } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
@@ -427,6 +427,7 @@ class OrdersService {
       if (skip) params.append("skip", skip);
       if (from) params.append("from", from);
       if (to) params.append("to", to);
+      if (search) params.append("search", search);
       if (departmentId) params.append("departmentId", departmentId);
       if (templateIds) params.append("templateIds", templateIds);
       // Build the request URL with query parameters

@@ -3,14 +3,12 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../../../../../redux/hooks";
 import { RootState } from "../../../../../../redux/store";
 import { PREFERENCE_TYPES } from "../../../../../../constants";
-import {
-  convertString,
-} from "../../../../../../utilities/commons";
+import { convertString } from "../../../../../../utilities/commons";
 import patientDepositService from "../../../../../../services/patientDeposit.service";
 import creditNoteService from "../../../../../../services/creditNote.service";
 
 const PatientRefundModal = (props: any) => {
-  const { show, setShow, depositData, loggedInUser, customerInfo } = props;
+  const { show, setShow, depositData, loggedInUser, customerInfo, setPatientDepositInfo } = props;
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component varables
@@ -21,18 +19,62 @@ const PatientRefundModal = (props: any) => {
       id: 1,
       label: "accountHolderName",
       type: "input",
-      maxLength: 256,
+      maxLength: 100,
       required: true,
+      rules: [
+        { required: true, message: "Account Holder Name is required" },
+        {
+          pattern: /^[A-Za-z]+(?: [A-Za-z]+)*$/,
+          message: "Account Holder Name is not valid.",
+        },
+        {
+          min: 2,
+          message: "Account Holder Name should be at least 2 characters",
+        },
+      ],
     },
     {
       id: 2,
       label: "accountNumber",
       type: "input",
-      maxLength: 128,
+      maxLength: 20,
       required: true,
+      rules: [
+        { required: true, message: "Account Number is required" },
+        {
+          pattern: /^[0-9]{8,20}$/,
+          message: "Account Number must be 8-20 digits",
+        },
+      ],
     },
-    { id: 3, label: "ifscCode", type: "input", maxLength: 128, required: true },
-    { id: 4, label: "bankName", type: "input", maxLength: 256, required: true },
+    {
+      id: 3,
+      label: "ifscCode",
+      type: "input",
+      maxLength: 11,
+      required: true,
+      rules: [
+        { required: true, message: "IFSC Code is required" },
+        {
+          pattern: /^[A-Z0-9]{8,}$/,
+          message: "Invalid IFSC Code format",
+        },
+      ],
+    },
+    {
+      id: 4,
+      label: "bankName",
+      type: "input",
+      maxLength: 100,
+      required: true,
+      rules: [
+        { required: true, message: "Bank Name is required" },
+        {
+          pattern: /^[A-Za-z]+(?: [A-Za-z]+)*$/,
+          message: "Bank Name is not valid.",
+        },
+      ],
+    },
     {
       id: 5,
       label: "accountType",
@@ -42,6 +84,7 @@ const PatientRefundModal = (props: any) => {
         { label: "Savings", value: 1 },
         { label: "Current", value: 2 },
       ],
+      rules: [{ required: true, message: "Account Type is required" }],
     },
   ];
 
@@ -62,55 +105,77 @@ const PatientRefundModal = (props: any) => {
     }
   }, [getScopes]);
 
-
   async function onSubmit(values: any) {
     try {
-        let depositPayload: any = {
-            ...depositData,
-            transactionAmount: Number(values.refundAmount) * 100,
-            transactionType: 'debit',
-            refundReason: values.refundReason,
-            facilityInfo: loggedInUser?.decodedTokenInfo.facility,
+      let depositPayload: any = {
+        ...depositData,
+        refundInfo: {
+          refundMode: "refundable",
+          accountName: values.accountHolderName,
+          accountNo: values.accountNumber,
+          refundRemarks: values.refundRemarks,
+          ifsc: values.ifscCode,
+          bankName: values.bankName,
+          accountType: values.accountType,
+        },
+        transactionAmount: Number(values.refundAmount) * 100,
+        transactionType: "debit",
+        refundReason: values.refundReason,
+        facilityInfo: loggedInUser?.decodedTokenInfo.facility,
+      };
+      const objHoldFunds = await patientDepositService.updateHoldFunds(
+        depositPayload
+      );
+      if (
+        objHoldFunds?.data?.ahllPatientDeposit ===
+        "No sufficient funds available....!"
+      ) {
+        message.error(`${objHoldFunds?.data?.ahllPatientDeposit}`, 2);
+      } else {
+        let creditNotePayload: any = {
+          invoiceId: "",
+          patientDepositId: depositPayload?.patientDepositId,
+          clientId: depositPayload?.clientId,
+          status: "initiated",
+          customerInfo: depositPayload?.customerInfo,
+          facilityInfo: {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityType:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+          },
+          lineItems: [],
+          totalAmount: Number(depositPayload?.totalBalance) / 100,
+          creditAmount: Number(depositPayload?.transactionAmount) / 100,
+          creditTo: {
+            name: depositPayload?.customerInfo?.fullName,
+            address: depositPayload?.customerInfo?.address,
+          },
+          templateInfo: { templateId: "", templateName: "" },
+          notes: depositPayload?.refundReason,
+          employerInfo: customerInfo?.employerInfo,
+          refundInfo: depositPayload?.refundInfo,
+          transactionRequestedMode: depositPayload?.refundInfo?.refundMode,
+          refundedInfo: [],
+          visitDisplayId: depositPayload?.visitDisplayId,
         };
-        const objHoldFunds = await patientDepositService?.updateHoldFunds(depositPayload);
-        if (objHoldFunds?.data?.ahllPatientDeposit === "No sufficient funds available....!") {
-            message.error(`${objHoldFunds?.data?.ahllPatientDeposit}`, 2);
-        } else {
-            let creditNotePayload: any = {
-                invoiceId: "",
-                patientDepositId: depositPayload?.patientDepositId,
-                clientId: depositPayload?.clientId,
-                status: "initiated",
-                customerInfo: depositPayload?.customerInfo,
-                facilityInfo: {
-                  facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-                  facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-                  facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
-                },
-                lineItems: [],
-                totalAmount: Number(depositPayload?.totalBalance) / 100,
-                creditAmount: Number(depositPayload?.transactionAmount) / 100,
-                creditTo: {
-                  name: depositPayload?.customerInfo?.fullName,
-                  address: depositPayload?.customerInfo?.address,
-                },
-                templateInfo: { templateId: "", templateName: "" },
-                notes: depositPayload?.refundReason,
-                employerInfo: customerInfo?.employerInfo,
-                refundInfo: depositPayload?.refundInfo,
-                transactionRequestedMode: depositPayload?.refundInfo?.refundMode,
-                refundedInfo: [],
-                visitDisplayId: depositPayload?.visitDisplayId
-            };
-            const result: any = await creditNoteService.createCreditNote(creditNotePayload);
-            if (result) {
-                message.success(`Refund initiated successfully.`, 2);
-                setShow(false);
-            }
+        const result: any = await creditNoteService.createCreditNote(
+          creditNotePayload
+        );
+        if (result) {
+          message.success(`Refund initiated successfully.`, 2);
+          let result: any =
+            await patientDepositService.getPatientDepositByAppUserDisplayId(
+              customerInfo?.appUserDisplayId
+            );
+          setPatientDepositInfo(result.data.singlePatientDepositData);
+          setShow(false);
         }
+      }
     } catch (error: any) {
-        console.error(error);
-        message.error(`Something went wrong. Try again.`, 2);
+      console.error(error);
+      message.error(`Something went wrong. Try again.`, 2);
     }
   }
 
@@ -146,11 +211,7 @@ const PatientRefundModal = (props: any) => {
         onCancel={() => setShow(false)}
         footer={renderFooter()}
       >
-        <Form
-          form={form}
-          name="control-hooks"
-          onFinish={onSubmit}
-        >
+        <Form form={form} name="control-hooks" onFinish={onSubmit}>
           <div className="flex gap-5">
             <div className="flex flex-col gap-1">
               <label className="flex items-center gap-1">
@@ -238,13 +299,10 @@ const PatientRefundModal = (props: any) => {
           <div>
             Bank Details:
             <div className="grid gap-x-5 grid-cols-4">
-              {refundInfoItems.map((refundItem: any, index: number) => (
-                <div
-                  key={`${refundItem.label}_${index}`}
-                  className="flex flex-col gap-1"
-                >
+              {refundInfoItems.map((refundItem: any) => (
+                <div key={refundItem.id} className="flex flex-col gap-1">
                   <label
-                    htmlFor={`${refundItem.label}`}
+                    htmlFor={refundItem.label}
                     className="flex items-center gap-1"
                   >
                     {convertString(refundItem.label)}
@@ -252,58 +310,28 @@ const PatientRefundModal = (props: any) => {
                       <span className="text-red-500">*</span>
                     )}
                   </label>
-                  {(() => {
-                    switch (refundItem.type) {
-                      case "select":
-                        return (
-                          <Form.Item
-                            name={`${refundItem.label}`}
-                            rules={[
-                              {
-                                required: true,
-                                message: `${convertString(
-                                  refundItem.label
-                                )} is required`,
-                              },
-                            ]}
-                          >
-                            <Select
-                              options={refundItem.options}
-                              id={`${refundItem.label}`}
-                              placeholder={`Select ${convertString(
-                                refundItem.label
-                              )}`}
-                              className="flex items-center w-60"
-                              style={{ height: "32px" }}
-                            />
-                          </Form.Item>
-                        );
-                      case "input":
-                        return (
-                          <Form.Item
-                            name={`${refundItem.label}`}
-                            rules={[
-                              {
-                                required: true,
-                                message: `${convertString(
-                                  refundItem.label
-                                )} is required`,
-                              },
-                            ]}
-                          >
-                            <Input
-                              maxLength={refundItem.maxLength}
-                              className="rounded-md w-60"
-                              id={`${refundItem.label}`}
-                              placeholder={`Enter ${convertString(
-                                refundItem.label
-                              )}`}
-                              style={{ height: "32px" }}
-                            />
-                          </Form.Item>
-                        );
-                    }
-                  })()}
+
+                  <Form.Item name={refundItem.label} rules={refundItem.rules}>
+                    {refundItem.type === "input" ? (
+                      <Input
+                        id={refundItem.label}
+                        placeholder={`Enter ${convertString(refundItem.label)}`}
+                        maxLength={refundItem.maxLength}
+                        className="rounded-md w-60"
+                        style={{ height: 32 }}
+                      />
+                    ) : (
+                      <Select
+                        id={refundItem.label}
+                        options={refundItem.options}
+                        placeholder={`Select ${convertString(
+                          refundItem.label
+                        )}`}
+                        className="w-60"
+                        style={{ height: 32 }}
+                      />
+                    )}
+                  </Form.Item>
                 </div>
               ))}
             </div>

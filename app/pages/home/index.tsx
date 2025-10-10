@@ -1,12 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { cloneElement, lazy, Suspense, useEffect, useState } from "react";
 import { Button, Card, Col, Row, Statistic, TableProps, Tooltip } from "antd";
-import {
-  Megaphone,
-  StoreIcon,
-  CalendarIcon,
-  TrendingUpIcon,
-  BuildingIcon,
-} from "lucide-react";
+import { Megaphone, Store, Building, Calendar, TrendingUp } from "lucide-react";
 import moment from "moment";
 import parse from "html-react-parser";
 
@@ -46,7 +40,7 @@ const HomePage = () => {
   });
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
   const [pieData, setPieData] = useState<any>({
-    data: [{ key: "1", type: "No Orders", value: 1 }],
+    data: [{ key: "1", type: "No Orders", value: 0 }],
     angleField: "value",
     colorField: "type",
     width: 300, // pie chart width
@@ -63,6 +57,16 @@ const HomePage = () => {
       formatter: (text: string, item: any) => {
         // text = type, item = the data object
         return `${item.type} (${item.value})`;
+      },
+    },
+    statistic: {
+      title: {
+        offsetY: -4,
+        customHtml: () => "Total Orders",
+      },
+      content: {
+        offsetY: 4,
+        style: { fontWeight: 600, fontSize: 18 },
       },
     },
     annotations: [
@@ -82,29 +86,29 @@ const HomePage = () => {
     {
       key: "1",
       label: "Retail Orders",
-      icon: <StoreIcon width={24} height={24} fill="#22c55e" />,
+      icon: <Store size={24} color="#fff" />, // icon color white; background will be colored
       color: "#22c55e",
       value: ordersCount.retail,
     },
     {
       key: "2",
       label: "Corporate Orders",
-      icon: <BuildingIcon width={24} height={24} color="#facc15" />,
+      icon: <Building size={24} color="#fff" />,
       color: "#facc15",
       value: ordersCount.corporate,
     },
     {
       key: "3",
       label: "Appointments",
-      icon: <CalendarIcon width={24} height={24} color="#ef4444" />,
+      icon: <Calendar size={24} color="#fff" />,
       color: "#ef4444",
       value: ordersCount.appointments,
     },
     {
       key: "4",
       label: "CAP Leads",
+      icon: <TrendingUp size={24} color="#fff" />,
       color: "#a855f7",
-      icon: <TrendingUpIcon width={24} height={24} color="#a855f7" />,
       value: ordersCount.capLeads,
     },
   ];
@@ -132,8 +136,10 @@ const HomePage = () => {
         startDate: moment().startOf("day"),
         endDate: moment().endOf("day"),
       });
-      setRecentOrders(res.list);
-      setPieData((prev: any) => ({ ...prev, data: list }));
+      if (res?.list?.length > 0) {
+        setRecentOrders(res.list);
+        setPieData((prev: any) => ({ ...prev, data: list }));
+      }
       setOrdersCount(countsList);
       setLoading(false);
     }
@@ -248,35 +254,44 @@ const HomePage = () => {
     <div className="m-4">
       <Row gutter={[16, 16]}>
         {ordersCountDisplay.map((item: any) => (
-          <Col xs={24} sm={12} md={12} lg={6} xl={6}>
+          <Col
+            xs={24}
+            sm={12}
+            md={12}
+            lg={6}
+            xl={6}
+            key={`${item.label}_${item.key}`}
+          >
             <Card
-              key={`${item.label}_${item.key}`}
-              loading={loading}
+              bordered
+              bodyStyle={{ padding: "12px" }}
               className="shadow-md rounded-md"
-              style={{ height: "90px", background: item.color, border: "none" }}
+              style={{ height: "90px", background: "#fff" }} // card stays neutral
             >
-              <div
-                className="flex items-center justify-between"
-                id="dashboardCard"
-              >
+              <div className="flex items-center justify-between">
+                <div
+                  className="flex items-center justify-center w-10 h-10 rounded-full"
+                  style={{ background: item.color }}
+                >
+                  {item.icon && cloneElement(item.icon)}
+                </div>
                 <Statistic
                   title={item.label}
-                  className="custom-statistic"
-                  style={{ color: "white" }}
                   value={item.value}
-                  valueStyle={{ color: "white" }}
+                  loading={loading}
+                  valueStyle={{
+                    color: "#000",
+                    display: "flex",
+                    justifyContent: "end",
+                  }}
                   precision={0}
                 />
-                <Button
-                  icon={item.icon}
-                  className={`text-white flex items-center justify-center w-10 h-10`}
-                  style={{ borderRadius: "50%", border: "none" }}
-                ></Button>
               </div>
             </Card>
           </Col>
         ))}
       </Row>
+
       {oneHubUserPreferences?.preferenceInfo?.home?.config
         ?.isRecentOrderEnable && (
         <Row gutter={16} className="mt-4">
@@ -301,28 +316,16 @@ const HomePage = () => {
           <Col span={7}>
             <Card
               className="rounded-md"
-              loading={loading}
               bodyStyle={{
                 height: 420,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
+                padding: "12px",
               }}
             >
+              <h3 className="text-lg font-semibold mb-2">
+                Orders Status
+              </h3>
               <Suspense fallback={null}>
-                {loading ? null : pieData.data.length > 0 ? (
-                  <LazyPieChart {...pieData} loading={loading} />
-                ) : (
-                  <div className="flex flex-col items-center justify-center w-full h-full font-semibold text-md">
-                    <img
-                      src="/icons/undraw_no-data.svg"
-                      width={80}
-                      height={100}
-                    />
-                    No Orders Found
-                  </div>
-                )}
+                <LazyPieChart {...pieData} loading={loading} />
               </Suspense>
             </Card>
           </Col>

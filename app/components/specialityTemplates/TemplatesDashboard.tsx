@@ -3,6 +3,7 @@ import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   DatePicker,
+  Input,
   Pagination,
   PaginationProps,
   Select,
@@ -35,6 +36,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   department: null,
+  inputSearch: null
 };
 
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -43,6 +45,8 @@ const FilterModeForDataReducer = (state: any, action: any) => {
       return { ...state, department: action.value };
     case "dateRange":
       return { ...state, dateRange: action.value };
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -352,7 +356,7 @@ const TemplatesDashboard = () => {
       title: "S.No",
       dataIndex: "key",
       render(value, record, index) {
-        return <div className="w-12">{value}</div>;
+        return <div className="w-12">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
     },
     {
@@ -414,12 +418,13 @@ const TemplatesDashboard = () => {
   ];
 
   function searchFilter(): void {
-    const { dateRange, department } = filterState;
+    const { dateRange, department, inputSearch } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage - 1,
+        search: inputSearch,
         from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
         to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
         departmentId: department,
@@ -538,6 +543,20 @@ const TemplatesDashboard = () => {
             style={{ width: "200px" }}
             className="rounded-md shadow-sm text-sm hover:border-green-200"
           ></Select>
+          <Input
+              placeholder="Search by Template Name"
+              value={filterState.inputSearch}
+              id="searchInput"
+              className="lg:w-60 rounded-md h-8 mb-0"
+              onChange={(e: any) => {
+                filterDispatch({ type: "inputSearch", value: e.target.value });
+                if (e.target.value === "") {
+                  setTimeout(() => searchFilter(), 500);
+                }
+              }}
+              onPressEnter={() => searchFilter()}
+              style={{ marginBottom: 16 }}
+            />
           <Tooltip title="Search" placement="bottom">
             <Button
               onClick={() => searchFilter()}
@@ -560,12 +579,13 @@ const TemplatesDashboard = () => {
   const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-    const { dateRange, department } = filterState;
+    const { dateRange, department, inputSearch } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: pageSize,
         skip: page - 1,
+        search: inputSearch,
         from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
         to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
         departmentId: department,

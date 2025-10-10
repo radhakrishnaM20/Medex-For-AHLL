@@ -84,7 +84,9 @@ const { RangePicker } = DatePicker;
 const ViewMappedTemplates = () => {
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
-  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
   const [deleteMapping, setDeleteMapping] = useState<any>({
@@ -132,10 +134,10 @@ const ViewMappedTemplates = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getAllTestsTemplates(payload);
-    const list = convertResponseToTableObj(result.templateAssign.list);
+    const list = convertResponseToTableObj(result?.templateAssign?.list || []);
     paginationDispatch({
       type: "totalItems",
-      value: result.templateAssign.count,
+      value: result?.templateAssign?.count || 0,
     });
     setLoading(false);
     setTableData([...list]);
@@ -152,7 +154,13 @@ const ViewMappedTemplates = () => {
       align: "center",
       fixed: "left",
       render(value, record, index) {
-        return <div className="w-12">{index + 1}</div>;
+        return (
+          <div className="w-12">
+            {paginationState.pageSize * (paginationState.currentPage - 1) +
+              index +
+              1}
+          </div>
+        );
       },
     },
     {
@@ -172,9 +180,7 @@ const ViewMappedTemplates = () => {
       width: 180,
       render(value, record, index) {
         return (
-          <Button
-            type="text"
-            className="w-max">
+          <Button type="text" className="w-max">
             {value.length || 0}
           </Button>
         );
@@ -191,7 +197,14 @@ const ViewMappedTemplates = () => {
           <Button
             type="text"
             className="w-max"
-            onClick={() => setDeleteMapping({ open: true, record: { ...record, deleteSelection: [] }, type: "one" })}>
+            onClick={() =>
+              setDeleteMapping({
+                open: true,
+                record: { ...record, deleteSelection: [] },
+                type: "one",
+              })
+            }
+          >
             {value.length || 0}
           </Button>
         );
@@ -464,12 +477,18 @@ const ViewMappedTemplates = () => {
       payload = {
         limit: pageSize,
         skip: page - 1,
-        dates: dateRange,
+        from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
+        to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
         search: inputSearch,
         departmentId: selectType,
       };
     } else {
-      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+      payload = {
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        skip: page - 1,
+        limit: pageSize,
+      };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -498,20 +517,28 @@ const ViewMappedTemplates = () => {
   async function handleDeleteMapping() {
     let activeRecord: any = { ...deleteMapping?.record };
     if (deleteMapping?.view === "one") {
-      if (!activeRecord?.deleteSelection || activeRecord?.deleteSelection?.length === 0) {
+      if (
+        !activeRecord?.deleteSelection ||
+        activeRecord?.deleteSelection?.length === 0
+      ) {
         message.error("No Templates marked for deletion.", 2);
         return;
       } else {
         setLoading(true);
-        let updatedList: any = activeRecord?.templates.filter((item: any) => !activeRecord?.deleteSelection?.some((child: any) => child.templateId === item));
+        let updatedList: any = activeRecord?.templates.filter(
+          (item: any) =>
+            !activeRecord?.deleteSelection?.some(
+              (child: any) => child.templateId === item
+            )
+        );
         let payload: any = {
           testId: activeRecord?.testId,
           testName: activeRecord?.testName,
           departmentInfo: {
-            ...activeRecord?.departmentInfo
+            ...activeRecord?.departmentInfo,
           },
-          templateIds: updatedList
-        }
+          templateIds: updatedList,
+        };
         const result: any = await ordersService.assignTemplatesToTest(payload);
         if (result?.data?.status === "Success") {
           message.success("Mapping deleted successfully.", 2);
@@ -531,14 +558,19 @@ const ViewMappedTemplates = () => {
       if (activeRecord.templatesList.length === 0) {
         message.error("No templates available for deletion.", 2);
       } else {
-        let updatedList: any = activeRecord?.templates.filter((item: any) => !activeRecord?.templatesList?.some((child: any) => child.templateId === item));
+        let updatedList: any = activeRecord?.templates.filter(
+          (item: any) =>
+            !activeRecord?.templatesList?.some(
+              (child: any) => child.templateId === item
+            )
+        );
         let payload: any = {
           testId: activeRecord?.testId,
           testName: activeRecord?.testName,
           departmentInfo: {
-            ...activeRecord?.departmentInfo
+            ...activeRecord?.departmentInfo,
           },
-          templateIds: updatedList
+          templateIds: updatedList,
         };
         const result: any = await ordersService.assignTemplatesToTest(payload);
         if (result?.data?.status === "Success") {
@@ -559,27 +591,33 @@ const ViewMappedTemplates = () => {
   }
 
   function handleRemoveTemplate(template: any) {
-    let updatedList: any = deleteMapping?.record?.templatesList.filter((item: any) => item !== null && item.templateId !== template.templateId);
+    let updatedList: any = deleteMapping?.record?.templatesList.filter(
+      (item: any) => item !== null && item.templateId !== template.templateId
+    );
     let change = {
       ...deleteMapping.record,
-      templatesList: [ ...updatedList ],
-      deleteSelection: [...deleteMapping.record?.deleteSelection || [], template],
+      templatesList: [...updatedList],
+      deleteSelection: [
+        ...(deleteMapping.record?.deleteSelection || []),
+        template,
+      ],
     };
     setDeleteMapping((prev: any) => ({ ...prev, record: change }));
   }
 
   function handleReverseTemplate(template: any) {
-    let updatedList: any = deleteMapping?.record?.deleteSelection.filter((item: any) => item !== null && item.templateId !== template.templateId);
+    let updatedList: any = deleteMapping?.record?.deleteSelection.filter(
+      (item: any) => item !== null && item.templateId !== template.templateId
+    );
     let change = {
       ...deleteMapping.record,
-      deleteSelection: [ ...updatedList ],
-      templatesList: [...deleteMapping.record?.templatesList || [], template],
+      deleteSelection: [...updatedList],
+      templatesList: [...(deleteMapping.record?.templatesList || []), template],
     };
     setDeleteMapping((prev: any) => ({ ...prev, record: change }));
   }
 
-  useEffect(() => {
-  },[deleteMapping]);
+  useEffect(() => {}, [deleteMapping]);
 
   return (
     <>
@@ -625,7 +663,11 @@ const ViewMappedTemplates = () => {
         {deleteMapping?.view === "all" ? (
           <div className="flex flex-col gap-2">
             <span>
-              Are you sure you want to delete the "<strong>{loggedInUserInfo?.decodedTokenInfo?.facility?.facilityName}</strong>" facility template mapping for test "
+              Are you sure you want to delete the "
+              <strong>
+                {loggedInUserInfo?.decodedTokenInfo?.facility?.facilityName}
+              </strong>
+              " facility template mapping for test "
               <strong>{deleteMapping?.record?.testName}</strong>" in department
               "
               <strong>
@@ -640,61 +682,74 @@ const ViewMappedTemplates = () => {
             <div className="flex flex-col gap-1">
               <label className="font-semibold">Available Templates:</label>
               <div className="flex flex-wrap gap-2">
-                {deleteMapping?.record?.templatesList?.length > 0 ?deleteMapping?.record?.templatesList?.map((temp: any) => (
-                 temp!== null && <Tag
-                    key={temp?.templateId}
-                    color="blue"
-                    closable
-                    className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
-                    closeIcon={
-                      <Tooltip title="Remove">
-                        <CloseCircleOutlined
-                          style={{
-                            color: "red",
-                            fontSize: "18px",
-                            display: "flex",
+                {deleteMapping?.record?.templatesList?.length > 0 ? (
+                  deleteMapping?.record?.templatesList?.map(
+                    (temp: any) =>
+                      temp !== null && (
+                        <Tag
+                          key={temp?.templateId}
+                          color="blue"
+                          closable
+                          className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
+                          closeIcon={
+                            <Tooltip title="Remove">
+                              <CloseCircleOutlined
+                                style={{
+                                  color: "red",
+                                  fontSize: "18px",
+                                  display: "flex",
+                                }}
+                              />
+                            </Tooltip>
+                          }
+                          onClose={(e: any) => {
+                            e.preventDefault(); // prevents auto-removal
+                            handleRemoveTemplate(temp);
                           }}
-                        />
-                      </Tooltip>
-                    }
-                    onClose={(e: any) => {
-                      e.preventDefault(); // prevents auto-removal
-                      handleRemoveTemplate(temp);
-                    }}
-                  >
-                    {temp?.templateName}
-                  </Tag>
-                )) : <>No Templates available to delete.</>}
+                        >
+                          {temp?.templateName}
+                        </Tag>
+                      )
+                  )
+                ) : (
+                  <>No Templates available to delete.</>
+                )}
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="font-semibold">Templates marked for Deletion:</label>
+              <label className="font-semibold">
+                Templates marked for Deletion:
+              </label>
               <div className="flex flex-wrap gap-2">
-                {deleteMapping?.record?.deleteSelection?.length > 0 ? deleteMapping?.record?.deleteSelection?.map((temp: any) => (
-                  <Tag
-                    key={temp?.templateId}
-                    color="blue"
-                    closable
-                    className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
-                    closeIcon={
-                      <Tooltip title="Remove">
-                        <CloseCircleOutlined
-                          style={{
-                            color: "red",
-                            fontSize: "18px",
-                            display: "flex",
-                          }}
-                        />
-                      </Tooltip>
-                    }
-                    onClose={(e: any) => {
-                      e.preventDefault(); // prevents auto-removal
-                      handleReverseTemplate(temp);
-                    }}
-                  >
-                    {temp?.templateName}
-                  </Tag>
-                )) : <>No Templates selected to delete.</>}
+                {deleteMapping?.record?.deleteSelection?.length > 0 ? (
+                  deleteMapping?.record?.deleteSelection?.map((temp: any) => (
+                    <Tag
+                      key={temp?.templateId}
+                      color="blue"
+                      closable
+                      className="rounded-md text-md font-semibold py-1 flex items-center gap-4"
+                      closeIcon={
+                        <Tooltip title="Remove">
+                          <CloseCircleOutlined
+                            style={{
+                              color: "red",
+                              fontSize: "18px",
+                              display: "flex",
+                            }}
+                          />
+                        </Tooltip>
+                      }
+                      onClose={(e: any) => {
+                        e.preventDefault(); // prevents auto-removal
+                        handleReverseTemplate(temp);
+                      }}
+                    >
+                      {temp?.templateName}
+                    </Tag>
+                  ))
+                ) : (
+                  <>No Templates selected to delete.</>
+                )}
               </div>
             </div>
           </div>

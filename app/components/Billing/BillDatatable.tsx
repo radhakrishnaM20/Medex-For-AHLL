@@ -199,7 +199,7 @@ const BillDataTable = () => {
       key: "key",
       width: 80,
       render: (value: any, record: any, index: number) => (
-        <div className="w-max">{value}</div>
+        <div className="w-max">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>
       ),
       fixed: "left",
     },

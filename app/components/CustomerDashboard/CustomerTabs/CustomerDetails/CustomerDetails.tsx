@@ -92,6 +92,17 @@ const CustomerDetails = (props: any) => {
         },
       },
     ],
+     statistic: {
+      title: {
+        offsetY: -4,
+        customHtml: () => "Total Orders",
+        style: { fontSize: 14, }
+      },
+      content: {
+        offsetY: 4,
+        style: { fontWeight: 600, fontSize: 18 },
+      },
+    },
   });
 
   const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
@@ -175,12 +186,10 @@ const CustomerDetails = (props: any) => {
 
   async function handleFDEFeedback() {
     try {
-      debugger
       if (activeIcons.length === 0) return;
       // save to DB
       const iconsToSave = [...new Set([...savedIcons, ...activeIcons])];
       setLoading(true);
-      debugger
       let payload: any = {
         ...customerInfo,
         appUserInfo: {
@@ -228,15 +237,18 @@ const CustomerDetails = (props: any) => {
     <div className="mt-4">
       <Row gutter={16} className="h-full">
         <Col span={16} className="h-full">
-          <Card title="General Info" bordered className="h-full mb-4">
+          <Card bodyStyle={{ padding: "8px" }} title="General Info" bordered className="h-full mb-4">
             <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
-              <Suspense fallback={<Spin />}>
-                {loading ? (
-                  <></>
-                ) : (
-                  <LazyPieChart {...pieData} loading={loading} />
-                )}
-              </Suspense>
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Orders Info</h3>
+                <Suspense fallback={<Spin />}>
+                  {loading ? (
+                    <></>
+                  ) : (
+                    <LazyPieChart {...pieData} loading={loading} />
+                  )}
+                </Suspense>
+              </div>
               <div className="ml-4 flex flex-col gap-4">
                 <Statistic
                   title="Loyalty Points"
@@ -278,7 +290,7 @@ const CustomerDetails = (props: any) => {
           <Card
             title="Contact Info"
             bordered
-            className="mb-4"
+            className="mb-2"
             bodyStyle={{ padding: "8px" }}
             style={{ height: "33.3%" }}
           >
@@ -325,7 +337,7 @@ const CustomerDetails = (props: any) => {
           <Card
             title="Family Info"
             bordered
-            className="mb-4"
+            className="mb-2"
             bodyStyle={{ padding: "8px" }}
             style={{ height: "33.3%" }}
           >

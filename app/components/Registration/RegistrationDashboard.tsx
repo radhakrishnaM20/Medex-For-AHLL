@@ -589,8 +589,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // console.log(error);
       setAlertMessage(error?.message);
       setAlertMessageStatus(true);
+    } finally {
+      setOpenModal(false);
+      setUserPopup(false);
     }
-    setOpenModal(() => false);
   };
 
   const sendEmail = async (emailId: any, medexUID: any) => {

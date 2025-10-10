@@ -106,7 +106,6 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       cancelled: [],
       notFulfilled: []
     };
-
     item?.statusLog?.forEach((logObj: any) => {
       if (logObj?.status === Status.CREATED) {
         statusesObj.created.push(logObj);

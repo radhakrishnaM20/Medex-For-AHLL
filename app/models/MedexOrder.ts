@@ -162,7 +162,6 @@ export class CreditNoteStatus {
 
 }
 
-
 export class MedexOrdertransactionType {
   static PHONEPE = 'Phone Pe';
   static GPAY = 'G Pay';
@@ -193,6 +192,40 @@ export class MedexOrdertransactionType {
   static BAJAJFINANCE = 'Bajaj Finance';
   static EARLYFINANCE = 'Early Finance';
 }
+
+// payment mode → color mapping
+export const paymentModeColors: Record<string, string> = {
+  [MedexOrdertransactionType.CASH]: "#52C41A",           // green
+  [MedexOrdertransactionType.CREDITCARD]: "#1677FF",     // blue
+  [MedexOrdertransactionType.DEBITCARD]: "#FAAD14",      // yellow
+  [MedexOrdertransactionType.PAYTM]: "#722ED1",          // purple
+  [MedexOrdertransactionType.PHONEPE]: "#13C2C2",        // cyan
+  [MedexOrdertransactionType.GPAY]: "#FA8C16",           // orange
+  [MedexOrdertransactionType.PATIENTFINANCE]: "#FF4D4F", // red
+  [MedexOrdertransactionType.UPI]: "#1890FF",
+  [MedexOrdertransactionType.UPIPAYMENT]: "#722ED1",
+  [MedexOrdertransactionType.MEDEX_WALLET]: "#7CB305",   // greenish
+  [MedexOrdertransactionType.RAZORPAY]: "#13C2C2",
+  [MedexOrdertransactionType.PINELABS]: "#FA8C16",
+  [MedexOrdertransactionType.LOYALTYPOINTS]: "#722ED1",
+  [MedexOrdertransactionType.NETBANKING]: "#1677FF",
+  [MedexOrdertransactionType.EMI]: "#FAAD14",
+  [MedexOrdertransactionType.DEPOSIT]: "#52C41A",
+  [MedexOrdertransactionType.DEPOSITSERVICE]: "#13C2C2",
+  [MedexOrdertransactionType.BILL_CREDIT]: "#722ED1",
+  [MedexOrdertransactionType.DEPOSIT_CREDIT]: "#2F54EB",
+  [MedexOrdertransactionType.SELF_REFUND]: "#FF4D4F",
+  [MedexOrdertransactionType.REFUND]: "#FF4D4F",
+  [MedexOrdertransactionType.NEFT]: "#1890FF",
+  [MedexOrdertransactionType.DEPOSITDEBIT]: "#FAAD14",
+  [MedexOrdertransactionType.CARD]: "#1677FF",
+  [MedexOrdertransactionType.WALLET]: "#13C2C2",
+  [MedexOrdertransactionType.EARLY_FIN]: "#FA8C16",
+  [MedexOrdertransactionType.BAJAJFINANCE]: "#722ED1",
+  [MedexOrdertransactionType.EARLYFINANCE]: "#FA8C16",
+};
+
+
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';
   static NOT_REQUIRED = 'NOT_REQUIRED';

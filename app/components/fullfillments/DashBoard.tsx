@@ -160,7 +160,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="w-8">{value}</div>
+        <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>
       ),
       fixed: "left",
     },

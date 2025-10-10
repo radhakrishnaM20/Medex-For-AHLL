@@ -101,7 +101,7 @@ function InvoiceDashBoard() {
       dataIndex: "key",
       fixed: "left",
       render(value, record, index) {
-        return <div className="w-12">{value}</div>;
+        return <div className="w-12">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
     },
     {

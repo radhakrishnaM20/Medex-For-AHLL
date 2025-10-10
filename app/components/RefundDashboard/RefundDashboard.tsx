@@ -285,7 +285,6 @@ const RefundDashboard = () => {
   }
 
   function printHandler(record: any) {
-    debugger
     if (record?.orderId) {
       window.open(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${record?.orderId}&creditNoteId=${record?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`
@@ -309,7 +308,7 @@ const RefundDashboard = () => {
       title: "S.No",
       dataIndex: "id",
       render(value, record, index) {
-        return <div className="w-8">{index + 1}</div>;
+        return <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
       fixed: "left",
     },
@@ -388,7 +387,7 @@ const RefundDashboard = () => {
       render(value, record, index) {
         return (
           <div className="w-28">
-            <StatusBadge status={value} />
+            {value ? <StatusBadge status={value} /> : "--"}
           </div>
         );
       },
@@ -600,18 +599,26 @@ const RefundDashboard = () => {
     `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-    const { inputSearch } = filterState;
+    const { dateRange, inputSearch, orderType, status, facility } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: pageSize,
         skip: page,
         search: inputSearch,
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
+        status: status,
+        facility: facility,
+        orderType: orderType,
       };
     } else {
       payload = {
         skip: page,
         limit: pageSize,
+        from: filterState?.dateRange[0],
+        facility: filterState?.facility,
+        to: filterState?.dateRange[1],
       };
     }
     setLoading(true);

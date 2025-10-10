@@ -95,7 +95,7 @@ const ProcedureDashboardComponent = () => {
       children: <RejectedReportsComponent departments={departments} />,
       accessName: "isProcedureRejectedReportsEnable",
     },
-    // 🚨 removed static Cancel Reports, will add dynamically
+    // removed static Cancel Reports, will add dynamically
   ];
 
   const accessedTabs = useCallback(() => {

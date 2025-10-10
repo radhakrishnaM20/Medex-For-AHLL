@@ -84,7 +84,7 @@ const SamplesCollected = (props: any) => {
       dataIndex: "key",
       fixed: "left",
       render(value: any, record: any, index: number) {
-        return <div className="w-8">{index + 1}</div>;
+        return <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
     },
     {

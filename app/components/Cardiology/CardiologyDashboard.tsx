@@ -171,8 +171,8 @@ const CardiologyDashboard = (props: any) => {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage,
-        from: dateRange[0],
-        to: dateRange[1],
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
         search: inputSearch,
         status: selectType,
         orderType: orderType,
@@ -207,7 +207,7 @@ const CardiologyDashboard = (props: any) => {
       title: "S.No",
       dataIndex: "id",
       render(value, record, index) {
-        return <div className="w-8">{index + 1}</div>;
+        return <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
       fixed: "left",
     },
@@ -436,8 +436,8 @@ const CardiologyDashboard = (props: any) => {
       payload = {
         limit: pageSize,
         skip: page,
-        from: dateRange[0],
-        to: dateRange[1],
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
         search: inputSearch,
         status: selectType,
         orderType: orderType,

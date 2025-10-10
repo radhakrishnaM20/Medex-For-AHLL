@@ -910,7 +910,7 @@ const CommanDepositApprovalDashboard = () => {
       title: "S.No",
       dataIndex: "id",
       render(value, record, index) {
-        return <div className="w-8">{index + 1}</div>;
+        return <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
       },
       fixed: "left",
     },

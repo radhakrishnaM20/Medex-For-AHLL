@@ -489,7 +489,7 @@ const DepositsHistory = () => {
   }
 
   async function patientRechargeHandler() {
-    debugger
+    debugger;
     if (patientRecharge && patientRecharge > 0) {
       let payload: any = {
         clientId: customerInfo?.appUserId,
@@ -535,15 +535,15 @@ const DepositsHistory = () => {
       const result: any = await checkoutService.paymentCheckoutCreate(payload);
       if (result?.data?.checkoutId) {
         let razorpayLink = checkoutService.connectRazorpaygateway(
-            result?.data?.checkoutId,
-            customerInfo?.appUserInfo?.mobileNumber,
-            customerInfo?.appUserInfo?.email,
-            customerInfo?.appUserId,
-            customerInfo.appUserId,
-            "",
-            result?.data?.checkoutId
-          );
-          router.push(razorpayLink);
+          result?.data?.checkoutId,
+          customerInfo?.appUserInfo?.mobileNumber,
+          customerInfo?.appUserInfo?.email,
+          customerInfo?.appUserId,
+          customerInfo.appUserId,
+          "",
+          result?.data?.checkoutId
+        );
+        router.push(razorpayLink);
       }
     } else {
       message.error(`Invalid Amount Added. Try Again.`, 2);
@@ -555,16 +555,28 @@ const DepositsHistory = () => {
       <div className="flex flex-col gap-1">
         {patientDepositInfo ? (
           <div className="mb-2 flex justify-between items-center">
-            <Statistic
-              title="Deposit Balance"
-              prefix={"₹"}
-              value={
-                patientDepositInfo?.totalBalance
-                  ? patientDepositInfo?.totalBalance / 100
-                  : 0
-              }
-              precision={2}
-            />
+            <div className="flex gap-4 items-center">
+              <Statistic
+                title="Deposit Balance"
+                prefix={"₹"}
+                value={
+                  patientDepositInfo?.totalBalance
+                    ? patientDepositInfo?.totalBalance / 100
+                    : 0
+                }
+                precision={2}
+              />
+              {patientDepositInfo?.holdFunds && <Statistic
+                title="Funds On Hold"
+                prefix={"₹"}
+                value={
+                  patientDepositInfo?.holdFunds
+                    ? patientDepositInfo?.holdFunds / 100
+                    : 0
+                }
+                precision={2}
+              />}
+            </div>
             <div className="flex items-center gap-2">
               <InputNumber
                 min={0}
@@ -579,7 +591,10 @@ const DepositsHistory = () => {
               >
                 Add Money
               </Button>
-              <Button onClick={() => setShowPatientRefund(true)} className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold">
+              <Button
+                onClick={() => setShowPatientRefund(true)}
+                className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"
+              >
                 Refund
               </Button>
             </div>
@@ -611,7 +626,14 @@ const DepositsHistory = () => {
           />
         </div>
       </div>
-      <PatientRefundModal show={showPatientRefund} setShow={setShowPatientRefund} depositData={patientDepositInfo} loggedInUser={loggedInUserInfo} customerInfo={customerInfo} />
+      <PatientRefundModal
+        show={showPatientRefund}
+        setShow={setShowPatientRefund}
+        depositData={patientDepositInfo}
+        loggedInUser={loggedInUserInfo}
+        customerInfo={customerInfo}
+        setPatientDepositInfo={setPatientDepositInfo}
+      />
     </>
   );
 };

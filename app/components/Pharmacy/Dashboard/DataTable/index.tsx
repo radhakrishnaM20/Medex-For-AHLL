@@ -157,7 +157,7 @@ const DataTableComponent = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="w-12">{index + 1}</div>
+        <div className="w-12">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>
       ),
       fixed: "left",
     },
