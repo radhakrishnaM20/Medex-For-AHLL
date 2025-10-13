@@ -24,10 +24,10 @@ import usersService from "../../../../services/users.service";
 import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { setActiveCustomer } from "../../../../redux/slices/customer";
 import { AppDispatch, RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
-import { setActiveCustomer } from "../../../../redux/slices/customer";
 
 const LazyPieChart = lazy(() =>
   import("@ant-design/charts").then((module) => ({ default: module.Pie }))

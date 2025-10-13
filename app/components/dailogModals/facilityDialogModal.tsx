@@ -162,13 +162,13 @@ function FacilityDialogModalComponent({
           <div className="bg-gray-50 p-2 sm:grid sm:grid-cols-3 sm:gap-4 rounded-t-md items-center">
             <dt className="text-sm font-medium text-gray-500">Current Value</dt>
             <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 m-0">
-              administrator
+              {getDefaultSelectedOptionText() ?? "-"}
             </dd>
           </div>
           <div className="bg-white p-2 sm:grid sm:grid-cols-3 sm:gap-4 items-center rounded-b-md">
             <dt className="text-sm font-medium text-gray-500">New Value</dt>
             <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 m-0">
-              --
+              {isChanged() ? getSelectedOptionText() : "-"}
             </dd>
           </div>
         </dl>

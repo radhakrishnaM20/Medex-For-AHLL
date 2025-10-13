@@ -3474,8 +3474,8 @@ import { RootState } from "../../redux/store";
 import { Card, Segmented } from "antd";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
-import Statistics from "./Charts/Statistics";
-import CashAcknowledge from "./Charts/Acknowledge";
+import Statistics from "./Order-Charts/Statistics";
+import CashAcknowledge from "./Order-Charts/Acknowledge";
 
 enum TabNames {
   ORDERS_STATISTICS = "Orders Statistics",

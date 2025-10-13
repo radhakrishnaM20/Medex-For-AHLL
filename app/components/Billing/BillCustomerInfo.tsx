@@ -52,6 +52,10 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
     }
   };
   function renderCustomerStatus() {
+
+    debugger
+    console.log(customerDetails);
+
     return (
       <div className="flex items-start gap-1">
         {/* fdeFeedback icons */}
@@ -64,7 +68,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             >
               <img
                 className="h-6 w-max"
-                src={feedbackType?.src}
+                src={`/images/${feedbackType.title}.svg`}
                 alt="Feedback"
               />
             </Tooltip>

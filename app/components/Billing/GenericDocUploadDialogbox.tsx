@@ -36,6 +36,7 @@ const GenericDocUploadDialogbox = ({
             genericDocs?.map((doc: any)=> {
                 ApiData?.genericDocumentsUpload?.push(doc)
             } )
+            debugger
         }
         else {
             ApiData.genericDocumentsUpload = genericDocs;

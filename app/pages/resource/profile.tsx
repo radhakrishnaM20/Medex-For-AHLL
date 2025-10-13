@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { NextPage } from "next";
 import { Card, Descriptions } from "antd";
+import { UserCircleIcon } from "@heroicons/react/outline";
 
 import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
 import FacilityDialogModal from "../../components/dailogModals/facilityDialogModal";
@@ -9,7 +10,6 @@ import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import { UserCircleIcon } from "@heroicons/react/outline";
 
 const UserProfile: NextPage = () => {
   // state variables

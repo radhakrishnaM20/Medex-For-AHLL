@@ -12,10 +12,11 @@ type DataTableProps = {
   className?: string;
   styles?: any;
   emptyText: string
+  expandable?: any
 };
 
 const DataTable = (props: DataTableProps) => {
-  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id } = props;
+  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id, expandable } = props;
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -52,6 +53,7 @@ const DataTable = (props: DataTableProps) => {
             </div>
           ),
         }}
+        expandable={expandable}
       />
     </ConfigProvider>
   );

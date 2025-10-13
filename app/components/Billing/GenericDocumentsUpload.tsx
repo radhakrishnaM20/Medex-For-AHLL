@@ -16,7 +16,7 @@ const GenericDocumentsUpload = ({
   setApiSchemaData,
   genericDocs,
   setGenericDocs,
-  updateOrderInfo
+  updateOrderInfo,
 }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -36,6 +36,7 @@ const GenericDocumentsUpload = ({
   const fileHandler = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
+    debugger;
     let reader = new FileReader();
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
@@ -45,12 +46,19 @@ const GenericDocumentsUpload = ({
     // console.log(file[0]?.size, "file[0]?.size");
     if (file[0]?.size > 26214400) {
       setAlertMessageStatus(true);
-      setAlertMessage('please select a file less than 25mb');
+      setAlertMessage("please select a file less than 25mb");
       setLoading(false);
       return;
     }
 
-    if (file[0]?.type === 'application/pdf' || file[0]?.type === 'image/jpeg' || file[0]?.type === 'image/jpg' || file[0]?.type === 'image/png' || file[0]?.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    if (
+      file[0]?.type === "application/pdf" ||
+      file[0]?.type === "image/jpeg" ||
+      file[0]?.type === "image/jpg" ||
+      file[0]?.type === "image/png" ||
+      file[0]?.type ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
       const formData = new FormData();
       formData.append("file", file[0]);
       const photoid = nanoid();
@@ -67,18 +75,16 @@ const GenericDocumentsUpload = ({
         url: result?.data?.data?.blobUrl,
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
         createdAt: moment(new Date())?.unix(),
-        createdBy: loggedInUser?.resourceId
+        createdBy: loggedInUser?.resourceId,
       });
-      setGenericDocs(()=>genericDocs);
+      setGenericDocs(() => genericDocs);
       setLoading(false);
-    }
-    else {
+    } else {
       setAlertMessageStatus(true);
-      setAlertMessage('please select a file format like jpg/jpeg/png/doc/docx');
+      setAlertMessage("please select a file format like jpg/jpeg/png/doc/docx");
       setLoading(false);
       return;
     }
-
   };
 
   const deleteDocs = async (uploadedFile: any) => {
@@ -143,45 +149,47 @@ const GenericDocumentsUpload = ({
                 <div className="py-2">
                   <table className="">
                     <tbody className="divide-y divide-gray-200 bg-white">
-                      {genericDocs?.map((uploadedFile: any) => (
-                        uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
-                          {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                      {genericDocs?.map((uploadedFile: any) =>
+                        uploadedFile?.documentName ? (
+                          <tr key={uploadedFile?.documentName}>
+                            {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                           {uploadedFile?.documentFor}
                         </td> */}
-                          <td className="px-3 py-4 text-sm text-gray-500">
-                            <div className="flex">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a href={uploadedFile?.url} target="_blank">
-                                {uploadedFile?.documentName}
-                              </a>
-                              <button
-                                onClick={(e) => deleteDocs(uploadedFile)}
-                                style={{
-                                  pointerEvents: "initial",
-                                }}
-                              >
-                                <a href="#">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 fill-error"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
+                            <td className="px-3 py-4 text-sm text-gray-500">
+                              <div className="flex">
+                                <PaperClipIcon
+                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                  aria-hidden="true"
+                                />
+                                <a href={uploadedFile?.url} target="_blank">
+                                  {uploadedFile?.documentName}
                                 </a>
-                              </button>
-                            </div>
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                        </tr>) : null
-                      ))}
+                                <button
+                                  onClick={(e) => deleteDocs(uploadedFile)}
+                                  style={{
+                                    pointerEvents: "initial",
+                                  }}
+                                >
+                                  <a href="#">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6 fill-error"
+                                      viewBox="0 0 20 20"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </a>
+                                </button>
+                              </div>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                          </tr>
+                        ) : null
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -191,7 +199,6 @@ const GenericDocumentsUpload = ({
         </div>
       </div>
     </>
-
   );
 };
 export default GenericDocumentsUpload;

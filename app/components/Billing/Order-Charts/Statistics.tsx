@@ -543,49 +543,6 @@ const Statistics = (props: any) => {
         </Col>
       </Row>
 
-      {/* <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} md={6}>
-          <Card className="rounded-md" bodyStyle={{ padding: "8px" }}>
-            <h3 className="text-lg font-semibold mb-2">Revenue Breakdown</h3>
-            <OrdersDonutChart
-              data={statistics.ordersByType}
-              loading={loading}
-            />
-          </Card>
-        </Col>
-
-        <Col xs={24} sm={12} md={6}>
-          <Card className="rounded-md" bodyStyle={{ padding: "8px" }}>
-            <h3 className="text-lg font-semibold mb-2">Orders by Status</h3>
-            <OrderStatusHistogram
-              orders={statistics.orders}
-              loading={loading}
-            />
-          </Card>
-        </Col>
-
-        <Col xs={24} sm={12} md={6}>
-          <Card className="rounded-md" bodyStyle={{ padding: "8px" }}>
-            <h3 className="text-lg font-semibold mb-2">
-              Revenue by Payment Mode
-            </h3>
-            <PaymentBarChart data={statistics.paymodesList} loading={loading} />
-          </Card>
-        </Col>
-
-        <Col xs={24} sm={12} md={6}>
-          <Card className="rounded-md" bodyStyle={{ padding: "8px" }}>
-            <h3 className="text-lg font-semibold mb-2">
-              Payment Amount Distribution
-            </h3>
-            <PaymentDonutChart
-              data={statistics.paymodesList}
-              loading={loading}
-            />
-          </Card>
-        </Col>
-      </Row> */}
-
       {/* Order Status Charts */}
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={24} md={12}>
