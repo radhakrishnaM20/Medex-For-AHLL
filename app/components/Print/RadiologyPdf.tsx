@@ -16,7 +16,7 @@ const RadiologyPdf = ({
   getEmrDoctorInfoFromEMR,
 }: any) => {
   const { status }: any = useRouter().query;
-  debugger
+  
   useEffect(() => {
     const dataElements = document.querySelectorAll(".scroll-to-top");
     dataElements.forEach((element) => {
