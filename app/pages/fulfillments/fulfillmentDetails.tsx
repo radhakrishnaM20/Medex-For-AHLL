@@ -95,7 +95,6 @@ const FulfillmentDetails = () => {
         statusesObj.cancelled.push(logObj);
       }
     });
-    debugger
     setStatusesArray(statusesObj);
     setTrackOpen(true);
   };
