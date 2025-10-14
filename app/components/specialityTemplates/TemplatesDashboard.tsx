@@ -657,18 +657,21 @@ const TemplatesDashboard = () => {
           </Button>
         </div>
       </div>
-      <DataTable
-        title={templateHeader}
-        footer={templateFooter}
-        scrollY={window.innerHeight - 350}
-        styles={{ height: "calc(100vh - 226px)" }}
-        className="rounded-md h-inherit"
-        emptyText="No Templates Found"
-        loading={loading}
-        rowKey={"templateId"}
-        dataSource={templatesList}
-        columns={columns}
-      />
+      <div className="flex-1 overflow-auto">
+        <DataTable
+          title={templateHeader}
+          footer={null}
+          scrollY={window.innerHeight - 380}
+          styles={{ height: "calc(100vh - 260px)" }}
+          className="rounded-md h-inherit"
+          emptyText="No Templates Found"
+          loading={loading}
+          rowKey={"templateId"}
+          dataSource={templatesList}
+          columns={columns}
+        />
+        {templateFooter()}
+      </div>
     </div>
   );
 };

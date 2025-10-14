@@ -637,18 +637,21 @@ const ViewMappedTemplates = () => {
             <Breadcrumb.Item key={"add"}>View Mapped Templates</Breadcrumb.Item>
           </Breadcrumb>
         </div>
-        <DataTable
-          title={title}
-          footer={footer}
-          rowKey={"templateId"}
-          loading={loading}
-          dataSource={tableData}
-          columns={columns}
-          scrollY={window.innerHeight - 314}
-          styles={{ height: "calc(100vh - 126px)" }}
-          className="rounded-md h-inherit border-none"
-          emptyText="No Mapped Templates Found"
-        />
+        <div className="flex-1 overflow-auto">
+          <DataTable
+            title={title}
+            footer={null}
+            rowKey={"templateId"}
+            loading={loading}
+            dataSource={tableData}
+            columns={columns}
+            scrollY={window.innerHeight - 340}
+            styles={{ height: "calc(100vh - 202px)" }}
+            className="rounded-md h-inherit border-none"
+            emptyText="No Mapped Templates Found"
+          />
+          {footer()}
+        </div>
       </div>
       <Modal
         open={deleteMapping.open}

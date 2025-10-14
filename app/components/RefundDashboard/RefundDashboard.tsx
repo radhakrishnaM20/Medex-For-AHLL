@@ -399,7 +399,7 @@ const RefundDashboard = () => {
       fixed: "right",
       render(value, record, index) {
         return (
-          <div className="w-36">
+          <div className="min-w-36">
             <StatusBadge status={value} />
           </div>
         );
@@ -646,17 +646,20 @@ const RefundDashboard = () => {
   }
 
   return (
-    <DataTable
-      title={title}
-      footer={footer}
-      loading={loading}
-      rowKey={(item: any) => `${item.id}`}
-      columns={columnsList}
-      dataSource={tableData}
-      emptyText="No Data Found"
-      scrollY={window.innerHeight - 320}
-      styles={{ height: "calc(100vh - 156px)" }}
-    />
+    <div className="flex-1 overflow-auto">
+      <DataTable
+        title={title}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columnsList}
+        dataSource={tableData}
+        emptyText="No Data Found"
+        scrollY={window.innerHeight - 360}
+        styles={{ height: "calc(100vh - 196px)" }}
+      />
+      {footer()}
+    </div>
   );
 };
 

@@ -1176,17 +1176,20 @@ const DepositDashboard = () => {
   }
 
   return (
-    <DataTable
-      title={title}
-      footer={footer}
-      loading={loading}
-      rowKey={(item: any) => `${item.id}`}
-      columns={columnsList}
-      dataSource={tableData}
-      emptyText="No Deposits Found"
-      scrollY={window.innerHeight - 290}
-      styles={{ height: "calc(100vh - 146px)" }}
-    />
+    <div className="flex-1 overflow-auto">
+      <DataTable
+        title={title}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columnsList}
+        dataSource={tableData}
+        emptyText="No Deposits Found"
+        scrollY={window.innerHeight - 320}
+        styles={{ height: "calc(100vh - 198px)" }}
+      />
+      {footer()}
+    </div>
   );
 };
 
