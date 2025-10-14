@@ -475,19 +475,22 @@ function InvoiceDashBoard() {
             />
             Invoice Dashboard
           </div>
-          <div className="m-2">
-            <DataTable
-              title={renderHeader}
-              footer={renderFooter}
-              loading={loading}
-              columns={columns}
-              dataSource={tableData}
-              rowKey={"invoiceId"}
-              scrollY={window.innerHeight - 330}
-              emptyText="No Invoices Found."
-              styles={{ height: "calc(100vh - 146px)" }}
-              className="rounded-md h-inherit"
-            />
+          <div className="h-full m-2">
+            <div className="flex-1 overflow-auto">
+              <DataTable
+                title={renderHeader}
+                footer={null}
+                loading={loading}
+                columns={columns}
+                dataSource={tableData}
+                rowKey={"invoiceId"}
+                scrollY={window.innerHeight - 340}
+                emptyText="No Invoices Found."
+                styles={{ height: "calc(100vh - 196px)" }}
+                className="rounded-md h-inherit"
+              />
+              {renderFooter()}
+            </div>
           </div>
         </>
       ) : (

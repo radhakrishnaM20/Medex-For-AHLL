@@ -1,9 +1,22 @@
-
 import { useEffect, useState, useRef, useReducer } from "react";
-import { Badge, Button, DatePicker, Input, Pagination, PaginationProps, Select, TableProps, Tooltip } from "antd";
+import {
+  Badge,
+  Button,
+  DatePicker,
+  Input,
+  Pagination,
+  PaginationProps,
+  Select,
+  TableProps,
+  Tooltip,
+} from "antd";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { SearchIcon, XIcon } from "@heroicons/react/outline";
-import { disableFutureDates, formatUnixToDDMMYYYYWithTime, getDirtyValues } from "../../utilities/commons";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYYWithTime,
+  getDirtyValues,
+} from "../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
@@ -19,7 +32,7 @@ const filters = {
 };
 const selectOptions = [
   { label: "Created", value: "CREATED", color: "#22c55e" },
-  { label: "Converted", value: "CONVERTED", color: "#3b82f6" }
+  { label: "Converted", value: "CONVERTED", color: "#3b82f6" },
 ];
 
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -251,7 +264,6 @@ function LeadsDashboard(medexUid: any) {
 
   // };
 
-
   // // const filterOrderByName = (e: any) => {
   // //   setPatientName(e);
   // //   if (e.length > 0) {
@@ -304,7 +316,6 @@ function LeadsDashboard(medexUid: any) {
 
   //   let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
 
-
   //   // setOrderDataByFilter(
   //   //   result.length ? result : null
   //   // );
@@ -345,9 +356,6 @@ function LeadsDashboard(medexUid: any) {
   //   list(Constants.FIRSTPAGE);
   // }, [statusFilter, , dateFilters]);
 
-
-
-
   // const list = async (action: any) => {
   //   // console.log(action, "TheActionsData")
   //   getRequiredPageNumber(action);
@@ -360,8 +368,6 @@ function LeadsDashboard(medexUid: any) {
   //   // console.log(leadsData, filters, "ActionsData");
   //   setLeadList(leadsData?.data?.leads)
   //   setTotalLeadcount(leadsData?.data?.leads)
-
-
 
   //   // if (statusFilter) filters["leadStatus"] = statusFilter;
   //   // filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
@@ -1161,69 +1167,147 @@ function LeadsDashboard(medexUid: any) {
   });
 
   const columns: TableProps<any>["columns"] = [
-    { key: "key", title: "S. No", dataIndex: "key", fixed: "left", render(value, record, index) {
-      return <div className="w-12">{value}</div>
-    }, },
-    { key: "customerName", title: "Customer Name", dataIndex: "customerName", fixed: "left", render(value, record, index) {
-      return <div className="w-40">{value}</div>
-    }, },
-    { key: "patientUHID", title: "Patient UHID", dataIndex: "patientUHID", render(value, record, index) {
-      return <div className="w-36">{value}</div>
-    }, },
-    { key: "mobileNumber", title: "Mobile Number", dataIndex: "mobileNumber", render(value, record, index) {
-      return <div className="w-32">{value}</div>
-    }, },
-    { key: "emailId", title: "Email ID", dataIndex: "emailId", render(value, record, index) {
-      return <div className="w-36">{value}</div>
-    }, },
-    { key: "leadDoctor", title: "Lead Doctor", dataIndex: "leadDoctor", render(value, record, index) {
-      return <div className="w-40">{value}</div>
-    }, },
-    { key: "leadDate", title: "Lead Date and Time", dataIndex: "leadDate", render(value, record, index) {
-      return <div className="w-44">{formatUnixToDDMMYYYYWithTime(value)}</div>
-    }, },
     {
-      key: "leadSource", title: "Lead Source", dataIndex: "leadSource", render(value, record, index) {
-        return <div className="w-44">{value}</div>
+      key: "key",
+      title: "S. No",
+      dataIndex: "key",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-12">{value}</div>;
       },
     },
-    { key: "status", title: "Status", dataIndex: "status", fixed: "right", render(value, record, index) {
-      if (value === 'CREATED') {
-        return <Badge text={"Created"} color="green" className="bg-green-50 border-green-500 rounded-md px-2 border-2" />;
-      }
-      return <Badge text={"Converted"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />;
-    }, },
-    { key: "leadId", title: "Actions", dataIndex: "leadId", fixed: "right", render(value, record, index) {
-      function showLeadInfo() {
-        setShowModal(true);
-        const leadInfo = rawLeads.find((item: any) => item.leadId === value);
-        setViewLead(leadInfo);
-      }
+    {
+      key: "customerName",
+      title: "Customer Name",
+      dataIndex: "customerName",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      key: "patientUHID",
+      title: "Patient UHID",
+      dataIndex: "patientUHID",
+      render(value, record, index) {
+        return <div className="w-36">{value}</div>;
+      },
+    },
+    {
+      key: "mobileNumber",
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      key: "emailId",
+      title: "Email ID",
+      dataIndex: "emailId",
+      render(value, record, index) {
+        return <div className="w-36">{value}</div>;
+      },
+    },
+    {
+      key: "leadDoctor",
+      title: "Lead Doctor",
+      dataIndex: "leadDoctor",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      key: "leadDate",
+      title: "Lead Date and Time",
+      dataIndex: "leadDate",
+      render(value, record, index) {
+        return (
+          <div className="w-44">{formatUnixToDDMMYYYYWithTime(value)}</div>
+        );
+      },
+    },
+    {
+      key: "leadSource",
+      title: "Lead Source",
+      dataIndex: "leadSource",
+      render(value, record, index) {
+        return <div className="w-44">{value}</div>;
+      },
+    },
+    {
+      key: "status",
+      title: "Status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
+        if (value === "CREATED") {
+          return (
+            <Badge
+              text={"Created"}
+              color="green"
+              className="bg-green-50 border-green-500 rounded-md px-2 border-2"
+            />
+          );
+        }
+        return (
+          <Badge
+            text={"Converted"}
+            color="blue"
+            className="bg-blue-50 border-blue-500 rounded-md px-2 border-2"
+          />
+        );
+      },
+    },
+    {
+      key: "leadId",
+      title: "Actions",
+      dataIndex: "leadId",
+      fixed: "right",
+      render(value, record, index) {
+        function showLeadInfo() {
+          setShowModal(true);
+          const leadInfo = rawLeads.find((item: any) => item.leadId === value);
+          setViewLead(leadInfo);
+        }
 
-      return <Button onClick={() => showLeadInfo()} className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold">View</Button>
-    }, },
+        return (
+          <Button
+            onClick={() => showLeadInfo()}
+            className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
+          >
+            View
+          </Button>
+        );
+      },
+    },
   ];
 
   // side-effects
   useEffect(() => {
     getLeadsScopes();
-    debouncedFetchProducts({from: moment(filters.dateRange[0]).startOf('day').unix(), to: moment(filters.dateRange[1]).endOf('day').unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
+    debouncedFetchProducts({
+      from: moment(filters.dateRange[0]).startOf("day").unix(),
+      to: moment(filters.dateRange[1]).endOf("day").unix(),
+      limit: paginationState.pageSize,
+      page: paginationState.currentPage,
+    });
   }, []);
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any, index: number) => {
       let obj = {
-        key: (index + 1),
+        key: index + 1,
         leadId: item?.leadId,
         visitId: item?.visitId,
         customerName: item.customerInfo?.fullName || "--",
         patientUHID: item.customerInfo.appUserDisplayId || "--",
-        mobileNumber: item.customerInfo?.phone || '--',
+        mobileNumber: item.customerInfo?.phone || "--",
         emailId: item?.customerInfo?.email || "--",
         leadDoctor: item?.additionalInfo?.careProviderInfo?.fullName || "--",
         leadSource: item?.leadSource || "--",
         leadDate: item?.preferedTime || null,
-        status: item?.leadStatus
+        status: item?.leadStatus,
       };
       return obj;
     });
@@ -1234,7 +1318,10 @@ function LeadsDashboard(medexUid: any) {
     const result: any = await leadsService.leadsList(payload);
     let response = convertResponseToTableObj(result?.data?.leads?.list);
     setRawLeads(result?.data?.leads?.list || []);
-    paginationDispatch({ type: "totalItems", value: result?.data?.leads?.count });
+    paginationDispatch({
+      type: "totalItems",
+      value: result?.data?.leads?.count,
+    });
     setLoading(false);
     setLeadsList(response);
   }
@@ -1242,170 +1329,186 @@ function LeadsDashboard(medexUid: any) {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getLeadsScopes() {
-    // const result: any = await 
-  };
+    // const result: any = await
+  }
 
   function searchFilter(): void {
-      const { dateRange, selectType } = filterState;
-      let payload: any = {};
-      if (getDirtyValues(filterState, filters)) {
-        payload = {
-          limit: paginationState.pageSize,
-          page: paginationState.currentPage,
-          from: moment(dateRange[0]).startOf('day').unix(),
-          to: moment(dateRange[1]).endOf('day').unix(),
-          billType: selectType,
-        };
-      } else {
-        payload = {
-          from: moment(filters.dateRange[0]).startOf('day').unix(),
-          to: moment(filters.dateRange[1]).endOf('day').unix(),
-          limit: paginationState.pageSize,
-          page: paginationState.currentPage,
-        };
-      }
-      setLoading(true);
-      debouncedFetchProducts(payload);
+    const { dateRange, selectType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        page: paginationState.currentPage,
+        from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
+        to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
+        billType: selectType,
+      };
+    } else {
+      payload = {
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        limit: paginationState.pageSize,
+        page: paginationState.currentPage,
+      };
     }
-  
-    function clearFilters(): void {
-      filterDispatch({});
-      paginationDispatch({});
-      setLoading(true);
-      debouncedFetchProducts({ from: moment(filters.dateRange[0]).startOf('day').unix(), to: moment(filters.dateRange[1]).endOf('day').unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
-    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+  }
+
+  function clearFilters(): void {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProducts({
+      from: moment(filters.dateRange[0]).startOf("day").unix(),
+      to: moment(filters.dateRange[1]).endOf("day").unix(),
+      limit: paginationState.pageSize,
+      page: paginationState.currentPage,
+    });
+  }
 
   function leadHeader() {
     return (
       <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
-      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
-        <RangePicker
-          className="rounded-md border-gray-200"
-          // disabledDate={disableFutureDates}
-          ranges={{
-            Today: [
-              moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-            "Last Week": [
-              moment()
-                .subtract(6, "days")
-                .startOf("day")
-                .set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-            "This Month": [
-              moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("month").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-          }}
-          format={"DD/MM/YYYY"}
-          placeholder={["Start Date", "End Date"]}
-          open={datePanel}
-          value={filterState.dateRange}
-          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
-          onOpenChange={(e: any) => setDatePanel(true)}
-          renderExtraFooter={() => {
-            return (
-              <>
-                <Button
-                  type="primary"
-                  size={"small"}
-                  className="float-right mt-2"
-                  onClick={(e: any) => setDatePanel(false)}
-                >
-                  Ok
-                </Button>
-                <Button
-                  type="default"
-                  size={"small"}
-                  className="float-right mt-2 mr-2"
-                  onClick={(e: any) => {
-                    setDatePanel(false);
-                  }}
-                >
-                  Cancel
-                </Button>
-              </>
-            );
-          }}
-        />
-        <Select
-          size="middle"
-          value={filterState.selectType}
-          allowClear
-          popupClassName="overflow-x-auto"
-          placeholder="Select Lead Status"
-          onChange={(e: any) =>
-            filterDispatch({
-              type: "selectType",
-              value: e === undefined ? null : e,
-            })
-          }
-          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
-          style={{ width: "180px" }}
-          className="rounded-md shadow-sm text-sm"
-        >
-          {selectOptions.map((item: any) => (
-            <Option
-              label={item.label}
-              value={item.value}
-              key={item.label}
-              className="flex items-center"
-            >
-              <Tooltip title={item.label}>
-                <div className="flex items-center w-max space-x-2">
-                  <span
-                    className={`h-2 w-2 rounded-md`}
-                    style={{ backgroundColor: item.color }}
-                  ></span>
-                  <span>{item.label}</span>
-                </div>
-              </Tooltip>
-            </Option>
-          ))}
-        </Select>
-        <Tooltip title="Search" placement="bottom">
-          <Button
-            onClick={() => searchFilter()}
-            className="flex justify-center items-center rounded-md"
-            icon={<SearchIcon width={20} height={20} />}
-          ></Button>
-        </Tooltip>
-        {getDirtyValues(filters, filterState) && (
-          <Button
-            onClick={() => clearFilters()}
-            className="flex justify-center items-center rounded-md"
-            icon={<XIcon width={20} height={20} />}
-          ></Button>
-        )}
+        <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+          <RangePicker
+            className="rounded-md border-gray-200"
+            // disabledDate={disableFutureDates}
+            ranges={{
+              Today: [
+                moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "Last Week": [
+                moment()
+                  .subtract(6, "days")
+                  .startOf("day")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "This Month": [
+                moment()
+                  .startOf("month")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment()
+                  .endOf("month")
+                  .set({ hour: 23, minute: 59, second: 59 }),
+              ],
+            }}
+            format={"DD/MM/YYYY"}
+            placeholder={["Start Date", "End Date"]}
+            open={datePanel}
+            value={filterState.dateRange}
+            onChange={(e: any) =>
+              filterDispatch({ type: "dateRange", value: e })
+            }
+            onOpenChange={(e: any) => setDatePanel(true)}
+            renderExtraFooter={() => {
+              return (
+                <>
+                  <Button
+                    type="primary"
+                    size={"small"}
+                    className="float-right mt-2"
+                    onClick={(e: any) => setDatePanel(false)}
+                  >
+                    Ok
+                  </Button>
+                  <Button
+                    type="default"
+                    size={"small"}
+                    className="float-right mt-2 mr-2"
+                    onClick={(e: any) => {
+                      setDatePanel(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              );
+            }}
+          />
+          <Select
+            size="middle"
+            value={filterState.selectType}
+            allowClear
+            popupClassName="overflow-x-auto"
+            placeholder="Select Lead Status"
+            onChange={(e: any) =>
+              filterDispatch({
+                type: "selectType",
+                value: e === undefined ? null : e,
+              })
+            }
+            onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
+            style={{ width: "180px" }}
+            className="rounded-md shadow-sm text-sm"
+          >
+            {selectOptions.map((item: any) => (
+              <Option
+                label={item.label}
+                value={item.value}
+                key={item.label}
+                className="flex items-center"
+              >
+                <Tooltip title={item.label}>
+                  <div className="flex items-center w-max space-x-2">
+                    <span
+                      className={`h-2 w-2 rounded-md`}
+                      style={{ backgroundColor: item.color }}
+                    ></span>
+                    <span>{item.label}</span>
+                  </div>
+                </Tooltip>
+              </Option>
+            ))}
+          </Select>
+          <Tooltip title="Search" placement="bottom">
+            <Button
+              onClick={() => searchFilter()}
+              className="flex justify-center items-center rounded-md"
+              icon={<SearchIcon width={20} height={20} />}
+            ></Button>
+          </Tooltip>
+          {getDirtyValues(filters, filterState) && (
+            <Button
+              onClick={() => clearFilters()}
+              className="flex justify-center items-center rounded-md"
+              icon={<XIcon width={20} height={20} />}
+            ></Button>
+          )}
+        </div>
       </div>
-    </div>
-    )
+    );
   }
 
   function handleChange(page: any, pageSize: any): void {
     const { dateRange, selectType } = filterState;
-        let payload: any = {};
-        if (getDirtyValues(filterState, filters)) {
-          payload = {
-            limit: pageSize,
-            page: page,
-            from: moment(dateRange[0]).startOf('day').unix(),
-            to: moment(dateRange[1]).endOf('day').unix(),
-            billType: selectType,
-          };
-        } else {
-          payload = { from: moment(filters.dateRange[0]).startOf('day').unix(),
-            to: moment(filters.dateRange[1]).endOf('day').unix(), page: page, limit: pageSize };
-        }
-        setLoading(true);
-        debouncedFetchProducts(payload);
-        paginationDispatch({ type: "currentPage", value: page });
-        paginationDispatch({ type: "pageSize", value: pageSize });
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        page: page,
+        from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
+        to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
+        billType: selectType,
+      };
+    } else {
+      payload = {
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        page: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   function footer() {
     return (
@@ -1427,64 +1530,75 @@ function LeadsDashboard(medexUid: any) {
 
   return (
     <>
-      <div className="m-2 p-2 bg-white shadow-md rounded-md">
-        <DataTable title={leadHeader} footer={footer} dataSource={leadsList} loading={loading} rowKey={"leadId"} scrollY={500} emptyText="No Leads Found" columns={columns} />
+      <div className="p-2 h-full">
+        <div className="flex-1 overflow-auto">
+          <DataTable
+            title={leadHeader}
+            footer={null}
+            dataSource={leadsList}
+            loading={loading}
+            rowKey={"leadId"}
+            scrollY={window.innerHeight - 380}
+            styles={{ height: "calc(100vh - 256px)" }}
+            emptyText="No Leads Found"
+            columns={columns}
+          />
+          {footer()}
+        </div>
       </div>
       <LeadsModal
-          title="Leads"
-          onClose={() => setShowModal(false)}
-          show={showModal}
-          data={viewLead}
-        >
-
+        title="Leads"
+        onClose={() => setShowModal(false)}
+        show={showModal}
+        data={viewLead}
+      >
+        <div>
+          <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
+            Leads
+          </div>
+          <PatientInfo patientDetails={viewLead} />
           <div>
-            <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
-              Leads
-            </div>
-            <PatientInfo patientDetails={viewLead} />
             <div>
-              <div
-
-              >
-
-                <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
-                  <div className="text-start text-sm font-medium text-gray-500">
-                    Facility Name:
-                  </div>
-                  <div className="text-sm text-gray-900">
-                    {viewLead?.facilityInfo?.facilityName}
-                  </div>
-                  <div className="text-start text-sm font-medium text-gray-500">
-                    Time:
-                  </div>
-                  <div className="text-sm text-gray-900">
-                    {viewLead?.preferedTime
-                      ? moment(viewLead?.preferedTime * 1000).format(
+              <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
+                <div className="text-start text-sm font-medium text-gray-500">
+                  Facility Name:
+                </div>
+                <div className="text-sm text-gray-900">
+                  {viewLead?.facilityInfo?.facilityName}
+                </div>
+                <div className="text-start text-sm font-medium text-gray-500">
+                  Time:
+                </div>
+                <div className="text-sm text-gray-900">
+                  {viewLead?.preferedTime
+                    ? moment(viewLead?.preferedTime * 1000).format(
                         "h:mm A MMMM Do, YYYY "
                       )
-                      : ""}
-                  </div>
+                    : ""}
                 </div>
               </div>
             </div>
-            {viewLead?.leadStatus === 'CONVERTED' ?
-              <div className=" flex my-4 justify-between">
-                <div>
-                  VisitId: <span className="font-bold">{viewLead?.visitId}</span>
-                </div>2
-                <div>
-                  Status : <span className="font-bold">{viewLead?.leadStatus}</span>
-                </div>
-
-              </div> : ""
-            }
-            <ItemsList tableItemData={viewLead?.lineItems} />
-            {/* {console.log(viewLead, "ViewDataLead")} */}
           </div>
-        </LeadsModal>
+          {viewLead?.leadStatus === "CONVERTED" ? (
+            <div className=" flex my-4 justify-between">
+              <div>
+                VisitId: <span className="font-bold">{viewLead?.visitId}</span>
+              </div>
+              2
+              <div>
+                Status :{" "}
+                <span className="font-bold">{viewLead?.leadStatus}</span>
+              </div>
+            </div>
+          ) : (
+            ""
+          )}
+          <ItemsList tableItemData={viewLead?.lineItems} />
+          {/* {console.log(viewLead, "ViewDataLead")} */}
+        </div>
+      </LeadsModal>
     </>
-  )
+  );
 }
 
 export default LeadsDashboard;
-

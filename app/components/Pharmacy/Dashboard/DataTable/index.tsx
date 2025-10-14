@@ -134,7 +134,7 @@ const DataTableComponent = () => {
     switch (value) {
       case "discount":
       case "new":
-        case "credit_bill":
+      case "credit_bill":
         return false;
       case "partial_paid":
       case "success":
@@ -142,7 +142,9 @@ const DataTableComponent = () => {
         return false;
       case "cancelled": {
         let check: boolean = record.changelog.some(
-          (item: any) => item.remarks === "daily Scheduler" || item.status === 'Cancelled_From_Draft'
+          (item: any) =>
+            item.remarks === "daily Scheduler" ||
+            item.status === "Cancelled_From_Draft"
         );
         return !check && record.amountPaid > 0;
       }
@@ -157,7 +159,11 @@ const DataTableComponent = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="w-12">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>
+        <div className="w-12">
+          {paginationState.pageSize * (paginationState.currentPage - 1) +
+            index +
+            1}
+        </div>
       ),
       fixed: "left",
     },
@@ -174,10 +180,15 @@ const DataTableComponent = () => {
           }
         }
         return (
-        <Button type="text" className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0" onClick={() => handleRouteChange()}>
-          {value || "--"}
-        </Button>
-      )},
+          <Button
+            type="text"
+            className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
+            onClick={() => handleRouteChange()}
+          >
+            {value || "--"}
+          </Button>
+        );
+      },
       fixed: "left",
     },
     {
@@ -192,14 +203,27 @@ const DataTableComponent = () => {
               <Button
                 type="text"
                 className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
-                onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
+                onClick={() =>
+                  router.push(
+                    `/pharmacy/customers?prismUHID=${record.prismUHID}`
+                  )
+                }
+              >
                 {text}
               </Button>
             </Tooltip>
           );
         }
-        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
-        onClick={() => router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)}>{text}</div>;
+        return (
+          <div
+            className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+            onClick={() =>
+              router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)
+            }
+          >
+            {text}
+          </div>
+        );
       },
     },
     {
@@ -207,7 +231,9 @@ const DataTableComponent = () => {
       dataIndex: "date",
       key: "date",
       render: (text) => (
-        <div className="min-w-28 w-28">{formatUnixToDDMMYYYYWithTime(text)}</div>
+        <div className="min-w-28 w-28">
+          {formatUnixToDDMMYYYYWithTime(text)}
+        </div>
       ),
     },
     {
@@ -222,14 +248,27 @@ const DataTableComponent = () => {
               <Button
                 type="text"
                 className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
-                onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
+                onClick={() =>
+                  router.push(
+                    `/pharmacy/customers?prismUHID=${record.prismUHID}`
+                  )
+                }
+              >
                 {text}
               </Button>
             </Tooltip>
           );
         }
-        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
-        onClick={() => router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)}>{text}</div>;
+        return (
+          <div
+            className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
+            onClick={() =>
+              router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)
+            }
+          >
+            {text}
+          </div>
+        );
       },
     },
     {
@@ -427,10 +466,14 @@ const DataTableComponent = () => {
                 className="flex justify-center items-center"
                 type="text"
                 onClick={() => handleApprovalTracker()}
-                icon={<img src="/icons/map-pin-svgrepo-com.svg"
-                  alt="Approval Icon"
-                  width={20}
-                  height={20} />}
+                icon={
+                  <img
+                    src="/icons/map-pin-svgrepo-com.svg"
+                    alt="Approval Icon"
+                    width={20}
+                    height={20}
+                  />
+                }
               ></Button>
             </Tooltip>
           </div>
@@ -480,7 +523,10 @@ const DataTableComponent = () => {
         payment: item.status,
         changelog: item.changelog,
         total: item.amountPaid,
-        recordType: item.customerInfo.appUserDisplayId !== undefined ? "onehub" : "pharmacy",
+        recordType:
+          item.customerInfo.appUserDisplayId !== undefined
+            ? "onehub"
+            : "pharmacy",
       };
       return obj;
     });
@@ -497,7 +543,7 @@ const DataTableComponent = () => {
         dates: dateRange,
         search: inputSearch,
         billType: selectType,
-        orderType: orderType
+        orderType: orderType,
       };
     } else {
       payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
@@ -528,7 +574,7 @@ const DataTableComponent = () => {
         dates: dateRange,
         search: inputSearch,
         billType: selectType,
-        orderType: orderType
+        orderType: orderType,
       };
     } else {
       payload = {
@@ -602,7 +648,8 @@ const DataTableComponent = () => {
             );
           }}
         />
-        <Select size="middle"
+        <Select
+          size="middle"
           value={filterState.orderType}
           allowClear
           popupClassName="overflow-x-auto"
@@ -615,8 +662,12 @@ const DataTableComponent = () => {
           }
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
           style={{ width: "180px" }}
-          className="rounded-md shadow-sm text-sm" options={[{ label: "Retail", value: "pharmacy" }, { label: "Corporate", value: "pharmacy-sponsor" }]}>
-        </Select>
+          className="rounded-md shadow-sm text-sm"
+          options={[
+            { label: "Retail", value: "pharmacy" },
+            { label: "Corporate", value: "pharmacy-sponsor" },
+          ]}
+        ></Select>
         <Select
           size="middle"
           value={filterState.selectType}
@@ -706,19 +757,22 @@ const DataTableComponent = () => {
   }
 
   return (
-    <div className="bg-white shadow-md rounded-md h-max m-2">
-      <DataTable
-        columns={columns}
-        loading={loading}
-        rowKey={"orderId"}
-        title={title}
-        footer={footer}
-        dataSource={tableData}
-        scrollY={window.innerHeight - 330}
-        styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md"
-        emptyText="No Orders Found"
-      />
+    <div className="bg-white shadow-md rounded-md h-full m-2">
+      <div className="flex-1 overflow-auto">
+        <DataTable
+          columns={columns}
+          loading={loading}
+          rowKey={"orderId"}
+          title={title}
+          footer={null}
+          dataSource={tableData}
+          scrollY={window.innerHeight - 340}
+          styles={{ height: "calc(100vh - 206px)" }}
+          className="rounded-md"
+          emptyText="No Orders Found"
+        />
+        <div>{footer()}</div>
+      </div>
       <Drawer
         title="Approvals Tracker"
         width={500}

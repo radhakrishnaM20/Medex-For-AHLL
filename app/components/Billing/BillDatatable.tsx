@@ -746,7 +746,7 @@ const BillDataTable = () => {
             className="rounded-md"
             emptyText="No Orders Found"
           />
-          <div>{footer()}</div>
+          {footer()}
         </div>
       ) : (
         <NotAuthorized />

@@ -476,17 +476,20 @@ const CommanOrderApprovalDashboard = () => {
   }
 
   return (
-    <DataTable
-      title={title}
-      footer={footer}
-      loading={loading}
-      rowKey={(item: any) => `${item.id}`}
-      columns={columnsList}
-      dataSource={tableData}
-      emptyText="No Data Found"
-      scrollY={window.innerHeight - 320}
-      styles={{ height: "calc(100vh - 116px)" }}
-    />
+    <div className="flex-1 overflow-auto">
+      <DataTable
+        title={title}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columnsList}
+        dataSource={tableData}
+        emptyText="No Data Found"
+        scrollY={window.innerHeight - 200}
+        styles={{ height: "calc(100vh - 236px)" }}
+      />
+      {footer()}
+    </div>
   );
 };
 

@@ -644,18 +644,21 @@ const FulfillmentsDashboard = () => {
             Fulfillments Dashboard
           </div>
           <div className="h-max shadow-md m-2">
-            <DataTable
-              title={headerComponent}
-              footer={footer}
-              loading={loading}
-              columns={columns}
-              dataSource={tableData}
-              rowKey={"orderId"}
-              scrollY={window.innerHeight - 330}
-              styles={{ height: "calc(100vh - 146px)" }}
-              className="rounded-md"
-              emptyText="No Fulfillments Found"
-            />
+             <div className="flex-1 overflow-auto">
+              <DataTable
+                title={headerComponent}
+                footer={null}
+                loading={loading}
+                columns={columns}
+                dataSource={tableData}
+                rowKey={"orderId"}
+                scrollY={window.innerHeight - 340}
+                styles={{ height: "calc(100vh - 196px)" }}
+                className="rounded-md"
+                emptyText="No Fulfillments Found"
+              />
+              <div>{footer()}</div>
+             </div>
             <FullfillmentSlider
               show={show}
               setShow={setShow}

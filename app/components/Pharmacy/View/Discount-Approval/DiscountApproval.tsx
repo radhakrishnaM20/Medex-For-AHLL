@@ -303,17 +303,20 @@ const DiscountApproval = () => {
   }
 
   return (
-    <DataTable
-      title={title}
-      footer={footer}
-      loading={loading}
-      rowKey={(item: any) => `${item.id}`}
-      columns={columnsList}
-      dataSource={tableData}
-      emptyText="No Data Found"
-      scrollY={window.innerHeight - 340}
-      styles={{ height: "calc(100vh - 126px)" }}
-    />
+    <div>
+      <DataTable
+        title={title}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columnsList}
+        dataSource={tableData}
+        emptyText="No Data Found"
+        scrollY={window.innerHeight - 400}
+        styles={{ height: "calc(100vh - 256px)" }}
+      />
+      {footer()}
+    </div>
   );
 };
 

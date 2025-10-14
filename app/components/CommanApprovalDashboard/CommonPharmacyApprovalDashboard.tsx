@@ -3,26 +3,23 @@ import { NextRouter, useRouter } from "next/router";
 import {
   Badge,
   Button,
-  ConfigProvider,
   DatePicker,
   Empty,
   Input,
   Pagination,
   PaginationProps,
   Statistic,
-  Table,
   TableProps,
   Tooltip,
 } from "antd";
 import { SearchIcon, XIcon } from "@heroicons/react/outline";
-import moment from "moment";
 
 import {
-  disableFutureDates,
   formatUnixToDDMMYYYY,
   getDirtyValues,
 } from "../../utilities/commons";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import DataTable from "../../common/DataTable/DataTableComponent";
 import Envelope from "../../public/images/envelope.svg";
 import useDebounce from "../../hooks/useDebounce";
 import { SampleDataType } from "../../types";
@@ -320,57 +317,6 @@ const CommonPharmacyApprovalDashboard = () => {
   const title = () => (
     <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
       <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
-        {/* <RangePicker
-          className="rounded-md border-gray-200"
-          disabledDate={disableFutureDates}
-          ranges={{
-            Today: [
-              moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-            "Last Week": [
-              moment()
-                .subtract(6, "days")
-                .startOf("day")
-                .set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-            "This Month": [
-              moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-              moment().endOf("month").set({ hour: 23, minute: 59, second: 59 }),
-            ],
-          }}
-          format={"DD/MM/YYYY"}
-          placeholder={["Select Start Date", "End Date"]}
-          open={datePanel}
-          value={filterState.dateRange}
-          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
-          onOpenChange={(e: any) => setDatePanel(true)}
-          renderExtraFooter={() => {
-            return (
-              <>
-                <Button
-                  type="primary"
-                  size={"small"}
-                  className="float-right mt-2"
-                  onClick={(e: any) => setDatePanel(false)}
-                >
-                  Ok
-                </Button>
-                <Button
-                  type="default"
-                  size={"small"}
-                  className="float-right mt-2 mr-2"
-                  onClick={(e: any) => {
-                    setDatePanel(false);
-                  }}
-                >
-                  Cancel
-                </Button>
-              </>
-            );
-          }}
-        /> */}
         <Input
           placeholder="Search by Order ID, Mobile and Customer Name"
           value={filterState.inputSearch}
@@ -404,7 +350,7 @@ const CommonPharmacyApprovalDashboard = () => {
 
   function footer() {
     return (
-      <div className="bg-background p-2 rounded-md">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -421,38 +367,20 @@ const CommonPharmacyApprovalDashboard = () => {
   }
 
   return (
-    <ConfigProvider renderEmpty={renderEmpty}>
-      <Table
-        columns={columns}
-        loading={loading}
-        rowKey={(record) => record.orderId}
+    <div className="flex-1 overflow-auto">
+      <DataTable
         title={title}
-        showHeader={true}
-        footer={footer}
-        bordered
-        scroll={{ x: "max-content", y: 500 }}
-        pagination={false}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columns}
         dataSource={tableData}
-        rowClassName={""}
-        style={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit"
-        locale={{
-          emptyText: (
-            <div className="flex flex-col items-center justify-center my-4">
-              <img
-                src="/icons/emptystate.svg"
-                alt="Empty Icon"
-                width={100}
-                height={100}
-              />
-              <span className="font-semibold mt-2 text-gray-900">
-                No Data Found.
-              </span>
-            </div>
-          ),
-        }}
+        emptyText="No Data Found"
+        scrollY={window.innerHeight - 400}
+        styles={{ height: "calc(100vh - 236px)" }}
       />
-    </ConfigProvider>
+      {footer()}
+    </div>
   );
 };
 

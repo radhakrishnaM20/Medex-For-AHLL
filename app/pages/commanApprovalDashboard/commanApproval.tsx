@@ -73,7 +73,7 @@ const CommonApprovalPage = () => {
       </div>
       <div className="grid grid-cols-1 gap-2 mx-2">
         <Segmented options={availableTabsList} block onChange={(value) => setActiveTab(value as TabNames)} />
-        <Card bodyStyle={{ padding: "0" }} style={{ height: "calc(100vh - 150px)" }} className="rounded-md shadow-md">
+        <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md h-full">
         {renderActiveTab()}
       </Card>
       </div>

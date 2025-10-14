@@ -166,7 +166,7 @@ const PharmacyLeads = () => {
       <div className="flex items-center gap-4">
         <RangePicker
           className="rounded-md"
-          allowClear={false}
+          allowClear={true}
           open={openCalendar}
           value={filters.dateRanges}
           ranges={{
@@ -277,20 +277,20 @@ const PharmacyLeads = () => {
   }
 
   return (
-    <div className="bg-background">
-      <div className="bg-white m-4 rounded-md shodow-md p-2">
+    <div className="h-full p-2">
+      <div className="flex-1 overflow-auto">
         <DataTableComponent
           rowKey={"id"}
-          scrollY={500}
           emptyText="No Leads Found"
           title={renderHeader}
-          footer={renderFooter}
+          footer={null}
           loading={loading}
           columns={columns}
           dataSource={tableData}
-          styles={{ height: "calc(100vh - 156px)" }}
-          className="rounded-md h-inherit"
+          scrollY={window.innerHeight - 400}
+          styles={{ height: "calc(100vh - 256px)" }}
         />
+        {renderFooter()}
       </div>
     </div>
   );

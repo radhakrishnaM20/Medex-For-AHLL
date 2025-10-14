@@ -416,17 +416,20 @@ const SamplesTransferred = (props: any) => {
       {oneHubUserPreferences &&
       oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
         ?.isPhleboDashBoardEnable ? (
-        <DataTable
-          columns={columns}
-          dataSource={tableData}
-          title={headerComponent}
-          footer={footer}
-          loading={loading}
-          rowKey={"orderDisplayId"}
-          scrollY={window.innerHeight - 360}
-          styles={{ height: "calc(100vh - 176px)"}}
-          emptyText="No Transferred Samples Found."
-        />
+          <div className="flex-1 overflow-auto">
+            <DataTable
+              columns={columns}
+              dataSource={tableData}
+              title={headerComponent}
+              footer={null}
+              loading={loading}
+              rowKey={"orderDisplayId"}
+              scrollY={window.innerHeight - 390}
+              styles={{ height: "calc(100vh - 246px)"}}
+              emptyText="No Transferred Samples Found."
+            />
+            {footer()}
+          </div>
       ) : (
         <NotAuthorized />
       )}
