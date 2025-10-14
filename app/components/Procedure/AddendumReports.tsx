@@ -475,16 +475,20 @@ const AddendumComponent = (props: any) => {
   }, []);
 
   return (
-    <DataTable
-      title={title}
-      footer={footer}
-      loading={loading}
-      rowKey={(item: any) => `${item.id}`}
-      columns={columnsList}
-      dataSource={tableData}
-      emptyText="No Procedures Found"
-      scrollY={window.innerHeight - 20}
-    />
+    <div className="flex-1 overflow-auto">
+      <DataTable
+        title={title}
+        footer={null}
+        loading={loading}
+        rowKey={(item: any) => `${item.id}`}
+        columns={columnsList}
+        dataSource={tableData}
+        emptyText="No Procedures Found"
+        scrollY={window.innerHeight - 366}
+        styles={{ height: "calc(100vh - 244px)"}}
+      />
+      {footer()}
+    </div>
   );
 };
 
