@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { toast } from "react-toastify";
 import NProgress from "nprogress";
-import { Modal, Select } from "antd";
+import { message, Modal, Select } from "antd";
 
 import withAuthHoc from "../hoc/authHoc";
 import { useAppSelector } from "../../redux/hooks";
@@ -85,7 +84,7 @@ function FacilityDialogModalComponent({
   };
 
   const saveChanges = async () => {
-    if (!isChanged()) return toast.info("No change detected");
+    if (!isChanged()) return message.info(`No Change Detected.`, 2);
     try {
       NProgress.start();
       switch (type) {
@@ -103,7 +102,8 @@ function FacilityDialogModalComponent({
           break;
       }
       NProgress.done();
-      toast.success(`${type} updated successfully`);
+      // toast.success(`${type} updated successfully`);
+      message.success(`${type} updated successfully.`, 2);
       setTimeout(() => {
         router.reload();
       }, 500);
@@ -113,8 +113,7 @@ function FacilityDialogModalComponent({
       }, 1000);
     } catch (err) {
       NProgress.done();
-      const message = `Error updating ${type}`;
-      toast.error(message);
+      message.error(`Error while updating ${type}`, 2);
     }
   };
 

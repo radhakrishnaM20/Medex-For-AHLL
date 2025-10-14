@@ -387,7 +387,7 @@ const RefundDashboard = () => {
       render(value, record, index) {
         return (
           <div className="w-28">
-            {value ? <StatusBadge status={value} /> : "--"}
+            {value ? <StatusBadge status={value} /> : "UHID Deposit"}
           </div>
         );
       },
@@ -654,8 +654,8 @@ const RefundDashboard = () => {
       columns={columnsList}
       dataSource={tableData}
       emptyText="No Data Found"
-      scrollY={window.innerHeight - 340}
-      styles={{ height: "calc(100vh - 126px)" }}
+      scrollY={window.innerHeight - 320}
+      styles={{ height: "calc(100vh - 156px)" }}
     />
   );
 };

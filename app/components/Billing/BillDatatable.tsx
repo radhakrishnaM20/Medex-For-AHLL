@@ -181,7 +181,10 @@ const BillDataTable = () => {
         (item: any) =>
           item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
       );
-      setOrderScopes(orderScopes[0]?.preferenceInfo?.billing?.billingDashboard?.isBillingDashboardEnable);
+      setOrderScopes(
+        orderScopes[0]?.preferenceInfo?.billing?.billingDashboard
+          ?.isBillingDashboardEnable
+      );
       let ordersEnabled = orderScopes[0]?.preferenceInfo?.billing;
       if (ordersEnabled) {
         setShowButtons((prevState: any) => ({
@@ -199,7 +202,11 @@ const BillDataTable = () => {
       key: "key",
       width: 80,
       render: (value: any, record: any, index: number) => (
-        <div className="w-max">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>
+        <div className="w-max">
+          {paginationState.pageSize * (paginationState.currentPage - 1) +
+            index +
+            1}
+        </div>
       ),
       fixed: "left",
     },
@@ -225,7 +232,7 @@ const BillDataTable = () => {
             </div>
           );
         }
-        return <div className="w-32">--</div>
+        return <div className="w-32">--</div>;
       },
       fixed: "left",
     },
@@ -251,7 +258,7 @@ const BillDataTable = () => {
             </div>
           );
         }
-        return <div className="w-32">--</div>
+        return <div className="w-32">--</div>;
       },
       fixed: "left",
     },
@@ -287,7 +294,7 @@ const BillDataTable = () => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-32 underline text-blue-500 cursor-pointer"
+            className="w-36 underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
@@ -295,14 +302,14 @@ const BillDataTable = () => {
       },
     },
     {
-      title: "Mobile No",
+      title: "Mobile Number",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
       render: (value: any, record: any, index: number) => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-28 underline text-blue-500 cursor-pointer"
+            className="w-36 underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
@@ -348,7 +355,7 @@ const BillDataTable = () => {
       dataIndex: "status",
       key: "status",
       render: (value: any, record: any, index: number) => (
-        <div className="w-32">
+        <div className="min-w-32">
           <StatusBadge status={value} />
         </div>
       ),
@@ -481,22 +488,33 @@ const BillDataTable = () => {
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
         >
           <div className="flex flex-col gap-1">
-            <label htmlFor="rangePicker" className="text-xs text-semibold text-gray-900">Filter by Date</label>
+            <label
+              htmlFor="rangePicker"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Date
+            </label>
             <RangePicker
               id="rangePicker"
               className="rounded-md hover:border-green-200 w-60"
               disabledDate={disableFutureDates}
               ranges={{
                 Today: [
-                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+                  moment()
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
                 ],
                 "Last Week": [
                   moment()
                     .subtract(6, "days")
                     .startOf("day")
                     .set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
                 ],
                 "This Month": [
                   moment()
@@ -542,7 +560,12 @@ const BillDataTable = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="orderType" className="text-xs text-semibold text-gray-900">Filter by Order Type</label>
+            <label
+              htmlFor="orderType"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Order Type
+            </label>
             <Select
               id="orderType"
               size="middle"
@@ -592,7 +615,12 @@ const BillDataTable = () => {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="orderStatus" className="text-xs text-semibold text-gray-900">Filter by Order Status</label>
+            <label
+              htmlFor="orderStatus"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Order Status
+            </label>
             <Select
               id="orderStatus"
               size="middle"
@@ -631,7 +659,12 @@ const BillDataTable = () => {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label id="searchInput" className="text-xs text-semibold text-gray-900">Search by Order Visit Id, Bill Id, Customer Name, Mobile</label>
+            <label
+              id="searchInput"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Search by Order Visit Id, Bill Id, Customer Name, Mobile
+            </label>
             <Input
               placeholder="Search by Order Visit Id, Bill Id, Customer Name, Mobile"
               value={filterState.inputSearch}
@@ -699,21 +732,25 @@ const BillDataTable = () => {
 
   return (
     <div className="h-full shadow-md">
-      {orderScopes ? 
-      <DataTable
-        title={headerComponent}
-        footer={footer}
-        // id="billingTable"
-        loading={loading}
-        columns={columns}
-        dataSource={tableData}
-        rowKey={"orderId"}
-        scrollY={window.innerHeight - 330}
-        styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md"
-        emptyText="No Orders Found"
-      /> : <NotAuthorized />
-      }
+      {orderScopes ? (
+        <div className="flex-1 overflow-auto">
+          <DataTable
+            title={headerComponent}
+            footer={null}
+            loading={loading}
+            columns={columns}
+            dataSource={tableData}
+            rowKey={"orderId"}
+            scrollY={window.innerHeight - 340}
+            styles={{ height: "calc(100vh - 196px)" }}
+            className="rounded-md"
+            emptyText="No Orders Found"
+          />
+          <div>{footer()}</div>
+        </div>
+      ) : (
+        <NotAuthorized />
+      )}
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}

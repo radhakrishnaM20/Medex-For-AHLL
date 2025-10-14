@@ -19,7 +19,7 @@ const Login = () => {
   return !isAuthenticated ? (
     <div className="min-h-screen bg-gray-50 flex w-full">
       {/* Left side - Login form (45%) */}
-      <div className="lg:w-[45%] bg-[#f2fafc] md:w-full flex flex-col justify-between px-6 lg:px-20 xl:px-24">
+      <div className="lg:w-[45%] bg-[#FAFAFA] md:w-full flex flex-col justify-between px-6 lg:px-20 xl:px-24">
         <div></div>
         <div className="mx-auto w-full max-w-md">
           <img src="/images/AHLL LOGO.png" alt="Logo" className="h-24 mb-4" />

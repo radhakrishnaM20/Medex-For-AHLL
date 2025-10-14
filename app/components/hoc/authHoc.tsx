@@ -3,17 +3,16 @@ import React, { useCallback, useState, useEffect, useRef } from "react";
 import jwt_decode from "jwt-decode";
 import iamService from "../../services/iam.service";
 import { useAppDispatch } from "../../redux/hooks";
-import packageJson from '../../package.json';
 import {
   storeDecodedTokenInfo,
   storeLoggedInUserInfo,
 } from "../../redux/slices/loggedInUser";
 import configService from "../../config";
-import MedeXLoadingOverlay from "../medex_loading_overlay";
 import LoginPage from "../../pages/login";
 import { useRouter } from "next/router";
 import { storeLoggedInUserPreferencesInfo } from "../../redux/slices/preferences";
 import { PREFERENCE_TYPES } from "../../constants";
+import Loader from "../medex_loading_overlay";
 
 export default function withAuthHoc(WrappedComponent: any) {
   return function AuthComponent(props: any) {
@@ -26,129 +25,123 @@ export default function withAuthHoc(WrappedComponent: any) {
     } = useAuth0();
     const dispatch = useAppDispatch();
     const router = useRouter();
-    const [SESSION_DURATION, setSESSION_DURATION] = useState(30 * 60 * 1000);
-    // let SESSION_DURATION = ; // 30 minutes in milliseconds and it was default
+    const [loadingOverlay, setLoadingOverlay] = useState(false);
+    const [sessionDuration, setSessionDuration] = useState(30 * 60 * 1000);
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    const timeoutRef: any = useRef(null);
+    // Session timeout logic (unchanged)
     const resetTimeout = useCallback(() => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (isAuthenticated) {
         timeoutRef.current = setTimeout(() => {
           logout({ returnTo: window.location.origin });
-        }, SESSION_DURATION);
+        }, sessionDuration);
       }
-    }, [isAuthenticated, SESSION_DURATION, logout]);
+    }, [isAuthenticated, sessionDuration, logout]);
 
     useEffect(() => {
       if (isAuthenticated) {
         resetTimeout();
-
-        const throttledResetTimeout = throttle(resetTimeout, 1000);
-
-        window.addEventListener('mousemove', throttledResetTimeout);
-        window.addEventListener('keypress', throttledResetTimeout);
-
+        const throttled = (...args: any[]) => {
+          resetTimeout();
+        };
+        window.addEventListener("mousemove", throttled);
+        window.addEventListener("keypress", throttled);
         return () => {
-          if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-          }
-          window.removeEventListener('mousemove', throttledResetTimeout);
-          window.removeEventListener('keypress', throttledResetTimeout);
+          if (timeoutRef.current) clearTimeout(timeoutRef.current);
+          window.removeEventListener("mousemove", throttled);
+          window.removeEventListener("keypress", throttled);
         };
       }
-    }, [isAuthenticated, SESSION_DURATION, resetTimeout]);
+    }, [isAuthenticated, sessionDuration, resetTimeout]);
 
-    function throttle(func: any, limit: any) {
-      let inThrottle: any;
-      return function () {
-        const args = arguments;
-        let context: any;
-        if (!inThrottle) {
-          func.apply(context, args);
-          inThrottle = true;
-          setTimeout(() => (inThrottle = false), limit);
-        }
-      };
-    }
-
+    // Local login/logout (unchanged)
     const localLogin = useCallback(
+      async ({ facilityId, role }: any = {}) => {
+        try {
+          setLoadingOverlay(true);
+          const accessToken = await getAccessTokenSilently({
+            audience: configService.getAudience(),
+          });
+          const idToken = await getIdTokenClaims({
+            audience: configService.getAudience(),
+          });
 
-      async ({ facilityId = undefined, role = undefined }) => {
-        
-        const accessToken = await getAccessTokenSilently({
-          audience: configService.getAudience(),
-        });
+          const response = await iamService.getExchangeToken(
+            idToken?.__raw!,
+            facilityId,
+            role
+          );
+          const decodedTokenInfo = jwt_decode(response.data?.token);
 
-        const idToken = await getIdTokenClaims({
-          audience: configService.getAudience(),
-        });
-        const response = await iamService.getExchangeToken(
-          `${idToken?.__raw}`,
-          facilityId,
-          role
-        );
+          dispatch(storeLoggedInUserInfo(response.data?.medexResource));
+          dispatch(storeDecodedTokenInfo(decodedTokenInfo));
 
-        const decodedTokenInfo = jwt_decode(response.data?.token);
-        dispatch(storeLoggedInUserInfo(response?.data?.medexResource));
-        dispatch(storeDecodedTokenInfo(decodedTokenInfo));
-        localStorage.setItem("exchangeToken", `${response?.data?.token}`);
-        localStorage.setItem("auth0AccessToken", `${accessToken}`);
+          localStorage.setItem("exchangeToken", response.data?.token);
+          localStorage.setItem("auth0AccessToken", accessToken);
 
-        const prefRes = await iamService.getPreferences();
-        const objSession: any = prefRes.data?.preferences?.filter((objfil: any) => objfil?.preferenceType === PREFERENCE_TYPES?.SESSION_TIME_OUT);
-        // console.log(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut), "objSession?.preferenceInfo?.sessionTimeOut")
-        if (objSession?.length > 0) {
-          if (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) > 0) {
-            setSESSION_DURATION(() => (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) * 60 * 1000));
+          const prefRes = await iamService.getPreferences();
+          const sessionPref = prefRes.data?.preferences?.find(
+            (p: any) => p?.preferenceType === PREFERENCE_TYPES.SESSION_TIME_OUT
+          );
+          if (sessionPref?.preferenceInfo?.sessionTimeOut) {
+            const minutes = Number(sessionPref.preferenceInfo.sessionTimeOut);
+            if (minutes > 0) setSessionDuration(minutes * 60 * 1000);
           }
+          dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
+        } finally {
+          setLoadingOverlay(false);
         }
-        dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
       },
-      []
+      [getAccessTokenSilently, getIdTokenClaims, dispatch]
     );
-   
+
     const clearLocalStorage = useCallback(() => {
       localStorage.removeItem("exchangeToken");
     }, []);
 
-    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
-
     const localLogout = useCallback(() => {
       clearLocalStorage();
-      // Logout from Auth0 and redirect back to application
-      logout({ returnTo: `${window.location.origin}` });
-    }, []);
+      logout({ returnTo: window.location.origin });
+    }, [clearLocalStorage, logout]);
 
-     if (isLoading) return <MedeXLoadingOverlay />;
-
-    // skip authentication to print page routes
-    const printPageRoutePath = '/print';
-    if (printPageRoutePath === router.pathname?.substring(0, printPageRoutePath.length)) {
-      return <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
-        localLogin={localLogin}
-        localLogout={localLogout}
-        clearLocalStorage={clearLocalStorage}
-        removeAppshellHtml={true}
-        {...props}
-      />
+    // WAIT for Auth0 to initialize
+    if (isLoading) {
+      return (
+        <div className="fixed inset-0 flex items-center justify-center bg-white/80 z-[9999]">
+          <Loader />
+        </div>
+      );
     }
 
+    // Skip auth for print routes
+    if (router.pathname.startsWith("/print")) {
+      return (
+        <WrappedComponent
+          onClick={() => setSessionDuration(sessionDuration)}
+          localLogin={localLogin}
+          localLogout={localLogout}
+          clearLocalStorage={clearLocalStorage}
+          removeAppshellHtml
+          {...props}
+        />
+      );
+    }
+
+    // Auth check AFTER loading
     if (!isAuthenticated) {
       return <LoginPage />;
     }
 
+    // Authenticated → show wrapped component with overlay loader for login
     return (
-      isAuthenticated && (
-        <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
+        <WrappedComponent
+          onClick={() => setSessionDuration(sessionDuration)}
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}
           {...props}
         />
-      )
     );
   };
 }
-

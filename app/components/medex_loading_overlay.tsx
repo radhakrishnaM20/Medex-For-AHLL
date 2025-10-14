@@ -1,10 +1,20 @@
+import Lottie from "lottie-react";
+import hospitalLoader from "../public/animations/advice_for_patients.json";
 
-
-export default function MedeXLoadingOverlay({ children }: any) {
-    return <div
-        className="fixed top-0 left-0 right-0 bottom-0 w-full h-screen z-50 overflow-hidden bg-gray-700 opacity-75 flex flex-col items-center justify-center">
-        <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
-        <h2 className="text-center text-white text-xl font-semibold">Loading...</h2>
-        <p className="w-1/3 text-center text-white">This may take a few seconds.</p>
+function OverlayLoader() {
+  return (
+    <div className="flex flex-col items-center justify-center h-screen w-full bg-transparent">
+      <Lottie
+        animationData={hospitalLoader}
+        loop
+        autoplay
+        style={{ width: 240, height: 240 }}
+      />
+      <p className="mt-4 text-gray-600 font-medium text-base">
+        Loading...
+      </p>
     </div>
+  );
 }
+
+export default OverlayLoader;

@@ -1,8 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
-import { Modal } from "antd";
+import { message, Modal } from "antd";
 import NProgress from "nprogress";
-import { toast } from "react-toastify";
 
 import { useAppSelector } from "../../redux/hooks";
 import { HTTP_METHODS } from "../../constants";
@@ -18,7 +17,7 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
     event.preventDefault();
     let email = event.target.elements.email?.value;
     if (loggedInUser?.email !== email) {
-      return toast.error("Sorry! Entered email is not matched with yours.");
+      return message.error("Entered email is not matched with yours.", 2);
     }
     const data = {
       client_id: process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID,
@@ -34,13 +33,12 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
       });
       NProgress.done();
       if (changePasswordResponse.status === 200) {
-        toast.success(changePasswordResponse?.data);
+        message.success(changePasswordResponse?.data, 2);
         setIsEmailSent(true);
       }
     } catch (err) {
       NProgress.done();
-      const message = "Error while sending link to email address";
-      toast.error(message);
+      message.error(`Error while sending link to email address.`, 2);
     }
   };
   return (

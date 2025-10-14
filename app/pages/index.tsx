@@ -1,14 +1,10 @@
-import type {NextPage} from 'next';
-import HomePage from './home';
+import dynamic from "next/dynamic";
+import type { NextPage } from "next";
+
+const HomePage = dynamic(() => import("./home"), { ssr: false });
 
 const Home: NextPage = () => {
+  return <HomePage />;
+};
 
-   
-    return (
-        
-        <HomePage/>        
-    
-    )
-}
-
-export default Home
+export default Home;
