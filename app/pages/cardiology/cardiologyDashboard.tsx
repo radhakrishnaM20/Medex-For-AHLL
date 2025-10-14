@@ -157,7 +157,7 @@ const CardiologyDashboardPage = () => {
       </div>
 
       <Tabs
-        className="my-2"
+        className="mt-2"
         animated
         tabPosition="top"
         type="card"
