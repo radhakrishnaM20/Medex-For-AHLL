@@ -633,6 +633,19 @@ class CONFIG {
       },
     };
   }
+  
+  auditLogAPIService() {
+    return {
+      url: process.env.MISREPORTS_URI,
+      // path: {
+      //   loyaltyLogs: {
+      //     getByMobileno: "loyalty-logs/getByMobileNumber"
+      //   },
+      // },
+    };
+  }
+
+
 
 }
 

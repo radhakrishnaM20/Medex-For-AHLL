@@ -7,6 +7,7 @@ import moment from "moment";
 class OrdersService {
   ordersConfig = configService.orders();
   checkOutConfig = configService.checkoutApi();
+  auditLogConfig=configService.auditLogAPIService();
   constructor() { }
 
   createOrdersData(data: any) {
@@ -705,6 +706,17 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderDetailsByBookAppointmentId}/${bookAppointmentId}`,
     });
   }
+  //****  Created createAuditLog method for saving logs based on the action performed on the billing page. */
+  createAuditLog(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.auditLogConfig.url}`,
+      data,
+    });
+  }
+
+
+
 }
 const ordersService = new OrdersService();
 export default ordersService;

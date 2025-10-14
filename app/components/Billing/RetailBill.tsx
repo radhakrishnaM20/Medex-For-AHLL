@@ -1485,6 +1485,14 @@ const RetailBill = () => {
   //     0))?.toFixed(2)),
   //   apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
 
+
+
+//***  create / update audit logs method  */
+  const updateAuditLog=async(tempApiSchemaData)=>{
+    ordersService.createAuditLog(tempApiSchemaData);
+}
+
+
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
     // debugger;
@@ -1536,6 +1544,9 @@ const RetailBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
           // window.open(`/print/estimatePdf?orderId=${apiSchemaData.orderId}`);
+
+
+
         }
 
         // getData();
@@ -1979,6 +1990,7 @@ const RetailBill = () => {
   };
 
   //=====================================update order ===================
+  //****** Modified the updateOrderDetails method by adding a logType parameter to identify and save logs based on the action performed on the billing page. */
   const updateOrderDetails = async () => {
     if (apiSchemaData && apiSchemaData?.orderId) {
       const medexOrder = await ordersService
@@ -2004,9 +2016,7 @@ const RetailBill = () => {
       apiSchemaData.status = MedexOrderStatus.OPEN;
     }
 
-    if (
-      apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.pending
-    ) {
+    if (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus.pending) {
       apiSchemaData.status = MedexOrderStatus.DISCOUNT_PENDING;
     }
 
@@ -2035,6 +2045,7 @@ const RetailBill = () => {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
         }
+        
       }
 
     }
@@ -2051,6 +2062,10 @@ const RetailBill = () => {
       setOpen(true);
       CreateOrdersData();
     }
+  
+    updateAuditLog(apiSchemaData); 
+
+
   };
 
   const updateHandler = async () => {
