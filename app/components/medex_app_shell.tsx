@@ -1681,7 +1681,7 @@ function MedeXAppShell({
                   }}
                 >
                   <Space size="small" align="center">
-                    <Button onClick={() => setCollapsed(!collapsed)} type="text" className="w-max flex items-center justify-center" icon={<LayoutGrid />}></Button>
+                    <Button onClick={() => setCollapsed(!collapsed)} type="text" className="w-max text-cyan-600 flex items-center justify-center" icon={<LayoutGrid />}></Button>
                     <Input
                       placeholder="Search for Customer by Mobile Number or UHID"
                       className="w-96 rounded-md"
