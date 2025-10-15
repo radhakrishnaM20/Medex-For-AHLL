@@ -1047,6 +1047,7 @@ import MISReportsIcon from "../public/icons/mis-report.svg";
 import ChartsIcon from "../public/icons/line-chart.svg";
 
 import "antd/dist/antd.css";
+import { BarChart, LayoutGrid } from "lucide-react";
 
 const { Header, Sider, Content } = Layout;
 
@@ -1526,18 +1527,6 @@ function MedeXAppShell({
     setShow(true);
   }
 
-  const collapseTimeout = useRef<any>(null);
-
-  function handleMouseEnter() {
-    clearTimeout(collapseTimeout.current);
-    collapseTimeout.current = setTimeout(() => setCollapsed(false), 200);
-  }
-
-  function handleMouseLeave() {
-    clearTimeout(collapseTimeout.current);
-    collapseTimeout.current = setTimeout(() => setCollapsed(true), 300);
-  }
-
   return (
     <>
       {!removeAppshellHtml ? (
@@ -1558,8 +1547,6 @@ function MedeXAppShell({
                   top: 0,
                   bottom: 0,
                 }}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
               >
                 {/* Fixed Logo */}
                 <div
@@ -1693,7 +1680,8 @@ function MedeXAppShell({
                     boxShadow: "0 2px 8px #f0f1f2",
                   }}
                 >
-                  <Space size="large" align="center">
+                  <Space size="small" align="center">
+                    <Button onClick={() => setCollapsed(!collapsed)} type="text" className="w-max flex items-center justify-center" icon={<LayoutGrid />}></Button>
                     <Input
                       placeholder="Search for Customer by Mobile Number or UHID"
                       className="w-96 rounded-md"
