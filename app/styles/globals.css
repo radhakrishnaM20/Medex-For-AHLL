@@ -908,3 +908,20 @@ table[data-align="left"] {
 .custom-menu .ant-menu-item-selected {
   background: transparent !important;
 }
+
+.custom-descriptions .ant-descriptions-header {
+  margin-bottom: 4px !important;
+}
+
+.custom-card-desc .ant-card-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.custom-card-desc .ant-card-head .ant-card-head-wrapper {
+  width: 100%;
+}
+
+.custom-card-desc .ant-card-head .ant-card-head-wrapper .ant-card-head-title {
+  padding: 4px 0;
+}

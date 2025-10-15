@@ -1,109 +1,226 @@
+import React, { useEffect, useState } from "react";
+import { Drawer, Table, Typography, Button, message } from "antd";
+import { Printer } from "lucide-react";
+import depositService from "../../services/deposit.service";
+import ordersService from "../../services/orders.service";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import { useAppSelector } from "../../redux/hooks";
+import StatusBadge from "../../common/Status/StatusBadge";
 
-import { Fragment, useEffect, useState } from "react";
-import { Dialog, Transition } from "@headlessui/react";
-import ViewTransactions from "./ViewTransactions";
+const { Title } = Typography;
 
-export default function Slider({
+const ViewDepositTransactions = ({
   show,
   setShow,
   depositId,
   creditNoteAPIData,
-  inclusions,
-}: any) {
-  const close = () => {
-    setShow(false);
+}: any) => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("exchangeToken") : "";
+  const [loading, setLoading] = useState(false);
+  const [paymentDetails, setPaymentDetails] = useState<any[]>([]);
+  const pharmacyOrders = new PharmacyOrdersService();
+
+  const fetchDepositData = async () => {
+    try {
+      setLoading(true);
+      let payments: any[] = [];
+
+      // Handle normal & pharmacy orders
+      if (creditNoteAPIData?.orderId) {
+        if (creditNoteAPIData?.orderType !== "pharmacy") {
+          const res = await ordersService.getOrderByOrderId(
+            creditNoteAPIData?.orderId,
+            creditNoteAPIData?.facilityInfo?.facilityId
+          );
+          payments = res?.data?.order?.payments ?? [];
+        } else {
+          const res = await pharmacyOrders.getOrders({ orderId: creditNoteAPIData?.orderId });
+          payments = res?.payments ?? [];
+        }
+      }
+
+      // Handle deposit ID
+      if (creditNoteAPIData?.depositId) {
+        const res = await depositService.depositHistoryByDepositId(depositId);
+        payments = res?.data?.depositData?.[0]?.payments ?? [];
+      }
+
+      setPaymentDetails(payments);
+    } catch (err) {
+      console.error(err);
+      message.error("Failed to load transaction data");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    if (show) fetchDepositData();
+  }, [show]);
 
+  const closeDrawer = () => setShow(false);
 
+  const formatAmount = (amt: number) => (amt ? amt.toFixed(2) : "0.00");
 
+  const columnsPayment: any = [
+    {
+      title: "S.No",
+      dataIndex: "index",
+      key: "index",
+      width: 70,
+      align: "center",
+      render: (_: any, __: any, index: number) => index + 1,
+    },
+    {
+      title: "Receipt No.",
+      dataIndex: "paymentDisplayId",
+      align: "center",
+      render: (v: any) => v || "--",
+    },
+    {
+      title: "Payment Method",
+      dataIndex: "paymentMethod",
+      align: "center",
+      render: (v: any) => v || "--",
+    },
+    {
+      title: "Payment Amount",
+      dataIndex: "paymentAmount",
+      align: "center",
+      render: (v: any) => formatAmount(v / 100),
+    },
+    {
+      title: "Payment Date",
+      dataIndex: "paymentDate",
+      align: "center",
+      render: (v: any) => (v ? new Date(v * 1000).toLocaleString() : "--"),
+    },
+    {
+      title: "Status",
+      dataIndex: "paymentStatus",
+      align: "center",
+      render: (v: any) => {return (<div>{v ? <StatusBadge status={v} /> : "--"}</div>)},
+    },
+  ];
+
+  const columnsRefunded: any = [
+    {
+      title: "S.No",
+      dataIndex: "index",
+      key: "index",
+      width: 70,
+      align: "center",
+      render: (_: any, __: any, index: number) => index + 1,
+    },
+    {
+      title: "Receipt No.",
+      dataIndex: "transactionReferenceNo",
+      align: "center",
+      render: (v: any) => v || "--",
+    },
+    {
+      title: "Transaction No",
+      dataIndex: "transactionDisplayId",
+      align: "center",
+      render: (v: any) => v || "--",
+    },
+    {
+      title: "Refunded Mode",
+      dataIndex: "refundedMode",
+      align: "center",
+      render: (v: any) => (v === "medex_patientDeposit" ? "Deposit" : v || "--"),
+    },
+    {
+      title: "Refunded Amount",
+      dataIndex: "refundedAmount",
+      align: "center",
+      render: (v: any) => formatAmount(v),
+    },
+    {
+      title: "Transaction Date",
+      dataIndex: "transactionDate",
+      align: "center",
+      render: (v: any) => (v ? new Date(v * 1000).toLocaleString() : "--"),
+    },
+    {
+      title: "Remark",
+      dataIndex: "refundedRemarks",
+      align: "center",
+      render: (v: any) => v || "--",
+    },
+    {
+      title: "Receipt",
+      align: "center",
+      render: (_: any, record: any) => (
+        <Button
+          type="text"
+          icon={<Printer className="w-5 h-5 text-blue-600" />}
+          onClick={() =>
+            window.open(
+              `/print/singleRefundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&transactionReferenceNo=${record?.transactionReferenceNo}&authToken=${authToken}`
+            )
+          }
+        />
+      ),
+    },
+    {
+      title: "Attached File(s)",
+      align: "center",
+      render: (_: any, record: any) =>
+        record?.uploadDoc?.url ? (
+          <Button
+            type="text"
+            icon={<Printer className="w-5 h-5 text-green-600" />}
+            onClick={() => window.open(record?.uploadDoc?.url)}
+          />
+        ) : (
+          "--"
+        ),
+    },
+  ];
 
   return (
-    <Transition.Root
-      show={show}
-      as={Fragment}
-      leave="transition ease-in duration-100"
-      leaveFrom="opacity-100"
-      leaveTo="opacity-0"
-    >
-      <Dialog
-        as="div"
-        className="relative z-10"
-        onClose={() => {
-          close();
-        }}
-      >
-        <div className="fixed inset-0" />
-
-        <div className="fixed inset-0 overflow-hidden max-w-full">
-          <div className="absolute inset-0 overflow-hidden max-w-full">
-            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
-              <Transition.Child
-                as={Fragment}
-                enter="transform transition ease-in-out duration-500 sm:duration-700"
-                enterFrom="translate-x-full"
-                enterTo="translate-x-0"
-                leave="transform transition ease-in-out duration-500 sm:duration-700"
-                leaveFrom="translate-x-0"
-                leaveTo="translate-x-full"
-              >
-                <Dialog.Panel className="pointer-events-auto w-screen max-w-3xl">
-                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
-                    <div className="">
-                     {
-                      !creditNoteAPIData?.patientDepositId  ?
-                      <div className="bg-surface py-4 px-4 sm:px-6">
-                      <div className="flex items-center justify-between">
-                        <Dialog.Title className="text-lg font-medium text-gray-700">Payment Transactions</Dialog.Title>
-                        <div className="ml-3 flex h-7 items-center -mt-4">
-                          <button
-                            type="button"
-                            className="btn-close box-content mr-4 w-4 h-4 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                            onClick={() => close()}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-7 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M6 18L18 6M6 6l12 12"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>: null
-                     }
-                    </div>
-                    <div className="relative mt-6 -mr-10 sm:px-4">
-                      {/* Replace with your content */}
-                      {/* <ViewRateCardItems
-                        tableItemData={tableItemData}
-                        retailRateCard={sortingData?.length === 0 ? retailRateCard : sortingData}
-                        apiData={apiData}
-                      /> */}
-
-                      <ViewTransactions depositId={depositId} creditNoteAPIData={creditNoteAPIData} show={show} setShow={setShow} />
-
-                      {/* /End replace */}
-                    </div>
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
-          </div>
+    <Drawer
+      title={
+        <div className="flex justify-between items-center w-full">
+          <Title level={4} className="!mb-0">
+            Payment & Refunded Transactions
+          </Title>
         </div>
-      </Dialog>
-    </Transition.Root>
-  );
-}
+      }
+      open={show}
+      onClose={closeDrawer}
+      width={900}
+      destroyOnClose
+    >
+      {!creditNoteAPIData?.patientDepositId && (
+        <>
+          <Title level={5} className="mt-2 mb-2">
+            Payment Transactions
+          </Title>
+          <Table
+            rowKey={(r) => r.paymentDisplayId || r.id}
+            columns={columnsPayment}
+            dataSource={paymentDetails}
+            pagination={false}
+            loading={loading}
+            bordered
+          />
+        </>
+      )}
 
-function isFloat(num: number) {
-  return typeof num === "number" && !Number.isInteger(num)
-}
+      <Title level={5} className="mt-6 mb-2">
+        Refunded Transactions
+      </Title>
+      <Table
+        rowKey={(r) => r.transactionReferenceNo}
+        columns={columnsRefunded}
+        dataSource={creditNoteAPIData?.refundedInfo || []}
+        pagination={false}
+        bordered
+      />
+    </Drawer>
+  );
+};
+
+export default ViewDepositTransactions;
