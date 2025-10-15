@@ -419,7 +419,7 @@ const BillDataTable = () => {
     const result: any = await ordersService.getOrdersFromDashboard(payload);
     paginationDispatch({ type: "totalItems", value: result?.count || 0 });
     setLoading(false);
-    setTableData([...result?.list]);
+    setTableData([...result?.list || []]);
   }
 
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
@@ -714,7 +714,7 @@ const BillDataTable = () => {
 
   function footer() {
     return (
-      <div className="bg-gray-200 p-2">
+      <div className="bg-gray-200 px-2 py-1">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
@@ -742,7 +742,7 @@ const BillDataTable = () => {
             dataSource={tableData}
             rowKey={"orderId"}
             scrollY={window.innerHeight - 340}
-            styles={{ height: "calc(100vh - 196px)" }}
+            styles={{ height: "calc(100vh - 188px)" }}
             className="rounded-md"
             emptyText="No Orders Found"
           />

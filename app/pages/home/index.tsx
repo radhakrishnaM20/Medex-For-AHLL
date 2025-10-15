@@ -297,7 +297,7 @@ const HomePage = () => {
         <Row gutter={16} className="mt-4">
           <Col span={17}>
             <Card
-              className="rounded-md"
+              className="rounded-md overflow-auto"
               bodyStyle={{ height: "420px", padding: "4px" }}
             >
               <DataTable
@@ -307,7 +307,7 @@ const HomePage = () => {
                 )}
                 dataSource={recentOrders}
                 emptyText="No Orders Found"
-                scrollY={300}
+                scrollY={400}
                 loading={loading}
                 rowKey={"orderId"}
               />
