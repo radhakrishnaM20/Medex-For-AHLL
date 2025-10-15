@@ -1068,7 +1068,7 @@ function MedeXAppShell({
   // component variables
   const { titleToSnake } = useFormatLabel();
   const [show, setShow] = useState<boolean>(false);
-  const [collapsed, setCollapsed] = useState<boolean>(true);
+  const [collapsed, setCollapsed] = useState<boolean>(false);
   const [searchField, setSearchField] = useState<boolean>(false);
   const [selectedKey, setSelectedKey] = useState<any>("home");
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any>([]);
