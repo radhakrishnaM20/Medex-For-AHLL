@@ -1545,8 +1545,6 @@ const ReportDashboards = (tableId: any) => {
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
 
-        // 
-
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
         reportBody = {
           data: [
@@ -1554,7 +1552,6 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              // resourceIds: [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1569,8 +1566,7 @@ const ReportDashboards = (tableId: any) => {
           selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
-        // console.log(selectedReportColumns?.data?.data, "selectedReportColumns?.data?.data");
-        // 
+        
         let list: any = [];
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName);
@@ -2000,7 +1996,7 @@ const ReportDashboards = (tableId: any) => {
         let userCombinations: any = [];
         if (myTransactions === true) {
           combineResult?.map((objCom: any) => {
-            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) || objCom?.metaInfo?.createdBy === loggedInUser?.resourceId) {
+            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) ||objCom?.refundedInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)||objCom?.paymentInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) ) {
               userCombinations.push(objCom);
             }
           });
@@ -2008,7 +2004,7 @@ const ReportDashboards = (tableId: any) => {
           userCombinations = combineResult;
         }
 
-        console.log("selectedReportColumns?.data?.data?-123", userCombinations);
+        console.log("selectedReportColumns?.data?.data?-123",combineResult, userCombinations);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems);
         let transformedData: any = [];
