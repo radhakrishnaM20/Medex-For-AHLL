@@ -87,7 +87,7 @@ function TransferSamplesPage() {
           "SampleType": print?.sampleType,
           "MrnNo": print?.customerInfo?.appUserDisplayId,
           "UHID": print?.customerInfo?.appUserDisplayId,
-          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "age": calculateAgeByDOB(print?.customerInfo?.dobInEpoch),
           "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
 
 
@@ -124,7 +124,7 @@ function TransferSamplesPage() {
       "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
-      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "age": calculateAgeByDOB(sample?.customerInfo?.dobInEpoch),
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
@@ -669,6 +669,20 @@ function TransferSamplesPage() {
       return age;
     }
   };
+
+
+ const calculateAgeByDOB = (dobEpoch: number) => {
+  // debugger;
+  if (dobEpoch == null || isNaN(dobEpoch)) {
+    return; // Guard clause for invalid input
+  }
+  
+  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
+  const today = DateTime.utc().startOf("day");
+
+  const diff = today.diff(dob, ["years", "months", "days"]).toObject();
+  return diff.years;
+};
 
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
@@ -1822,7 +1836,7 @@ function TransferSamplesPage() {
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.fullName?.slice(0, 24)}
                     &nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{calculateAgeByDOB(contest?.customerInfo?.dobInEpoch)}
                   </div>
                   <div className="barcode-wrapper">
                     <Barcode
