@@ -21,15 +21,6 @@ import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillTotalForApproval from "./BillTotalForApproval";
 import { Button, Collapse } from "antd";
 
-
-const initialValues = {
-  clientType: "",
-  refundMode: "",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
-
 const { Panel } = Collapse;
 const BillCancelProgress = () => {
   const router = useRouter();

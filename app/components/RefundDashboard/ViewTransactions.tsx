@@ -9,6 +9,7 @@ import { Printer } from "heroicons-react";
 import { useRouter } from "next/router";
 import { PAYMENT_MODES } from "../../constants";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import blobService from "../../services/blob.service";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
@@ -71,6 +72,16 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
   const RefundPrintFun = () => {
 
+  }
+
+  async function handleDownload(url: string) {
+    try {
+      const blobName = url.split("/blob/blob/");
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url, "_blank");
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   return (
@@ -318,7 +329,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
                        null :
                        <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                           <Printer
-                            onClick={() => { window.open(`${contest?.uploadDoc?.url}`) }}
+                            onClick={() => handleDownload(contest?.uploadDoc?.url)}
                             type="submit"
                           ></Printer>
                         </td> 

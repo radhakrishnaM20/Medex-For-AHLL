@@ -20,6 +20,7 @@ import moment from "moment";
 import axios from "axios";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
+import { DateTime } from "luxon";
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -75,6 +76,19 @@ function CollectSamplesPage() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
+  const calculateAgeByDOB = (dobEpoch: number) => {
+    // debugger;
+    if (dobEpoch == null || isNaN(dobEpoch)) {
+      return; // Guard clause for invalid input
+    }
+    
+    const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
+    const today = DateTime.utc().startOf("day");
+  
+    const diff = today.diff(dob, ["years", "months", "days"]).toObject();
+    return diff.years;
+  };
+
   const printAll = async () => {
     const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
@@ -90,7 +104,7 @@ function CollectSamplesPage() {
           "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
           "MrnNo": print?.customerInfo?.appUserDisplayId,
           "UHID": print?.customerInfo?.appUserDisplayId,
-          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "age": calculateAgeByDOB(print?.customerInfo?.dobInEpoch),
           "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
 
 
@@ -125,10 +139,11 @@ function CollectSamplesPage() {
       "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
-      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "age": calculateAgeByDOB(sample?.customerInfo?.dobInEpoch),
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
+    
     // console.log(`data===>`, data)
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 

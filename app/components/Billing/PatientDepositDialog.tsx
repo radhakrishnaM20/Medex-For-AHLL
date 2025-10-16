@@ -6,6 +6,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Message from "./Message";
 import AlertMesseages from "./AlertMesseages";
+import { RefundTypes } from "../../models/MedexOrder";
 
 const PatientDepositDialog = ({
   openDialogBox,
@@ -87,15 +88,19 @@ const PatientDepositDialog = ({
     setReason(e.target.value);
   };
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const handleValidation = () => {
-   
-    if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+
+    if (isNullOrEmpty(refundDetailsBank?.refundMode)) {
       setAlertMessage("Please Select Refund Mode");
       setAlertMessageStatus(true);
       return;
     }
-    
-    if (refundDetailsBank?.refundMode === "refundable") {
+
+    if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE) {
       if (
         (refundDetailsBank?.paymentMode === "neft" &&
           (refundDetailsBank?.accountName === "" ||
@@ -103,7 +108,7 @@ const PatientDepositDialog = ({
             refundDetailsBank?.ifsc === "" ||
             refundDetailsBank?.bankName === "" ||
             refundDetailsBank?.accountType === "")) ||
-        refundDetailsBank?.refundMode === ""
+        isNullOrEmpty(refundDetailsBank?.refundMode)
       ) {
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
@@ -264,19 +269,19 @@ const PatientDepositDialog = ({
                   </div>
                 </div>
                 <div className="flex justify-center">
-                {
+                  {
                     disableSubmitButton === false ?
-                  <button
-                    type="button"
-                    className={
-                      reason === undefined || reason === null || reason === ""
-                        ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-400"
-                        : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    }
-                    onClick={() => handleValidation()}
-                  >
-                    Submit
-                  </button> : null }
+                      <button
+                        type="button"
+                        className={
+                          reason === undefined || reason === null || reason === ""
+                            ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-400"
+                            : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        }
+                        onClick={() => handleValidation()}
+                      >
+                        Submit
+                      </button> : null}
                 </div>
               </Dialog.Panel>
             </Transition.Child>

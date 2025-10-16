@@ -552,6 +552,7 @@ import StatusBadge from "../../common/Status/StatusBadge";
 import { formatDateIST } from "../../utilities/commons";
 
 import "antd/dist/antd.css";
+import blobService from "../../services/blob.service";
 
 const RegenerateBill = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -677,9 +678,11 @@ const RegenerateBill = () => {
       dataIndex: "orderId",
       key: "orderId",
       render: (value: any, record: any, index: number) => {
-        function printInvoice() {
+        async function printInvoice() {
           if (record?.invoiceBlobUrl) {
-            window.open(record?.invoiceBlobUrl);
+            const blobName = record?.invoiceBlobUrl.split("/blob/blob/");
+          const result: any = await blobService.getShortLivedUrl(blobName[1]);
+          window.open(result.url, "_blank");
           } else {
             message.error("No Invoice Found.", 2);
           }
@@ -743,6 +746,7 @@ const RegenerateBill = () => {
         setTableList([]);
       } else if (
         result?.status === MedexOrderStatus?.CLOSED ||
+        result?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
         result?.status === "success"
       ) {
         setLoading(false);

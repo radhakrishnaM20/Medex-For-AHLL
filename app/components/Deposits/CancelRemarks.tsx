@@ -7,7 +7,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
 import patientDepositService from "../../services/patientDeposit.service";
-import { DepositStatus } from "../../models/MedexOrder";
+import { DepositStatus, RefundTypes } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 import {
   returnPaymentType,
@@ -157,16 +157,19 @@ const CancelRemarksDialogBox = ({
     setSelectedPaymentMode(selectedVal);
     getBankDetails(e);
   }
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
 
   const handleValidation = async () => {
     let patientDepositExists = false;
 
-    if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+    if(isNullOrEmpty(refundDetailsBank?.refundMode)){
       setAlertMessage("Please Select Refund Mode");
       setAlertMessageStatus(true);
       return;
     }
-    if (refundDetailsBank?.refundMode === "nonRefundable") {
+    if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
       await patientDepositService
         .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
         .then((res) => {
@@ -177,14 +180,14 @@ const CancelRemarksDialogBox = ({
     }
 
     if (
-      refundDetailsBank?.refundMode === "nonRefundable" &&
+      refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE &&
       !patientDepositExists
     ) {
       setAlertMessage(
         "Please Create Patient Deposit or Choose Another Refund Mode"
       );
       setAlertMessageStatus(true);
-    } else if (refundDetailsBank?.refundMode === "refundable") {
+    } else if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE) {
       if (
         (refundDetailsBank?.paymentMode === "neft" &&
           (refundDetailsBank?.accountName === "" ||
@@ -192,7 +195,7 @@ const CancelRemarksDialogBox = ({
             refundDetailsBank?.ifsc === "" ||
             refundDetailsBank?.bankName === "" ||
             refundDetailsBank?.accountType === "")) ||
-        refundDetailsBank?.refundMode === ""
+        isNullOrEmpty(refundDetailsBank?.refundMode)
       ) {
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
@@ -298,7 +301,7 @@ const CancelRemarksDialogBox = ({
                       ) : null}
                     </select>
                   </div>
-                  {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+                  {(refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && showPaymentMode) ? (
                     <div className="flex flex-col gap-1">
                       <label htmlFor="paymentMode">
                         Payment Mode <span className="text-red-500">*</span>

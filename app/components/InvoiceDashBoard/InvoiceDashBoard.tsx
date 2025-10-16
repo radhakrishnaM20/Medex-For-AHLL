@@ -27,6 +27,7 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import "antd/dist/antd.css";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import blobService from "../../services/blob.service";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -199,7 +200,9 @@ function InvoiceDashBoard() {
             loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
           );
           let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
-          window.open(url);
+          const blobName = url.split("/blob/blob/");
+          const result: any = await blobService.getShortLivedUrl(blobName[1]);
+          window.open(result.url, "_blank");
         }
 
         return (
