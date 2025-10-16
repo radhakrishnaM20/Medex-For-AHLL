@@ -43,7 +43,7 @@ function RegenerateBill() {
     const [getOrderIdFromFilteredOrder, setOrderIdFromFilteredOrder] = useState<any>()
     const [newInvoicePrintURL, setNewInvoicePrintURL] = useState<any>();
     const [printNewInvoiceButton, setPrintNewInvoiceButton] = useState(false);
-    const pharmacyOrdersService = new PharmacyOrdersService(); 
+    const pharmacyOrdersService = new PharmacyOrdersService();
 
     const filterByOrderBillId = async (e: any) => {
         setSelectedFilterElement(e.target.value)
@@ -56,7 +56,7 @@ function RegenerateBill() {
             let result: any = await pharmacyOrdersService.getOrders({ search: selectedFilterElement });
             orderBillId = result.list[0];
         } else {
-           orderBillId =  orderBillId?.data?.order;
+            orderBillId = orderBillId?.data?.order;
         }
         // console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId([orderBillId])
@@ -66,7 +66,7 @@ function RegenerateBill() {
             setAlertMessage("Order already Cancelled")
             setOpen(true);
             setTableEnabled(false)
-        } else if (orderBillId?.status === MedexOrderStatus?.CLOSED || orderBillId?.status === "success") {
+        } else if (orderBillId?.status === MedexOrderStatus?.CLOSED || orderBillId?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || orderBillId?.status === "success") {
             setLoading(false)
             setTableEnabled(true)
         }
@@ -92,7 +92,7 @@ function RegenerateBill() {
             if (updatedInvoiceData?.data?.data?.message === "ok") {
                 setFilterOrderBillId([updatedInvoiceData?.data?.data?.orderData]);
                 setNewInvoicePrintURL(() => updatedInvoiceData?.data?.data?.orderData?.invoiceBlobUrl)
-    
+
                 setPrintNewInvoiceButton(true);
                 setLoading(false)
                 setAlertMessage("New Invoice Details Updated")
@@ -287,7 +287,7 @@ function RegenerateBill() {
                                                                                 {contest?.customerInfo?.fullName || contest?.customerInfo?.appUserInfo?.fullName ? contest?.customerInfo?.fullName || contest?.customerInfo?.appUserInfo?.fullName : "--"}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                                {contest?.customerInfo?.phone || contest?.customerInfo?.appUserInfo?.mobileNumber ? contest?.customerInfo?.phone|| contest?.customerInfo?.appUserInfo?.mobileNumber : "--"}
+                                                                                {contest?.customerInfo?.phone || contest?.customerInfo?.appUserInfo?.mobileNumber ? contest?.customerInfo?.phone || contest?.customerInfo?.appUserInfo?.mobileNumber : "--"}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                                 {isFloat(contest?.totalAfterDiscount)
