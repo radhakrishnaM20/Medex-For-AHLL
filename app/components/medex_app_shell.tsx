@@ -1168,7 +1168,7 @@ function MedeXAppShell({
     },
     {
       key: "regenerateInvoice",
-      label: "Regenerate Invoice Dashboard",
+      label: "Regenerate Invoice",
       icon: <RegenerateInvoiceIcon width={20} height={20} />,
       href: "/regenerateBill/regenerateBill",
       iconClass: "color",
@@ -1182,7 +1182,7 @@ function MedeXAppShell({
     },
     {
       key: "regenerateReports",
-      label: "Regenerate Report(s) Dashboard",
+      label: "Regenerate Report(s)",
       icon: <CopyOutlined style={{ color: "#0081a0" }} />,
       href: "/patientReports/signOffReports",
       iconClass: "color",
@@ -1210,7 +1210,7 @@ function MedeXAppShell({
     },
     {
       key: "radiologyDashBoard",
-      label: "Radiology Dashboard",
+      label: "Radiology",
       icon: <RadiologyIcon width={20} height={20} />,
       href: "/Radiology/radiologyDashboard",
       iconClass: "color",
@@ -1224,14 +1224,14 @@ function MedeXAppShell({
     },
     {
       key: "cardiologyDashBoard",
-      label: "Cardiology Dashboard",
+      label: "Cardiology",
       icon: <CardiologyIcon width={20} height={20} />,
       href: "/cardiology/cardiologyDashboard",
       iconClass: "fill",
     },
     {
       key: "procedureDashBoard",
-      label: "Procedure Dashboard",
+      label: "Procedure",
       icon: <ProcedureIcon width={20} height={20} />,
       href: "/procedure/dashboard",
       iconClass: "color",
@@ -1245,7 +1245,7 @@ function MedeXAppShell({
     },
     {
       key: "reportsDashboard",
-      label: "Reports Dashboard",
+      label: "Reports",
       icon: <FileOutlined />,
       href: "/reportDashboard/reportDashboard",
       iconClass: "color",
@@ -1259,7 +1259,7 @@ function MedeXAppShell({
     },
     {
       key: "refundDashBoard",
-      label: "Refund Dashboard",
+      label: "Refunds",
       icon: <RefundDashboardIcon width={20} height={20} />,
       href: "/refundDashboard/refundDashboard",
       iconClass: "fill",
@@ -1273,7 +1273,7 @@ function MedeXAppShell({
     },
     {
       key: "templates",
-      label: "Templates Dashboard",
+      label: "Templates",
       icon: <TemplatesIcon width={20} height={20} />,
       href: "/specialityTemplates/templatesDashboard",
       iconClass: "color",
@@ -1294,7 +1294,7 @@ function MedeXAppShell({
     },
     {
       key: "invoiceDashboard",
-      label: "Invoice DashBoard",
+      label: "Invoices",
       icon: <InvoiceIcon width={20} height={20} />,
       href: "/invoiceDashBoard/invoiceDashBoard",
       iconClass: "fill",
@@ -1602,6 +1602,7 @@ function MedeXAppShell({
                         <Menu.Item
                           key={item.key}
                           onClick={() => handleOnClick(item)}
+                          title={item.label}
                           className={` !flex !items-center !gap-3 !py-2 hover:!bg-transparent ${
                             collapsed ? "!justify-center" : "p-0"
                           }`}
