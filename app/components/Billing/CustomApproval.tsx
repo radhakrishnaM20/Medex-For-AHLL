@@ -23,14 +23,6 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Button, Collapse } from "antd";
 
-const initialValues = {
-  clientType: "",
-  refundMode: "",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
-
 const { Panel } = Collapse;
 const CustomApproval = () => {
   const router = useRouter();

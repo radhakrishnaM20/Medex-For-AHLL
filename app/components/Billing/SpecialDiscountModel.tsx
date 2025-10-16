@@ -337,6 +337,10 @@ export default function SpecialDiscountModel({
     });
   };
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const handleValidation = async () => {
     let patientDepositExists = false;
     if (applyingDiscountInfo?.discountType === "") {
@@ -349,7 +353,7 @@ export default function SpecialDiscountModel({
       setAlertMessageStatus(true);
       return;
     }
-    if (refundDetailsBank?.refundMode === "") {
+    if (isNullOrEmpty(refundDetailsBank?.refundMode)) {
       setAlertMessage("Please select redund Mode");
       setAlertMessageStatus(true);
       return;
@@ -362,7 +366,7 @@ export default function SpecialDiscountModel({
             refundDetailsBank?.ifsc === "" ||
             refundDetailsBank?.bankName === "" ||
             refundDetailsBank?.accountType === "")) ||
-        refundDetailsBank?.refundMode === ""
+        isNullOrEmpty(refundDetailsBank?.refundMode)
       ) {
         setAlertMessage("Please fill bank details");
         setAlertMessageStatus(true);
@@ -537,7 +541,7 @@ export default function SpecialDiscountModel({
                         <option value="nonRefundable">Non-Refundable</option>
                       </select>
                     </div>
-                    {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+                    {(refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && showPaymentMode) ? (
                       <div className="text-left px-5">
                         <label htmlFor="paymentMode">
                           Payment Mode <span className="text-red-500">*</span>

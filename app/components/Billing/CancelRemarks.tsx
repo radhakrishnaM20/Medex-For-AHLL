@@ -179,6 +179,10 @@ const CancelRemarksDialogBox = ({
     }
   };
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const handleValidation = async () => {
     setOpenModal(() => true);
     let patientDepositExists = false;
@@ -190,7 +194,7 @@ const CancelRemarksDialogBox = ({
       setApiSchemaData(() => ApiData);
       cancelPackage();
     } else {
-      if (Number(ApiData.totalAfterDisocunt) > 0 && (refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === ' ')) {
+      if (Number(ApiData.totalAfterDisocunt) > 0 && (isNullOrEmpty(refundDetailsBank?.refundMode))) {
         setAlertMessage("Please Select Refund Mode");
         setAlertMessageStatus(true);
         setOpenModal(() => false);
@@ -223,7 +227,7 @@ const CancelRemarksDialogBox = ({
               refundDetailsBank?.ifsc === "" ||
               refundDetailsBank?.bankName === "" ||
               refundDetailsBank?.accountType === "")) ||
-          refundDetailsBank?.refundMode === ""
+          isNullOrEmpty(refundDetailsBank?.refundMode)
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -574,7 +578,7 @@ const CancelRemarksDialogBox = ({
                                 </select>
                               </div>
                             }
-                            {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+                            {(refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && showPaymentMode) ? (
                               <div className="flex flex-col gap-1">
                                 <label htmlFor="paymentMode">
                                   Payment Mode{" "}

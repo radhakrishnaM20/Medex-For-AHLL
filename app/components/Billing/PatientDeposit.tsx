@@ -10,7 +10,7 @@ import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
-import { TransactionSource } from "../../models/MedexOrder";
+import { RefundTypes, TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./PatientDepositDialog";
 import iamService from "../../services/iam.service";
 import { v4 as uuidv4 } from "uuid";
@@ -388,7 +388,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const initiateRefund = () => {
     setOpenDialogBox(true)
-    refundDetailsBank.refundMode = "refundable"
+    refundDetailsBank.refundMode = RefundTypes?.REFUNDABLE
     setRefundDetailsBank(refundDetailsBank)
     setDisableSubmitButton(false);
   }

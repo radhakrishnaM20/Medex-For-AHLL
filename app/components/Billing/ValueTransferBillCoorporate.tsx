@@ -6,7 +6,7 @@ import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus, MedexGenderType, DiscountType, DiscountApplyingAs, DISCOUNT_APPLICABLE_TYPE, DiscountStatus, DISCOUNT_TYPES } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexGenderType, DiscountType, DiscountApplyingAs, DISCOUNT_APPLICABLE_TYPE, DiscountStatus, DISCOUNT_TYPES, RefundTypes } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
@@ -1783,7 +1783,7 @@ const ValueTransferBillInfo = ({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-            {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+            {(refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && showPaymentMode) ? (
               <div className="flex flex-col gap-1">
                 <label htmlFor="paymentMode">
                   Payment Mode <span className="text-red-500">*</span>
