@@ -8,6 +8,7 @@ import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 import Model from "../Billing/model";
 import { REPORT_TYPE } from "../../constants";
+import blobService from "../../services/blob.service";
 
 const Reports = ({ medexUser }: any) => {
   const router = useRouter();
@@ -39,16 +40,22 @@ const Reports = ({ medexUser }: any) => {
       }]
       const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
-      window.open(objCustReport?.data?.reportData?.reportUrl);
+      const blobName = objCustReport?.data?.reportData?.reportUrl.split("/blob/blob/");
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url);
     } else {
-      window.open(reportData?.reportUrl);
+      const blobName = reportData?.reportUrl.split("/blob/blob/");
+      const res: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(res.url);
     }
     setOpenModal(() => false);
   }
 
   const getReport = async (contest: any, header: boolean) => {
     if (contest?.reportUrl && (contest?.reportUrl !== "" && contest?.reportUrl !== 'https://core.preprod.ahll.one/blob/blob/Aq8wDvK0OaP-9NW7ELHGG.pdf') && header) {
-      window.open(contest?.reportUrl);
+      const blobName = contest?.reportUrl.split("/blob/blob/");
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url);
     } else {
       setOpenModal(() => true);
       setLoading(true)
@@ -72,7 +79,9 @@ const Reports = ({ medexUser }: any) => {
         setOpenModal(() => false);
       } else {
         setLoading(false)
-        window.open(res?.data?.response, '_blank');
+        const blobName = contest?.reportUrl.split("/blob/blob/");
+        const result: any = await blobService.getShortLivedUrl(blobName[1]);
+        window.open(result.url, '_blank');
   
       }
       setLoading(false)

@@ -574,6 +574,7 @@ class CONFIG {
         linkToPdf: "reports/linkToPdf",
         urlToBlobLink: "reports/urlToBlobLink",
         deleteBlob: "files",
+        shortLived:"blob/short-lived"
 
       },
     };
