@@ -668,6 +668,7 @@ const RefundModel = ({ }: any) => {
   };
 
   let totalRefundedAmount = 0; //= creditNoteAPIData?.refundedInfo?.length > 0 ? creditNoteAPIData?.refundedInfo?.reduce((total: number, mode: any) => total + mode.refundedAmount, 0) : 0;
+
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
@@ -695,6 +696,7 @@ const RefundModel = ({ }: any) => {
         setOpen(true);
         return;
       } else {
+        // debugger;
         refundAmontArray = {
           refundedMode: returnPaymentType(paymentMode),
           refundedAmount: Number(defaultValueForCombine),
@@ -705,7 +707,7 @@ const RefundModel = ({ }: any) => {
           refundedRemarks: remarkForCombinePaymentMode,
           uploadDoc: uploadDocForCombinePaymentMode,
           paymentGateway: returnPaymentType(paymentMode),
-          paymentReceivedBy: loggedInUser?.metaInfo?.updatedBy,
+          paymentReceivedBy: loggedInUser?.resourceId,
         };
         tempRefundAmountArray.push({ ...refundAmontArray });
       }
@@ -741,6 +743,7 @@ const RefundModel = ({ }: any) => {
           setOpen(true);
           return;
         } else {
+          // debugger;
           refundAmontArray = {
             refundedMode: "medex_patientDeposit",
             // creditNoteAPIData?.patientDepositId
@@ -759,7 +762,7 @@ const RefundModel = ({ }: any) => {
             refundedRemarks: remarkForDeposit,
             uploadDoc: uploadDocForDeposit,
             paymentGateway: PAYMENT_MODES_RESPONSE?.DEPOSIT,
-            paymentReceivedBy: loggedInUser?.metaInfo?.updatedBy,
+            paymentReceivedBy: loggedInUser?.resourceId,
           };
           tempRefundAmountArray.push({ ...refundAmontArray });
         }
@@ -784,6 +787,7 @@ const RefundModel = ({ }: any) => {
         setOpen(true);
         return;
       } else {
+        // debugger;
         (refundAmontArray = {
           refundedMode: PAYMENT_MODES?.LOYALTYPOINT,
           paymentMode: PAYMENT_MODES?.LOYALTYPOINT,
@@ -795,7 +799,7 @@ const RefundModel = ({ }: any) => {
           refundedRemarks: remarkForLoyaltyPoint,
           uploadDoc: uploadDocForLoyaltyPoint,
           paymentGateway: PAYMENT_MODES_RESPONSE?.LOYALTYPOINT,
-          paymentReceivedBy: loggedInUser?.metaInfo?.updatedBy,
+          paymentReceivedBy: loggedInUser?.resourceId,
         }),
           tempRefundAmountArray.push({ ...refundAmontArray });
       }

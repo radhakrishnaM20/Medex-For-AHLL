@@ -58,6 +58,19 @@ class BLOB {
             return error;
         }
     }
+
+    async getShortLivedUrl(blobName: string) {
+        try {
+            const result: any = await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.blobConfig.url}/${this.blobConfig.path.shortLived}/${blobName}`
+            });
+            return result.data;
+        } catch (error: any) {
+            console.error(error);
+            return error;
+        }
+    }
 }
 
 const blobService = new BLOB();

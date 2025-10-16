@@ -4,6 +4,9 @@ import ordersService from "../../services/orders.service";
 import Loader from "./Loader";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Model from "../Billing/model";
+import { Button } from "antd";
+import { DownloadOutline } from "heroicons-react";
+import blobService from "../../services/blob.service";
 
 const GenericDocs = ({ medexUserId }: any) => {
 
@@ -31,6 +34,12 @@ const GenericDocs = ({ medexUserId }: any) => {
     useEffect(() => {
         Ordersbyid();
     }, [loggedInUser])
+
+    async function handleDownload(url: string) {
+        const blobName = url.split("/blob/blob/");
+        const result: any = await blobService.getShortLivedUrl(blobName[1]);
+        window.open(result.url, '_blank');
+    }
 
 
     //Filtering Empty , Null , undefined and array of array Orders 
@@ -122,7 +131,7 @@ const GenericDocs = ({ medexUserId }: any) => {
                                                             className="relative before:z-10 before:absolute before:-left-[2rem] before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/5 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                                             data-tip="Download"
                                                         >
-                                                            <a
+                                                            {/* <a
                                                                 rel="noreferrer"
                                                                 href={orderDoc?.url}
                                                                 target="_blank"
@@ -142,7 +151,8 @@ const GenericDocs = ({ medexUserId }: any) => {
                                                                         d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
                                                                     />
                                                                 </svg>
-                                                            </a>
+                                                            </a> */}
+                                                            <Button type="text" onClick={() => handleDownload(orderDoc?.url)} className="text-blue-500 flex items-center justify-center" icon={<DownloadOutline />}></Button>
                                                         </div>
                                                     </td>
                                                 </div>
