@@ -462,7 +462,7 @@ const TemplatesDashboard = () => {
         >
           <RangePicker
             id="rangePicker"
-            className="rounded-md hover:border-green-200 w-60"
+            className="rounded-md hover:border-blue-500 w-60"
             disabledDate={disableFutureDates}
             ranges={{
               Today: [
@@ -541,7 +541,7 @@ const TemplatesDashboard = () => {
             }
             onSelect={(e) => filterDispatch({ type: "department", value: e })}
             style={{ width: "200px" }}
-            className="rounded-md shadow-sm text-sm hover:border-green-200"
+            className="rounded-md shadow-sm text-sm hover:border-blue-500"
           ></Select>
           <Input
               placeholder="Search by Template Name"

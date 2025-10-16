@@ -266,7 +266,7 @@ a:hover #iconWrapper {
 }
 
 .ant-menu-item.ant-menu-item-selected {
-  background: #80cbc4;
+  background: #0081a0;
   color: #000;
 }
 
@@ -330,7 +330,7 @@ a:hover #iconWrapper {
 .ant-btn.ant-btn-default.ant-btn-icon-only.ant-btn-compact-item.ant-btn-compact-last-item.ant-dropdown-trigger {
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
-  background: #00897b;
+  background: #0081a0;
   height: 36px;
   color: #fff;
   border: none;
@@ -339,7 +339,7 @@ a:hover #iconWrapper {
 
 .ant-btn.ant-btn-compact-first-item.ant-btn-compact-item.ant-btn-default {
   height: 36px;
-  background: #00897b;
+  background: #0081a0;
   border-top-left-radius: 6px;
   border-bottom-left-radius: 6px;
   color: white;

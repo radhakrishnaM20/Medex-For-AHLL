@@ -266,7 +266,7 @@ const SamplesCancelled = (props: any) => {
             </label>
             <RangePicker
               id="rangePicker"
-              className="rounded-md hover:border-green-200 w-60"
+              className="rounded-md hover:border-blue-500 w-60"
               disabledDate={disableFutureDates}
               ranges={{
                 Today: [
@@ -352,7 +352,7 @@ const SamplesCancelled = (props: any) => {
               options={departmentsList}
               onSelect={(e) => filterDispatch({ type: "department", value: e })}
               style={{ width: "180px" }}
-              className="rounded-md shadow-sm text-sm hover:border-green-200"
+              className="rounded-md shadow-sm text-sm hover:border-blue-500"
             ></Select>
           </div>
           <div className="flex flex-col gap-1">

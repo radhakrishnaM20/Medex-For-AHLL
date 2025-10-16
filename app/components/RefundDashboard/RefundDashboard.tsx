@@ -440,7 +440,7 @@ const RefundDashboard = () => {
       <div className="flex items-center gap-2 w-full justify-start">
         <RangePicker
           id="rangePicker"
-          className="rounded-md hover:border-green-200 w-60"
+          className="rounded-md hover:border-blue-500 w-60"
           disabledDate={disableFutureDates}
           ranges={{
             Today: [
@@ -526,7 +526,7 @@ const RefundDashboard = () => {
           options={orderTypes}
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
           style={{ width: "160px" }}
-          className="rounded-md shadow-sm text-sm hover:border-green-200"
+          className="rounded-md shadow-sm text-sm hover:border-blue-500"
         ></Select>
         <Select
           id="orderStatus"

@@ -1011,7 +1011,7 @@ const DepositDashboard = () => {
       <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
         <RangePicker
           id="rangePicker"
-          className="rounded-md hover:border-green-200 w-60"
+          className="rounded-md hover:border-blue-500 w-60"
           disabledDate={disableFutureDates}
           ranges={{
             Today: [

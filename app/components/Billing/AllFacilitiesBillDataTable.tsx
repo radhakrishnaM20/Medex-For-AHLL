@@ -484,7 +484,7 @@ const AllFacilitiesBillDataTable = () => {
             <label htmlFor="rangePicker" className="text-xs text-semibold text-gray-900">Filter by Date</label>
             <RangePicker
               id="rangePicker"
-              className="rounded-md hover:border-green-200 w-60"
+              className="rounded-md hover:border-blue-500 w-60"
               disabledDate={disableFutureDates}
               ranges={{
                 Today: [
@@ -558,7 +558,7 @@ const AllFacilitiesBillDataTable = () => {
               }
               onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
               style={{ width: "160px" }}
-              className="rounded-md shadow-sm text-sm hover:border-green-200"
+              className="rounded-md shadow-sm text-sm hover:border-blue-500"
             >
               {[
                 {

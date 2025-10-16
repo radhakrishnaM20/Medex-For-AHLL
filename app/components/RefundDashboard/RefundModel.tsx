@@ -667,21 +667,21 @@ const RefundModel = () => {
                   {creditNoteInfo?.refundInfo?.accountNo || "--"}
                 </Descriptions.Item>
                 <Descriptions.Item label="IFSC Code">
-                  {creditNoteInfo?.refundInfo?.ifsc}
+                  {creditNoteInfo?.refundInfo?.ifsc || "--"}
                 </Descriptions.Item>
                 <Descriptions.Item label="Bank Name">
-                  {creditNoteInfo?.refundInfo.bankName}
+                  {creditNoteInfo?.refundInfo?.bankName || "--"}
                 </Descriptions.Item>
                 <Descriptions.Item label="Account Type">
-                  {creditNoteInfo?.refundInfo.accountType === 1
+                  {creditNoteInfo?.refundInfo?.accountType ? creditNoteInfo?.refundInfo?.accountType === 1
                     ? "Savings"
-                    : "Current"}
+                    : "Current" : "--"}
                 </Descriptions.Item>
               </Descriptions>
             </div>
           </Card>
-          {creditNoteInfo?.status === CreditNoteStatus.INITIATED ||
-            (creditNoteInfo?.status === CreditNoteStatus.PARTIALLY_REFUND && (
+          {(creditNoteInfo?.status === CreditNoteStatus.INITIATED ||
+            creditNoteInfo?.status === CreditNoteStatus.PARTIALLY_REFUND) && (
               <Card
                 className="rounded-md custom-card-desc"
                 title="Refund Details"
@@ -905,7 +905,7 @@ const RefundModel = () => {
                   </div>
                 </Form>
               </Card>
-            ))}
+            )}
         </div>
       </div>
       <ViewDepositTransactions

@@ -329,7 +329,7 @@ const ViewMappedTemplates = () => {
           </label>
           <RangePicker
             id="rangePicker"
-            className="rounded-md hover:border-green-200 w-60"
+            className="rounded-md hover:border-blue-500 w-60"
             disabledDate={disableFutureDates}
             ranges={{
               Today: [
