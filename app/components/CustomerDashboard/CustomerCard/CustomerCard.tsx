@@ -103,12 +103,16 @@ const CustomerCard = (props: any) => {
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = customerInfo?.employerInfo;
     }
-    customerInfo?.employerInfo?.employerId !== null ||
-    customerInfo?.employerInfo?.employerId !== undefined ||
-    customerInfo?.employerInfo?.employerId !== ""
-      ? (employerInfo = customerInfo?.employerInfo)
-      : null;
-
+    employerInfo =
+      customerInfo?.employerInfo?.employerId !== null &&
+      customerInfo?.employerInfo?.employerId !== undefined &&
+      customerInfo?.employerInfo?.employerId !== ""
+        ? customerInfo?.employerInfo
+        : null;
+    if (!employerInfo) {
+      message.error(`Configure Employer Details to continue.`, 2);
+      return;
+    }
     let selectedItemData: any;
     if (preferenceInfo?.length > 0) {
       const preferneces = preferenceInfo?.find(
@@ -170,8 +174,6 @@ const CustomerCard = (props: any) => {
         );
       }
     });
-    // console.log("billingObject", billingObject)
-    debugger;
     if (flowName === MedexOrderType.LEADS) {
       router.push({
         pathname: "/leads/createLead",
@@ -231,16 +233,17 @@ const CustomerCard = (props: any) => {
           customerInfo?.registrationInfo?.registrationFeeStatus ===
           "PENDING_PAYMENT"
             ? "Pending"
-            : "Active"
+            : customerInfo?.deactivatedInfo ? "In Active" : "Active"
         }
         color={
           customerInfo?.registrationInfo?.registrationFeeStatus ===
           "PENDING_PAYMENT"
             ? "#f97316"
-            : "green"
+            : customerInfo?.deactivatedInfo ? "red" : "green"
         }
       >
-        <div className="header sticky top-0 rounded-md border-gray-200 border-1">
+        <div className={`header sticky top-0 rounded-md border-1 ${customerInfo?.registrationInfo?.registrationFeeStatus ===
+          "PENDING_PAYMENT" ? "bg-orange-100 border-orange-100" : customerInfo?.deactivatedInfo ? "bg-red-100 border-red-500" : "bg-[#e2f5d8] border-[#e2f5d8]"}`}>
           <div className="flex shadow-md p-2 mt-2 items-center justify-between rounded-md">
             <div className="flex items-center gap-2">
               {loading ? (
@@ -307,7 +310,7 @@ const CustomerCard = (props: any) => {
                 )}
               </div>
               {customerInfo?.appUserInfo?.identificationDetails
-                ?.isCustomerVip ? (
+                ?.isCustomerVip && (
                 <div className="self-start">
                   <Tag
                     color="gold"
@@ -317,7 +320,9 @@ const CustomerCard = (props: any) => {
                     VIP
                   </Tag>
                 </div>
-              ) : (
+              )}
+              {customerInfo?.appUserInfo?.identificationDetails
+                ?.isCustomerDomestic && (
                 <div className="self-start">
                   <Tag
                     color="blue"
@@ -392,14 +397,17 @@ const CustomerCard = (props: any) => {
                 Retail
               </Button>
             )}
-            {customerRights?.billing?.config?.isSponserBillingEnable && (
-              <Button
-                onClick={() => Placeorder(MedexOrderType.CORPORATE_AGREEMENT)}
-                className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"
-              >
-                Sponsored
-              </Button>
-            )}
+            {customerRights?.billing?.config?.isSponserBillingEnable &&
+              customerInfo?.employerInfo?.employerId !== null &&
+              customerInfo?.employerInfo?.employerId !== undefined &&
+              customerInfo?.employerInfo?.employerId !== "" && (
+                <Button
+                  onClick={() => Placeorder(MedexOrderType.CORPORATE_AGREEMENT)}
+                  className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"
+                >
+                  Sponsored
+                </Button>
+              )}
             {customerRights?.billing?.config?.isDepositsBillingEnable && (
               <Button
                 onClick={() => Placeorder(MedexOrderType.DEPOSITS)}

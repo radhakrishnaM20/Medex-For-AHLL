@@ -176,7 +176,7 @@ const Orders = (props: any) => {
     <div className="mt-4">
       <DataTable
         rowKey={"orderId"}
-        scrollY={430}
+        scrollY={460}
         columns={columns}
         dataSource={tableData}
         loading={loading}
