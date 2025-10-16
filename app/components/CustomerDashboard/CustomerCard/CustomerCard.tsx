@@ -7,6 +7,7 @@ import {
   UserRemoveIcon,
 } from "@heroicons/react/solid";
 import { isValidPhoneNumber } from "libphonenumber-js";
+import { UserOutlined } from "@ant-design/icons";
 
 import InternationalIcon from "../../../public/images/international.svg";
 import CrownIcon from "../../../public/images/crown.svg";
@@ -233,30 +234,64 @@ const CustomerCard = (props: any) => {
           customerInfo?.registrationInfo?.registrationFeeStatus ===
           "PENDING_PAYMENT"
             ? "Pending"
-            : customerInfo?.deactivatedInfo ? "In Active" : "Active"
+            : customerInfo?.deactivatedInfo
+            ? "In Active"
+            : "Active"
         }
         color={
           customerInfo?.registrationInfo?.registrationFeeStatus ===
           "PENDING_PAYMENT"
             ? "#f97316"
-            : customerInfo?.deactivatedInfo ? "red" : "green"
+            : customerInfo?.deactivatedInfo
+            ? "red"
+            : "green"
         }
       >
-        <div className={`header sticky top-0 rounded-md border-1 ${customerInfo?.registrationInfo?.registrationFeeStatus ===
-          "PENDING_PAYMENT" ? "bg-orange-100 border-orange-100" : customerInfo?.deactivatedInfo ? "bg-red-100 border-red-500" : "bg-[#e2f5d8] border-[#e2f5d8]"}`}>
+        <div
+          className={`header sticky top-0 rounded-md border-1 ${
+            customerInfo?.registrationInfo?.registrationFeeStatus ===
+            "PENDING_PAYMENT"
+              ? "bg-orange-100 border-orange-100"
+              : customerInfo?.deactivatedInfo
+              ? "bg-red-100 border-red-500"
+              : "bg-[#e2f5d8] border-[#e2f5d8]"
+          }`}
+        >
           <div className="flex shadow-md p-2 mt-2 items-center justify-between rounded-md">
             <div className="flex items-center gap-2">
               {loading ? (
                 <Skeleton.Avatar size={"large"} active shape="circle" />
               ) : (
-                <Avatar
-                  src={
-                    customerInfo?.appUserInfo?.dp
-                      ? customerInfo?.appUserInfo?.dp
-                      : "../images/df.png"
-                  }
-                  size={64}
-                />
+                <>
+                  {customerInfo?.appUserInfo?.dp ? (
+                    <Avatar
+                      src={customerInfo?.appUserInfo?.dp}
+                      className={`${
+                        customerInfo?.registrationInfo
+                          ?.registrationFeeStatus === "PENDING_PAYMENT"
+                          ? "#f97316"
+                          : customerInfo?.deactivatedInfo
+                          ? "red"
+                          : "bg-[#52c41a]"
+                      }`}
+                      size={64}
+                    />
+                  ) : (
+                    <Avatar
+                      size={64}
+                      style={{
+                        background:
+                          customerInfo?.registrationInfo
+                            ?.registrationFeeStatus === "PENDING_PAYMENT"
+                            ? "#f97316"
+                            : customerInfo?.deactivatedInfo
+                            ? "red"
+                            : "#52c41a",
+                      }}
+                      icon={<UserOutlined width={64} height={64} />}
+                    />
+                  )}
+                </>
               )}
               <div className="flex flex-col gap-1">
                 {loading ? (
