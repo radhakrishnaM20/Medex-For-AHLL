@@ -23,13 +23,6 @@ import ValueTransferCancelAction from "./ValueTransferActionCenter";
 import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
 import { Button, Collapse } from "antd";
 
-const initialValues = {
-  clientType: "",
-  refundMode: "",
-  accountName: "",
-  accountNo: "",
-  ifsc: "",
-};
 
 const { Panel } = Collapse;
 const BillCancelProgress = () => {

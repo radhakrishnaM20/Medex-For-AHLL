@@ -1,5 +1,14 @@
 import { useEffect, useReducer, useState } from "react";
-import { Button, DatePicker, Input, Pagination, PaginationProps, Statistic, TableProps, Tooltip } from "antd";
+import {
+  Button,
+  DatePicker,
+  Input,
+  Pagination,
+  PaginationProps,
+  Statistic,
+  TableProps,
+  Tooltip,
+} from "antd";
 import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
@@ -18,6 +27,7 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import "antd/dist/antd.css";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import blobService from "../../services/blob.service";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -62,123 +72,201 @@ const paginationReducerFn = (state: any, action: any) => {
 
 const { RangePicker } = DatePicker;
 function InvoiceDashBoard() {
-    // state variables
-    const getScopes = useAppSelector((state: RootState) => state.preferences);
-    const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
-    // component variables
-    const [loading, setLoading] = useState<boolean>(true);
-    const [tableData, setTableData] = useState<any[]>([]);
-    const [orderScopes, setOrderScopes] = useState<any>(false);
-    const [datePanel, setDatePanel] = useState<boolean>(false);
-    const [showButtons, setShowButtons] = useState<any>({view: false, print: false});
-    const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-    const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  // component variables
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [orderScopes, setOrderScopes] = useState<any>(false);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [showButtons, setShowButtons] = useState<any>({
+    view: false,
+    print: false,
+  });
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
 
-    const columns: TableProps<any>["columns"] = [
-        { title: "S.No", key: "key", dataIndex: "key", fixed: "left", render(value, record, index) {
-            return <div className="w-12">{value}</div>
-        }, },
-        { title: "Invoice Id", key: "invoiceDisplayId", dataIndex: "invoiceDisplayId", fixed: "left", render(value, record, index) {
-            return <div className="w-32">{value}</div>
-        }, },
-        { title: "Invoice Date", key: "createdAt", dataIndex: "createdAt", render(value, record, index) {
-            return <div className="w-40">{dateNew(value)}</div>
-        }, },
-        { title: "Customer Name", key: "customerName", dataIndex: "customerName", render(value, record, index) {
-            return <div className="w-40">{value}</div>
-        }, },
-        { title: "Customer Mobile", key: "customerMobile", dataIndex: "customerMobile", render(value, record, index) {
-            return <div className="w-36">{value}</div>
-        }, },
-        { title: "Amount", key: "amount", dataIndex: "amount", render(value, record, index) {
-            return (
-                <div className="w-24">
-                    <Statistic
-                        prefix={"₹"}
-                        valueStyle={{ fontSize: "14px" }}
-                        value={value}
-                        precision={2}
-                    />
-                </div>
-            )
-        }, },
-        { title: "Order Type", key: "orderType", dataIndex: "orderType", render(value, record, index) {
-            return (<div className="w-20">
-                <StatusBadge status={value} />
-            </div>)
-        }, },
-        { title: "Status", key: "status", dataIndex: "status", fixed: "right", render(value, record, index) {
-            return (<div className="w-32">
-                <StatusBadge status={value} />
-            </div>)
-        }, },
-        { title: "Actions", key: "invoiceId", dataIndex: "invoiceId", fixed: "right", render(value, record, index) {
-            function routeToOrder() {
-                if (record.orderType === MedexOrderType.RETAIL) {
-                    window.location.href = `/billing/retailBill?orderId=${record?.orderId}`;
-                } else {
-                    window.location.href = `/billing/corporatebill?orderId=${record?.orderId}`;
-                }
-            }
-
-            async function printInvoice() {
-                let orderInfo: any = await ordersService.getOrderByOrderId(record.orderId, loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId);
-                let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
-                window.open(url);
-            };
-            
-            return (
-                <div className="flex items-center gap-1 w-20">
-                    {showButtons.view && (
-                        <Tooltip placement="bottom" title="View Order Info">
-                            <Button
-                            className="flex justify-center items-center"
-                            onClick={() => routeToOrder()}
-                            type="text"
-                            icon={<Envelope width={20} height={20} />}
-                            ></Button>
-                        </Tooltip>
-                        )}{showButtons.print && (
-                        <Tooltip placement="bottom" title="Print Invoice">
-                            <Button
-                            className="flex justify-center items-center"
-                            onClick={() => printInvoice()}
-                            type="text"
-                            icon={<PrinterIcon width={20} height={20} />}
-                            ></Button>
-                        </Tooltip>
-                        )}
-                </div>
-            )
-        }, },
-    ]
-
-    // side-effects
-    useEffect(() => {
-      (async () => {
-        setLoading(true);
-        debouncedFetchProducts({ dates: filters.dateRange, myOrders: true    });
-      })();
-  
-      if (getScopes) {
-        let orderScopes = getScopes.filter(
-          (item: any) =>
-            item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+  const columns: TableProps<any>["columns"] = [
+    {
+      title: "S.No",
+      key: "key",
+      dataIndex: "key",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-12">{value}</div>;
+      },
+    },
+    {
+      title: "Invoice Id",
+      key: "invoiceDisplayId",
+      dataIndex: "invoiceDisplayId",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      title: "Invoice Date",
+      key: "createdAt",
+      dataIndex: "createdAt",
+      render(value, record, index) {
+        return <div className="w-40">{dateNew(value)}</div>;
+      },
+    },
+    {
+      title: "Customer Name",
+      key: "customerName",
+      dataIndex: "customerName",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      title: "Customer Mobile",
+      key: "customerMobile",
+      dataIndex: "customerMobile",
+      render(value, record, index) {
+        return <div className="w-36">{value}</div>;
+      },
+    },
+    {
+      title: "Amount",
+      key: "amount",
+      dataIndex: "amount",
+      render(value, record, index) {
+        return (
+          <div className="w-24">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
+          </div>
         );
-        setOrderScopes(orderScopes[0]?.preferenceInfo?.invoiceDashboard?.isEnabled);
-        let ordersEnabled = orderScopes[0]?.preferenceInfo?.fullfillment;
-        if (ordersEnabled) {
-          setShowButtons((prevState: any) => ({
-            ...prevState,
-            view: orderScopes[0]?.preferenceInfo?.billing?.billingDashboard?.config?.isOpenBillEnable,
-            print: orderScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isPrintInvoiceEnable,
-          }));
+      },
+    },
+    {
+      title: "Order Type",
+      key: "orderType",
+      dataIndex: "orderType",
+      render(value, record, index) {
+        return (
+          <div className="w-20">
+            <StatusBadge status={value} />
+          </div>
+        );
+      },
+    },
+    {
+      title: "Status",
+      key: "status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <StatusBadge status={value} />
+          </div>
+        );
+      },
+    },
+    {
+      title: "Actions",
+      key: "invoiceId",
+      dataIndex: "invoiceId",
+      fixed: "right",
+      render(value, record, index) {
+        function routeToOrder() {
+          if (record.orderType === MedexOrderType.RETAIL) {
+            window.location.href = `/billing/retailBill?orderId=${record?.orderId}`;
+          } else {
+            window.location.href = `/billing/corporatebill?orderId=${record?.orderId}`;
+          }
         }
+
+        async function printInvoice() {
+          let orderInfo: any = await ordersService.getOrderByOrderId(
+            record.orderId,
+            loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
+          );
+          let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
+          const blobName = url.split("/blob/blob/");
+          const result: any = await blobService.getShortLivedUrl(blobName[1]);
+          window.open(result.url, "_blank");
+        }
+
+        return (
+          <div className="flex items-center gap-1 w-20">
+            {showButtons.view && (
+              <Tooltip placement="bottom" title="View Order Info">
+                <Button
+                  className="flex justify-center items-center"
+                  onClick={() => routeToOrder()}
+                  type="text"
+                  icon={<Envelope width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            )}
+            {showButtons.print && (
+              <Tooltip placement="bottom" title="Print Invoice">
+                <Button
+                  className="flex justify-center items-center"
+                  onClick={() => printInvoice()}
+                  type="text"
+                  icon={<PrinterIcon width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  // side-effects
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      debouncedFetchProducts({ dates: filters.dateRange, myOrders: true });
+    })();
+
+    if (getScopes) {
+      let orderScopes = getScopes.filter(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
+      setOrderScopes(
+        orderScopes[0]?.preferenceInfo?.invoiceDashboard?.isEnabled
+      );
+      let ordersEnabled = orderScopes[0]?.preferenceInfo?.fullfillment;
+      if (ordersEnabled) {
+        setShowButtons((prevState: any) => ({
+          ...prevState,
+          view: orderScopes[0]?.preferenceInfo?.billing?.billingDashboard
+            ?.config?.isOpenBillEnable,
+          print:
+            orderScopes[0]?.preferenceInfo?.billing?.billingPage?.config
+              ?.isPrintInvoiceEnable,
+        }));
       }
-    }, [getScopes]);
+    }
+  }, [getScopes]);
 
   async function fetchProducts(payload: any): Promise<void> {
-    const result: any = await invoicesService.getInvocesList(payload, localStorage.getItem('exchangeToken'));
+    const result: any = await invoicesService.getInvocesList(
+      payload,
+      localStorage.getItem("exchangeToken")
+    );
     paginationDispatch({ type: "totalItems", value: result.invoice.count });
     setLoading(false);
     setTableData([...result.invoice.list]);
@@ -187,8 +275,7 @@ function InvoiceDashBoard() {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
-    const { dateRange, inputSearch } =
-      filterState;
+    const { dateRange, inputSearch } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -216,26 +303,26 @@ function InvoiceDashBoard() {
   }
 
   function handleChange(page: any, pageSize: any): any {
-    const { dateRange, inputSearch } =
-          filterState;
-        let payload: any = {};
-        if (getDirtyValues(filterState, filters)) {
-          payload = {
-            limit: pageSize,
-            skip: page - 1,
-            dates: dateRange,
-            search: inputSearch,
-          };
-        } else {
-          payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
-        }
-        setLoading(true);
-        debouncedFetchProducts(payload);
-        paginationDispatch({ type: "currentPage", value: page });
-        paginationDispatch({ type: "pageSize", value: pageSize });
+    const { dateRange, inputSearch } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+      };
+    } else {
+      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   function renderHeader() {
     return (
@@ -380,23 +467,23 @@ function InvoiceDashBoard() {
 
   return (
     <div className="m-2">
-        {
-            orderScopes ? 
-            <DataTable
-              title={renderHeader}
-              footer={renderFooter}
-              loading={loading}
-              id="billingTable"
-              columns={columns}
-              dataSource={tableData}
-              rowKey={"invoiceId"}
-              scrollY={540}
-              emptyText="No Invoices Found."
-            styles={{ height: "calc(100vh - 86px)" }}
-            className="rounded-md h-inherit"
-            />
-            : <NotAuthorized />
-        }
+      {orderScopes ? (
+        <DataTable
+          title={renderHeader}
+          footer={renderFooter}
+          loading={loading}
+          id="billingTable"
+          columns={columns}
+          dataSource={tableData}
+          rowKey={"invoiceId"}
+          scrollY={540}
+          emptyText="No Invoices Found."
+          styles={{ height: "calc(100vh - 86px)" }}
+          className="rounded-md h-inherit"
+        />
+      ) : (
+        <NotAuthorized />
+      )}
     </div>
   );
 }

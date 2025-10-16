@@ -35,16 +35,20 @@ const RetailValueTransferModal = ({
   const [disableSubmitButton, setDisableSubmitButton] = useState(false);
 
   // console.log(apiData, "apiSchemaDataapiSchemaData-11111");
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const handleValidation = async () => {
     let patientDepositExists = false;
     
     if (collectRefundDetails) {
-      if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+      if(isNullOrEmpty(refundDetailsBank?.refundMode)){
         setAlertMessage("Please Select Refund Mode");
         setAlertMessageStatus(true);
         return;
       }
-      if (refundDetailsBank?.refundMode === "nonRefundable") {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
           .then((res) => {
@@ -55,7 +59,7 @@ const RetailValueTransferModal = ({
       }
 
       if (
-        refundDetailsBank?.refundMode === "nonRefundable" &&
+        refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE &&
         !patientDepositExists
       ) {
         setAlertMessage(
@@ -70,7 +74,7 @@ const RetailValueTransferModal = ({
               refundDetailsBank?.ifsc === "" ||
               refundDetailsBank?.bankName === "" ||
               refundDetailsBank?.accountType === "")) ||
-          refundDetailsBank?.refundMode === ""
+          isNullOrEmpty(refundDetailsBank?.refundMode)
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);

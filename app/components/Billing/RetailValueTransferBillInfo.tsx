@@ -7,6 +7,7 @@ import {
   DiscountStatus,
   DiscountType,
   LineItemStatus,
+  RefundTypes,
   ValueTransferItemStatus,
   truncateToFixed,
 } from "../../models/MedexOrder";
@@ -876,7 +877,7 @@ function RetailValueTransferBillInfo({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-            {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+            {(refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && showPaymentMode) ? (
               <div className="flex flex-col gap-1">
                 <label htmlFor="paymentMode">
                   Payment Mode <span className="text-red-500">*</span>

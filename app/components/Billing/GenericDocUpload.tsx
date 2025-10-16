@@ -49,6 +49,17 @@ const GenericDocUpload = ({
   const uploadHandler = () => {
     setShowUploadDialog(true)
   }
+
+  async function downloadDoc(url: string) {
+    try {
+      const blobName = url.split("/blob/blob/");
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url, '_blank');
+    } catch (error: any) {
+      console.error(error);
+    }
+  }
+
   return (
 
     <>
@@ -89,13 +100,9 @@ const GenericDocUpload = ({
                       </td> */}
                           <td className="px-3 py-1 text-sm text-gray-500">
                             <div className="flex items-center">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400"
-                                aria-hidden="true"
-                              />
-                              <a href={uploadedFile?.url} className="capitalize" target="_blank">
+                              <Button type="text" className="p-0 text-blue-500 flex items-center justify-start" onClick={() => downloadDoc(uploadedFile?.url)} icon={<PaperClipIcon color="oklch(44.6% 0.03 256.802)" width={16} height={16} />}>
                                 {uploadedFile?.documentName}
-                              </a>
+                              </Button>
                               <button
                                 onClick={(e) => deleteDocs(uploadedFile)}
                                 style={{

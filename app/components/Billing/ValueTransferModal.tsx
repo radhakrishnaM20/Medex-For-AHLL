@@ -40,11 +40,16 @@ const ValueTransferModal = ({
     e.preventDefault();
     onClose();
   };
+
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const handleValidation = async () => {
-    
+
     let patientDepositExists = false
-    if (collectRefundDetails){
-      if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+    if (collectRefundDetails) {
+      if (isNullOrEmpty(refundDetailsBank?.refundMode)) {
         setAlertMessage("Please Select Refund Mode");
         setAlertMessageStatus(true);
         return;
@@ -55,9 +60,9 @@ const ValueTransferModal = ({
           .then((res) => {
             res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
           });
-      } 
-  
-      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists){
+      }
+
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
@@ -71,7 +76,7 @@ const ValueTransferModal = ({
               refundDetailsBank?.ifsc === "" ||
               refundDetailsBank?.bankName === "" ||
               refundDetailsBank?.accountType === "")) ||
-          refundDetailsBank?.refundMode === ""
+          isNullOrEmpty(refundDetailsBank?.refundMode)
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -80,10 +85,10 @@ const ValueTransferModal = ({
           refundDetailsBank?.paymentMode.includes("card") &&
           ((refundDetailsBank?.referenceNo === "" ||
             refundDetailsBank?.referenceNo === undefined) ||
-          (refundDetailsBank?.cardNo === "" ||
-            refundDetailsBank?.cardNo === undefined) ||
-          (refundDetailsBank?.cardType === "" ||
-            refundDetailsBank?.cardType === undefined))
+            (refundDetailsBank?.cardNo === "" ||
+              refundDetailsBank?.cardNo === undefined) ||
+            (refundDetailsBank?.cardType === "" ||
+              refundDetailsBank?.cardType === undefined))
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -91,8 +96,8 @@ const ValueTransferModal = ({
           refundDetailsBank?.paymentMode.includes("upi") &&
           ((refundDetailsBank?.referenceNo === "" ||
             refundDetailsBank?.referenceNo === undefined) ||
-          (refundDetailsBank?.selectBank === "" ||
-            refundDetailsBank?.selectBank === undefined))
+            (refundDetailsBank?.selectBank === "" ||
+              refundDetailsBank?.selectBank === undefined))
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -107,23 +112,23 @@ const ValueTransferModal = ({
         } else {
           apiData.refundInfo = refundDetailsBank;
           // console.log("refundDetailsBank", refundDetailsBank, apiData)
-          setApiSchemaData({...apiData});
+          setApiSchemaData({ ...apiData });
           valueTransferItem();
         }
       } else {
         apiData.refundInfo = refundDetailsBank;
         // console.log("refundDetailsBank", refundDetailsBank, apiData)
-        setApiSchemaData({...apiData});
+        setApiSchemaData({ ...apiData });
         valueTransferItem();
       }
-      
+
     }
     else {
       apiData.refundInfo = refundDetailsBank;
-      setApiSchemaData({...apiData});
+      setApiSchemaData({ ...apiData });
       valueTransferItem();
     }
-  
+
   };
 
   function refreshPage() {
@@ -174,41 +179,41 @@ const ValueTransferModal = ({
                 </div>
 
                 <div className="flex flex-row justify-end">
-                
+
                   <div className="p-2 m-2 mt-5 sm:mt-6">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    //   onClick={() => refreshPage()}
-                    onClick={()=> onClose(true)}
+                      //   onClick={() => refreshPage()}
+                      onClick={() => onClose(true)}
                     >
                       Close
                     </button>
                   </div>
                   <div className="p-2 m-2 mt-5 sm:mt-6">
-                  
+
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
                       onClick={() => handleValidation()}
-                      // disabled={valueTransferItem?.length > 0 ? true:false }
+                    // disabled={valueTransferItem?.length > 0 ? true:false }
                     >
-                      Submit 
+                      Submit
                     </button>
                   </div>
-             
+
                 </div>
               </div>
             </Transition.Child>
           </div>
           <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
           />
         </Dialog>
       </Transition.Root>
-      
+
     </>
   );
 };
