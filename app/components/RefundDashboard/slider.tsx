@@ -6,6 +6,7 @@ import ordersService from "../../services/orders.service";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 import { useAppSelector } from "../../redux/hooks";
 import StatusBadge from "../../common/Status/StatusBadge";
+import blobService from "../../services/blob.service";
 
 const { Title } = Typography;
 
@@ -15,7 +16,8 @@ const ViewDepositTransactions = ({
   depositId,
   creditNoteAPIData,
 }: any) => {
-  const authToken = typeof window !== "undefined" ? localStorage.getItem("exchangeToken") : "";
+  const authToken =
+    typeof window !== "undefined" ? localStorage.getItem("exchangeToken") : "";
   const [loading, setLoading] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState<any[]>([]);
   const pharmacyOrders = new PharmacyOrdersService();
@@ -34,7 +36,9 @@ const ViewDepositTransactions = ({
           );
           payments = res?.data?.order?.payments ?? [];
         } else {
-          const res = await pharmacyOrders.getOrders({ orderId: creditNoteAPIData?.orderId });
+          const res = await pharmacyOrders.getOrders({
+            orderId: creditNoteAPIData?.orderId,
+          });
           payments = res?.payments ?? [];
         }
       }
@@ -99,9 +103,22 @@ const ViewDepositTransactions = ({
       title: "Status",
       dataIndex: "paymentStatus",
       align: "center",
-      render: (v: any) => {return (<div>{v ? <StatusBadge status={v} /> : "--"}</div>)},
+      render: (v: any) => {
+        return <div>{v ? <StatusBadge status={v} /> : "--"}</div>;
+      },
     },
   ];
+
+  async function handleDownload(url: string) {
+    try {
+      const blobName = url.split("/blob/blob/");
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url);
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while fetching report. Try again.`, 2);
+    }
+  }
 
   const columnsRefunded: any = [
     {
@@ -128,7 +145,8 @@ const ViewDepositTransactions = ({
       title: "Refunded Mode",
       dataIndex: "refundedMode",
       align: "center",
-      render: (v: any) => (v === "medex_patientDeposit" ? "Deposit" : v || "--"),
+      render: (v: any) =>
+        v === "medex_patientDeposit" ? "Deposit" : v || "--",
     },
     {
       title: "Refunded Amount",
@@ -171,7 +189,7 @@ const ViewDepositTransactions = ({
           <Button
             type="text"
             icon={<Printer className="w-5 h-5 text-green-600" />}
-            onClick={() => window.open(record?.uploadDoc?.url)}
+            onClick={() => handleDownload(record?.uploadDoc?.url)}
           />
         ) : (
           "--"

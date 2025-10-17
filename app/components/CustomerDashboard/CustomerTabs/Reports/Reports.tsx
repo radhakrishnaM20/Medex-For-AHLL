@@ -12,6 +12,7 @@ import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
 import fulfillmentService from "../../../../services/fulfillment.service";
+import blobService from "../../../../services/blob.service";
 
 const Reports = () => {
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
@@ -108,7 +109,9 @@ const Reports = () => {
                     "https://core.preprod.ahll.one/blob/blob/Aq8wDvK0OaP-9NW7ELHGG.pdf"
                 ) {
                   message.success(`Report fetched successfully.`, 2);
-                  window.open(record?.reportUrl);
+                  const blobName = record?.reportUrl.split("/blob/blob/");
+                  const result: any = await blobService.getShortLivedUrl(blobName[1]);
+                  window.open(result.url);
                 } else {
                   let body: any = {
                     visitId: record?.visitId,
@@ -130,7 +133,9 @@ const Reports = () => {
                     );
                   } else {
                     message.success(`Report fetched successfully.`, 2);
-                    window.open(res?.data?.response, "_blank");
+                    const blobName = res?.data?.response.split("/blob/blob/");
+                    const result: any = await blobService.getShortLivedUrl(blobName[1]);
+                    window.open(result.url);
                   }
                 }
               } else {
@@ -154,7 +159,9 @@ const Reports = () => {
                   );
                 } else {
                   message.success(`Report fetched successfully.`, 2);
-                  window.open(res?.data?.response, "_blank");
+                  const blobName = res?.data?.response.split("/blob/blob/");
+                  const result: any = await blobService.getShortLivedUrl(blobName[1]);
+                  window.open(result.url);
                 }
               }
             } catch (error: any) {
@@ -199,10 +206,14 @@ const Reports = () => {
                   objData
                 );
               message.success(`Report fetched successfully.`, 2);
-              window.open(objCustReport?.data?.reportData?.reportUrl);
+              const blobName = objCustReport?.data?.reportData?.reportUrl.split("/blob/blob/");
+              const result: any = await blobService.getShortLivedUrl(blobName[1]);
+              window.open(result.url);
             } else {
               message.success(`Report fetched successfully.`, 2);
-              window.open(record?.reportUrl);
+              const blobName = record?.reportUrl.split("/blob/blob/");
+              const result: any = await blobService.getShortLivedUrl(blobName[1]);
+              window.open(result.url);
             }
           } catch (error: any) {
             console.error(error);
