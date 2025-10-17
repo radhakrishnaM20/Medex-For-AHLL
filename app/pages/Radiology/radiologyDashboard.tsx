@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Tabs } from "antd";
 
 import RadilogyDashboard from "../../components/Radiology/RadilogyDashboard";
@@ -22,7 +22,9 @@ import "antd/dist/antd.css";
 const RadiologyDashboardPage = () => {
   const [isPacs, setIsPacs] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
-  const userPreferences: any = useAppSelector((state: RootState) => state.preferences);
+  const userPreferences: any = useAppSelector(
+    (state: RootState) => state.preferences
+  );
 
   useEffect(() => {
     (async () => {
@@ -104,24 +106,11 @@ const RadiologyDashboardPage = () => {
     },
   ];
 
-  const accessedTabs = useCallback(() => {
+  const accessedTabs = useMemo(() => {
     if (!userPreferences) return [];
 
-    // PACS check
-    const objIsPacs = userPreferences.find(
-      (pref: any) =>
-        pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
-    );
-
-    if (objIsPacs?.preferenceInfo?.isPACSRequired &&
-        objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology) {
-      setIsPacs(true);
-    }
-
-    // Rights check
     const preferences = userPreferences.find(
-      (item: any) =>
-        item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
     );
 
     const tabPreferences =
@@ -135,7 +124,9 @@ const RadiologyDashboardPage = () => {
       tabsNew.push({
         key: "10",
         label: "Cancel Reports",
-        children: <TabCancelledReports isPacs={isPacs} departments={departments} />,
+        children: (
+          <TabCancelledReports isPacs={isPacs} departments={departments} />
+        ),
         accessName: "isRadiologyCancelTestEnable",
       });
     }
@@ -143,15 +134,27 @@ const RadiologyDashboardPage = () => {
     return tabsNew;
   }, [departments, userPreferences, isPacs]);
 
+  useEffect(() => {
+    if (!userPreferences) return;
+
+    const objIsPacs = userPreferences.find(
+      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
+    );
+
+    if (
+      objIsPacs?.preferenceInfo?.isPACSRequired &&
+      objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
+    ) {
+      setIsPacs(true);
+    } else {
+      setIsPacs(false);
+    }
+  }, [userPreferences]);
+
   return (
     <>
       <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
-        <img
-          src="/icons/x-ray.svg"
-          alt="Empty Icon"
-          width={25}
-          height={25}
-        />
+        <img src="/icons/x-ray.svg" alt="Empty Icon" width={25} height={25} />
         Radiology Dashboard
       </div>
 
@@ -160,7 +163,7 @@ const RadiologyDashboardPage = () => {
         animated
         tabPosition="top"
         type="card"
-        items={accessedTabs()}
+        items={accessedTabs}
         destroyInactiveTabPane
       />
     </>

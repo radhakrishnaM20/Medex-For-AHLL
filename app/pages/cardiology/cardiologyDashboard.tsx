@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Tabs } from "antd";
 
 import { RootState } from "../../redux/store";
@@ -34,18 +34,7 @@ const CardiologyDashboardPage = () => {
       }));
       setDepartments(data || []);
     })();
-    const objIsPacs = userPreferences.find(
-      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
-    );
-
-    if (
-      objIsPacs?.preferenceInfo?.isPACSRequired &&
-      objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology
-    ) {
-      setIsPacs(true);
-    } else {
-      setIsPacs(false);
-    }
+    
   }, []);
 
   const tabLists: any[] = [
@@ -119,7 +108,24 @@ const CardiologyDashboardPage = () => {
     },
   ];
 
-  const accessedTabs = useCallback(() => {
+  useEffect(() => {
+    if (!userPreferences) return;
+
+    const objIsPacs = userPreferences.find(
+      (pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
+    );
+
+    if (
+      objIsPacs?.preferenceInfo?.isPACSRequired &&
+      objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology
+    ) {
+      setIsPacs(true);
+    } else {
+      setIsPacs(false);
+    }
+  }, [userPreferences]);
+
+  const accessedTabs = useMemo(() => {
     if (!userPreferences) return [];
     // Rights check
     const preferences = userPreferences.find(
@@ -142,7 +148,7 @@ const CardiologyDashboardPage = () => {
     }
 
     return tabsNew;
-  }, [departments, userPreferences]);
+  }, [departments, userPreferences, isPacs]);
 
   return (
     <>
@@ -161,7 +167,7 @@ const CardiologyDashboardPage = () => {
         animated
         tabPosition="top"
         type="card"
-        items={accessedTabs()}
+        items={accessedTabs}
         destroyInactiveTabPane
       />
     </>
