@@ -1727,7 +1727,7 @@ function MedeXAppShell({
                       <Avatar
                         size="large"
                         icon={<UserOutlined />}
-                        className="bg-[#FDBA31]"
+                        className="bg-[#FDBA31] cursor-pointer"
                       />
                     </Popover>
                   </Space>
