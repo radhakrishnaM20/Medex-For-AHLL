@@ -23,6 +23,7 @@ import { PREFERENCE_TYPES } from "../../../constants";
 import { useAppSelector } from "../../../redux/hooks";
 import utilService from "../../Utility/util_service";
 import { RootState } from "../../../redux/store";
+import DeactivateCustomer from "../DeactivateCustomer/DeactivateCustomer";
 
 const CustomerCard = (props: any) => {
   const router: NextRouter = useRouter();
@@ -37,6 +38,7 @@ const CustomerCard = (props: any) => {
   const [familyTag, setFamilyTag] = useState<any>(null);
   const [searchField, setSearchField] = useState<any>(null);
   const [primaryUser, setPrimaryUser] = useState<any>(null);
+  const [deactivateCustomer, setDeactivateCustomer] = useState<boolean>(false);
 
   console.log(customerRights);
 
@@ -380,7 +382,7 @@ const CustomerCard = (props: any) => {
                 </div>
               )}
             </div>
-            <div className="flex gap-2 mt-2">
+            {!customerInfo?.deactivatedInfo?.deactivatedAt && <div className="flex gap-2 mt-2">
               {!customerInfo?.deactivatedInfo?.deactivatedAt && (
                 <Tooltip title="Edit Customer Info">
                   <Button
@@ -412,18 +414,16 @@ const CustomerCard = (props: any) => {
                   className="bg-white border-red-500 font-semibold text-white flex items-center justify-center rounded-md"
                   disabled={!customerRights?.config?.isDeactivatePatientEnable}
                   onClick={() =>
-                    router.push(
-                      `/Registrations/patientDeath?medexUid=${customerInfo.medexUID}`
-                    )
+                    setDeactivateCustomer(true)
                   }
                   icon={
                     <UserRemoveIcon width={24} color="#ef4444" height={24} />
                   }
                 ></Button>
               </Tooltip>
-            </div>
+            </div>}
           </div>
-          <div className="px-2 mt-2 flex gap-2 float-right">
+          { !customerInfo?.deactivatedInfo?.deactivatedAt && <div className="px-2 mt-2 flex gap-2 float-right">
             {customerRights?.billing?.config?.isRetailBillingEnable && (
               <Button
                 onClick={() => Placeorder(MedexOrderType.RETAIL)}
@@ -451,9 +451,10 @@ const CustomerCard = (props: any) => {
                 Deposit
               </Button>
             )}
-          </div>
+          </div>}
         </div>
       </Badge.Ribbon>
+      <DeactivateCustomer open={deactivateCustomer} setOpen={setDeactivateCustomer} />
       <SearchCommandPalette
         show={show}
         setShow={setShow}

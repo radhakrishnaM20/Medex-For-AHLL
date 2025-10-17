@@ -489,7 +489,6 @@ const DepositsHistory = () => {
   }
 
   async function patientRechargeHandler() {
-    debugger;
     if (patientRecharge && patientRecharge > 0) {
       let payload: any = {
         clientId: customerInfo?.appUserId,
@@ -578,19 +577,19 @@ const DepositsHistory = () => {
               />}
             </div>
             <div className="flex items-center gap-2">
-              <InputNumber
+              {!customerInfo?.deactivatedInfo?.deactivatedAt && <InputNumber
                 min={0}
                 value={patientRecharge}
                 onChange={(e: any) => setPatientRecharge(e)}
                 placeholder="Enter Amount to Add"
                 className="w-44 rounded-md"
-              />
-              <Button
+              />}
+              { !customerInfo?.deactivatedInfo?.deactivatedAt && <Button
                 onClick={() => patientRechargeHandler()}
                 className="bg-white rounded-md text-green-500 font-semibold border-green-500"
               >
                 Add Money
-              </Button>
+              </Button>}
               <Button
                 onClick={() => setShowPatientRefund(true)}
                 className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"

@@ -723,7 +723,7 @@ const RefundModel = () => {
                           ]}
                         >
                           <Select
-                            id="paymentAmount"
+                            id="paymentMode"
                             className="rounded-md w-60"
                             allowClear={false}
                             options={paymentModesList}
