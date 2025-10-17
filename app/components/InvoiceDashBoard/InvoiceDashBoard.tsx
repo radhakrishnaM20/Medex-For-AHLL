@@ -199,7 +199,7 @@ function InvoiceDashBoard() {
             record.orderId,
             loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
           );
-          let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
+          let url: any = orderInfo?.data?.order?.invoiceBlobUrl;
           if (url) {
             const blobName = url.split("/blob/blob/");
             const result: any = await blobService.getShortLivedUrl(blobName[1]);
