@@ -112,10 +112,6 @@ const CustomerCard = (props: any) => {
       customerInfo?.employerInfo?.employerId !== ""
         ? customerInfo?.employerInfo
         : null;
-    if (!employerInfo) {
-      message.error(`Configure Employer Details to continue.`, 2);
-      return;
-    }
     let selectedItemData: any;
     if (preferenceInfo?.length > 0) {
       const preferneces = preferenceInfo?.find(
@@ -183,6 +179,12 @@ const CustomerCard = (props: any) => {
         query: { medexUID: customerInfo.medexUID },
       });
     } else {
+      if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
+        if (!employerInfo) {
+          message.error(`Configure Employer Details to continue.`, 2);
+          return;
+        }
+      }
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       if (flowName === MedexOrderType.DEPOSITS) {
         router.push({
@@ -382,79 +384,92 @@ const CustomerCard = (props: any) => {
                 </div>
               )}
             </div>
-            {!customerInfo?.deactivatedInfo?.deactivatedAt && <div className="flex gap-2 mt-2">
-              {!customerInfo?.deactivatedInfo?.deactivatedAt && (
-                <Tooltip title="Edit Customer Info">
+            {!customerInfo?.deactivatedInfo?.deactivatedAt && (
+              <div className="flex gap-2 mt-2">
+                {!customerInfo?.deactivatedInfo?.deactivatedAt && (
+                  <Tooltip title="Edit Customer Info">
+                    <Button
+                      className="bg-white flex items-center justify-center border-blue-500 rounded-md text-white"
+                      disabled={!customerRights?.config?.isEditPatientEnable}
+                      icon={
+                        <PencilIcon color="#3b82f6" width={24} height={24} />
+                      }
+                      onClick={() =>
+                        router.push({
+                          pathname: `/Registrations/registrationDashboard`,
+                          query: {
+                            prismUHId: customerInfo?.prismUHID,
+                            editStatus: true,
+                          },
+                        })
+                      }
+                    ></Button>
+                  </Tooltip>
+                )}
+                <Tooltip title="Add Family Member">
                   <Button
-                    className="bg-white flex items-center justify-center border-blue-500 rounded-md text-white"
-                    disabled={!customerRights?.config?.isEditPatientEnable}
-                    icon={<PencilIcon color="#3b82f6" width={24} height={24} />}
-                    onClick={() =>
-                      router.push({
-                        pathname: `/Registrations/registrationDashboard`,
-                        query: {
-                          prismUHId: customerInfo?.prismUHID,
-                          editStatus: true,
-                        },
-                      })
+                    disabled={!customerRights?.config?.isAddFamilyMemberEnable}
+                    onClick={() => SearchModalViewHandler()}
+                    className="bg-white border-emerald-500 text-white flex items-center justify-center rounded-md"
+                    icon={
+                      <UserAddIcon width={24} color="#10b981" height={24} />
                     }
                   ></Button>
                 </Tooltip>
-              )}
-              <Tooltip title="Add Family Member">
-                <Button
-                  disabled={!customerRights?.config?.isAddFamilyMemberEnable}
-                  onClick={() => SearchModalViewHandler()}
-                  className="bg-white border-emerald-500 text-white flex items-center justify-center rounded-md"
-                  icon={<UserAddIcon width={24} color="#10b981" height={24} />}
-                ></Button>
-              </Tooltip>
-              <Tooltip title="DeActivate Customer">
-                <Button
-                  className="bg-white border-red-500 font-semibold text-white flex items-center justify-center rounded-md"
-                  disabled={!customerRights?.config?.isDeactivatePatientEnable}
-                  onClick={() =>
-                    setDeactivateCustomer(true)
-                  }
-                  icon={
-                    <UserRemoveIcon width={24} color="#ef4444" height={24} />
-                  }
-                ></Button>
-              </Tooltip>
-            </div>}
-          </div>
-          { !customerInfo?.deactivatedInfo?.deactivatedAt && <div className="px-2 mt-2 flex gap-2 float-right">
-            {customerRights?.billing?.config?.isRetailBillingEnable && (
-              <Button
-                onClick={() => Placeorder(MedexOrderType.RETAIL)}
-                className="bg-[#0A91B1] rounded-md border-[#0A91B1] text-white font-semibold"
-              >
-                Retail
-              </Button>
+                <Tooltip title="DeActivate Customer">
+                  <Button
+                    className="bg-white border-red-500 font-semibold text-white flex items-center justify-center rounded-md"
+                    disabled={
+                      !customerRights?.config?.isDeactivatePatientEnable
+                    }
+                    onClick={() => setDeactivateCustomer(true)}
+                    icon={
+                      <UserRemoveIcon width={24} color="#ef4444" height={24} />
+                    }
+                  ></Button>
+                </Tooltip>
+              </div>
             )}
-            {customerRights?.billing?.config?.isSponserBillingEnable &&
-              customerInfo?.employerInfo?.employerId !== null &&
-              customerInfo?.employerInfo?.employerId !== undefined &&
-              customerInfo?.employerInfo?.employerId !== "" && (
+          </div>
+          {!customerInfo?.deactivatedInfo?.deactivatedAt && (
+            <div className="px-2 mt-2 flex gap-2 float-right">
+              {customerRights?.billing?.config?.isRetailBillingEnable && (
                 <Button
-                  onClick={() => Placeorder(MedexOrderType.CORPORATE_AGREEMENT)}
-                  className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"
+                  onClick={() => Placeorder(MedexOrderType.RETAIL)}
+                  className="bg-[#0A91B1] rounded-md border-[#0A91B1] text-white font-semibold"
                 >
-                  Sponsored
+                  Retail
                 </Button>
               )}
-            {customerRights?.billing?.config?.isDepositsBillingEnable && (
-              <Button
-                onClick={() => Placeorder(MedexOrderType.DEPOSITS)}
-                className="bg-teal-500 border-teal-500 rounded-md text-white font-semibold"
-              >
-                Deposit
-              </Button>
-            )}
-          </div>}
+              {customerRights?.billing?.config?.isSponserBillingEnable &&
+                customerInfo?.employerInfo?.employerId !== null &&
+                customerInfo?.employerInfo?.employerId !== undefined &&
+                customerInfo?.employerInfo?.employerId !== "" && (
+                  <Button
+                    onClick={() =>
+                      Placeorder(MedexOrderType.CORPORATE_AGREEMENT)
+                    }
+                    className="bg-[#FBBF24] rounded-md border-[#FBBF24] text-white font-semibold"
+                  >
+                    Sponsored
+                  </Button>
+                )}
+              {customerRights?.billing?.config?.isDepositsBillingEnable && (
+                <Button
+                  onClick={() => Placeorder(MedexOrderType.DEPOSITS)}
+                  className="bg-teal-500 border-teal-500 rounded-md text-white font-semibold"
+                >
+                  Deposit
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </Badge.Ribbon>
-      <DeactivateCustomer open={deactivateCustomer} setOpen={setDeactivateCustomer} />
+      <DeactivateCustomer
+        open={deactivateCustomer}
+        setOpen={setDeactivateCustomer}
+      />
       <SearchCommandPalette
         show={show}
         setShow={setShow}
