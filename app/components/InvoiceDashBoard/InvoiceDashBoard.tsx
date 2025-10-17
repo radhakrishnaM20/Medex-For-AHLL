@@ -200,9 +200,11 @@ function InvoiceDashBoard() {
             loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
           );
           let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
-          const blobName = url.split("/blob/blob/");
-          const result: any = await blobService.getShortLivedUrl(blobName[1]);
-          window.open(result.url, "_blank");
+          if (url) {
+            const blobName = url.split("/blob/blob/");
+            const result: any = await blobService.getShortLivedUrl(blobName[1]);
+            window.open(result.url, "_blank");
+          }
         }
 
         return (
