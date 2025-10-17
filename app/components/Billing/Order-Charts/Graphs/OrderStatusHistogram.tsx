@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import { MedexOrderStatus } from "../../../../models/MedexOrder";
+import { useFormatLabel } from "../../../../hooks/useFormatLabel";
 
 const LazyColumn = lazy(() =>
   import("@ant-design/plots").then((module) => ({ default: module.Column }))
@@ -12,6 +13,7 @@ const OrderStatusHistogram = ({
   orders: any[];
   loading: boolean;
 }) => {
+  const { snakeToSentence } = useFormatLabel();
   // === Status color mapping ===
   const statusColorMap: Record<string, string> = {
     [MedexOrderStatus.NEW]: "#722ED1",
@@ -58,14 +60,14 @@ const OrderStatusHistogram = ({
     },
     xAxis: {
       title: { visible: true, text: "Order Status" },
-      label: { autoHide: true, autoRotate: true },
+      label: { autoHide: true, autoRotate: true, formatter: (text: string) => snakeToSentence(text) },
     },
     yAxis: {
       title: { visible: true, text: "Number of Orders" },
     },
     tooltip: {
       formatter: (datum: any) => ({
-        name: "Orders",
+        name: snakeToSentence(datum.status),
         value: datum.count,
       }),
     },

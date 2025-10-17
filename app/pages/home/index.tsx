@@ -1,6 +1,6 @@
 import { cloneElement, lazy, Suspense, useEffect, useState } from "react";
 import { Button, Card, Col, Row, Statistic, TableProps, Tooltip } from "antd";
-import { Megaphone, Store, Building, Calendar, TrendingUp } from "lucide-react";
+import { Megaphone, Store, Building, Calendar, TrendingUp, Timer, FolderClock, PieChart } from "lucide-react";
 import moment from "moment";
 import parse from "html-react-parser";
 
@@ -43,7 +43,7 @@ const HomePage = () => {
     data: [{ key: "1", type: "No Orders", value: 0 }],
     angleField: "value",
     colorField: "type",
-    width: 300, // pie chart width
+    width: 350, // pie chart width
     height: 350, // pie chart height
     autoFit: false, // prevent auto resize
     innerRadius: 0.7,
@@ -168,6 +168,7 @@ const HomePage = () => {
       key: "key",
       dataIndex: "key",
       title: "S.No",
+      fixed: "left",
       render(value, record, index) {
         return <div className="w-8">{index + 1}</div>;
       },
@@ -175,9 +176,10 @@ const HomePage = () => {
     {
       key: "orderBillId",
       dataIndex: "orderBillId",
+      fixed: "left",
       title: "Bill No",
       render(value, record, index) {
-        return <div className="w-36">{value || "--"}</div>;
+        return <div className="min-w-36">{value || "--"}</div>;
       },
     },
     {
@@ -185,7 +187,7 @@ const HomePage = () => {
       dataIndex: "visitDisplayId",
       title: "Visit No",
       render(value, record, index) {
-        return <div className="w-32">{value}</div>;
+        return <div className="min-w-32">{value}</div>;
       },
     },
     {
@@ -193,7 +195,7 @@ const HomePage = () => {
       dataIndex: "customerName",
       title: "Customer Name",
       render(value, record, index) {
-        return <div className="w-36">{value}</div>;
+        return <div className="min-w-36">{value}</div>;
       },
     },
     {
@@ -214,7 +216,7 @@ const HomePage = () => {
       title: "Status",
       render(value, record, index) {
         return (
-          <div className="w-32">
+          <div className="min-w-24">
             <StatusBadge status={value} />
           </div>
         );
@@ -238,7 +240,7 @@ const HomePage = () => {
           <div className="w-16">
             <Tooltip placement="right" title="View Order Info">
               <Button
-                className="flex justify-center items-center w-full"
+                className="flex justify-center items-center w-full text-yellow-500"
                 type="text"
                 onClick={() => routeToOrder()}
                 icon={<Envelope width={20} height={20} />}
@@ -298,12 +300,12 @@ const HomePage = () => {
           <Col span={17}>
             <Card
               className="rounded-md overflow-auto"
-              bodyStyle={{ height: "420px", padding: "4px" }}
+              bodyStyle={{ height: "446px", padding: "4px" }}
             >
               <DataTable
                 columns={columns}
                 title={() => (
-                  <div className="text-base font-semibold">Recent Orders</div>
+                  <div className="flex items-center gap-2 text-base font-semibold"><FolderClock size={20} className="text-cyan-600" /> Recent Orders</div>
                 )}
                 dataSource={recentOrders}
                 emptyText="No Orders Found"
@@ -317,12 +319,13 @@ const HomePage = () => {
             <Card
               className="rounded-md"
               bodyStyle={{
-                height: 420,
-                padding: "12px",
+                height: 446,
+                padding: "0",
               }}
             >
-              <h3 className="text-lg font-semibold mb-2">
-                Orders Status
+              <h3 className="flex items-center gap-2 border-b p-3 text-base font-semibold mb-2">
+                <PieChart size={20} className="text-cyan-600" />
+                Order Status Overview
               </h3>
               <Suspense fallback={null}>
                 <LazyPieChart {...pieData} loading={loading} />
@@ -334,7 +337,7 @@ const HomePage = () => {
       <Card
         title={
           <div className="flex items-center gap-2">
-            <Megaphone size={18} className="text-blue-500" />
+            <Megaphone size={20} className="text-cyan-600" />
             <span>Announcements</span>
           </div>
         }

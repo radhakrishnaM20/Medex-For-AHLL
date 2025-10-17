@@ -13,10 +13,11 @@ type DataTableProps = {
   styles?: any;
   emptyText: string
   expandable?: any
+  rowSelection?: any
 };
 
 const DataTable = (props: DataTableProps) => {
-  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id, expandable } = props;
+  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id, expandable, rowSelection } = props;
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -54,6 +55,7 @@ const DataTable = (props: DataTableProps) => {
           ),
         }}
         expandable={expandable}
+        rowSelection={rowSelection}
       />
     </ConfigProvider>
   );
