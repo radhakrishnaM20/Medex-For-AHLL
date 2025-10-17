@@ -327,9 +327,11 @@ const HomePage = () => {
                 <PieChart size={20} className="text-cyan-600" />
                 Order Status Overview
               </h3>
-              <Suspense fallback={null}>
-                <LazyPieChart {...pieData} loading={loading} />
-              </Suspense>
+              <div className="p-3">
+                <Suspense fallback={null}>
+                  <LazyPieChart {...pieData} loading={loading} />
+                </Suspense>
+              </div>
             </Card>
           </Col>
         </Row>
