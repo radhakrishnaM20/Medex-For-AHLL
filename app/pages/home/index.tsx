@@ -43,7 +43,7 @@ const HomePage = () => {
     data: [{ key: "1", type: "No Orders", value: 0 }],
     angleField: "value",
     colorField: "type",
-    width: 350, // pie chart width
+    width: 300, // pie chart width
     height: 350, // pie chart height
     autoFit: false, // prevent auto resize
     innerRadius: 0.7,
