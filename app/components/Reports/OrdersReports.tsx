@@ -908,13 +908,13 @@ function OrdersReports() {
 
         chargeHeads.forEach((ch, index) => {
           allRows.push([
-            index === 0 ? doctor.doctorName : "", // only once
-            ch.chargeHead ? ch.chargeHead : "--",
-            ch.uniqueVisits ?? "-",
-            ch.grossAmount.toFixed(2),
-            ch.discountAmount.toFixed(2),
-            ch.netAmount.toFixed(2),
-            ch.count,
+            index === 0 ? doctor?.doctorName : "", // only once
+            ch?.chargeHead ? ch?.chargeHead : "--",
+            ch?.uniqueVisits ?? "-",
+            ch?.grossAmount.toFixed(2),
+            ch?.discountAmount.toFixed(2),
+            ch?.netAmount.toFixed(2),
+            ch?.count,
           ]);
           grossTotal += ch.grossAmount;
           discountTotal += ch.discountAmount;
@@ -999,12 +999,12 @@ function OrdersReports() {
         },
         showHead: "everyPage",
         didParseCell: function (data) {
-          const colIndex = data.column.index;
-          const rowIndex = data.row.index;
+          const colIndex = data?.column?.index;
+          const rowIndex = data?.row?.index;
 
           const isDoctorStartRow = doctorRowStarts.includes(rowIndex);
-          const isTotalRow = data.row.raw[1] === "Total";
-          const isGrandTotalRow = data.row.raw[1] === "Grand Total";
+          const isTotalRow = data?.row?.raw[1] === "Total";
+          const isGrandTotalRow = data?.row?.raw[1] === "Grand Total";
           const isDoctorTotalRow =
             isTotalRow && doctorRowStarts.includes(rowIndex - 1);
 
@@ -1062,13 +1062,13 @@ function OrdersReports() {
 
         chargeHeads.forEach((ch, index) => {
           allRows.push([
-            index === 0 ? doctor.groupName.length > 0 ? doctor.groupName : "--" : "", // only once
-            ch.subGroupName.length > 0 ? ch.subGroupName : "--",
-            ch.uniqueVisits ?? "-",
-            ch.netValue.toFixed(2),
-            ch.discountAmount.toFixed(2),
-            ch.totalAfterDiscount.toFixed(2),
-            ch.itemCount,
+            index === 0 ? doctor?.groupName?.length > 0 ? doctor?.groupName : "--" : "", // only once
+            ch?.subGroupName?.length > 0 ? ch?.subGroupName : "--",
+            ch?.uniqueVisits ?? "-",
+            ch?.netValue.toFixed(2),
+            ch?.discountAmount.toFixed(2),
+            ch?.totalAfterDiscount.toFixed(2),
+            ch?.itemCount,
           ]);
           grossTotal += ch.netValue;
           discountTotal += ch.discountAmount;
