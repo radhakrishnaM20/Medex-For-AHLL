@@ -982,7 +982,8 @@
 // //   }
 // // },300)
 
-import { useState, useEffect, useMemo, cloneElement, useRef } from "react";
+import { useState, useEffect, useMemo, cloneElement } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
   Layout,
   Menu,
@@ -1007,7 +1008,6 @@ import {
   CopyOutlined,
   MailOutlined,
 } from "@ant-design/icons";
-import { NextRouter, useRouter } from "next/router";
 import { useAuth0 } from "@auth0/auth0-react";
 import jwt_decode from "jwt-decode";
 import {
@@ -1015,6 +1015,7 @@ import {
   OfficeBuildingIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
+import { LayoutGrid } from "lucide-react";
 
 import config from "../config";
 import withAuthHoc from "./hoc/authHoc";
@@ -1047,7 +1048,6 @@ import MISReportsIcon from "../public/icons/mis-report.svg";
 import ChartsIcon from "../public/icons/line-chart.svg";
 
 import "antd/dist/antd.css";
-import { BarChart, LayoutGrid } from "lucide-react";
 
 const { Header, Sider, Content } = Layout;
 

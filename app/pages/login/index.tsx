@@ -46,7 +46,8 @@ const Login = () => {
                 <img
                 src="/images/hng_logo.png"
                 alt="Company Logo"
-                className="w-max h-12"
+                height={40}
+                width={110}
                 />
             </span>
             <span>
