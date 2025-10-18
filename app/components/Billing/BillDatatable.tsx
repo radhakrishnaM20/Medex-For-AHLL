@@ -260,7 +260,6 @@ const BillDataTable = () => {
         }
         return <div className="w-32">--</div>;
       },
-      fixed: "left",
     },
     {
       title: "Bill Date",

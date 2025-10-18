@@ -174,7 +174,6 @@ const FulfillmentsDashboard = () => {
         }
         return <div className="w-32">--</div>;
       },
-      fixed: "left",
     },
     {
       title: "Visit Id",
@@ -186,7 +185,6 @@ const FulfillmentsDashboard = () => {
         }
         return <div className="w-32">--</div>;
       },
-      fixed: "left",
     },
     {
       title: "Customer Name",

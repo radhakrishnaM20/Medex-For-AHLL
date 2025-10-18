@@ -170,13 +170,12 @@ const HomePage = () => {
       title: "S.No",
       fixed: "left",
       render(value, record, index) {
-        return <div className="w-8">{index + 1}</div>;
+        return <div className="min-w-8">{index + 1}</div>;
       },
     },
     {
       key: "orderBillId",
       dataIndex: "orderBillId",
-      fixed: "left",
       title: "Bill No",
       render(value, record, index) {
         return <div className="min-w-36">{value || "--"}</div>;

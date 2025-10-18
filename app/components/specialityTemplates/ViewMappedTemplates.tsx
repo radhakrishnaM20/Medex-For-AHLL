@@ -244,7 +244,7 @@ const ViewMappedTemplates = () => {
       dataIndex: "testId",
       render(value, record, index) {
         return (
-          <div className="flex justify-center gap-2">
+          <div className="w-20 flex justify-center gap-2">
             <Tooltip title="Delete Mapping">
               <Button
                 onClick={() =>
@@ -621,8 +621,8 @@ const ViewMappedTemplates = () => {
 
   return (
     <>
-      <div className="bg-white m-2 shadow-md border rounded-md">
-        <div className="px-2 py-4">
+      <div className="">
+        <div className="bg-blue-50 shadow-md border-x border-t px-2 py-4">
           <Breadcrumb className="font-semibold">
             <Breadcrumb.Item key={"home"}>
               <Link href={"/home"}>
@@ -637,7 +637,7 @@ const ViewMappedTemplates = () => {
             <Breadcrumb.Item key={"add"}>View Mapped Templates</Breadcrumb.Item>
           </Breadcrumb>
         </div>
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto p-2">
           <DataTable
             title={title}
             footer={null}
@@ -645,8 +645,8 @@ const ViewMappedTemplates = () => {
             loading={loading}
             dataSource={tableData}
             columns={columns}
-            scrollY={window.innerHeight - 340}
-            styles={{ height: "calc(100vh - 202px)" }}
+            scrollY={window.innerHeight - 360}
+            styles={{ height: "calc(100vh - 200px)" }}
             className="rounded-md h-inherit border-none"
             emptyText="No Mapped Templates Found"
           />

@@ -202,7 +202,7 @@ const MapTemplates = () => {
       title: "Department Name",
       dataIndex: "departmentName",
       render(value, record, index) {
-        return <div className="w-36">{value}</div>;
+        return <div className="min-w-36">{value}</div>;
       },
     },
     {
@@ -210,7 +210,7 @@ const MapTemplates = () => {
       title: "Test Name",
       dataIndex: "testName",
       render(value, record, index) {
-        return <div className="w-36">{value}</div>;
+        return <div className="min-w-36">{value}</div>;
       },
     },
     {
@@ -224,7 +224,7 @@ const MapTemplates = () => {
 
         return (
           <div className="w-48 flex flex-wrap gap-1">
-            {filteredTemplates?.map((temp: any) => (
+            {filteredTemplates.length > 0 ? filteredTemplates?.map((temp: any) => (
               <Tag
                 key={temp?.templateId}
                 color="blue"
@@ -248,7 +248,7 @@ const MapTemplates = () => {
               >
                 {temp?.templateName}
               </Tag>
-            ))}
+            )) : "--"}
           </div>
         );
       },
@@ -366,8 +366,8 @@ const MapTemplates = () => {
 
   return (
     <>
-      <div className="h-full flex flex-col bg-white m-2 border rounded-md shadow-md">
-        <div className="header py-4 px-2 border-b flex items-center justify-between">
+      <div className="flex flex-col h-full">
+        <div className="py-3 px-2 border-1 bg-blue-50 flex items-center justify-between">
           <Breadcrumb className="font-semibold">
             <Breadcrumb.Item key={"home"}>
               <Link href={"/home"}>Home</Link>
@@ -386,7 +386,7 @@ const MapTemplates = () => {
             Map Templates
           </Button>
         </div>
-        <div className="content p-2">
+        <div className="content border-x p-2">
           <div className="flex gap-4 mb-4 items-center">
             {/* Department Select */}
             <div className="flex flex-col gap-1">

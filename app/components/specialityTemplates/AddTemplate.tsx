@@ -198,10 +198,10 @@ const AddTemplateComponent = (props: any) => {
 
   return (
     <div
-      className="rounded-md border border-gray-200 shadow-md m-2 flex flex-col"
+      className="flex flex-col"
     >
       {/* Sticky Header */}
-      <div className="header border-b border-gray-200 p-4 bg-white sticky top-0 z-10">
+      <div className="border-1 border-gray-200 p-4 bg-blue-50 sticky top-0 z-10">
         <Breadcrumb className="font-semibold">
           <Breadcrumb.Item key={"home"}>
             <Link href={"/home"}>
@@ -220,12 +220,12 @@ const AddTemplateComponent = (props: any) => {
       </div>
 
       {/* Scrollable Form */}
-      <div className="flex-1 overflow-auto px-4 py-2">
+      <div className="flex-1 overflow-auto px-4 py-2 border-x border-b">
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
-          className="flex flex-col gap-2"
+          className="flex flex-col"
         >
           <div className="flex flex-wrap gap-4">
             <Form.Item
