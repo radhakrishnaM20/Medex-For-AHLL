@@ -164,6 +164,12 @@ function ApplyDiscount({
     // debugger;
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.CANCELLED && apiSchemaData?.status !== MedexOrderStatus?.CLOSED && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo && apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending) {
       (async () => {
+        let prefernece = getScopes?.find(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLAN_CATEGORIES
+        );
+        console.log(prefernece?.preferenceInfo?.categories, "prefernece?.preferenceInfo?.categories");
+        setDiscCategoryType(() => prefernece?.preferenceInfo?.categories);
         getApprovers();
       })();
     }
@@ -783,7 +789,7 @@ function ApplyDiscount({
                   },
                   isApprovalRequired: item?.isApprovalRequired,
                   isDocumentsRequired: item?.isDocumentsRequired,
-                  // discountRules:item?.discountRules
+                  discCategoryType: item?.planCategory
                 };
                 setDiscountInfo({ ...item });
               }
@@ -822,6 +828,9 @@ function ApplyDiscount({
     }
   };
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
 
   const getApprovers = async (objBoolean: boolean) => {
 
@@ -1063,7 +1072,7 @@ function ApplyDiscount({
           planName: serviceWiseDiscount?.serviceWiseType, //"Discretionary Discount",
           planCategory: serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ? DiscountApplyingAs.ServiceWise_Discount : DiscountApplyingAs.DiscretionaryDiscount,//DiscountApplyingAs.DiscretionaryDiscount,
           approverInfo: discountApprover,
-          discCategoryType: selectedDiscCategoryType
+          discCategoryType: isNullOrEmpty(selectedDiscCategoryType) ? apiSchemaData?.discountInfo?.discCategoryType : selectedDiscCategoryType
         };
         // debugger;
         apiSchemaData.discountInfo = tempDiscountInfo;
@@ -1583,10 +1592,12 @@ function ApplyDiscount({
                   </p>
                 </div>
               ) : null}
-
+              {
+                console.log(apiSchemaData?.discountInfo?.discCategoryType, "apiSchemaData?.discountInfo?.discCategoryType")
+              }
               {apiSchemaData?.discountInfo?.discCategoryType ? (
                 <div className="mt-2">
-                 
+
                   <p className="text-sm text-gray-500 capitalize">
                     Discount Category Type : {apiSchemaData?.discountInfo?.discCategoryType}
                   </p>

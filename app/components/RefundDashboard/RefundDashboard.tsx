@@ -390,7 +390,7 @@ const RefundDashboard = () => {
                     }
                 }
                 else {
-                    tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.creditNoteDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+                    tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.refBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.creditNoteDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
                     result = tempOrdersArray;
                 }
             }
@@ -688,9 +688,9 @@ const RefundDashboard = () => {
                                 Filter By Customer
                             </label>
                             <input
-                                placeholder="Name/PhoneNo/CreditNoteNo"
+                                placeholder="Name/PhoneNo/CreditNoteNo/Bill No"
                                 value={patientName}
-                                className="max-w-sm w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                                 onChange={(e) => filterOrderByName(e)}
                                 type="text"
                             />
