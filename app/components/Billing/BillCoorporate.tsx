@@ -218,6 +218,7 @@ const BillInfo = ({
       planId: "",
       planName: "",
       planCategory: "",
+      discCategoryType: ""
     };
     if (agreement?.discountPlans?.length === 1) {
       const planInfo = await iamService.getDiscountPlanInfo(
@@ -238,6 +239,7 @@ const BillInfo = ({
       } else {
         tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
       }
+      tempDiscountInfo.discCategoryType = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
 
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
       // setSelectedDiscInfo({ ...planInfo?.data?.discountPlan });
