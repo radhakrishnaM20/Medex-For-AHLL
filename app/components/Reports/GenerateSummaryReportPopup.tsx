@@ -1000,14 +1000,14 @@ const GenerateSummaryReportPopup = ({
       <div className="flex justify-end items-center gap-2 mb-4">
         <Button
           onClick={() => handleDownloadPDF()}
-          className="rounded-md flex items-center justify-center bg-red-500 border-red-500 text-white font-semibold"
+          className="rounded-md flex items-center justify-center bg-red-700 border-red-700 text-white font-semibold"
           icon={<FilePdfOutlined width={24} height={24} />}
         >
           PDF
         </Button>
 
         <Button
-          className="rounded-md flex items-center justify-center bg-green-500 border-green-500 text-white font-semibold"
+          className="rounded-md flex items-center justify-center bg-green-700 border-green-700 text-white font-semibold"
           onClick={() => handleDownloadExcel()}
           icon={<FileExcelOutlined width={24} height={24} />}
         >

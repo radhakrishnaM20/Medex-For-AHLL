@@ -1046,6 +1046,7 @@ import LeadsIcon from "../public/icons/man-succesing.svg";
 import CancelInfoIcon from "../public/icons/cancel-file-request.svg";
 import MISReportsIcon from "../public/icons/mis-report.svg";
 import ChartsIcon from "../public/icons/line-chart.svg";
+import DayBookIcon from "../public/icons/book-svgrepo.svg";
 
 import "antd/dist/antd.css";
 
@@ -1245,8 +1246,8 @@ function MedeXAppShell({
     },
     {
       key: "reportsDashboard",
-      label: "Reports",
-      icon: <FileOutlined />,
+      label: "Day Book Report(s)",
+      icon: <DayBookIcon width={20} height={20} />,
       href: "/reportDashboard/reportDashboard",
       iconClass: "color",
     },
