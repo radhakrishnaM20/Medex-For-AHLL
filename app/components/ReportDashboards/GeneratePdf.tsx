@@ -521,6 +521,7 @@ function getReceiptTypeLabel(type: string): string {
   switch (type) {
     case "CASH_PARTIAL_PAYMENT":
       return "Cash Partial";
+    case "full":
     case "CASH_FULL_PAYMENT":
       return "Cash Full";
     case "SPONSOR_BILL_INVOICE":
