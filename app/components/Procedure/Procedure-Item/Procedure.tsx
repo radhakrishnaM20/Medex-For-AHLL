@@ -112,6 +112,7 @@ function ProcedureComponent() {
     apiBody.testCode = getData?.testCode;
     apiBody.testId = getData?.testId;
     apiBody.testName = getData?.testName;
+    apiBody.testDisplayId = getData?.testDisplayId;
     apiBody.testType = getData?.testType;
     apiBody.requiredFilms = getData?.requiredFilms;
     apiBody.suggestedScmItems = getData?.suggestedScmItems

@@ -657,8 +657,8 @@ const RefundReceipt = ({
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                      {invoiceData?.facilityInfo?.facilityName
-                        ? invoiceData?.facilityInfo?.facilityName
+                      {cashPdfData?.facilityInfo?.facilityName
+                        ? cashPdfData?.facilityInfo?.facilityName
                         : "--"}
                     </div>
                     {cashPdfData?.orderType ===
