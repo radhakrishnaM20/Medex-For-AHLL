@@ -226,7 +226,7 @@ const PharmacyLeads = () => {
         />
         <Select
           allowClear
-          placeholder="Select Status"
+          placeholder="Select Lead Status"
           value={filters.status}
           onChange={(e: any) =>
             setFilters((prev: any) => ({
@@ -234,7 +234,7 @@ const PharmacyLeads = () => {
               status: e === undefined ? null : e,
             }))
           }
-          className="w-40"
+          className="w-44"
         >
           {statusOptions.map((item: any) => (
             <Select.Option key={item.label} value={item.value}>
@@ -277,7 +277,7 @@ const PharmacyLeads = () => {
   }
 
   return (
-    <div className="h-full p-2">
+    <div className="h-full">
       <div className="flex-1 overflow-auto">
         <DataTableComponent
           rowKey={"id"}
@@ -287,8 +287,8 @@ const PharmacyLeads = () => {
           loading={loading}
           columns={columns}
           dataSource={tableData}
-          scrollY={window.innerHeight - 400}
-          styles={{ height: "calc(100vh - 256px)" }}
+          scrollY={window.innerHeight - 360}
+          styles={{ height: "calc(100vh - 238px)" }}
         />
         {renderFooter()}
       </div>

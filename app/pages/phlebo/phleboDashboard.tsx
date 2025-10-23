@@ -72,7 +72,7 @@ const PhleboDashboard = () => {
           block
           onChange={(value) => setActiveTab(value as TabNames)}
         />
-        <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
+        <Card bodyStyle={{ padding: "0" }} className="border-0">
           {renderActiveTab()}
         </Card>
       </div>

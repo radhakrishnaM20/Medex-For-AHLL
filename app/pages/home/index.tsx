@@ -319,10 +319,14 @@ const HomePage = () => {
               className="rounded-md"
               bodyStyle={{
                 height: 446,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
                 padding: "0",
               }}
             >
-              <h3 className="flex items-center gap-2 border-b p-3 text-base font-semibold mb-2">
+              <h3 className="flex items-center gap-2 border-b p-3 w-full text-base font-semibold mb-2">
                 <PieChart size={20} className="text-cyan-600" />
                 Order Status Overview
               </h3>

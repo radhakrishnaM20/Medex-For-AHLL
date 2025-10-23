@@ -1530,7 +1530,7 @@ function LeadsDashboard(medexUid: any) {
 
   return (
     <>
-      <div className="p-2 h-full">
+      <div className="h-full">
         <div className="flex-1 overflow-auto">
           <DataTable
             title={leadHeader}
@@ -1538,8 +1538,8 @@ function LeadsDashboard(medexUid: any) {
             dataSource={leadsList}
             loading={loading}
             rowKey={"leadId"}
-            scrollY={window.innerHeight - 380}
-            styles={{ height: "calc(100vh - 256px)" }}
+            scrollY={window.innerHeight - 360}
+            styles={{ height: "calc(100vh - 238px)" }}
             emptyText="No Leads Found"
             columns={columns}
           />
