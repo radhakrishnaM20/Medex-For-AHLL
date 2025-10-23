@@ -473,7 +473,7 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <Statistic
                   prefix={"₹"}
-                  value={record.mrp}
+                  value={record.batchInfo?.packMrp}
                   valueStyle={{ fontSize: "14px" }}
                   precision={2}
                 />
