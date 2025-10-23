@@ -341,6 +341,7 @@ export function lineItemsFormat(data: any) {
           igst: 0,
           gstPer: Number(item?.gst_per) || 0,
           mrp: item?.mrp || 0,
+          packMrp: item?.pack_mrp || 0,
           sgst: item?.igst > 0 ? item?.gst_per / 2 : item?.sgst,
           unitCost: item?.unit_cost || 0,
         },

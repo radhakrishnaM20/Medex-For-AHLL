@@ -190,8 +190,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       title: "M.R.P.",
       dataIndex: "mrp",
       key: "mrp",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record?.batchInfo?.packMrp}</div>;
       },
     },
     {
@@ -592,7 +592,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
         if (values[key]) {
           let findQtyValue = roundToTwo(values[key]);
-          let amount = roundToTwo(findQtyValue * item.mrp);
+          let amount = roundToTwo(findQtyValue * item?.batchInfo?.packMrp);
           let refundAmount = 0;
           if (
             item.discountInfo.isDiscountApplicable &&
@@ -613,33 +613,33 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             refundAmount += amount;
           }
           let cgstAfterDiscount: number = roundToTwo(
-            Number(item.mrp) *
+            Number(item?.batchInfo?.packMrp) *
               findQtyValue *
               (Number(item.batchInfo.cgst) / 100)
           );
           let sgstAfterDiscount: number = roundToTwo(
-            Number(item.mrp) *
+            Number(item?.batchInfo?.packMrp) *
               findQtyValue *
               (Number(item.batchInfo.sgst) / 100)
           );
           if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
             cgstAfterDiscount = roundToTwo(
-              ((Number(item.mrp) * findQtyValue * Number(item.batchInfo.cgst)) /
+              ((Number(item?.batchInfo?.packMrp) * findQtyValue * Number(item.batchInfo.cgst)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             );
             sgstAfterDiscount = roundToTwo(
-              ((Number(item.mrp) * findQtyValue * Number(item.batchInfo.sgst)) /
+              ((Number(item?.batchInfo?.packMrp) * findQtyValue * Number(item.batchInfo.sgst)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             );
           } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
             cgstAfterDiscount = roundToTwo(
-              (Number(item.mrp) * findQtyValue - item.discountInfo.discount) *
+              (Number(item?.batchInfo?.packMrp) * findQtyValue - item.discountInfo.discount) *
                 (Number(item.batchInfo.cgst) / 100)
             );
             sgstAfterDiscount = roundToTwo(
-              (Number(item.mrp) * findQtyValue - item.discountInfo.discount) *
+              (Number(item?.batchInfo?.packMrp) * findQtyValue - item.discountInfo.discount) *
                 (Number(item.batchInfo.sgst) / 100)
             );
           }
@@ -649,7 +649,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               { type: "SGST", amount: sgstAfterDiscount },
             ],
             taxAmount: roundToTwo(
-              (Number(item.mrp) *
+              (Number(item?.batchInfo?.packMrp) *
                 findQtyValue *
                 Number(item.batchInfo.gstPer)) /
                 100

@@ -299,7 +299,7 @@ const LineItemsComponent = memo(() => {
             <Statistic
               prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
-              value={value}
+              value={record.batchInfo.packMrp}
               precision={2}
             />
           </div>
@@ -775,7 +775,7 @@ const LineItemsComponent = memo(() => {
             } else {
               let discountAmount =
                 product.quantity *
-                product.mrp *
+                product.batchInfo.packMrp *
                 (product.discountInfo.discount / 100);
               count += discountAmount;
               return;

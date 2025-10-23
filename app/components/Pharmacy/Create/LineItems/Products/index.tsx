@@ -255,7 +255,7 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <Statistic
                   prefix={"₹"}
-                  value={record.mrp}
+                  value={record?.batchInfo?.packMrp}
                   valueStyle={{ fontSize: "14px" }}
                   precision={2}
                 />
@@ -806,7 +806,7 @@ const ProductData = (props: ProductDataPropType) => {
             );
             // Calculate pricing details
             const pricingDetails = calculatePricingDetails(
-              itemPresent.batchInfo.mrp,
+              itemPresent.batchInfo.packMrp,
               quantities[item],
               Number(itemPresent.batchInfo?.gstPer),
               Number(itemPresent.batchInfo?.cgst),
@@ -892,7 +892,7 @@ const ProductData = (props: ProductDataPropType) => {
                   discountInfo.discountRule?.length > 0
                 ) {
                   const discountDetails = calculatePricingDetails(
-                    productPayload[findIndex].batchInfo.mrp,
+                    productPayload[findIndex].batchInfo.packMrp,
                     quantities[item],
                     Number(productPayload[findIndex].batchInfo?.gstPer),
                     Number(productPayload[findIndex].batchInfo?.cgst),
