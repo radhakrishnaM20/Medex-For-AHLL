@@ -207,7 +207,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "itemName",
       key: "itemName",
       render(value, record, index) {
-        return <div className="w-32">{value || "--"}</div>;
+        return <div className="w-44">{value || "--"}</div>;
       },
     },
     {
