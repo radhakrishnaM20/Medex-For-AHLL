@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Tabs } from "antd";
 
 import { RootState } from "../../redux/store";
@@ -15,9 +15,9 @@ import TabToSignOffReports from "../../components/Cardiology/TabToSignOffReports
 import TabSignedOffReports from "../../components/Cardiology/TabSignedOffReports";
 import TabAmendmentReports from "../../components/Cardiology/TabAmendmentReports";
 import TabCancelledReports from "../../components/Cardiology/TabCancelledReports";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 import "antd/dist/antd.css";
-import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 const CardiologyDashboardPage = () => {
   const [isPacs, setIsPacs] = useState(false);
