@@ -590,12 +590,9 @@ const OrderViewComponent = () => {
         selection={selection}
         setSelection={setSelection}
       />
-      <div
-        className="bg-background p-4"
-        style={{ height: "calc(100vh - 50px)" }}
-      >
-        <div className="shadow-md h-full rounded-md bg-white flex flex-col">
-          <div className="header flex-shrink-0 flex justify-between px-4 py-2 border-b-1 items-center">
+      <div className="h-full">
+        <div className="h-full rounded-md bg-white flex flex-col">
+          <div className="flex-shrink-0 flex justify-between px-4 py-2 border-b-1 items-center">
             <div className="flex items-center gap-4">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>

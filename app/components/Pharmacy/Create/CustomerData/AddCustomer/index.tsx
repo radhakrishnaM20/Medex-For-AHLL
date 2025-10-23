@@ -213,7 +213,7 @@ const AddCustomer = ({
         <Button
           htmlType="submit"
           onClick={() => form.submit()}
-          className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
+          className={`bg-[#007a9e] rounded-md text-white font-semibold border-[#007a9e]`}
         >
           Submit
         </Button>
@@ -242,6 +242,7 @@ const AddCustomer = ({
                 type: string;
                 maxLength?: number;
                 required: boolean;
+                regex?: RegExp;
               },
               index: number
             ) => (
@@ -294,6 +295,15 @@ const AddCustomer = ({
                                     pattern: /^\d{10}$/,
                                     message:
                                       "Phone number must be exactly 10 digits",
+                                  },
+                                ]
+                              : inputField?.regex
+                              ? [
+                                  {
+                                    pattern: inputField?.regex,
+                                    message: `${convertString(
+                                      inputField.label
+                                    )} is not valid.`,
                                   },
                                 ]
                               : []),

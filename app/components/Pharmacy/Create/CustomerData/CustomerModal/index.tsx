@@ -81,17 +81,17 @@ const CustomerModal = ({
     if (showMessage) {
       return (
         <div className="mt-4 flex flex-col items-center gap-2 justify-center">
-          <img src="/icons/emptystate.svg" alt="Empty Icon" width={80} height={80} />
+          <img src="/icons/undraw_no-data.svg" alt="Empty Icon" width={80} height={80} />
           {"No Customer Found"}
           { modalState.searchInput.length === 10 && <Button
             onClick={() => handleAsCustomer()}
-            className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+            className="w-max bg-[#007a9e] border-[#007a9e] text-md text-white rounded-md shadow-md"
           >
             Add as a New Customer
           </Button>}
           { modalState.searchInput.length === 10 && <Button
             onClick={() => handleAsTempCustomer()}
-            className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+            className="w-max bg-[#fbb900] border-[#fbb900] text-md text-white rounded-md shadow-md"
           >
             Add as a Pharmacy Customer
           </Button>}

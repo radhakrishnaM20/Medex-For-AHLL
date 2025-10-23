@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Avatar, Button, Col, Row, Skeleton, Statistic } from "antd";
+import { Avatar, Button, Card, Col, Row, Skeleton, Statistic } from "antd";
 import { HomeIcon, PhoneIcon } from "@heroicons/react/outline";
 import { PencilAltIcon, UserCircleIcon } from "@heroicons/react/solid";
 
@@ -60,10 +60,11 @@ const CustomerDashboard = () => {
         showUserModal={editUserPopUp}
         setShowUserModal={setEditUserPopUp}
       />
-      <div className="bg-background p-4 w-full flex flex-col gap-4">
+      <div className="p-2 w-full flex flex-col gap-1">
         <Row gutter={16}>
           <Col xs={24} sm={8} md={8} lg={8}>
-            <div className="shadow-md bg-white flex items-center justify-between rounded-md h-28 p-2">
+          <Card bodyStyle={{ padding: "8px", height: "100px", display: "flex", alignItems:"center" }} className="rounded-md shadow-md">
+            <div className="flex items-center justify-between w-full rounded-md">
               <div className="flex gap-2 items-center">
                 <Avatar
                   size={48}
@@ -92,39 +93,43 @@ const CustomerDashboard = () => {
               </div>
               { customerInfo?.userType === "pharmacy" && <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>}
             </div>
+          </Card>
           </Col>
           <Col xs={24} sm={8} md={8} lg={8}>
-            <div className="shadow-md bg-white rounded-md h-28 p-2">
-              <Statistic
-                loading={loading}
-                title="Contact Info"
-                valueStyle={{
-                  fontSize: "14px",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-                formatter={(value: any) => <>{value}</>}
-                value={customerInfo?.phoneNumber || customerInfo?.appUserInfo?.mobileNumber}
-                prefix={<PhoneIcon width={16} height={16} />}
-              />
-              {customerInfo?.appUserInfo?.temporaryAddress?.address && (
-                  <Statistic
-                    loading={loading}
-                    title=""
-                    valueStyle={{
-                      fontSize: "14px",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                    formatter={(value: any) => <>{value}</>}
-                    value={`${customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : customerInfo?.appUserInfo?.temporaryAddress?.address}`}
-                    prefix={<HomeIcon width={16} height={16} />}
-                  />
-                )}
-            </div>
+            <Card bodyStyle={{ padding: "8px", height: "100px" }} className="rounded-md shadow-md">
+              <div className="">
+                <Statistic
+                  loading={loading}
+                  title="Contact Info"
+                  valueStyle={{
+                    fontSize: "14px",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                  formatter={(value: any) => <>{value}</>}
+                  value={customerInfo?.phoneNumber || customerInfo?.appUserInfo?.mobileNumber}
+                  prefix={<PhoneIcon width={16} height={16} />}
+                />
+                {customerInfo?.appUserInfo?.temporaryAddress?.address && (
+                    <Statistic
+                      loading={loading}
+                      title=""
+                      valueStyle={{
+                        fontSize: "14px",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                      formatter={(value: any) => <>{value}</>}
+                      value={`${customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : customerInfo?.appUserInfo?.temporaryAddress?.address}`}
+                      prefix={<HomeIcon width={16} height={16} />}
+                    />
+                  )}
+              </div>
+            </Card>
           </Col>
           <Col xs={24} sm={8} md={8} lg={8}>
-            <div className="shadow-md bg-white flex items-center rounded-md h-28 p-2">
+          <Card bodyStyle={{ padding: "8px", height: "100px" }} className="rounded-md shadow-md">
+            <div className="flex items-center rounded-md">
               <div className="flex flex-col gap-2">
                 <Statistic
                   loading={loading}
@@ -135,17 +140,18 @@ const CustomerDashboard = () => {
                 />
               </div>
             </div>
+          </Card>
           </Col>
         </Row>
-        <div className="shadow-md bg-white rounded-md p-2">
+        <div className="bg-white rounded-md p-2">
           <div className="flex justify-between items-center py-1">
-          <div className="text-base font-semibold my-2">Due Orders</div>
+          <div className="text-base font-semibold mb-2">Due Orders</div>
           <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>Create New Bill To Customer</Button>
           </div>
           <CustomerOrders customerInfo={customerInfo} type="Due" />
         </div>
-        <div className="shadow-md bg-white rounded-md p-2">
-          <div className="text-base font-semibold my-2">Closed/ Cancelled Orders</div>
+        <div className="bg-white rounded-md p-2">
+          <div className="text-base font-semibold mb-2">Closed/ Cancelled Orders</div>
           <CustomerOrders customerInfo={customerInfo} type="Non-Due" />
         </div>
       </div>

@@ -189,12 +189,13 @@ export const inputFields: {
   field: string;
   type: string;
   maxLength?: number;
-  required: boolean
+  required: boolean;
+  regex?: RegExp;
 }[] = [
   { id: 1, label: "salutation", field: "dropdown", type: "text", required: true },
   { id: 2, label: "gender", field: "radio", type: "text", required: true },
-  { id: 3, label: "firstName", field: "input", type: "text", maxLength: 128, required: true },
-  { id: 4, label: "lastName", field: "input", type: "text", maxLength: 128, required: true },
+  { id: 3, label: "firstName", field: "input", type: "text", maxLength: 128, required: true, regex: /^[A-Za-z]+$/ },
+  { id: 4, label: "lastName", field: "input", type: "text", maxLength: 128, required: true, regex: /^[A-Za-z]+(?: [A-Za-z]+)*$/ },
   { id: 5, label: "dateOfBirth", field: "datePicker", type: "text", required: false },
   { id: 6, label: "phoneNumber", field: "input", maxLength: 10, type: "number", required: true },
 ];
