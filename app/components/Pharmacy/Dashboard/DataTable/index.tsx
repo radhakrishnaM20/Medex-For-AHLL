@@ -180,15 +180,10 @@ const DataTableComponent = () => {
           }
         }
         return (
-          <Button
-            type="text"
-            className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
-            onClick={() => handleRouteChange()}
-          >
-            {value || "--"}
-          </Button>
-        );
-      },
+        <Button type="text" className={`w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap p-0 ${value ? "text-blue-500 cursor-pointer" : ""}`} onClick={() => handleRouteChange()}>
+          {value || "--"}
+        </Button>
+      )},
       fixed: "left",
     },
     {
@@ -231,13 +226,31 @@ const DataTableComponent = () => {
       dataIndex: "date",
       key: "date",
       render: (text) => (
-        <div className="min-w-28 w-28">
-          {formatUnixToDDMMYYYYWithTime(text)}
-        </div>
+        <div className="min-w-28">{formatUnixToDDMMYYYYWithTime(text)}</div>
       ),
     },
     {
-      title: "Customer",
+      title: "Customer UHID",
+      dataIndex: "prismUHID",
+      key: "prismUHID",
+      render: (text: string, record: any) => {
+        if (text && text.length > 0) {
+          return (
+            <Tooltip title={text}>
+              <Button
+                type="text"
+                className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
+                onClick={() => router.push(`/pharmacy/customers?prismUHID=${text}`)}>
+                {text}
+              </Button>
+            </Tooltip>
+          );
+        }
+        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-gray-500">--</div>;
+      }
+    },
+    {
+      title: "Customer Name",
       dataIndex: "customer",
       key: "customer",
       align: "left",
@@ -247,13 +260,8 @@ const DataTableComponent = () => {
             <Tooltip title={text}>
               <Button
                 type="text"
-                className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
-                onClick={() =>
-                  router.push(
-                    `/pharmacy/customers?prismUHID=${record.prismUHID}`
-                  )
-                }
-              >
+                className="min-w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
+                onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
                 {text}
               </Button>
             </Tooltip>
@@ -289,7 +297,7 @@ const DataTableComponent = () => {
                     : "Discount Approval Pending"
                 }
                 className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${
-                  value === "partial_paid" ? "w-max" : "w-36"
+                  value === "partial_paid" ? "w-max" : "min-w-36 w-max"
                 }`}
               />
             );
@@ -598,7 +606,7 @@ const DataTableComponent = () => {
     <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
       <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
         <RangePicker
-          className="rounded-md border-gray-200"
+          className="rounded-md border-gray-200 w-60"
           disabledDate={disableFutureDates}
           ranges={{
             Today: [
@@ -653,7 +661,7 @@ const DataTableComponent = () => {
           value={filterState.orderType}
           allowClear
           popupClassName="overflow-x-auto"
-          placeholder="Select Order Type"
+          placeholder="Order Type"
           onChange={(e: any) =>
             filterDispatch({
               type: "orderType",
@@ -704,7 +712,7 @@ const DataTableComponent = () => {
           ))}
         </Select>
         <Input
-          placeholder="Search by Order ID, Mobile and Customer Name"
+          placeholder="Search by Invoice ID, Customer UHID, Mobile, Name"
           value={filterState.inputSearch}
           className="lg:w-96 rounded-md h-8 mb-0 border-gray-200"
           onChange={(e) => {

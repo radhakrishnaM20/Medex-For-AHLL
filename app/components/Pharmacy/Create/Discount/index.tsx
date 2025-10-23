@@ -224,7 +224,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           return {
             ...item,
             taxAfterDiscount: roundToTwo(
-              ((Number(item.mrp) *
+              ((Number(item.batchInfo.packMrp) *
                 item.quantity *
                 Number(item.batchInfo.gstPer)) /
                 100) *
@@ -234,7 +234,7 @@ const ApplyDiscountOnOrder = (props: any) => {
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  ((Number(item.mrp) *
+                  ((Number(item.batchInfo.packMrp) *
                     item.quantity *
                     Number(item.batchInfo.cgst)) /
                     100) *
@@ -244,7 +244,7 @@ const ApplyDiscountOnOrder = (props: any) => {
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  ((Number(item.mrp) *
+                  ((Number(item.batchInfo.packMrp) *
                     item.quantity *
                     Number(item.batchInfo.sgst)) /
                     100) *
@@ -253,26 +253,26 @@ const ApplyDiscountOnOrder = (props: any) => {
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              ((Number(item.mrp) *
+              ((Number(item.batchInfo.packMrp) *
                 item.quantity *
                 Number(item.batchInfo.cgst)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             sgstAfterDiscount: roundToTwo(
-              ((Number(item.mrp) *
+              ((Number(item.batchInfo.packMrp) *
                 item.quantity *
                 Number(item.batchInfo.sgst)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              Number(item.mrp) *
+              Number(item.batchInfo.packMrp) *
                 item.quantity *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             priceAfterDiscount: roundToTwo(
-              Number(item.mrp) *
+              Number(item.batchInfo.packMrp) *
                 item.quantity *
                 ((100 - item.discountInfo.discount) / 100)
             ),
@@ -281,17 +281,17 @@ const ApplyDiscountOnOrder = (props: any) => {
           return {
             ...item,
             priceAfterDiscount: roundToTwo(
-              Number(item.mrp) * item.quantity - item.discountInfo.discount
+              Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount
             ),
             taxAfterDiscount: roundToTwo(
-              (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.gstPer) / 100)
             ),
             taxAmounts: [
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  (Number(item.mrp) * item.quantity -
+                  (Number(item.batchInfo.packMrp) * item.quantity -
                     item.discountInfo.discount) *
                     (Number(item.batchInfo.cgst) / 100)
                 ),
@@ -299,22 +299,22 @@ const ApplyDiscountOnOrder = (props: any) => {
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  (Number(item.mrp) * item.quantity -
+                  (Number(item.batchInfo.packMrp) * item.quantity -
                     item.discountInfo.discount) *
                     (Number(item.batchInfo.sgst) / 100)
                 ),
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.cgst) / 100)
             ),
             sgstAfterDiscount: roundToTwo(
-              (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.sgst) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              Number(item.mrp) * item.quantity - item.discountInfo.discount
+              Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount
             ),
           };
         }
@@ -426,30 +426,30 @@ const ApplyDiscountOnOrder = (props: any) => {
           discountRule: [],
         },
         taxAfterDiscount: roundToTwo(
-          (item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100
+          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100
         ),
         taxAmounts: [
           {
             type: "CGST",
             amount: roundToTwo(
-              (item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100
+              (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100
             ),
           },
           {
             type: "SGST",
             amount: roundToTwo(
-              (item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100
+              (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100
             ),
           },
         ],
         cgstAfterDiscount: roundToTwo(
-          (item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100
+          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100
         ),
         sgstAfterDiscount: roundToTwo(
-          (item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100
+          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100
         ),
-        totalAfterDiscount: roundToTwo(item.mrp * item.quantity),
-        priceAfterDiscount: roundToTwo(item.mrp * item.quantity),
+        totalAfterDiscount: roundToTwo(item.batchInfo.packMrp * item.quantity),
+        priceAfterDiscount: roundToTwo(item.batchInfo.packMrp * item.quantity),
       };
     });
     discountDispatch({ type: null });
@@ -467,7 +467,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       items = items.map((item: any) => {
         const discKey: string = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
         if (discountVals[discKey].value > 0) {
-          let discountVal = discountVals[discKey].discountType === 'percentage' ? discountVals[discKey].value : ((discountVals[discKey].value)/(item.mrp * item.quantity) * 100)
+          let discountVal = discountVals[discKey].discountType === 'percentage' ? discountVals[discKey].value : ((discountVals[discKey].value)/(item.batchInfo.packMrp * item.quantity) * 100)
           let discountInfo = {
             isDiscountApplicable: true,
             discountType: discountVals[discKey].discountType === 'percentage' ? DiscountType.PERCENTAGE : DiscountType.RUPEE,
@@ -482,14 +482,14 @@ const ApplyDiscountOnOrder = (props: any) => {
             ...item,
             discountInfo: { ...discountInfo },
             taxAfterDiscount: roundToTwo(
-              ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
+              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
                 ((100 - discountVal) / 100)
             ),
             taxAmounts: [
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) /
+                  ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) /
                     100) *
                     ((100 - discountVal) / 100)
                 ),
@@ -497,25 +497,25 @@ const ApplyDiscountOnOrder = (props: any) => {
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) /
+                  ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) /
                     100) *
                     ((100 - discountVal) / 100)
                 ),
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
+              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
                 ((100 - discountVal) / 100)
             ),
             sgstAfterDiscount: roundToTwo(
-              ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
+              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
                 ((100 - discountVal) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              item.mrp * item.quantity * ((100 - discountVal) / 100)
+              item.batchInfo.packMrp * item.quantity * ((100 - discountVal) / 100)
             ),
             priceAfterDiscount: roundToTwo(
-              item.mrp * item.quantity * ((100 - discountVal) / 100)
+              item.batchInfo.packMrp * item.quantity * ((100 - discountVal) / 100)
             ),
           };
         }
@@ -550,14 +550,14 @@ const ApplyDiscountOnOrder = (props: any) => {
           ...item,
           discountInfo: { ...discountInfo },
           taxAfterDiscount: roundToTwo(
-            ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
+            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
               ((100 - discountInfo.discount) / 100)
           ),
           taxAmounts: [
             {
               type: "CGST",
               amount: roundToTwo(
-                ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) /
+                ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) /
                   100) *
                   ((100 - discountInfo.discount) / 100)
               ),
@@ -565,25 +565,25 @@ const ApplyDiscountOnOrder = (props: any) => {
             {
               type: "SGST",
               amount: roundToTwo(
-                ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) /
+                ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) /
                   100) *
                   ((100 - discountInfo.discount) / 100)
               ),
             },
           ],
           cgstAfterDiscount: roundToTwo(
-            ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
+            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
               ((100 - discountInfo.discount) / 100)
           ),
           sgstAfterDiscount: roundToTwo(
-            ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
+            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
               ((100 - discountInfo.discount) / 100)
           ),
           totalAfterDiscount: roundToTwo(
-            item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
+            item.batchInfo.packMrp * item.quantity * ((100 - discountInfo.discount) / 100)
           ),
           priceAfterDiscount: roundToTwo(
-            item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
+            item.batchInfo.packMrp * item.quantity * ((100 - discountInfo.discount) / 100)
           ),
         };
       });

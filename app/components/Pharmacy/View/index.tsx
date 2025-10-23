@@ -614,7 +614,7 @@ const OrderViewComponent = () => {
                   <Breadcrumb.Item key={`${orderInfo?.orderDisplayId}`}>
                     <Link href={`/pharmacy/orders/view/${orderInfo?.orderId}`}>
                     <Tooltip title={orderInfo?.orderRefId}>
-                      <span>{orderInfo?.orderDisplayId}</span>
+                      <span>{orderInfo?.orderBillId || orderInfo?.orderDisplayId}</span>
                     </Tooltip>
                     </Link>
                   </Breadcrumb.Item>

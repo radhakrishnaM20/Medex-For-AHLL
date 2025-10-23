@@ -598,29 +598,29 @@ const CustomerDataComponent = () => {
       payload.status = MedexOrderStatus.CANCELLED;
       payload.lineItems = payload.lineItems.map((item: any) => {
         let cgstAfterDiscount: number = roundToTwo(
-          Number(item.mrp) * item.quantity * (Number(item.batchInfo.cgst) / 100)
+          Number(item.batchInfo.packMrp) * item.quantity * (Number(item.batchInfo.cgst) / 100)
         );
         let sgstAfterDiscount: number = roundToTwo(
-          Number(item.mrp) * item.quantity * (Number(item.batchInfo.sgst) / 100)
+          Number(item.batchInfo.packMrp) * item.quantity * (Number(item.batchInfo.sgst) / 100)
         );
         if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
           cgstAfterDiscount = roundToTwo(
-            ((Number(item.mrp) * item.quantity * Number(item.batchInfo.cgst)) /
+            ((Number(item.batchInfo.packMrp) * item.quantity * Number(item.batchInfo.cgst)) /
               100) *
               ((100 - item.discountInfo.discount) / 100)
           );
           sgstAfterDiscount = roundToTwo(
-            ((Number(item.mrp) * item.quantity * Number(item.batchInfo.sgst)) /
+            ((Number(item.batchInfo.packMrp) * item.quantity * Number(item.batchInfo.sgst)) /
               100) *
               ((100 - item.discountInfo.discount) / 100)
           );
         } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
           cgstAfterDiscount = roundToTwo(
-            (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+            (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
               (Number(item.batchInfo.cgst) / 100)
           );
           sgstAfterDiscount = roundToTwo(
-            (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+            (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
               (Number(item.batchInfo.sgst) / 100)
           );
         }
@@ -634,7 +634,7 @@ const CustomerDataComponent = () => {
                 { type: "SGST", amount: sgstAfterDiscount },
               ],
               taxAmount: roundToTwo(
-                (Number(item.mrp) *
+                (Number(item.batchInfo.packMrp) *
                   item.quantity *
                   Number(item.batchInfo.gstPer)) /
                   100

@@ -57,7 +57,7 @@ const columns: TableColumnsType<any> = [
         <Statistic
           prefix={"₹"}
           valueStyle={{ fontSize: "14px" }}
-          value={value}
+          value={record.batchInfo.packMrp}
           precision={2}
         />
       );
@@ -68,7 +68,7 @@ const columns: TableColumnsType<any> = [
     dataIndex: "batchNo",
     title: "Batch No",
     render(value, record, index) {
-      return <div className="w-20">{value}</div>;
+      return <div className="min-w-20">{value}</div>;
     },
   },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },

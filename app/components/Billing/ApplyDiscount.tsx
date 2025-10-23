@@ -93,9 +93,10 @@ function ApplyDiscount({
   const [selectedDiscountType, setSelectedDiscountType] = useState("");
   const [selectedDiscountPercentageType, setSelectedDiscountPercentageType] = useState("");
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
+  const [selectedDiscCategoryType, setSelectedDiscCategoryType] = useState("");
+  const [discCategoryType, setDiscCategoryType] = useState([]);
 
-
-  const discretionaryPercentageRef = useRef(null);
+  // const discretionaryPercentageRef = useRef(null);
 
   const discountPercentages = [
     {
@@ -163,10 +164,25 @@ function ApplyDiscount({
     // debugger;
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.CANCELLED && apiSchemaData?.status !== MedexOrderStatus?.CLOSED && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo && apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending) {
       (async () => {
+        let prefernece = getScopes?.find(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLAN_CATEGORIES
+        );
+        console.log(prefernece?.preferenceInfo?.categories, "prefernece?.preferenceInfo?.categories");
+        setDiscCategoryType(() => prefernece?.preferenceInfo?.categories);
         getApprovers();
       })();
     }
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType])
+
+  const discountCategoryType = (e) => {
+    setSelectedDiscCategoryType(() => e.target.value);
+    if (apiSchemaData?.discountInfo) {
+      // debugger;
+      apiSchemaData.discountInfo.discCategoryType = e.target.value;
+      setApiSchemaData((objData: any) => ({ ...objData, "discountInfo.discCategoryType": e.target.value }));
+    }
+  }
 
   const discountPercentageType = (e) => {
     // debugger;
@@ -215,8 +231,18 @@ function ApplyDiscount({
         } else {
           setIsSelectedDiscretionaryDisocunt(true);
         }
+        // debugger;
+        let prefernece = getScopes?.find(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLAN_CATEGORIES
+        );
+        console.log(prefernece?.preferenceInfo?.categories, "prefernece?.preferenceInfo?.categories");
+        setDiscCategoryType(() => prefernece?.preferenceInfo?.categories);
+        setSelectedDiscountType(() => "");
       }
       else {
+        setDiscCategoryType(() => []);
+        setSelectedDiscountType(() => "");
         setIsSelectedDiscretionaryDisocunt(false)
       }
       clearDiscount(false)
@@ -538,6 +564,7 @@ function ApplyDiscount({
     setDiscountInfo(() => { });
     if (clearType === true) {
       setSelectedDiscountType(() => "");
+      setDiscCategoryType(() => []);
       setServiceWiseDiscount((serviceWiseDiscount: any) => ({ ...serviceWiseDiscount, serviceWiseType: "", discountMode: "" }))
     }
 
@@ -646,6 +673,7 @@ function ApplyDiscount({
       planId: "",
       planName: "",
       planCategory: "",
+      discCategoryType: ""
     };
 
     let tempApiData = { ...apiSchemaData };
@@ -671,7 +699,7 @@ function ApplyDiscount({
       } else {
         tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
       }
-
+      tempDiscountInfo.discCategoryType = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
       tempApiData.discountInfo = tempDiscountInfo;
 
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
@@ -761,7 +789,7 @@ function ApplyDiscount({
                   },
                   isApprovalRequired: item?.isApprovalRequired,
                   isDocumentsRequired: item?.isDocumentsRequired,
-                  // discountRules:item?.discountRules
+                  discCategoryType: item?.planCategory
                 };
                 setDiscountInfo({ ...item });
               }
@@ -800,6 +828,9 @@ function ApplyDiscount({
     }
   };
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
 
   const getApprovers = async (objBoolean: boolean) => {
 
@@ -1022,7 +1053,7 @@ function ApplyDiscount({
             getCount?.data?.result?.countRemaining;
           tempApproverListWithCount[i].hierarchyList[j].isCapableToApprove =
             getCount?.data?.result?.isCapableToApprove;
-            objHierarchyList.push({...tempApproverListWithCount?.[i]?.hierarchyList[j]});
+          objHierarchyList.push({ ...tempApproverListWithCount?.[i]?.hierarchyList[j] });
         }
       }
       if (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.rejected) {
@@ -1040,7 +1071,8 @@ function ApplyDiscount({
           planId: serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ? DiscountApplyingAs.ServiceWise_Discount : DiscountApplyingAs.DiscretionaryDiscount,
           planName: serviceWiseDiscount?.serviceWiseType, //"Discretionary Discount",
           planCategory: serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ? DiscountApplyingAs.ServiceWise_Discount : DiscountApplyingAs.DiscretionaryDiscount,//DiscountApplyingAs.DiscretionaryDiscount,
-          approverInfo: discountApprover
+          approverInfo: discountApprover,
+          discCategoryType: isNullOrEmpty(selectedDiscCategoryType) ? apiSchemaData?.discountInfo?.discCategoryType : selectedDiscCategoryType
         };
         // debugger;
         apiSchemaData.discountInfo = tempDiscountInfo;
@@ -1195,19 +1227,21 @@ function ApplyDiscount({
 
   return (
     <div className="bg-onPrimary ml-2">
-
-      <div className="p-2 grid grid-cols-6">
+      <div>
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
           // !disable &&
           apiSchemaData?.discountInfo?.discountStatus !==
           DiscountStatus.approved ? (
           <div className="col-span-1 flex justify-between">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mt-2 ml-3">
+            <h3 className="text-medium leading-6 font-medium text-gray-900 mt-2 ml-3">
               Add Discount
             </h3>
           </div>
         ) : null}
+      </div>
+      <div className="p-2 grid grid-cols-6 flex">
+
         {((apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
           // !disable &&
@@ -1237,6 +1271,29 @@ function ApplyDiscount({
             apiSchemaData?.status === MedexOrderStatus.NEW) && (!apiSchemaData?.discountInfo?.discountStatus || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.canProceed) && (selectedDiscountType === DISCOUNT_TYPES?.DISCRETIONARY || selectedDiscountType === DISCOUNT_TYPES?.SERVICE_WISE)) ? <>
             <div className="col-span-1 align-middle">
               <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
+                Select Category Type
+              </label>
+              <select
+                onChange={(e: any) => discountCategoryType(e)}
+                value={selectedDiscCategoryType ? selectedDiscCategoryType : apiSchemaData?.discountInfo?.discCategoryType}
+
+                className="sm:col-span-1 max-w-sm w-40 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
+              >
+                <option selected value="" > Select Category Type </option>
+                {discCategoryType?.map((discountType: any) => {
+                  return <option
+                    key={discountType}
+                    value={discountType}> {discountType} </option>
+                })}
+              </select>
+            </div>
+          </> : null
+        }
+        {
+          ((apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW) && (!apiSchemaData?.discountInfo?.discountStatus || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.canProceed) && (selectedDiscountType === DISCOUNT_TYPES?.DISCRETIONARY || selectedDiscountType === DISCOUNT_TYPES?.SERVICE_WISE)) ? <>
+            <div className="col-span-1 align-middle">
+              <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
                 Select Discount
               </label>
               <select
@@ -1257,7 +1314,7 @@ function ApplyDiscount({
         }
 
         <div className="col-span-3 flex flex-col">
-          <div className="flex flex-row gap-x-8 ml-7">
+          <div className="flex flex-row gap-x-4 ml-5">
 
             {selectedDiscountType === DISCOUNT_TYPES.DISCOUNT_PLANS && (apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
@@ -1487,7 +1544,7 @@ function ApplyDiscount({
               (tableItemData?.length) &&
               (discountInfo?.planId && (discretionaryPercentage >= 0 || apiSchemaData?.discountInfo?.discountInfo?.discountValue)) &&
               (discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved) ? (
-              <div className="w-42 mt-3 mr-2 mt-8">
+              <div className="w-42 mt-3 mr-2">
                 <button
                   disabled={cleardiscountButtonDisbale}
                   onClick={(e) => clearDiscount(true)}
@@ -1498,133 +1555,145 @@ function ApplyDiscount({
               </div>
             ) : null}
           </div>
-          {discountInfo?.planName || apiSchemaData?.discountInfo?.planName || discretionaryPercentage > 0 ? (
-            <div className="py-4 col-start-2 col-span-3 mr-4">
-              <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
-                <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-                  <InformationCircleIcon
-                    className="h-6 w-6 text-primary-900"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                  <div
-                    as="h3"
-                    className="text-lg font-medium leading-6 text-gray-900"
-                  >
-                    Discount Applied
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                      {apiSchemaData?.discountInfo?.planName ? apiSchemaData?.discountInfo?.planName : apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : (discountInfo?.planName ? discountInfo?.planName : discountInfo?.planCategory)}
-                    </p>
-                  </div>
-                  {apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
-                    <div className="mt-2">
-                      {
-                        console.log(apiSchemaData?.discountInfo, discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
-                      }
-                      <p className="text-sm text-gray-500 capitalize">
-                        Discount : {discretionaryPercentage > 0 ? truncateToDecimals(Number(discretionaryPercentage), 2) : truncateToDecimals(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue), 2)}%
-                      </p>
-                    </div>
-                  ) : null}
 
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500 capitalize">
-                      {apiSchemaData?.discountInfo?.discountStatus ? apiSchemaData?.discountInfo?.discountStatus : discountInfo?.discountStatus}
-                    </p>
-                  </div>
+        </div>
 
-                  <div className="flex mt-2">
-                    {apiSchemaData?.discountInfo?.discountStatus ===
-                      DiscountStatus?.rejected ? (
-                      <div
-                        className="mr-24 flex cursor-pointer "
-                        onClick={() => viewRejectReason()}
-                      >
-                        <button className="text-md">View Reason</button>
-
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          className="w-6 h-6 mt-2 ml-1"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-
-                {discountInfo?.isDocumentsRequired &&
-                  apiSchemaData?.discountInfo?.discountStatus !==
-                  DiscountStatus.approved &&
-                  (apiSchemaData?.status === MedexOrderStatus.OPEN ||
-                    apiSchemaData?.status === MedexOrderStatus.NEW)
-                  // && !disable 
-                  ? (
-                    <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                      <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
-                        <svg
-                          className="w-6 h-6"
-                          fill="currentColor"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                        >
-                          <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                        </svg>
-                        <span className="px-4 text-sm">
-                          Add Supporting Documents
-                          <span className="text-xl text-red-700">*</span>
-                        </span>
-                        <input
-                          disabled={
-                            apiSchemaData?.status == MedexOrderStatus.OPEN ||
-                              apiSchemaData?.status == MedexOrderStatus.NEW
-                              ? false
-                              : true
-                          }
-                          type="file"
-                          className="hidden"
-                          defaultFile={blobUrl}
-                          onChange={(e) => uploadDocuments(e)}
-                        />
-                      </label>
-                    </dd>
-                  ) : null}
+      </div>
+      {discountInfo?.planName || apiSchemaData?.discountInfo?.planName || discretionaryPercentage > 0 ? (
+        <div className="py-4 col-start-2 col-span-3 mr-4">
+          <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+            <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+              <InformationCircleIcon
+                className="h-6 w-6 text-primary-900"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="flex-1 mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+              <div
+                as="h3"
+                className="text-lg font-medium leading-6 text-gray-900"
+              >
+                Discount Applied
               </div>
-
-              {loading ? (
-                <div className="mb-8 ml-4">
-                  <Loader />
+              <div className="mt-2">
+                <p className="text-sm text-gray-500 capitalize">
+                  {apiSchemaData?.discountInfo?.planName ? apiSchemaData?.discountInfo?.planName : apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : (discountInfo?.planName ? discountInfo?.planName : discountInfo?.planCategory)}
+                </p>
+              </div>
+              {apiSchemaData?.discountInfo?.planCategory ===
+                DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
+                DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
+                <div className="mt-2">
+                  {
+                    console.log(apiSchemaData?.discountInfo, discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
+                  }
+                  <p className="text-sm text-gray-500 capitalize">
+                    Discount : {discretionaryPercentage > 0 ? truncateToDecimals(Number(discretionaryPercentage), 2) : truncateToDecimals(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue), 2)}%
+                  </p>
                 </div>
               ) : null}
-            </div>
-          ) : null}
+              {
+                console.log(apiSchemaData?.discountInfo?.discCategoryType, "apiSchemaData?.discountInfo?.discCategoryType")
+              }
+              {apiSchemaData?.discountInfo?.discCategoryType ? (
+                <div className="mt-2">
 
-          {apiSchemaData?.discountInfo?.documentsForDiscount ? (
-            <div className="py-4 col-start-2 col-span-3 mr-4">
-              <dt className="text-sm font-medium text-gray-500">
-                Selected Documents
-              </dt>
-              <MedexDocuments
-                array={passUrlForMedex}
-                nameKey={"documentName"}
-                urlKey={"url"}
-              />
+                  <p className="text-sm text-gray-500 capitalize">
+                    Discount Category Type : {apiSchemaData?.discountInfo?.discCategoryType}
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="mt-2">
+                <p className="text-sm text-gray-500 capitalize">
+                  {apiSchemaData?.discountInfo?.discountStatus ? apiSchemaData?.discountInfo?.discountStatus : discountInfo?.discountStatus}
+                </p>
+              </div>
+
+              <div className="flex mt-2">
+                {apiSchemaData?.discountInfo?.discountStatus ===
+                  DiscountStatus?.rejected ? (
+                  <div
+                    className="mr-24 flex cursor-pointer "
+                    onClick={() => viewRejectReason()}
+                  >
+                    <button className="text-md">View Reason</button>
+
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-6 h-6 mt-2 ml-1"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97zM6.75 8.25a.75.75 0 01.75-.75h9a.75.75 0 010 1.5h-9a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5H12a.75.75 0 000-1.5H7.5z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {discountInfo?.isDocumentsRequired &&
+              apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved &&
+              (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW)
+              // && !disable 
+              ? (
+                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                  <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
+                    <svg
+                      className="w-6 h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="px-4 text-sm">
+                      Add Supporting Documents
+                      <span className="text-xl text-red-700">*</span>
+                    </span>
+                    <input
+                      disabled={
+                        apiSchemaData?.status == MedexOrderStatus.OPEN ||
+                          apiSchemaData?.status == MedexOrderStatus.NEW
+                          ? false
+                          : true
+                      }
+                      type="file"
+                      className="hidden"
+                      defaultFile={blobUrl}
+                      onChange={(e) => uploadDocuments(e)}
+                    />
+                  </label>
+                </dd>
+              ) : null}
+          </div>
+
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
             </div>
           ) : null}
         </div>
-      </div>
+      ) : null}
 
+      {apiSchemaData?.discountInfo?.documentsForDiscount ? (
+        <div className="py-4 col-start-2 col-span-3 mr-4">
+          <dt className="text-sm font-medium text-gray-500">
+            Selected Documents
+          </dt>
+          <MedexDocuments
+            array={passUrlForMedex}
+            nameKey={"documentName"}
+            urlKey={"url"}
+          />
+        </div>
+      ) : null}
       <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </div>
   );

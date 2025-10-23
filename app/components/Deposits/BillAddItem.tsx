@@ -11,6 +11,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
+import Slider from "./slider";
 
 type groupStateType = {
   groups: any[];
@@ -63,6 +64,7 @@ const BillAddItem = ({
   const [parameters, setParameters] = useState<any>([]);
   const [attachmentInfo, setAttachementInfo] = useState<any>([]);
   const [addParameters, setAddParameters] = useState(objparamsSchema);
+  const [show, setShow] = useState(false);
 
   // side-effects
   useEffect(() => {
@@ -168,7 +170,7 @@ const BillAddItem = ({
   // getScopes = useAppSelector(
   //   (state: any) => state?.preferences
   // );
-  // const exchangeToken = localStorage.getItem("exchangeToken");
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   // useEffect(() => {
   //   if (getScopes?.length > 0) {
@@ -425,16 +427,18 @@ const BillAddItem = ({
     return tableItemData;
   };
 
-  // const showSlider = (e: any) => {
-  //   // if (
-  //   //   apiData?.rateCardInfo.rateCardId === undefined ||
-  //   //   apiData?.rateCardInfo?.rateCardId === null
-  //   // ) {
-  //   //   alert("no data found....!");
-  //   // } else {
-  //   setShow(true);
-  //   // }
-  // };
+  const showSlider = (e: any) => {
+    console.log( apiData?.skus?.[0]?.rateCardInfo," apiData?.skus?.rateCardInfo");
+
+    if (
+      apiData?.skus?.[0]?.rateCardInfo?.rateCardId === undefined ||
+      apiData?.skus?.[0]?.rateCardInfo?.rateCardId === null
+    ) {
+      alert("no data found....!");
+    } else {
+      setShow(true);
+    }
+  };
 
   // const fetchMore = () => {
   //   setLastId({
@@ -476,9 +480,9 @@ const BillAddItem = ({
   //   setSearchKey(e.target.value);
   // };
 
-  // const PaymentPrint = () => {
-  //   window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
-  // }
+  const PaymentPrint = () => {
+    window.open(`/print/depositCheckoutPrint?depositId=${apiData?.depositId}&authToken=${exchangeToken}`)
+  }
 
   async function fetchItems(
     page: number,
@@ -852,6 +856,31 @@ const BillAddItem = ({
           pageSize={20}
         />
       </Drawer>
+      <div className="flex flex-col gap-1 w-full">
+        {apiData?.depositId && Number(apiData?.paidAmount) > 0 ? (
+          <div >
+            <button
+              onClick={() => PaymentPrint()}
+              className={"underline text-blue-800 mt-2 ml-16 cursor-pointer"}
+            >
+              Payment Print
+            </button>
+          </div>
+        ) : null}
+
+        {apiData?.depositId && Number(apiData?.paidAmount) > 0 ? (
+          <div >
+            <button
+              onClick={(e) => showSlider(e)}
+              // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
+              className={"underline text-blue-800 mt-2 mr-2 cursor-pointer"}
+            >
+              View Transactions
+            </button>
+          </div>
+        ) : null}
+      </div>
+      <Slider show={show} setShow={setShow} depositId={apiData?.depositId} />
     </div>
   );
 };
