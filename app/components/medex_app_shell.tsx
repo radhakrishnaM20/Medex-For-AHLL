@@ -1028,7 +1028,7 @@ import { useFormatLabel } from "../hooks/useFormatLabel";
 import SearchCommandPalette from "./Home/SearchCommandPalette";
 import BillingIcon from "../public/icons/bill-list.svg";
 import FulfillmentIcon from "../public/icons/fulfillment-order.svg";
-import PharmacyIcon from "../public/images/pharmacy.svg";
+import PharmacyIcon from "../public/icons/medicine-svgrepo.svg";
 import ApporvalsIcon from "../public/icons/annual-assessment-svgrepo.svg";
 import QuickEnquiryIcon from "../public/icons/performance-inquiry.svg";
 import RadiologyIcon from "../public/icons/x-ray.svg";

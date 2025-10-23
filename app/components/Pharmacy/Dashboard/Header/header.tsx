@@ -4,7 +4,7 @@ import { Button } from "antd";
 
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { clearSlice } from "../../../../redux/slices/pharmacyorders";
-import PharmacyIcon from "../../../../public/images/pharmacy.svg";
+import PharmacyIcon from "../../../../public/icons/medicine-svgrepo.svg";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import { PREFERENCE_TYPES } from "../../../../constants";
 

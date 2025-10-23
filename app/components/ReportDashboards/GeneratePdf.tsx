@@ -57,7 +57,6 @@ const generatePDFForDayBook = (
   doc.setLineWidth(0.2); // line thickness
   doc.line(10, 23.5, 10 + textWidth, 23.5);
   let yPosition = 25;
-
   // --- PAYMENT METHOD SUMMARY ---
   const paymentMethodSummary = calculatePaymentMethodSummary(data);
   if (paymentMethodSummary?.length) {
@@ -263,7 +262,6 @@ const generatePDFForDayBook = (
           Number(paymentItem?.transactionAmount) / 100),
     });
   });
-  console.log(groupedPayments);
   let grandTotalCredit = 0;
   let grandTotalDebit = 0;
   let grandTotalAdjust = 0;
@@ -520,10 +518,11 @@ function getPaymentModeLabel(paymentMethod: any) {
 function getReceiptTypeLabel(type: string): string {
   switch (type) {
     case "CASH_PARTIAL_PAYMENT":
-      return "Cash Partial";
+    case "credit_bill":
+      return "Partial";
     case "full":
     case "CASH_FULL_PAYMENT":
-      return "Cash Full";
+      return "Full";
     case "SPONSOR_BILL_INVOICE":
       return "Sponsor";
     case "debit":
@@ -540,7 +539,6 @@ function getReceiptTypeLabel(type: string): string {
 }
 
 function calculatePaymentMethodSummary(data: any) {
-  console.log(data);
   const summary: any[] = [];
   data.forEach((item: any) => {
     let paymentInfo: any = item.paymentInfo;
