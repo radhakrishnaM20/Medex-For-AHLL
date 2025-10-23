@@ -3390,6 +3390,8 @@ import {
   TableProps,
 } from "antd";
 import moment from "moment";
+import { FilePdfOutlined } from "@ant-design/icons";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
 
 import masterApprovalService from "../../services/master-approvals.service";
 import DataTable from "../../common/DataTable/DataTableComponent";
@@ -3397,13 +3399,15 @@ import {
   disableFutureDates,
   formatUnixToDDMMYYYYWithTime,
 } from "../../utilities/commons";
+import { useFormatLabel } from "../../hooks/useFormatLabel";
+import ordersService from "../../services/orders.service";
+import { OrderStatistics } from "../../models/MedexOrder";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+import generatePDFForDayBook from "./GeneratePdf";
+import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import ordersService from "../../services/orders.service";
-import { useFormatLabel } from "../../hooks/useFormatLabel";
-import { CheckboxChangeEvent } from "antd/lib/checkbox";
-import { FilePdfOutlined } from "@ant-design/icons";
-import generatePDFForDayBook from "./GeneratePdf";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -3429,8 +3433,11 @@ const { RangePicker } = DatePicker;
 const ReportDashboard = (props: any) => {
   const { templates, loggedInUser } = props;
   const { titleToSnake } = useFormatLabel();
+  // state variables
+  const scopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
+  const [showMyList, setShowMyList] = useState<boolean>(true);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [reportTempList, setReportTempList] = useState<any[]>([]);
   const [filterState, filterDispatch] = useReducer(
@@ -3567,10 +3574,13 @@ const ReportDashboard = (props: any) => {
 
   // side-effects
   useEffect(() => {
-    if (templates && templates.length > 0) {
+    if (scopes && templates && templates.length > 0) {
       getList();
+      const prefInfo: any = scopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      const chartsPref: any = prefInfo.preferenceInfo.ordersChart.config;
+      setShowMyList(chartsPref.isStatisticsForRole === OrderStatistics.FACITITY_MANAGER_STATISTICS);
     }
-  }, [templates]);
+  }, [templates, scopes]);
 
   async function getList() {
     try {
@@ -3651,7 +3661,6 @@ const ReportDashboard = (props: any) => {
 
           return getDate(b) - getDate(a); // descending: latest first
         });
-        console.log(sortedList);
         setDataList(sortedList);
       }
     } catch (error: any) {
@@ -3799,7 +3808,7 @@ const ReportDashboard = (props: any) => {
                   }
                 />
               </div>
-              <div className="flex flex-col gap-1">
+              {showMyList && <div className="flex flex-col gap-1">
                 <label htmlFor="checkbox" className="text-md font-normal">
                   &nbsp;
                 </label>
@@ -3815,7 +3824,7 @@ const ReportDashboard = (props: any) => {
                 >
                   My Transactions
                 </Checkbox>
-              </div>
+              </div>}
             </div>
             <div className="flex gap-2 items-end">
               <Button
