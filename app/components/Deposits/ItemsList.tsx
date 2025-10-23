@@ -876,7 +876,7 @@ const ItemsList = ({
                       >
                         <div className="flex flex-col items-center justify-center my-4">
                           <img
-                            src="/icons/emptystate.svg"
+                            src="/icons/undraw_no-data.svg"
                             alt="Empty Icon"
                             width={100}
                             height={100}
@@ -1057,7 +1057,7 @@ const ItemsList = ({
                             >
                               <div className="flex flex-col items-center justify-center my-4">
                                 <img
-                                  src="/icons/emptystate.svg"
+                                  src="/icons/undraw_no-data.svg"
                                   alt="Empty Icon"
                                   width={100}
                                   height={100}
@@ -1076,7 +1076,7 @@ const ItemsList = ({
               </div>
             </> : <><div className="flex flex-col items-center justify-center my-4">
               <img
-                src="/icons/emptystate.svg"
+                src="/icons/undraw_no-data.svg"
                 alt="Empty Icon"
                 width={100}
                 height={100}
