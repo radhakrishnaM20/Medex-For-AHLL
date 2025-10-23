@@ -11,6 +11,7 @@ import TabAddendumReports from "../../components/Radiology/TabAddendumReports";
 import TabAmendmentReports from "../../components/Radiology/TabAmendmentReports";
 import TabRejectedReports from "../../components/Radiology/TabRejectedReports";
 import TabCancelledReports from "../../components/Radiology/TabCancelledReports";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import radiologyService from "../../services/radiology.service";
 
 import { useAppSelector } from "../../redux/hooks";
@@ -153,19 +154,29 @@ const RadiologyDashboardPage = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
-        <img src="/icons/x-ray.svg" alt="Empty Icon" width={25} height={25} />
-        Radiology Dashboard
-      </div>
-
-      <Tabs
-        className="mt-2"
-        animated
-        tabPosition="top"
-        type="card"
-        items={accessedTabs}
-        destroyInactiveTabPane
-      />
+      {accessedTabs?.length > 0 ? (
+        <>
+          <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
+            <img
+              src="/icons/x-ray.svg"
+              alt="Empty Icon"
+              width={25}
+              height={25}
+            />
+            Radiology Dashboard
+          </div>{" "}
+          <Tabs
+            className="mt-2"
+            animated
+            tabPosition="top"
+            type="card"
+            items={accessedTabs}
+            destroyInactiveTabPane
+          />
+        </>
+      ) : (
+        <NotAuthorized />
+      )}
     </>
   );
 };

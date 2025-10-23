@@ -925,3 +925,12 @@ table[data-align="left"] {
 .custom-card-desc .ant-card-head .ant-card-head-wrapper .ant-card-head-title {
   padding: 4px 0;
 }
+
+.custom-submenu .ant-menu-submenu-title {
+  padding-left: 16px !important;
+}
+
+.custom-submenu .ant-menu.ant-menu-sub.ant-menu-inline .ant-menu-item {
+  padding-left: 24px !important;
+  font-weight: 600;
+}

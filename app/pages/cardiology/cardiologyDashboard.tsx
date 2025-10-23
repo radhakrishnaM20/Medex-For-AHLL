@@ -17,6 +17,7 @@ import TabAmendmentReports from "../../components/Cardiology/TabAmendmentReports
 import TabCancelledReports from "../../components/Cardiology/TabCancelledReports";
 
 import "antd/dist/antd.css";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 const CardiologyDashboardPage = () => {
   const [isPacs, setIsPacs] = useState(false);
@@ -152,24 +153,26 @@ const CardiologyDashboardPage = () => {
 
   return (
     <>
-      <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
-        <img
-          src="/icons/cardiology-svgrepo.svg"
-          alt="Empty Icon"
-          width={25}
-          height={25}
-        />
-        Cardiology Dashboard
-      </div>
+      {accessedTabs.length > 0 ? <>
+        <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
+          <img
+            src="/icons/cardiology-svgrepo.svg"
+            alt="Empty Icon"
+            width={25}
+            height={25}
+          />
+          Cardiology Dashboard
+        </div>
 
-      <Tabs
-        className="mt-2"
-        animated
-        tabPosition="top"
-        type="card"
-        items={accessedTabs}
-        destroyInactiveTabPane
-      />
+        <Tabs
+          className="mt-2"
+          animated
+          tabPosition="top"
+          type="card"
+          items={accessedTabs}
+          destroyInactiveTabPane
+        />
+      </> : <NotAuthorized />}
     </>
   );
 };

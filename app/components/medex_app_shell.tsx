@@ -1003,7 +1003,6 @@ import {
   BellOutlined,
   ShoppingCartOutlined,
   CalendarOutlined,
-  FileOutlined,
   FileTextOutlined,
   CopyOutlined,
   MailOutlined,
@@ -1047,10 +1046,13 @@ import CancelInfoIcon from "../public/icons/cancel-file-request.svg";
 import MISReportsIcon from "../public/icons/mis-report.svg";
 import ChartsIcon from "../public/icons/line-chart.svg";
 import DayBookIcon from "../public/icons/book-svgrepo.svg";
+import SCMIcon from "../public/icons/logistics-svgrepo.svg";
+import StrapiIcon from "../public/icons/strapi-svgrepo.svg";
 
 import "antd/dist/antd.css";
 
 const { Header, Sider, Content } = Layout;
+const { SubMenu } = Menu;
 
 function MedeXAppShell({
   children,
@@ -1084,11 +1086,11 @@ function MedeXAppShell({
       iconClass: "color",
     },
     {
-      key: "adminDashboard",
-      label: "Admin",
-      icon: <AdminIcon width={20} height={20} fill={"#0081a0"} />,
-      href: config.getIamUrl(),
-      iconClass: "fill",
+      key: "quickEnquiry",
+      label: "Quick Enquiry",
+      icon: <QuickEnquiryIcon width={20} height={20} />,
+      href: "/enquiry/quickEnquiry",
+      iconClass: "color",
     },
     {
       key: "billing",
@@ -1112,81 +1114,27 @@ function MedeXAppShell({
       iconClass: "fill",
     },
     {
-      key: "emr",
-      label: "EMR Studio",
-      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
-      href: config.getEmrStudioUrl(),
-      iconClass: "color",
-    },
-    {
-      key: "emrStrapi",
-      label: "EMR Strapi",
-      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
-      href: config.getEmrStrapiUrl(),
-      iconClass: "color",
-    },
-    {
-      key: "scmDashBoard",
-      label: "S.C.M.",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
-      href: config.getScmUrl(),
-      iconClass: "color",
-    },
-    {
       key: "approvals",
-      label: "User Approval Desk",
+      label: "Approval(s) Desk",
       icon: <ApporvalsIcon width={20} height={20} />,
       href: "/cancellation/cancellationDashboard",
       iconClass: "color",
-    },
-    {
-      key: "approvals",
-      label: "Approval Desk For All",
-      icon: <ApporvalsIcon width={20} height={20} />,
-      href: "/commanApprovalDashboard/commanApproval",
-      iconClass: "color",
-    },
-    // {
-    //   key: "reportsDashboard",
-    //   label: "Patient Reports",
-    //   icon: <ProfileOutlined style={{ color: "#0081a0" }} />,
-    //   href: "/patientReports/reportsDashboard",
-    //   iconClass: "color",
-    // },
-    {
-      key: "discount_plans",
-      label: "Discount Plans",
-      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
-      href: "/discountPlan/getAllDiscountPlans",
-      iconClass: "color",
-    },
-    {
-      key: "ordersChart",
-      label: "Orders Charts",
-      icon: <ChartsIcon width={20} height={20} />,
-      href: "/billing/OrdersStatusPage",
-      iconClass: "color",
-    },
-    {
-      key: "regenerateInvoice",
-      label: "Regenerate Invoice",
-      icon: <RegenerateInvoiceIcon width={20} height={20} />,
-      href: "/regenerateBill/regenerateBill",
-      iconClass: "color",
-    },
-    {
-      key: "updateCancelDays",
-      label: "Order Cancel Days",
-      icon: <CancelInfoIcon width={20} height={20} />,
-      href: "/regenerateBill/updateCancelDay",
-      iconClass: "color",
-    },
-    {
-      key: "regenerateReports",
-      label: "Regenerate Report(s)",
-      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
-      href: "/patientReports/signOffReports",
-      iconClass: "color",
+      children: [
+        {
+          key: "approvals",
+          label: "User Approval Desk",
+          icon: <ApporvalsIcon width={20} height={20} />,
+          href: "/cancellation/cancellationDashboard",
+          iconClass: "color",
+        },
+        {
+          key: "approvals",
+          label: "Approval Desk For All",
+          icon: <ApporvalsIcon width={20} height={20} />,
+          href: "/commanApprovalDashboard/commanApproval",
+          iconClass: "color",
+        },
+      ],
     },
     {
       key: "leads",
@@ -1210,38 +1158,98 @@ function MedeXAppShell({
       iconClass: "color",
     },
     {
-      key: "radiologyDashBoard",
-      label: "Radiology",
-      icon: <RadiologyIcon width={20} height={20} />,
-      href: "/Radiology/radiologyDashboard",
+      key: "temporal",
+      label: "Dashboard(s)",
+      icon: <LayoutGrid style={{ color: "#0081a0" }} />,
+      href: "/dashboard/dashboardHome",
       iconClass: "color",
+      children: [
+        {
+          key: "radiologyDashBoard",
+          label: "Radiology",
+          icon: <RadiologyIcon width={20} height={20} />,
+          href: "/Radiology/radiologyDashboard",
+          iconClass: "color",
+        },
+        {
+          key: "cardiologyDashBoard",
+          label: "Cardiology",
+          icon: <CardiologyIcon width={20} height={20} />,
+          href: "/cardiology/cardiologyDashboard",
+          iconClass: "fill",
+        },
+        {
+          key: "procedureDashBoard",
+          label: "Procedure",
+          icon: <ProcedureIcon width={20} height={20} />,
+          href: "/procedure/dashboard",
+          iconClass: "color",
+        },
+        {
+          key: "refundDashBoard",
+          label: "Refunds",
+          icon: <RefundDashboardIcon width={20} height={20} />,
+          href: "/refundDashboard/refundDashboard",
+          iconClass: "fill",
+        },
+        {
+          key: "deposits",
+          label: "Deposits",
+          icon: <DepositIcon width={20} height={20} />,
+          href: "/Deposits/depositDashboard",
+          iconClass: "fill",
+        },
+        {
+          key: "templates",
+          label: "Templates",
+          icon: <TemplatesIcon width={20} height={20} />,
+          href: "/specialityTemplates/templatesDashboard",
+          iconClass: "color",
+        },
+      ],
     },
     {
-      key: "quickEnquiry",
-      label: "Quick Enquiry",
-      icon: <QuickEnquiryIcon width={20} height={20} />,
-      href: "/enquiry/quickEnquiry",
-      iconClass: "color",
-    },
-    {
-      key: "cardiologyDashBoard",
-      label: "Cardiology",
-      icon: <CardiologyIcon width={20} height={20} />,
-      href: "/cardiology/cardiologyDashboard",
+      key: "invoices",
+      label: "Invoices",
+      icon: <InvoiceIcon width={20} height={20} />,
+      href: "/invoiceDashBoard/invoiceDashBoard",
       iconClass: "fill",
+      children: [
+        {
+          key: "invoiceDashboard",
+          label: "Invoices",
+          icon: <InvoiceIcon width={20} height={20} />,
+          href: "/invoiceDashBoard/invoiceDashBoard",
+          iconClass: "fill",
+        },
+        {
+          key: "regenerateInvoice",
+          label: "Regenerate Invoice",
+          icon: <RegenerateInvoiceIcon width={20} height={20} />,
+          href: "/regenerateBill/regenerateBill",
+          iconClass: "color",
+        },
+      ],
     },
     {
-      key: "procedureDashBoard",
-      label: "Procedure",
-      icon: <ProcedureIcon width={20} height={20} />,
-      href: "/procedure/dashboard",
+      key: "ordersChart",
+      label: "Orders Charts",
+      icon: <ChartsIcon width={20} height={20} />,
+      href: "/billing/OrdersStatusPage",
       iconClass: "color",
     },
     {
-      key: "skuGroupConfig",
-      label: "Sub Group Configuration",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
-      href: "/sku/skuSubgroup",
+      key: "updateCancelDays",
+      label: "Order Cancel Days",
+      icon: <CancelInfoIcon width={20} height={20} />,
+      href: "/regenerateBill/updateCancelDay",
+      iconClass: "color",
+    },
+    {
+      key: "regenerateReports",
+      label: "Regenerate Report(s)",
+      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
+      href: "/patientReports/signOffReports",
       iconClass: "color",
     },
     {
@@ -1259,59 +1267,31 @@ function MedeXAppShell({
       iconClass: "fill",
     },
     {
-      key: "refundDashBoard",
-      label: "Refunds",
-      icon: <RefundDashboardIcon width={20} height={20} />,
-      href: "/refundDashboard/refundDashboard",
+      key: "adminDashboard",
+      label: "Admin",
+      icon: <AdminIcon width={20} height={20} fill={"#0081a0"} />,
+      href: config.getIamUrl(),
       iconClass: "fill",
     },
     {
-      key: "deposits",
-      label: "Deposits",
-      icon: <DepositIcon width={20} height={20} />,
-      href: "/Deposits/depositDashboard",
-      iconClass: "fill",
-    },
-    {
-      key: "templates",
-      label: "Templates",
-      icon: <TemplatesIcon width={20} height={20} />,
-      href: "/specialityTemplates/templatesDashboard",
+      key: "emr",
+      label: "EMR Studio",
+      icon: <CalendarOutlined style={{ color: "#0081a0" }} />,
+      href: config.getEmrStudioUrl(),
       iconClass: "color",
     },
     {
-      key: "scmTemplate",
-      label: "SCM Dashboard",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
-      href: "/scm/scmDashboard",
+      key: "emrStrapi",
+      label: "EMR Strapi",
+      icon: <StrapiIcon width={20} height={20} />,
+      href: config.getEmrStrapiUrl(),
       iconClass: "color",
     },
     {
-      key: "ratecard_approvals",
-      label: "RateCard Approval",
-      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
-      href: "/rateCardApprovalDashBoard/approvalDashboard",
-      iconClass: "color",
-    },
-    {
-      key: "invoiceDashboard",
-      label: "Invoices",
-      icon: <InvoiceIcon width={20} height={20} />,
-      href: "/invoiceDashBoard/invoiceDashBoard",
-      iconClass: "fill",
-    },
-    {
-      key: "creditNoteDashBoard",
-      label: "Credit Note DashBoard",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
-      href: "/creditNoteDashBoard/creditNoteDashBoard",
-      iconClass: "color",
-    },
-    {
-      key: "allfacilityBills",
-      label: "All Facility Bills",
-      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
-      href: "/billing/allBills",
+      key: "scmDashBoard",
+      label: "S.C.M.",
+      icon: <SCMIcon width={20} height={20} />,
+      href: config.getScmUrl(),
       iconClass: "color",
     },
     {
@@ -1395,19 +1375,37 @@ function MedeXAppShell({
           .map(([key]) => key)
       : [];
 
-    // Filter menu items by enabled scopes
-    const filteredMenu = menuItems.filter((item: any) =>
-      enabledScopes.includes(item.key)
-    );
+    // Recursive filter to handle nested children
+    const filterMenuByScopes: any = (items: any[]) => items.map((item: any) => {
+          // Check if this item or any of its children are enabled
+          const hasEnabledChildren = item.children
+            ? filterMenuByScopes(item.children)
+            : [];
 
-    // Special handling for Scm
+          // Keep the item if:
+          // - it's directly enabled, OR
+          // - it has at least one enabled child
+          if (
+            enabledScopes.includes(item.key) ||
+            hasEnabledChildren.length > 0
+          ) {
+            return { ...item, children: hasEnabledChildren };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+    const filteredMenu = filterMenuByScopes(menuItems);
+
+    // Special handling for SCM
     filteredMenu.forEach((item: any) => {
-      if (item.value === "scmDashBoard") {
+      if (item.key === "scmDashBoard") {
         item.href = `${item.href}?access_token=${localStorage.getItem(
           "auth0AccessToken"
         )}`;
       }
     });
+
     setSideNavBarFromScopes(filteredMenu);
   };
 
@@ -1432,17 +1430,19 @@ function MedeXAppShell({
   };
 
   function handleOnClick(val: any) {
-    const item = sideNavBarFromScopes.find(
-      (child: any) => titleToSnake(child.label) === val.key
-    );
-    switch (item.key) {
-      case "emr":
+    const item = sideNavBarFromScopes
+      .flatMap((menu: any) =>
+        menu.children ? [menu, ...menu.children] : [menu]
+      )
+      .find((child: any) => child.label === (val.title || val.label));
+    switch (item.label) {
+      case "EMR Studio":
         emrStudioHandler(item.href);
         break;
-      case "adminDashboard":
-      case "scmDashBoard":
-      case "temporal":
-      case "emrStrapi":
+      case "Admin":
+      case "S.C.M.":
+      case "Temporal":
+      case "EMR Strapi":
         window.open(item.href);
         break;
       default:
@@ -1481,10 +1481,12 @@ function MedeXAppShell({
       sideNavBarFromScopes?.map((item: any) => {
         const IconComponent = item.icon;
         return {
+          ...item,
           key: titleToSnake(item.label),
           icon: IconComponent,
           href: item.href,
           iconClass: item.iconClass,
+          title: item.label,
           label: (
             <div title={item.label} className="text-md font-semibold">
               {item.label}
@@ -1588,28 +1590,95 @@ function MedeXAppShell({
                     onSelect={({ key }: any) => handleSelectionKey(key)}
                   >
                     {siderMenuItems.map((item: any) => {
-                      const isSelected = selectedKey === item.key;
+                      let isSelected = selectedKey === item.key;
+                      const iconColor = "#0081a0";
 
-                      // Define colors based on collapsed & selected states
-                      const iconColor = collapsed
-                        ? isSelected
-                          ? "#0081a0" // collapsed + selected
-                          : "#0081a0" // collapsed + not selected
-                        : isSelected
-                        ? "#0081a0" // expanded + selected
-                        : "#0081a0"; // expanded + not selected
+                      const renderIcon = () =>
+                        cloneElement(item.icon, {
+                          style: {
+                            fontSize: 20,
+                            [item.iconClass === "fill" ? "fill" : "color"]:
+                              iconColor,
+                          },
+                        });
 
+                      // If menu has children → render SubMenu
+                      if (item.children && item.children.length > 0) {
+                        return (
+                          <SubMenu
+                            key={item.key}
+                            style={{ paddingLeft: 0 }}
+                            className="custom-submenu"
+                            title={
+                              <div
+                                className={`flex items-center gap-2 ${
+                                  !collapsed ? "" : "justify-center"
+                                }`}
+                              >
+                                <div
+                                  className={`flex items-center justify-center rounded-full p-2`}
+                                  style={{ width: 36, height: 36 }}
+                                >
+                                  {renderIcon()}
+                                </div>
+                                {!collapsed && (
+                                  <span
+                                    className={`transition-all duration-300 ${
+                                      isSelected
+                                        ? "text-[#0081a0] font-semibold"
+                                        : "text-gray-700"
+                                    }`}
+                                  >
+                                    {item.label}
+                                  </span>
+                                )}
+                              </div>
+                            }
+                          >
+                            {item.children.map((child: any) => (
+                              <Menu.Item
+                                key={titleToSnake(child.label)}
+                                onClick={() => handleOnClick(child)}
+                                className="!flex !items-center !gap-3 !py-2 hover:!bg-transparent"
+                                style={{ background: "transparent" }}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className="flex items-center justify-center rounded-full p-2"
+                                    style={{ width: 36, height: 36 }}
+                                  >
+                                    {cloneElement(child.icon, {
+                                      style: {
+                                        fontSize: 20,
+                                        [child.iconClass === "fill"
+                                          ? "fill"
+                                          : "color"]: iconColor,
+                                      },
+                                    })}
+                                  </div>
+                                  {!collapsed && (
+                                    <span className="transition-all duration-300 text-gray-700">
+                                      {child.label}
+                                    </span>
+                                  )}
+                                </div>
+                              </Menu.Item>
+                            ))}
+                          </SubMenu>
+                        );
+                      }
+
+                      // Normal single-level item
                       return (
                         <Menu.Item
                           key={item.key}
                           onClick={() => handleOnClick(item)}
                           title={item.label}
-                          className={` !flex !items-center !gap-3 !py-2 hover:!bg-transparent ${
+                          className={`!flex !items-center !gap-3 !py-2 hover:!bg-transparent ${
                             collapsed ? "!justify-center" : "p-0"
                           }`}
                           style={{ background: "transparent" }}
                         >
-                          {/* Icon button style */}
                           <div
                             className={`flex items-center gap-2 ${
                               !collapsed
@@ -1620,32 +1689,12 @@ function MedeXAppShell({
                             }`}
                           >
                             <div
-                              className={`flex items-center justify-center rounded-full p-2 transition-all duration-200 ${
-                                isSelected
-                                  ? collapsed
-                                    ? "bg-[#e0f9ff]"
-                                    : "text-white"
-                                  : "text-[#0081a0]"
-                              }`}
+                              className={`flex items-center justify-center rounded-full p-2`}
                               style={{ width: 36, height: 36 }}
                             >
-                              {cloneElement(item.icon, {
-                                style: {
-                                  fontSize: 20,
-                                  [item.iconClass === "fill"
-                                    ? isSelected
-                                      ? "fill"
-                                      : "color"
-                                    : item.iconClass === "background"
-                                    ? isSelected
-                                      ? "background"
-                                      : "color"
-                                    : "color"]: iconColor,
-                                },
-                              })}
+                              {renderIcon()}
                             </div>
 
-                            {/* Label only visible when expanded */}
                             {!collapsed && (
                               <span
                                 className={`transition-all duration-300 ${
@@ -1683,7 +1732,12 @@ function MedeXAppShell({
                   }}
                 >
                   <Space size="small" align="center">
-                    <Button onClick={() => setCollapsed(!collapsed)} type="text" className="w-max text-cyan-600 flex items-center justify-center" icon={<LayoutGrid />}></Button>
+                    <Button
+                      onClick={() => setCollapsed(!collapsed)}
+                      type="text"
+                      className="w-max text-cyan-600 flex items-center justify-center"
+                      icon={<LayoutGrid />}
+                    ></Button>
                     <Input
                       placeholder="Search for Customer by Mobile Number or UHID"
                       className="w-96 rounded-md"
