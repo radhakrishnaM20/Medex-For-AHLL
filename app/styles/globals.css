@@ -538,7 +538,7 @@ a:hover #iconWrapper {
   background: oklch(97.7% 0.013 236.62);
   border-radius: 8px !important;
   display: flex;
-  align-items: center;
+  align-items: center !important;
   padding: 8px !important;
 }
 
