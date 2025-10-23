@@ -17,9 +17,9 @@ import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { PREFERENCE_TYPES } from "../../constants";
 import procedureService from "../../services/procedures.service";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 import "antd/dist/antd.css";
-import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 const ProcedureDashboardComponent = () => {
   const userPreferences = useAppSelector((state: RootState) => state.preferences);
@@ -131,7 +131,7 @@ const ProcedureDashboardComponent = () => {
 
   return (
     <>
-      { accessedTabs.length > 0 ? <>
+      { accessedTabs().length > 0 ? <>
         <div className="text-base font-semibold px-2 py-3 bg-gray-50 shadow-md flex gap-2 items-center text-[#0081a0] sticky top-0 z-10">
           <ProcedureIcon width={24} height={24} />
           Procedures Dashboard
