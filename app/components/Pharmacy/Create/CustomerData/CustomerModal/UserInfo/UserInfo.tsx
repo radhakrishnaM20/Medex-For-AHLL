@@ -32,12 +32,12 @@ const UserInfo = (props: any) => {
       bordered
       rowKey={(item: any) => item?.appUserId}
       className="overflow-auto mt-4 border-gray-100 rounded-md shadow-md"
-      style={{ height: "400px" }}
+      style={{ height: "366px" }}
       dataSource={usersList}
       renderItem={(user: any) => (
         <List.Item
           onClick={() => addUserToOrder(user)}
-          className="cursor-pointer hover:bg-teal-200"
+          className="cursor-pointer hover:bg-cyan-50"
         >
           <List.Item.Meta
             avatar={

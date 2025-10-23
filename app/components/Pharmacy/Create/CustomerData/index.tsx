@@ -1047,9 +1047,9 @@ const CustomerDataComponent = () => {
         </div>
         {customerInfo && Object.keys(customerInfo).length > 0 && (
           <>
-            <div className="py-2 px-4" id="pharmacy-collapse">
-              <Collapse defaultActiveKey={["1"]} className="shadow-md rounded-md">
-                <Panel header={renderHeader(customerInfo)} key="1" className="bg-blue-50">
+            <div className="py-2 px-4">
+              <Collapse defaultActiveKey={["1"]} className="customCollapse">
+                <Panel header={renderHeader(customerInfo)} key="1" className="bg-white">
                   <div className="p-2">
                     <Descriptions className="">
                       <Descriptions.Item label="Customer Name">

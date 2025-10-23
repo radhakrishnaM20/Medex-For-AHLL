@@ -63,7 +63,7 @@ const PhleboDashboard = () => {
           width={25}
           height={25}
         />
-        Phlebo Dashboard
+        Phlebotomy Dashboard
       </div>
       <div className="p-2 flex flex-col gap-2">
         <Segmented

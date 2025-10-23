@@ -141,13 +141,13 @@ const CustomerModal = ({
           <div className="flex justify-center mt-4 gap-2">
             <Button
               onClick={() => handleAsCustomer()}
-              className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+              className="w-max bg-[#007a9e] border-[#007a9e] text-md text-white rounded-md shadow-md"
             >
               Add as a New Customer
             </Button>
             <Button
               onClick={() => handleAsTempCustomer()}
-              className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+              className="w-max bg-[#fbb900] border-[#fbb900] text-md text-white rounded-md shadow-md"
             >
               Add as a Pharmacy Customer
             </Button>

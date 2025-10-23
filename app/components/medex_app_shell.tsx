@@ -1145,7 +1145,7 @@ function MedeXAppShell({
     },
     {
       key: "phlebo",
-      label: "Phlebo",
+      label: "Phlebotomy",
       icon: <PhleboIcon width={20} height={20} />,
       href: "/phlebo/phleboDashboard",
       iconClass: "color",
