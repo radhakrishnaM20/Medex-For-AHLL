@@ -11,8 +11,7 @@ import {
   Tooltip,
 } from "antd";
 import moment from "moment";
-import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
-
+import { ArrowCircleRightIcon, SearchIcon, XIcon, HomeIcon } from "@heroicons/react/outline";
 import {
   disableFutureDates,
   formatUnixToDDMMYYYY,
@@ -145,6 +144,23 @@ const LabSamplesDashboard = (props: any) => {
       },
     },
     {
+      key: "isHome",
+      title: "Is Home",
+      dataIndex: "is Home",
+      fixed: "right",
+      render(value, record, index) {
+        return <div className="w-16" >
+          <Tooltip placement="right" title="Home Collection" >
+            {
+              record?.collectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${
+                record.collectSampleFromHome ? "bg-orange-200":"bg-green-500" 
+              }`} /> : null
+            }
+          </Tooltip>
+        </div>;
+      },
+    },
+    {
       key: "actions",
       title: "Actions",
       dataIndex: "actions",
@@ -208,6 +224,7 @@ const LabSamplesDashboard = (props: any) => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
+    console.log(result, "resultresultresultresult");
     paginationDispatch({ type: "totalItems", value: result?.count || 0 });
     setLoading(false);
     setTableData([...result?.list]);
@@ -413,8 +430,8 @@ const LabSamplesDashboard = (props: any) => {
   return (
     <div className="h-max p-1">
       {oneHubUserPreferences &&
-      oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
-        ?.isPhleboDashBoardEnable ? (
+        oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
+          ?.isPhleboDashBoardEnable ? (
         <DataTable
           columns={columns}
           id="billingTable"
@@ -424,7 +441,7 @@ const LabSamplesDashboard = (props: any) => {
           loading={loading}
           rowKey={"orderDisplayId"}
           scrollY={window.innerHeight - 300}
-          styles={{ height: "calc(100vh - 106px)"}}
+          styles={{ height: "calc(100vh - 106px)" }}
           emptyText="No Pending Samples Found."
         />
       ) : (
