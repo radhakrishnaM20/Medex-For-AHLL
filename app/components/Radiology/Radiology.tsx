@@ -93,6 +93,7 @@ function Radiology() {
     apiBody.fulfillmentId = getData?.fulfillmentId;
     apiBody.group = getData?.group;
     apiBody.orderInfo = getData?.orderInfo;
+    apiBody.referralInfo = getData?.referralInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
     apiBody.reportNotes = getData?.reportNotes?.length

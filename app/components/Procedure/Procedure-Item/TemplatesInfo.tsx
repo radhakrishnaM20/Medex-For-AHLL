@@ -1093,9 +1093,24 @@ position:absolute;
       </PatientConsentFormModal>
       <div className="border-b border-gray-200 px-4 py-2">
         <div className="">
-          <div className="flex justify-between items-center">
+        <div className=" px-2 flex justify-between">
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Referral Type : {cardiologyData?.referralInfo?.referralType}
+                </dt>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Referral Name :  {cardiologyData?.referralInfo?.referralName}
+                </dt>
+              </div>
+            </div>
+          </div>
+         
+          <div className="flex mt-6 justify-between items-center">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
+              <div className="sm:col-span-1 whitespace-normal break-words">
                 <dt className="text-sm font-medium text-secondary-500">
                   Test Name
                 </dt>

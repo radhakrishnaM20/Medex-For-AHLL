@@ -25,6 +25,7 @@ import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 import Checkbox from "antd/lib/checkbox/Checkbox";
 import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 import { DateTime } from "luxon";
+import { ArrowCircleRightIcon, SearchIcon, XIcon, HomeIcon } from "@heroicons/react/outline";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -126,15 +127,15 @@ function LabSampleCollection() {
 
   };
 
-   const calculateAgeByDOB = (dobEpoch: number) => {
+  const calculateAgeByDOB = (dobEpoch: number) => {
     // debugger;
     if (dobEpoch == null || isNaN(dobEpoch)) {
       return; // Guard clause for invalid input
     }
-    
+
     const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
     const today = DateTime.utc().startOf("day");
-  
+
     const diff = today.diff(dob, ["years", "months", "days"]).toObject();
     return diff.years;
   };
@@ -2047,6 +2048,12 @@ position:absolute;
 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.testName}
+                              <Tooltip placement="right" title="Home Collection" >
+                                {
+                                  contest?.collectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${contest.collectSampleFromHome ? "bg-orange-200" : "bg-green-500"
+                                    }`} /> : null
+                                }
+                              </Tooltip>
                             </td>
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.testId && (
