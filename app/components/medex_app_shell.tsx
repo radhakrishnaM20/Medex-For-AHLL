@@ -1246,25 +1246,34 @@ function MedeXAppShell({
       iconClass: "color",
     },
     {
-      key: "regenerateReports",
-      label: "Regenerate Report(s)",
-      icon: <CopyOutlined style={{ color: "#0081a0" }} />,
-      href: "/patientReports/signOffReports",
-      iconClass: "color",
-    },
-    {
-      key: "reportsDashboard",
-      label: "Day Book Report(s)",
-      icon: <DayBookIcon width={20} height={20} />,
-      href: "/reportDashboard/reportDashboard",
-      iconClass: "color",
-    },
-    {
-      key: "misDashboard",
-      label: "MIS Reports",
-      icon: <MISReportsIcon width={20} height={20} />,
+      key: "reports",
+      label: "Reports",
+      icon: <FileTextOutlined style={{ color: "#0081a0" }} />,
       href: "/reports/reportsExample",
-      iconClass: "fill",
+      iconClass: "color",
+      children: [
+        {
+          key: "regenerateReports",
+          label: "Regenerate Report(s)",
+          icon: <CopyOutlined style={{ color: "#0081a0" }} />,
+          href: "/patientReports/signOffReports",
+          iconClass: "color",
+        },
+        {
+          key: "reportsDashboard",
+          label: "Day Book Report(s)",
+          icon: <DayBookIcon width={20} height={20} />,
+          href: "/reportDashboard/reportDashboard",
+          iconClass: "color",
+        },
+        {
+          key: "misDashboard",
+          label: "MIS Reports",
+          icon: <MISReportsIcon width={20} height={20} />,
+          href: "/reports/reportsExample",
+          iconClass: "fill",
+        },
+      ],
     },
     {
       key: "adminDashboard",
@@ -1376,7 +1385,9 @@ function MedeXAppShell({
       : [];
 
     // Recursive filter to handle nested children
-    const filterMenuByScopes: any = (items: any[]) => items.map((item: any) => {
+    const filterMenuByScopes: any = (items: any[]) =>
+      items
+        .map((item: any) => {
           // Check if this item or any of its children are enabled
           const hasEnabledChildren = item.children
             ? filterMenuByScopes(item.children)

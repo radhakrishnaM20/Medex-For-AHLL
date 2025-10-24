@@ -633,7 +633,13 @@ a:hover #iconWrapper {
 }
 
 .ProseMirror p {
-  margin-bottom: 0rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  color: #444;
+}
+
+.ProseMirror p + p {
+  margin-top: 0.75rem;
 }
 
 .tiptap-table {
@@ -906,10 +912,6 @@ table[data-align="left"] {
 .custom-sider .ant-menu-item-selected {
   background-color: #f2fafc !important; /* active background */
   color: #fff !important; /* active text color */
-}
-
-.tiptap-content p {
-  margin: 0;
 }
 
 .custom-statistic .ant-statistic-title {

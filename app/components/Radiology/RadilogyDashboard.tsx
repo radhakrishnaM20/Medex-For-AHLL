@@ -249,7 +249,7 @@ const RadilogyDashboard = (props: any) => {
       title: "Test Name",
       dataIndex: "testName",
       render(value, record, index) {
-        return <div className="w-40">{value || "--"}</div>;
+        return <div className="w-44">{value || "--"}</div>;
       },
     },
     {
@@ -258,7 +258,7 @@ const RadilogyDashboard = (props: any) => {
       dataIndex: "status",
       render(value, record, index) {
         return (
-          <div className="w-28">
+          <div className="min-w-28">
             <StatusBadge status={value} />
           </div>
         );
@@ -268,20 +268,23 @@ const RadilogyDashboard = (props: any) => {
       key: "actions",
       title: "Actions",
       dataIndex: "actions",
+      align: "center",
       render(value, record, index) {
         return (
-          <Tooltip title="View Test Info">
-            <Button
-              className="flex items-center justify-center w-20"
-              type="text"
-              icon={<ArrowCircleRightIcon width={24} height={24} />}
-              onClick={() =>
-                router.push(
-                  `/Radiology/radiology?reportId=${record.reportId}&isRequired=${isPacs}`
-                )
-              }
-            ></Button>
-          </Tooltip>
+          <div className="w-full flex justify-center">
+            <Tooltip title="View Test Info">
+              <Button
+                className="flex items-center justify-center w-12"
+                type="text"
+                icon={<ArrowCircleRightIcon width={24} height={24} />}
+                onClick={() =>
+                  router.push(
+                    `/Radiology/radiology?reportId=${record.reportId}&isRequired=${isPacs}`
+                  )
+                }
+              ></Button>
+            </Tooltip>
+          </div>
         );
       },
     },
