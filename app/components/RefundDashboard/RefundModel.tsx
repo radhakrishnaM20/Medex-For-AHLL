@@ -692,7 +692,7 @@ const RefundModel = () => {
               >
                 <Form
                   form={form}
-                  layout="inline"
+                  layout="horizontal"
                   initialValues={{
                     paymentMode: "neft",
                     paymentAmount: renderIntialPayment(),

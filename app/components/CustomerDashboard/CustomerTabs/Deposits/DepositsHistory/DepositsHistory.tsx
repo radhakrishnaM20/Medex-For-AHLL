@@ -618,8 +618,9 @@ const DepositsHistory = () => {
             rowKey={"depositId"}
             columns={columns}
             title={renderHeader}
-            scrollY={240}
+            scrollY={380}
             dataSource={filteredList}
+            className="h-full"
             loading={loading}
             emptyText="No History Found"
           />

@@ -22,15 +22,11 @@ const PatientRefundModal = (props: any) => {
       maxLength: 100,
       required: true,
       rules: [
-        { required: true, message: "Account Holder Name is required" },
+        { required: true, min: 3, message: "Account Holder Name is required" },
         {
           pattern: /^[A-Za-z]+(?: [A-Za-z]+)*$/,
           message: "Account Holder Name is not valid.",
-        },
-        {
-          min: 2,
-          message: "Account Holder Name should be at least 2 characters",
-        },
+        }
       ],
     },
     {
@@ -211,7 +207,7 @@ const PatientRefundModal = (props: any) => {
         onCancel={() => setShow(false)}
         footer={renderFooter()}
       >
-        <Form form={form} name="control-hooks" onFinish={onSubmit}>
+        <Form form={form} name="control-hooks" onFinish={onSubmit} layout="horizontal">
           <div className="flex gap-5">
             <div className="flex flex-col gap-1">
               <label className="flex items-center gap-1">
