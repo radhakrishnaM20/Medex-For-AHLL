@@ -10,13 +10,14 @@ import { useRouter } from "next/router";
 import { PAYMENT_MODES } from "../../constants";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 import blobService from "../../services/blob.service";
+import configService from "../../config";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
 // console.log("creditNoteAPIData",creditNoteAPIData)
   const [transactions, setTransactions] = useState([]);
   const pharmacyOrders = new PharmacyOrdersService();
-
+  const blobUrl: any = configService.blob().url;
   //const { authToken }: any = useRouter().query;
   const authToken = localStorage?.getItem("exchangeToken")
   const [paymentDetails, setPaymentDetails] = useState<any>([])
@@ -76,7 +77,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
 
   async function handleDownload(url: string) {
     try {
-      const blobName = url.split("/blob/blob/");
+      const blobName = url.split(`${blobUrl}/blob/`);
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url, "_blank");
     } catch (error) {

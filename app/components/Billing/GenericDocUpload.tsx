@@ -10,12 +10,13 @@ import GenericDocUploadDialogbox from "./GenericDocUploadDialogbox";
 import ordersService from "../../services/orders.service";
 import DailogBox from "./DailogBox";
 import { Button } from "antd";
+import configService from "../../config";
 
 const GenericDocUpload = ({
   ApiData,
   setApiSchemaData
 }: any) => {
-
+  const blobUrl: any = configService.blob().url;
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
   const [genericDocs, setGenericDocs] = useState([]);
@@ -52,7 +53,7 @@ const GenericDocUpload = ({
 
   async function downloadDoc(url: string) {
     try {
-      const blobName = url.split("/blob/blob/");
+      const blobName = url.split(`${blobUrl}/blob/`);
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url, '_blank');
     } catch (error: any) {

@@ -9,9 +9,11 @@ import Loader from "./Loader";
 import Model from "../Billing/model";
 import { REPORT_TYPE } from "../../constants";
 import blobService from "../../services/blob.service";
+import configService from "../../config";
 
 const Reports = ({ medexUser }: any) => {
   const router = useRouter();
+  const blobUrl: any = configService.blob().url;
   const [openModal, setOpenModal] = useState(false);
   const [reportsData, setReportsData] = useState<any>();
   const [alertMessageStatus, setAlertMessageStatus] = useState(false)
@@ -40,11 +42,11 @@ const Reports = ({ medexUser }: any) => {
       }]
       const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
-      const blobName = objCustReport?.data?.reportData?.reportUrl.split("/blob/blob/");
+      const blobName = objCustReport?.data?.reportData?.reportUrl.split(`${blobUrl}blob/`);
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url);
     } else {
-      const blobName = reportData?.reportUrl.split("/blob/blob/");
+      const blobName = reportData?.reportUrl.split(`${blobUrl}/blob/`);
       const res: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(res.url);
     }
@@ -53,7 +55,7 @@ const Reports = ({ medexUser }: any) => {
 
   const getReport = async (contest: any, header: boolean) => {
     if (contest?.reportUrl && (contest?.reportUrl !== "" && contest?.reportUrl !== 'https://core.preprod.ahll.one/blob/blob/Aq8wDvK0OaP-9NW7ELHGG.pdf') && header) {
-      const blobName = contest?.reportUrl.split("/blob/blob/");
+      const blobName = contest?.reportUrl.split(`${blobUrl}/blob/`);
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url);
     } else {
@@ -79,7 +81,7 @@ const Reports = ({ medexUser }: any) => {
         setOpenModal(() => false);
       } else {
         setLoading(false)
-        const blobName = contest?.reportUrl.split("/blob/blob/");
+        const blobName = res?.data?.response.split(`${blobUrl}/blob/`);
         const result: any = await blobService.getShortLivedUrl(blobName[1]);
         window.open(result.url, '_blank');
   
