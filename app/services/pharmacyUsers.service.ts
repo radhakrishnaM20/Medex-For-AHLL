@@ -62,6 +62,25 @@ class PharmacyUsersService {
     }
   };
 
+  async searchProductsByName(payload: { facility: string; search: string;}): Promise<any> {
+    try {
+      const result = await axios({ method: HTTP_METHODS.POST,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.get_item_masters_by_loc_search_by_name}`,
+        data: {
+          "care_center_id": payload.facility,
+          "item_name": payload.search
+        },
+        headers: {
+          Authorization: "Token ahll_scm@2024",
+        },
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
   async getAvailableQtyForABatchInItem(payload: any) {
     try {
       let result: any = await axios({
