@@ -28,6 +28,7 @@ import "antd/dist/antd.css";
 import ordersService from "../../services/orders.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import blobService from "../../services/blob.service";
+import configService from "../../config";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -78,6 +79,7 @@ function InvoiceDashBoard() {
     (state: RootState) => state.loggedInUserInfo
   );
   // component variables
+  const blobUrl: any = configService.blob().url;
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
   const [orderScopes, setOrderScopes] = useState<any>(false);
@@ -200,7 +202,7 @@ function InvoiceDashBoard() {
             loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
           );
           let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
-          const blobName = url.split("/blob/blob/");
+          const blobName = url.split(`${blobUrl}/blob/`);
           const result: any = await blobService.getShortLivedUrl(blobName[1]);
           window.open(result.url, "_blank");
         }

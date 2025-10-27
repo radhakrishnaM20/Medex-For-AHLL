@@ -7,9 +7,10 @@ import Model from "../Billing/model";
 import { Button } from "antd";
 import { DownloadOutline } from "heroicons-react";
 import blobService from "../../services/blob.service";
+import configService from "../../config";
 
 const GenericDocs = ({ medexUserId }: any) => {
-
+    const blobUrl: any = configService.blob().url;
     const [Orderslist, setOrderslist] = useState<any>([]);
     const [loading, setLoading] = useState(false);
     const [openModal, setOpenModal] = useState(false);
@@ -36,7 +37,7 @@ const GenericDocs = ({ medexUserId }: any) => {
     }, [loggedInUser])
 
     async function handleDownload(url: string) {
-        const blobName = url.split("/blob/blob/");
+        const blobName = url.split(`${blobUrl}/blob/`);
         const result: any = await blobService.getShortLivedUrl(blobName[1]);
         window.open(result.url, '_blank');
     }

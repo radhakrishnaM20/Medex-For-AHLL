@@ -378,7 +378,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>${selectedReport?.includes("Pharmacy") ? `Pharmacy`: ''}Collection Report From <b>${moment
+      <center>${selectedReport?.includes("Pharmacy") ? `Pharmacy` : ''}Collection Report From <b>${moment
         .unix(dateFilters?.from)
         .format("DD-MM-YYYY, HH:mm:ss")}</b> to <b>${moment
           .unix(dateFilters?.to)
@@ -1279,9 +1279,9 @@ const ReportDashboards = (tableId: any) => {
     setReportTypeSelectedValue(e);
     setLoading(true);
     let selectedReport =
-    await masterApprovalService.getSelectedReportInputFields(
-      e.reportTemplateId
-    );
+      await masterApprovalService.getSelectedReportInputFields(
+        e.reportTemplateId
+      );
     setReportTemplateColumns(
       selectedReport?.data?.reportTemplate?.reportTemplateColumns
     );
@@ -1566,7 +1566,7 @@ const ReportDashboards = (tableId: any) => {
           selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
-        
+
         let list: any = [];
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName);
@@ -1996,7 +1996,7 @@ const ReportDashboards = (tableId: any) => {
         let userCombinations: any = [];
         if (myTransactions === true) {
           combineResult?.map((objCom: any) => {
-            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) ||objCom?.refundedInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)||objCom?.paymentInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) ) {
+            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) || objCom?.refundedInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) || objCom?.paymentInfo?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)) {
               userCombinations.push(objCom);
             }
           });
@@ -2004,7 +2004,7 @@ const ReportDashboards = (tableId: any) => {
           userCombinations = combineResult;
         }
 
-        console.log("selectedReportColumns?.data?.data?-123",combineResult, userCombinations);
+        console.log("selectedReportColumns?.data?.data?-123", combineResult, userCombinations);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems);
         let transformedData: any = [];
@@ -2256,7 +2256,7 @@ const ReportDashboards = (tableId: any) => {
                   Filter By Date
                 </label>
                 <RangePicker
-                 disabledDate={disableFutureDates}
+                  disabledDate={disableFutureDates}
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
                     Today: [
@@ -2316,23 +2316,28 @@ const ReportDashboards = (tableId: any) => {
                   }}
                 />
               </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                <label
-                  htmlFor="myTransactions"
-                  className="block text-gray-700 text-sm font-bold mb-2"
-                >
-                  My Transactions
-                </label>
-                <input
-                  checked={myTransactions}
-                  onChange={(e: any) => {
-                    handleCheckboxforTransactions(e.target.checked);
-                  }}
-                  id="myTransactions"
-                  type="checkbox"
-                  className="rounded-sm"
-                />
-              </div>
+              {
+                getPreferanceRole?.preferenceInfo?.dayBook?.config?.isMyTransactionsEnable === true ? <>
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <label
+                      htmlFor="myTransactions"
+                      className="block text-gray-700 text-sm font-bold mb-2"
+                    >
+                      My Transactions
+                    </label>
+                    <input
+                      checked={myTransactions}
+                      onChange={(e: any) => {
+                        handleCheckboxforTransactions(e.target.checked);
+                      }}
+                      id="myTransactions"
+                      type="checkbox"
+                      className="rounded-sm"
+                    />
+                  </div>
+                </> : null
+              }
+
               {/* {
                 selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS || selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
