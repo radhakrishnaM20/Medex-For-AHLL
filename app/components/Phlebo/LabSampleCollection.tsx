@@ -26,6 +26,7 @@ import Checkbox from "antd/lib/checkbox/Checkbox";
 import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 import { DateTime } from "luxon";
 import { ArrowCircleRightIcon, SearchIcon, XIcon, HomeIcon } from "@heroicons/react/outline";
+import { Tooltip } from "antd";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);

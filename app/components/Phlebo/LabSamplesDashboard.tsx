@@ -152,8 +152,8 @@ const LabSamplesDashboard = (props: any) => {
         return <div className="w-16" >
           <Tooltip placement="right" title="Home Collection" >
             {
-              record?.collectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${
-                record.collectSampleFromHome ? "bg-orange-200":"bg-green-500" 
+              record?.iscollectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${
+                record.iscollectSampleFromHome ? "bg-orange-200":"bg-green-500" 
               }`} /> : null
             }
           </Tooltip>
