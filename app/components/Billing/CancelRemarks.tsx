@@ -194,7 +194,7 @@ const CancelRemarksDialogBox = ({
       setApiSchemaData(() => ApiData);
       cancelPackage();
     } else {
-      if (Number(ApiData.totalAfterDisocunt) > 0 && (isNullOrEmpty(refundDetailsBank?.refundMode))) {
+      if (Number(ApiData?.totalAfterDiscount) > 0 && (isNullOrEmpty(refundDetailsBank?.refundMode))) {
         setAlertMessage("Please Select Refund Mode");
         setAlertMessageStatus(true);
         setOpenModal(() => false);
