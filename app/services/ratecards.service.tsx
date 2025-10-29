@@ -80,13 +80,14 @@ class Ratecards {
     //********************  Retail Ratecards end *************************/
 
     //********************  Doctor Ratecards start *************************/
-    async getDoctorsFromRatecardByText(rateCardIds: any, text: any, serviceType?: any) {
+    async getDoctorsFromRatecardByText(rateCardIds: any, text: any, serviceType?: any,resourceId?: any) {
         try {
             const filters: any = {}
     
             if (rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
             if (text) filters["searchText"] = text;
             if (serviceType) filters["serviceType"] = serviceType;
+            if (resourceId) filters["resourceId"] = resourceId;
     
             return await axios({
                 method: HTTP_METHODS.GET,

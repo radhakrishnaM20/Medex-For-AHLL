@@ -110,6 +110,7 @@ export default function BookAppointmentPopup({
   };
   useEffect(() => {
     if (bookAppointmentData) {
+      // debugger;
       getConsultationRatecardsByOrderType();
     }
   }, [bookAppointmentData?.for])
@@ -118,7 +119,7 @@ export default function BookAppointmentPopup({
     let objSetOfRateCards: any = "";
     //below set of code finding the mapped consultation rate cards against facility or agreement
     // we are filtering the consultation ratecards along with provided doctor details to fetch exact ratecrds in UI
-// debugger;
+    // debugger;
     if (bookAppointmentData?.bookingFor !== 'corporate') {
       // it is for retail consultaion purpose
       const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
@@ -241,7 +242,8 @@ export default function BookAppointmentPopup({
     // debugger;
     const objconsultDocRateCards = await ratecardService.getDoctorsFromRatecardByText(
       objSetOfRateCards,
-      bookAppointmentData?.doctorInfo?.doctorName
+      null, null,
+      bookAppointmentData?.doctorInfo?.resourceId
     );
     // debugger;
     if (objconsultDocRateCards?.data?.ratecards?.length) {
@@ -362,9 +364,13 @@ export default function BookAppointmentPopup({
   }, [loggedInUser?.decodedTokenInfo]);
 
   const visitPopupHandler = async () => {
+    // debugger
+    if (!selectedRatecard?.rateCardId) {
+      setAlertMessageStatus(() => true);
+      setAlertMessage('Please Select RateCard');
+      return;
+    }
     await checkVisitType();
-    // setVisitAction(true);
-
   }
 
   const handleDateChange = async (date: any) => {
@@ -1228,7 +1234,8 @@ export default function BookAppointmentPopup({
                               </div>
                               <div className="text-start text-sm text-gray-900">
 
-                                <select id="reportStatus" disabled={visitAction} onChange={(e) => consultationRatecardChangeHadler(e)}
+                                <select id="consRateCard" disabled={visitAction}
+                                value={selectedRatecard?.rateCardId} onChange={(e) => consultationRatecardChangeHadler(e)}
                                   className="z-10 w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 border-gray-300 rounded-lg shadow dark:bg-gray-700" >
                                   <option key={0} value="">
                                     Select RateCard
@@ -1296,7 +1303,7 @@ export default function BookAppointmentPopup({
                                     {/* visitAction === false && */}
                                     {(bookAppointmentData?.appointmentStatus !== BookStatus?.CONFIRMED || bookAppointmentData?.appointmentStatus !== BookStatus?.CANCELLED) ?
                                       <button
-                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || (!selectedRatecard?.rateCardId)}
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                         onClick={visitPopupHandler}
                                         className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                           ? "bg-gray-300 text-gray-500 cursor-not-allowed"
