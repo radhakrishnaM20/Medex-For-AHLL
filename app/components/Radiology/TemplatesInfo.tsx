@@ -102,7 +102,7 @@ function TemplatesInfo({
 
   const getProviderDetails = async () => {
     let ResourceInfoFromEMRSchema: any;
-    if(apiBody?.conductingDoctorInfo?.conductedById){
+    if (apiBody?.conductingDoctorInfo?.conductedById) {
       await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
         if (objDoc?.data?.resource?.length > 0) {
           ResourceInfoFromEMRSchema = {
@@ -1050,6 +1050,21 @@ position:absolute;
       <div className="border-b border-gray-200 px-4 ">
         <div className="border-b border-gray-200 p-2">
           <div className=" px-2 flex justify-between">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Referral Type : {radiologyData?.referralInfo?.referralType}
+                </dt>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Referral Name :  {radiologyData?.referralInfo?.referralName}
+                </dt>
+              </div>
+            </div>
+          </div>
+          <div className=" px-2 mt-6 flex justify-between">
+
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">

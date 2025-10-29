@@ -1,20 +1,25 @@
 import React, { useState, useEffect } from "react";
 
 import DebounceSelect from "../../../../../common/DebounceSelect/DebounceSelect";
+import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
 import ProductData from "../Products";
 
 import "antd/dist/antd.css";
 
-const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: string }) => {
+const InfiniteScrollAutoComplete = (props: {
+  disabled: boolean;
+  className?: string;
+}) => {
   // state variables
-  const { productsInFacility } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
   );
   // component variables
+  const pharmacyUsersService = new PharmacyUsersService();
   const [openProductModal, setOpenProductModal] = useState<boolean>(false);
-  const [options, setOptions] = useState<any[]>([...productsInFacility]);
+  const [loading, setLoading] = useState<boolean>(false);
   const [value, setValue] = useState<any>(null);
   const [searchString, setSearchString] = useState<string>("");
 
@@ -22,22 +27,37 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
   useEffect(() => {
     setSearchString("");
     setValue(null);
-    setOptions([...productsInFacility]);
   }, []);
 
   function handleEmpty(): void {
     setSearchString("");
-    setOptions(productsInFacility);
     setValue(null);
   }
 
-
-  const handleChange = async(e: any): Promise<any> => {
-    if (e.length > 2) {
-      let filter = productsInFacility.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));
-      return [...filter];
+  const handleChange = async (e: any): Promise<any> => {
+    try {
+      setLoading(true);
+      if (e.length > 2) {
+        let result: any = await pharmacyUsersService.searchProductsByName({
+          facility: decodedTokenInfo.facility.facilityId,
+          search: e,
+        });
+        if (result && result.items_data) {
+          let formattedResult = result.items_data.map((item: any) => ({
+            label: `${item.item_name}`,
+            key: item.item_id,
+            value: item.item_id,
+          }));
+          return formattedResult;
+        }
+        return [];
+      }
+      return [];
+    } catch (error: any) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
-    return [];
   };
 
   return (
@@ -48,6 +68,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
         placeholder={"Search and Select an Item"}
         fetchOptions={handleChange}
         debounceTimeout={500}
+        loading={loading}
         disabled={props.disabled}
         onChange={(newValue) => setValue(newValue)}
         onSelect={(newValue) => {
@@ -56,10 +77,8 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
           setOpenProductModal(true);
         }}
         onClear={() => {
-          setOptions([...productsInFacility]);
           setValue(null);
         }}
-        
         className={props.className}
       />
       <ProductData

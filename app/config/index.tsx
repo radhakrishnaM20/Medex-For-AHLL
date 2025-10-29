@@ -619,6 +619,7 @@ class CONFIG {
         emp_access_stores: "SupplyChainManagement/emp_access_stores",
         pharmacy_item_by_location: "get_item_masters_by_location",
         pharmacy_item_search_by_location: "get_item_masters_by_loc_search",
+        get_item_masters_by_loc_search_by_name: "get_item_masters_by_loc_search_by_name",
         pharmacy_available_item_quantity: "available_item_qty",
         pharmacy_item_consumption: "consumption_item_qty",
         pharmacy_item_return: "consumption_upon_return",

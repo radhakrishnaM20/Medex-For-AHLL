@@ -52,6 +52,22 @@ const PatientDetails = ({ getOrders }: any) => {
           </dd>
         </div>
       </div>
+
+      <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+        <div className="sm:col-span-1">
+          <dt className="text-sm font-medium text-gray-500">Referral Type</dt>
+          <dd className="mt-1 text-sm text-gray-900">
+            {getOrders?.[0]?.referralInfo?.referralType??'--'}
+          </dd>
+        </div>
+
+        <div className="sm:col-span-1">
+          <dt className="text-sm font-medium text-gray-500">Referral Name</dt>
+          <dd className="mt-1 text-sm text-gray-900">
+            {getOrders?.[0]?.referralInfo?.referralName??'--'}
+          </dd>
+        </div>
+      </div>
     </div>
   );
 };

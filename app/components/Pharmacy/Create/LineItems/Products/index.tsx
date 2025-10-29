@@ -64,6 +64,7 @@ const ProductData = (props: ProductDataPropType) => {
   } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [quantities, setQuantities] = useState<any>({});
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<any>({});
   const [disableBtns, setDisableBtns] = useState<boolean>(false);
   const [availableProducts, setAvailableProducts] = useState<any>([]);
@@ -484,6 +485,7 @@ const ProductData = (props: ProductDataPropType) => {
 
   async function renderProductsView() {
     try {
+      setLoading(true);
       if (props.openType === "create") {
         let result = await pharmacyService.searchProductsInFacility({
           facility: decodedTokenInfo.facility.facilityId,
@@ -496,6 +498,7 @@ const ProductData = (props: ProductDataPropType) => {
           centerTin: result?.care_center_tin || "",
           DLNo: result?.drug_license || "",
         };
+
         dispatch(addCareCenterInfo(care_center_info));
         let productsList = lineItemsFormat(result.items_data);
         let productQuantites: any = {};
@@ -635,6 +638,8 @@ const ProductData = (props: ProductDataPropType) => {
     } catch (error: any) {
       console.error(error);
       return error;
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -1116,7 +1121,7 @@ const ProductData = (props: ProductDataPropType) => {
               `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
             }
             emptyText="No Items Found"
-            loading={false}
+            loading={loading}
             scrollY={420}
             dataSource={availableProducts}
             columns={columns}

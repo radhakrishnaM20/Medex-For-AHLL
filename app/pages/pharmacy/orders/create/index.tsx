@@ -26,13 +26,13 @@ const CreateOrderPage = () => {
     // side-effects
     useEffect(() => {
         (async() => {
-            let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityId);
-            if (result && result.length > 0) {
-                result = result?.map((item: any) => {
-                  return { key: item.item_id, label: item.item_name, value: item.item_id }
-                })
-                dispatch(addProductsAvailableInFacility(result));
-            }
+            // let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityId);
+            // if (result && result.length > 0) {
+            //     result = result?.map((item: any) => {
+            //       return { key: item.item_id, label: item.item_name, value: item.item_id }
+            //     })
+            //     dispatch(addProductsAvailableInFacility(result));
+            // }
             // let referrals: any = await referralService.listReferrals();
             // dispatch(addReferralDoctorsList([...referrals?.data?.referrals]));
             if (router.query?.orderId) {
