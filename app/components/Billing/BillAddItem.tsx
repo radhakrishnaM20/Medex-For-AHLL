@@ -1263,7 +1263,7 @@ const BillAddItem = ({
           <label>&nbsp;</label>
           <Button
             onClick={() => setShowDrawer(true)}
-            className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold w-max"
+            className="rounded-md bg-cyan-600 border-cyan-600 text-white font-semibold w-max"
           >
             View Items
           </Button>
