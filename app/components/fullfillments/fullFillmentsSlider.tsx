@@ -1,12 +1,79 @@
-import { Descriptions, Drawer } from "antd";
+import { useEffect, useState } from "react";
+import { Descriptions, Drawer, message, Skeleton } from "antd";
+
 import StatusTimeline from "../dailogModals/status-timeline";
+import cardiologyService from "../../services/cardiology.service";
+import procedureService from "../../services/procedures.service";
+import radiologyService from "../../services/radiology.service";
+import phleboservice from "../../services/phlebo.service";
+import { ahllServiceTypes } from "../../models/MedexOrder";
 
 export default function FullfillmentSlider({
   show,
   setShow,
   selectedTrackingItem,
-  statusesArray,
 }: any) {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [timeLinesList, setTimeLinesList] = useState<any>({fulfillment: selectedTrackingItem?.statusLog || []});
+
+  async function handleTracking() {
+    try {
+      setLoading(true);
+      let service: string = selectedTrackingItem.serviceType;
+      let item: any = { fulfillment: [...selectedTrackingItem.statusLog] };
+      if (service === ahllServiceTypes.AHLL_LAB_TEST_SAMPLE_COLLECTION) {
+        let labRes: any = await phleboservice.getTestByTestId(
+          selectedTrackingItem.itemInfo.itemId,
+          selectedTrackingItem?.orderInfo?.orderDisplayId
+        );
+        item = {
+          ...item,
+          'lab': [...labRes?.data?.sampleCollectionItems[0]?.statusLog || []],
+        };
+      } else if (service === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION) {
+        let cardioRes: any = await cardiologyService.cardiologyTests({
+          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
+          search: selectedTrackingItem?.itemInfo?.itemName,
+        });
+        item = {
+          ...item,
+          cardiology: [ ...cardioRes?.data?.data?.results[0]?.statusLog || [] ]
+        }
+      } else if (service === ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION) {
+        let resInfo: any = await radiologyService.radiologyTests({
+          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
+          search: selectedTrackingItem?.itemInfo?.itemName,
+        });
+        let radRes: any = resInfo?.data?.data?.results[0] || [];
+        item = {
+          ...item,
+          radiology: [...radRes.statusLog],
+        };
+      } else {
+        let prodRes: any = await procedureService.procedureTests({
+          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
+          search: selectedTrackingItem?.itemInfo?.itemName,
+        });
+        item = {
+          ...item,
+          procedure: [ ...prodRes?.data?.data?.results[0]?.statusLog || [] ]
+        }
+      }
+      setTimeLinesList(item);
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while getting track info. Try again.`, 2);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (show) {
+      handleTracking();
+    }
+  }, [show]);
+
   return (
     <Drawer
       title="Fulfillment Tracker"
@@ -32,7 +99,7 @@ export default function FullfillmentSlider({
             "--"}
         </Descriptions.Item>
       </Descriptions>
-      <StatusTimeline statusesArray={statusesArray} />
+      { loading ? <Skeleton active /> : <StatusTimeline timelines={timeLinesList} />}
     </Drawer>
   );
 }

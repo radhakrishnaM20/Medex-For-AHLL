@@ -223,7 +223,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "group",
       key: "group",
       render(value, record, index) {
-        return <div className="w-24">{value || "--"}</div>;
+        return <div className="w-28">{value || "--"}</div>;
       },
     },
     {
@@ -231,7 +231,7 @@ const FulfillmentsDashboard = () => {
       dataIndex: "department",
       key: "department",
       render(value, record, index) {
-        return <div className="w-24">{value || "--"}</div>;
+        return <div className="w-28">{value || "--"}</div>;
       },
     },
     {

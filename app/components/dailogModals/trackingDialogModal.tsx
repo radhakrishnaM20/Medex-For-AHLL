@@ -9,7 +9,7 @@ const TrackingDialogModal = (pageProps:any) => {
             <div className="flex flex-col items-start gap-4 justify-start">
                 <div>Item Id: <strong>{selectedTrackingItem?.itemInfo?.itemDisplayId || selectedTrackingItem?.itemDisplayId || "--"}</strong></div>
                 <div>Item Name: <strong>{selectedTrackingItem?.itemInfo?.itemName || selectedTrackingItem?.itemName || "--"}</strong></div>
-                <StatusTimeline statusesArray={statusesArray} />
+                <StatusTimeline timelines={statusesArray} />
             </div>
         </Modal>
     )

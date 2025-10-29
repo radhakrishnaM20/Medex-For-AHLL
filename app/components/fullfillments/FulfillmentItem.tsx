@@ -7,6 +7,7 @@ import {
   Descriptions,
   Drawer,
   message,
+  Skeleton,
   Statistic,
 } from "antd";
 import Link from "next/link";
@@ -17,8 +18,12 @@ import fulfillmentService from "../../services/fulfillment.service";
 import StatusTimeline from "../dailogModals/status-timeline";
 import StatusBadge from "../../common/Status/StatusBadge";
 import { Status } from "../../constants/orders.constants";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { ahllServiceTypes, MedexOrderType } from "../../models/MedexOrder";
 import UpdateFulfillmentModal from "./UpdateModal";
+import phleboservice from "../../services/phlebo.service";
+import radiologyService from "../../services/radiology.service";
+import cardiologyService from "../../services/cardiology.service";
+import procedureService from "../../services/procedures.service";
 
 const FulfillmentItem = (props: any) => {
   const { prefInfo } = props;
@@ -78,33 +83,62 @@ const FulfillmentItem = (props: any) => {
     }
   }
 
-  function handleTracking() {
-    let statusesObj: any = {
-      created: [],
-      confirmed: [],
-      inProgress: [],
-      fulfilled: [],
-      cancelled: [],
-    };
-
-    fullfillmentItem?.statusLog?.forEach((logObj: any) => {
-      if (logObj?.status === Status.CREATED) {
-        statusesObj.created.push(logObj);
-      } else if (logObj?.status === Status.CONFIRMED) {
-        statusesObj.confirmed.push(logObj);
-      } else if (logObj?.status === Status.IN_PROGRESS) {
-        statusesObj.inProgress.push(logObj);
-      } else if (logObj?.status === Status.FULFILLED) {
-        statusesObj.fulfilled.push(logObj);
-      } else if (logObj?.status === Status.CANCELLED) {
-        statusesObj.cancelled.push(logObj);
+  async function handleTracking() {
+    try {
+      setTrackInfo((prev: any) => ({
+        ...prev,
+        open: true,
+        loading: true,
+      }));
+      let service: string = fullfillmentItem.itemInfo.serviceType;
+      let item: any = { fulfillment: [...fullfillmentItem.statusLog] };
+      if (service === ahllServiceTypes.AHLL_LAB_TEST_SAMPLE_COLLECTION) {
+        let labRes: any = await phleboservice.getTestByTestId(
+          fullfillmentItem.itemInfo.itemId,
+          fullfillmentItem?.orderInfo?.orderDisplayId
+        );
+        item = {
+          ...item,
+          'lab': [...labRes?.data?.sampleCollectionItems[0]?.statusLog || []],
+        };
+      } else if (service === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION) {
+        let cardioRes: any = await cardiologyService.cardiologyTests({
+          orderBillId: fullfillmentItem?.orderInfo?.orderBillId,
+          search: fullfillmentItem?.itemInfo?.itemName,
+        });
+        item = {
+          ...item,
+          cardiology: [ ...cardioRes?.data?.data?.results[0]?.statusLog || [] ]
+        }
+      } else if (service === ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION) {
+        let resInfo: any = await radiologyService.radiologyTests({
+          orderBillId: fullfillmentItem?.orderInfo?.orderBillId,
+          search: fullfillmentItem?.itemInfo?.itemName,
+        });
+        let radRes: any = resInfo?.data?.data?.results[0] || [];
+        item = {
+          ...item,
+          radiology: [...radRes.statusLog],
+        };
+      } else {
+        let prodRes: any = await procedureService.procedureTests({
+          orderBillId: fullfillmentItem?.orderInfo?.orderBillId,
+          search: fullfillmentItem?.itemInfo?.itemName,
+        });
+        item = {
+          ...item,
+          procedure: [ ...prodRes?.data?.data?.results[0]?.statusLog || [] ]
+        }
       }
-    });
-    setTrackInfo((prev: any) => ({
-      ...prev,
-      open: true,
-      statusArray: statusesObj,
-    }));
+      setTrackInfo((prev: any) => ({
+        ...prev,
+        loading: false,
+        timelines: item,
+      }));
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while getting track info. Try again.`, 2);
+    }
   }
 
   return (
@@ -255,7 +289,14 @@ const FulfillmentItem = (props: any) => {
             </Descriptions.Item>
             <Descriptions.Item label="Item Type">
               {fullfillmentItem?.itemInfo?.itemType || "--"}
-              {fullfillmentItem?.itemInfo?.itemType === 'package' && <Button disabled className="ml-2 rounded-md text-cyan-600 bg-white border-cyan-600">View Package</Button> }
+              {fullfillmentItem?.itemInfo?.itemType === "package" && (
+                <Button
+                  disabled
+                  className="ml-2 rounded-md text-cyan-600 bg-white border-cyan-600"
+                >
+                  View Package
+                </Button>
+              )}
             </Descriptions.Item>
             <Descriptions.Item label="Facility">
               {fullfillmentItem?.facilityInfo?.facilityName || "--"}
@@ -267,7 +308,11 @@ const FulfillmentItem = (props: any) => {
         title="Fulfillment Tracker"
         open={trackInfo.open}
         width={600}
-        headerStyle={{ background: "oklch(97% 0.014 254.604)", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)" }}
+        headerStyle={{
+          background: "oklch(97% 0.014 254.604)",
+          boxShadow:
+            "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
+        }}
         onClose={() =>
           setTrackInfo((prev: any) => ({
             ...prev,
@@ -276,7 +321,7 @@ const FulfillmentItem = (props: any) => {
           }))
         }
         destroyOnClose={true}
-        bodyStyle={{ padding: "8px" }}
+        bodyStyle={{ padding: "8px 12px" }}
       >
         <Descriptions layout="vertical" bordered className="mb-4">
           <Descriptions.Item
@@ -300,9 +345,18 @@ const FulfillmentItem = (props: any) => {
               "--"}
           </Descriptions.Item>
         </Descriptions>
-        <StatusTimeline statusesArray={trackInfo.statusArray} />
+        {trackInfo?.loading ? (
+          <Skeleton active />
+        ) : (
+          <StatusTimeline timelines={trackInfo.timelines} />
+        )}
       </Drawer>
-      <UpdateFulfillmentModal open={updateInfo} setOpen={setUpdateInfo} fulfillmentInfo={fullfillmentItem} getFulfillmentInfo={getFulfillmentInfo} />
+      <UpdateFulfillmentModal
+        open={updateInfo}
+        setOpen={setUpdateInfo}
+        fulfillmentInfo={fullfillmentItem}
+        getFulfillmentInfo={getFulfillmentInfo}
+      />
     </>
   );
 };
