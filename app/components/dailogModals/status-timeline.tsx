@@ -72,7 +72,7 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ timelines }) => {
     [allTimelineItems]
   );
 
-  const nameMap = useUserNames(userIds);
+  const nameMap = useUserNames(useMemo(() => userIds, [userIds]));
 
   // Sort chronologically
   allTimelineItems.sort((a, b) => a.updatedAt - b.updatedAt);

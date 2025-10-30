@@ -15,11 +15,13 @@ export function useUserNames(userIds: string[] = []) {
         const map: Record<string, string> = {};
 
         for (const userId of uniqueIds) {
-          const response = await iamService.getSignature(userId);
-          if (response?.data?.resource) {
-            map[
-              userId
-            ] = `${response?.data?.resource?.username} (${response?.data?.resource?.user_metadata?.fullName})`;
+          if (userId.includes('auth0|')) {
+            const response = await iamService.getSignature(userId);
+            if (response?.data?.resource) {
+              map[
+                userId
+              ] = `${response?.data?.resource?.username} (${response?.data?.resource?.user_metadata?.fullName})`;
+            }
           } else {
             map[userId] = userId;
           }
@@ -36,7 +38,7 @@ export function useUserNames(userIds: string[] = []) {
     return () => {
       isMounted = false;
     };
-  }, [userIds]);
+  }, []);
 
   return nameMap;
 }

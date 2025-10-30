@@ -23,8 +23,8 @@ export default function FullfillmentSlider({
       let item: any = { fulfillment: [...selectedTrackingItem.statusLog] };
       if (service === ahllServiceTypes.AHLL_LAB_TEST_SAMPLE_COLLECTION) {
         let labRes: any = await phleboservice.getTestByTestId(
-          selectedTrackingItem.itemInfo.itemId,
-          selectedTrackingItem?.orderInfo?.orderDisplayId
+          selectedTrackingItem?.itemId,
+          selectedTrackingItem?.orderDisplayId
         );
         item = {
           ...item,
@@ -32,8 +32,8 @@ export default function FullfillmentSlider({
         };
       } else if (service === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION) {
         let cardioRes: any = await cardiologyService.cardiologyTests({
-          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
-          search: selectedTrackingItem?.itemInfo?.itemName,
+          orderBillId: selectedTrackingItem?.orderBillId,
+          search: selectedTrackingItem?.itemName,
         });
         item = {
           ...item,
@@ -41,8 +41,8 @@ export default function FullfillmentSlider({
         }
       } else if (service === ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION) {
         let resInfo: any = await radiologyService.radiologyTests({
-          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
-          search: selectedTrackingItem?.itemInfo?.itemName,
+          orderBillId: selectedTrackingItem?.orderBillId,
+          search: selectedTrackingItem?.itemName,
         });
         let radRes: any = resInfo?.data?.data?.results[0] || [];
         item = {
@@ -51,8 +51,8 @@ export default function FullfillmentSlider({
         };
       } else {
         let prodRes: any = await procedureService.procedureTests({
-          orderBillId: selectedTrackingItem?.orderInfo?.orderBillId,
-          search: selectedTrackingItem?.itemInfo?.itemName,
+          orderBillId: selectedTrackingItem?.orderBillId,
+          search: selectedTrackingItem?.itemName,
         });
         item = {
           ...item,
