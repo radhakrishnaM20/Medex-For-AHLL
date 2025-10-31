@@ -1014,7 +1014,7 @@ import {
   OfficeBuildingIcon,
   UsersIcon,
 } from "@heroicons/react/outline";
-import { LayoutGrid } from "lucide-react";
+import { ArrowLeftRight, LayoutGrid } from "lucide-react";
 
 import config from "../config";
 import withAuthHoc from "./hoc/authHoc";
@@ -1153,7 +1153,7 @@ function MedeXAppShell({
     {
       key: "phlebo",
       label: "Sample Transfer",
-      icon: <ShoppingCartOutlined style={{ color: "#0081a0" }} />,
+      icon: <ArrowLeftRight style={{ color: "#0081a0" }} />,
       href: "/phlebo/sampleTransfer",
       iconClass: "color",
     },

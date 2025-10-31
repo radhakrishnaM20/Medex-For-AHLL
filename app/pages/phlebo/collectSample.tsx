@@ -1,44 +1,41 @@
 import { useEffect, useState } from "react";
-import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-// import CancelledSamplesPage from "../../components/Phlebo/CancelledSamplesPage";
+
 import CollectSamplesPage from "../../components/Phlebo/CollectSamplesPage";
-import LabSampleCollection from "../../components/Phlebo/LabSampleCollection";
-import TransferSamplesPage from "../../components/Phlebo/TransferSamplesPage";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
-
-
+import { RootState } from "../../redux/store";
 
 export default function collectSample() {
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+  // state variables
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  // component variables
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  const getAhllAppScopes = async () => {
 
+  const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
   };
 
   return (
-    <div className="-ml-10 -mr-10">
-
-
-
-      <main>
-        {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.isPhleboPageEnable ?
-          <CollectSamplesPage/>
-          : <NotAuthorized />}
-      </main>
-
-    </div>
+    <>
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+        .isPhleboPageEnable ? (
+        <CollectSamplesPage prefInfo={oneHubUserPreferences?.preferenceInfo.phlebo} />
+      ) : (
+        <NotAuthorized />
+      )}
+    </>
   );
-};
+}

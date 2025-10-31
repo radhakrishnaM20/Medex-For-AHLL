@@ -11,7 +11,12 @@ import {
   Tooltip,
 } from "antd";
 import moment from "moment";
-import { ArrowCircleRightIcon, SearchIcon, XIcon,HomeIcon } from "@heroicons/react/outline";
+import {
+  ArrowCircleRightIcon,
+  SearchIcon,
+  XIcon,
+  HomeIcon,
+} from "@heroicons/react/outline";
 
 import {
   disableFutureDates,
@@ -27,6 +32,7 @@ import useDebounce from "../../hooks/useDebounce";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
+import { FlaskConical, Home } from "lucide-react";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -84,7 +90,13 @@ const SamplesCollected = (props: any) => {
       dataIndex: "key",
       fixed: "left",
       render(value: any, record: any, index: number) {
-        return <div className="w-8">{(paginationState.pageSize * (paginationState.currentPage - 1)) + index + 1}</div>;
+        return (
+          <div className="w-8">
+            {paginationState.pageSize * (paginationState.currentPage - 1) +
+              index +
+              1}
+          </div>
+        );
       },
     },
     {
@@ -147,19 +159,25 @@ const SamplesCollected = (props: any) => {
     },
     {
       key: "isHome",
-      title: "Is Home",
+      title: "Home Collection",
       dataIndex: "is Home",
+      align: "center",
       fixed: "right",
       render(value, record, index) {
-        return <div className="w-16" >
-          <Tooltip placement="right" title="Home Collection" >
-            {
-              record?.iscollectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${
-                record.iscollectSampleFromHome ? "bg-orange-200":"bg-green-500" 
-              }`} /> : null
-            }
-          </Tooltip>
-        </div>;
+        return (
+          <div className="w-28">
+            <Tooltip placement="right" title="Home Collection">
+              {record?.iscollectSampleFromHome === true ? (
+                <div className="flex items-center justify-center cursor-pointer">
+                  <Home size={20} color="#0081A0" />
+                  <FlaskConical size={20} color="#E67E22" />
+                </div>
+              ) : (
+                "--"
+              )}
+            </Tooltip>
+          </div>
+        );
       },
     },
     {
@@ -168,25 +186,51 @@ const SamplesCollected = (props: any) => {
       dataIndex: "actions",
       fixed: "right",
       render(value, record, index) {
-        return <div className="w-16"><Tooltip placement="right" title="View Samples"><Button onClick={() => router.push(`collectSample?orderDisplayId=${record.orderDisplayId}`)} className="w-max" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip></div>;
+        return (
+          <div className="w-16">
+            <Tooltip placement="right" title="View Samples">
+              <Button
+                onClick={() =>
+                  router.push(
+                    `collectSample?orderDisplayId=${record.orderDisplayId}`
+                  )
+                }
+                className="w-max"
+                type="text"
+                icon={<ArrowCircleRightIcon width={24} height={24} />}
+              ></Button>
+            </Tooltip>
+          </div>
+        );
       },
     },
   ];
   // state variables
-  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  const userPreferences = useAppSelector(
+    (state: RootState) => state.preferences
+  );
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
-  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
 
   // side-effects
   useEffect(() => {
     (async () => {
       setLoading(true);
-      debouncedFetchProducts({ dates: filters.dateRange, status: "sample collected" });
+      debouncedFetchProducts({
+        dates: filters.dateRange,
+        status: "sample collected",
+      });
     })();
 
     if (userPreferences) {
@@ -196,12 +240,16 @@ const SamplesCollected = (props: any) => {
 
   async function getAhllAppScopes() {
     if (userPreferences?.length > 0) {
-      const preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
+      const preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
       setOneHubUserPreferences(preferneces);
     }
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   function handleChange(page: any, pageSize: any): any {
     const { dateRange, inputSearch, department, status } = filterState;
@@ -213,10 +261,15 @@ const SamplesCollected = (props: any) => {
         dates: dateRange,
         search: inputSearch,
         department: department,
-        status: status
+        status: status,
       };
     } else {
-      payload = { dates: filters.dateRange, status: status, skip: page - 1, limit: pageSize };
+      payload = {
+        dates: filters.dateRange,
+        status: status,
+        skip: page - 1,
+        limit: pageSize,
+      };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -225,7 +278,8 @@ const SamplesCollected = (props: any) => {
   }
 
   async function fetchProducts(payload: any): Promise<void> {
-    const result: any = await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
+    const result: any =
+      await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
     paginationDispatch({ type: "totalItems", value: result?.count || 0 });
     setLoading(false);
     setTableData([...result.list]);
@@ -261,7 +315,10 @@ const SamplesCollected = (props: any) => {
     filterDispatch({});
     paginationDispatch({});
     setLoading(true);
-    debouncedFetchProducts({ dates: filters.dateRange, status: "sample collected" });
+    debouncedFetchProducts({
+      dates: filters.dateRange,
+      status: "sample collected",
+    });
   }
 
   function headerComponent() {
@@ -433,20 +490,20 @@ const SamplesCollected = (props: any) => {
       {oneHubUserPreferences &&
       oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
         ?.isPhleboDashBoardEnable ? (
-          <div className="flex-1 overflow-auto">
-            <DataTable
-              columns={columns}
-              dataSource={tableData}
-              title={headerComponent}
-              footer={null}
-              loading={loading}
-              rowKey={"orderDisplayId"}
-              scrollY={window.innerHeight - 390}
-              styles={{ height: "calc(100vh - 246px)"}}
-              emptyText="No Collected Samples Found."
-            />
-            {footer()}
-          </div>
+        <div className="flex-1 overflow-auto">
+          <DataTable
+            columns={columns}
+            dataSource={tableData}
+            title={headerComponent}
+            footer={null}
+            loading={loading}
+            rowKey={"orderDisplayId"}
+            scrollY={window.innerHeight - 400}
+            styles={{ height: "calc(100vh - 242px)" }}
+            emptyText="No Collected Samples Found."
+          />
+          {footer()}
+        </div>
       ) : (
         <NotAuthorized />
       )}

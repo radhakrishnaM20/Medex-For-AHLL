@@ -4,18 +4,39 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --app-font: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+.ant-typography,
+.ant-btn,
+.ant-input,
+.ant-select,
+.ant-modal,
+.ant-table,
+.ant-form,
+.ant-menu,
+.ant-tag,
+.ant-tooltip,
+.ant-statistic,
+.ant-message {
+  font-family: var(--app-font) !important;
+}
+
 @layer base {
   html {
     background-color: #fafbfc;
-    font-family: "Inter", sans-serif;
+    font-family: var(--app-font);
   }
-
+  .text-sm,
+  .text-md,
+  .text-base,
   .text-lg,
   .text-xl,
   .text-2xl,
   .text-3xl,
   .text-4xl {
-    font-family: "Inter", sans-serif;
+    font-family: var(--app-font);
   }
 }
 
@@ -40,13 +61,13 @@
 
 /* For Chrome, Edge, Safari */
 ::-webkit-scrollbar {
-  width: 6px;              /* make scrollbar thinner */
-  height: 6px;             /* for horizontal scrollbar */
+  width: 6px; /* make scrollbar thinner */
+  height: 6px; /* for horizontal scrollbar */
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.3);  /* scrollbar color */
-  border-radius: 10px;                    /* rounded edges */
+  background-color: rgba(0, 0, 0, 0.3); /* scrollbar color */
+  border-radius: 4px; /* rounded edges */
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -59,11 +80,10 @@
 
 /* For Firefox */
 body {
-  scrollbar-width: thin;          /* makes scrollbar thinner */
+  font-family: var(--app-font);
+  scrollbar-width: thin; /* makes scrollbar thinner */
   scrollbar-color: rgba(0, 0, 0, 0.3) transparent; /* thumb color + track color */
 }
-
-
 
 #nprogress .bar {
   background: #29d;
@@ -954,4 +974,36 @@ table[data-align="left"] {
 .custom-submenu .ant-menu.ant-menu-sub.ant-menu-inline .ant-menu-item {
   padding-left: 24px !important;
   font-weight: 600;
+}
+#labSample
+  .ant-table-container
+  .ant-table-header
+  table
+  .ant-table-thead
+  tr
+  th
+  .ant-table-selection
+  .ant-checkbox-wrapper
+  .ant-checkbox.ant-checkbox-checked
+  .ant-checkbox-inner {
+  background-color: #0081a0;
+  border-color: #0081a0;
+}
+
+#labSample
+  .ant-table-container
+  .ant-table-body
+  table
+  .ant-table-tbody
+  tr
+  td
+  .ant-checkbox-wrapper
+  .ant-checkbox.ant-checkbox-checked
+  .ant-checkbox-inner {
+  background-color: #0081a0;
+  border-color: #0081a0;
+}
+
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: #f2fafc !important;
 }

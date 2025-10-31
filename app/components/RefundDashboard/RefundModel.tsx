@@ -211,8 +211,8 @@ const RefundModel = () => {
       title: "Discount",
       render(value, record, index) {
         return (
-          <div className="w-20">
-            {value.discountType === "PERCENTAGE" ? "" : "₹"} {value.discount}{" "}
+          <div className="w-20 flex items-center">
+            {value.discountType === "PERCENTAGE" ? "" : "₹"} <Statistic value={value?.discount} precision={2} valueStyle={{ fontSize: "14px" }} />
             {value.discountType === "PERCENTAGE" ? "%" : ""}
           </div>
         );

@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+
 import LabSampleCollection from "../../components/Phlebo/LabSampleCollection";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
-
-
-export default function labSampleCollection() {
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+export default function LabSampleCollectionPage() {
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -17,22 +16,25 @@ export default function labSampleCollection() {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  const getAhllAppScopes = async () => {
 
+  const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
   };
 
   return (
-    <div className="-ml-10 -mr-10">
-      <main>
-        {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.isPhleboPageEnable ?
-          <LabSampleCollection />
-          : <NotAuthorized />}
-      </main>
-
-    </div>
+    <>
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+        .isPhleboPageEnable ? (
+        <LabSampleCollection prefInfo={oneHubUserPreferences?.preferenceInfo.phlebo?.phleboPage?.config} />
+      ) : (
+        <NotAuthorized />
+      )}
+    </>
   );
-};
+}

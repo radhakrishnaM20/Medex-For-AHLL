@@ -33,13 +33,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        'sans': ['Inter', '"Open Sans"'],
-        'serif':['New Times Roman', '"Open serif"'],
-        'times': ['Times New Roman', 'serif'],
-        'georgia': ['Georgia', 'serif'],
-        'monaco': ['Monaco', 'monospace'],
-        'courier': ['Courier New', 'monospace'],
-        'sansVerdana': ['Verdana', 'sans-serif'],
+        sans: ["Inter", "system-ui", "Segoe UI", "Roboto", "sans-serif"]
       },
       colors: {
         primary: themePrimary,
@@ -61,7 +55,7 @@ module.exports = {
       },
       screens: {
         'print': { 'raw': 'print' },
-    }
+      }
     },
   },
   variants: {
@@ -74,5 +68,5 @@ module.exports = {
     require('@tailwindcss/line-clamp'),
     require('tailwind-scrollbar-hide'),
     // require('tw-elements/dist/plugin')
-    ],
+  ],
 }

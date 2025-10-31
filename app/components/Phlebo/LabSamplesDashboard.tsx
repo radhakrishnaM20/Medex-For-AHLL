@@ -491,8 +491,8 @@ const LabSamplesDashboard = (props: any) => {
             footer={null}
             loading={loading}
             rowKey={"orderDisplayId"}
-            scrollY={window.innerHeight - 390}
-            styles={{ height: "calc(100vh - 246px)" }}
+            scrollY={window.innerHeight - 400}
+            styles={{ height: "calc(100vh - 242px)" }}
             emptyText="No Pending Samples Found."
           />
           {footer()}

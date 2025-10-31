@@ -11,6 +11,7 @@ import {
   MedexOrderType,
   RadiologyStatus,
 } from "../../models/MedexOrder";
+import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 
 import "antd/dist/antd.css";
 
@@ -25,6 +26,38 @@ const StatusBadge = (props: { status: Status }) => {
     <>
       {(() => {
         switch (props.status) {
+          case SAMPLE_COLLECTION_STATUS.PENDING:
+            return (
+              <Badge
+                text={"Pending"}
+                color="yellow"
+                className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2"
+              />
+            );
+          case SAMPLE_COLLECTION_STATUS.SAMPLE_GENERATED:
+            return (
+              <Badge
+                text={`Sample Generated`}
+                color="purple"
+                className="bg-purple-50 px-2 border-purple-500 border-2 rounded-md"
+              />
+            );
+          case SAMPLE_COLLECTION_STATUS.SAMPLE_COLLECTED:
+            return (
+              <Badge
+                text={`Sample Collected`}
+                color="green"
+                className="bg-green-50 px-2 border-green-500 border-2 rounded-md"
+              />
+            );
+          case SAMPLE_COLLECTION_STATUS.SAMPLE_TRANSFERRED:
+            return (
+              <Badge
+                text={`Sample Transferred`}
+                color="blue"
+                className="bg-blue-50 border-blue-500 rounded-md px-2 border-2"
+              />
+            );
           case "Create":
           case "pharmacy":
             return (

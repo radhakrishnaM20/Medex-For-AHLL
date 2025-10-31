@@ -27,6 +27,7 @@ import useDebounce from "../../hooks/useDebounce";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
+import { FlaskConical, Home } from "lucide-react";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -147,19 +148,24 @@ const SamplesCancelled = (props: any) => {
     },
     {
       key: "isHome",
-      title: "Is Home",
+      title: "Home Collection",
       dataIndex: "is Home",
+      align: "center",
       fixed: "right",
       render(value, record, index) {
-        return <div className="w-16" >
-          <Tooltip placement="right" title="Home Collection" >
-            {
-              record?.iscollectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${
-                record.iscollectSampleFromHome ? "bg-orange-200":"bg-green-500" 
-              }`} /> : null
-            }
-          </Tooltip>
-        </div>;
+        return (
+          <div className="w-28">
+            <Tooltip placement="right" title="Home Collection">
+              {record?.iscollectSampleFromHome === true ? (
+                <div className="flex items-center justify-center cursor-pointer">
+                  <Home size={20} color="#0081A0" />
+                  <FlaskConical size={20} color="#E67E22" />
+                </div>
+              ) :
+              "--"}
+            </Tooltip>
+          </div>
+        );
       },
     },
     {
@@ -444,8 +450,8 @@ const SamplesCancelled = (props: any) => {
               footer={null}
               loading={loading}
               rowKey={"orderDisplayId"}
-              scrollY={window.innerHeight - 390}
-              styles={{ height: "calc(100vh - 246px)"}}
+              scrollY={window.innerHeight - 400}
+              styles={{ height: "calc(100vh - 242px)" }}
               emptyText="No Cancelled Samples Found."
             />
             {footer()}
