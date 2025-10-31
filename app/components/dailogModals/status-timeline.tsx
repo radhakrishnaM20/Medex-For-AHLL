@@ -29,17 +29,41 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ timelines }) => {
   const allTimelineItems: TimelineEvent[] = [];
   const { snakeToTitle } = useFormatLabel();
   // Combine all module timelines
-  Object.entries(timelines).forEach(([moduleName, entries]) => {
-    entries.forEach((item) => {
-      allTimelineItems.push({
-        module: moduleName,
-        status: item.status,
-        subStatus: item.subStatus || "",
-        updatedAt: item.updatedAt,
-        updatedBy: item.updatedBy,
-      });
-    });
-  });
+  Object.entries(timelines).forEach(
+    ([moduleName, entries]: [string, any[]]) => {
+      if (moduleName === "fulfillment") {
+        // Use a Map to deduplicate based on a unique key (e.g., status + subStatus)
+        const uniqueMap = new Map();
+
+        entries.forEach((item) => {
+          const key = `${item.status}-${item.subStatus || ""}`;
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, {
+              module: moduleName,
+              status: item.status,
+              subStatus: item.subStatus || "",
+              updatedAt: item.updatedAt,
+              updatedBy: item.updatedBy,
+            });
+          }
+        });
+
+        // Convert Map values to array and push
+        allTimelineItems.push(...Array.from(uniqueMap.values()));
+      } else {
+        // Normal modules — just push directly
+        entries.forEach((item) => {
+          allTimelineItems.push({
+            module: moduleName,
+            status: item.status,
+            subStatus: item.subStatus || "",
+            updatedAt: item.updatedAt,
+            updatedBy: item.updatedBy,
+          });
+        });
+      }
+    }
+  );
 
   const getDepartmentIcon = (type: string, Icon: any, color: any) => {
     switch (type?.toLowerCase()) {
