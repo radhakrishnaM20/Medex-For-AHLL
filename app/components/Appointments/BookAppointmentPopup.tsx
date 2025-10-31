@@ -1235,7 +1235,7 @@ export default function BookAppointmentPopup({
                               <div className="text-start text-sm text-gray-900">
 
                                 <select id="consRateCard" disabled={visitAction}
-                                value={selectedRatecard?.rateCardId} onChange={(e) => consultationRatecardChangeHadler(e)}
+                                  value={selectedRatecard?.rateCardId} onChange={(e) => consultationRatecardChangeHadler(e)}
                                   className="z-10 w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 border-gray-300 rounded-lg shadow dark:bg-gray-700" >
                                   <option key={0} value="">
                                     Select RateCard
