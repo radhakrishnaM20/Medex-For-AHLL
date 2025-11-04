@@ -187,9 +187,9 @@ export default function BookAppointmentPopup({
                       objSetOfRateCards = objSetOfRateCards + "," + objCntRateCardsByFacility?.[0]?.doctorRateCardId
                     }
 
-                    setConsultationRatecards(() => []);
+                    setConsultationRatecards([]);
                   } else {
-                    setSelectedRatecard(() => { });
+                    setSelectedRatecard({ });
                     objAgrementRatecards.push({
                       ...objAgrementRatecards,
                       doctorRateCardId: objRate?.doctorRateCardId,
