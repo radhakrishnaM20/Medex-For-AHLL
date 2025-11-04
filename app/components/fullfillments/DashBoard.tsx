@@ -34,7 +34,7 @@ import { Status } from "../../constants/orders.constants";
 
 import "antd/dist/antd.css";
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
   selectType: null,

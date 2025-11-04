@@ -102,7 +102,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         setData(referralData);
         setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
       }
-      setSubFilterData(() => []);
+      setSubFilterData([]);
       setSearchKey(() => ApiData?.referralInfo?.referralName ? ApiData?.referralInfo?.referralName : "");
       setCursor(0);
     }
@@ -143,7 +143,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
     if (event.keyCode === 13) {
       doctorResulthandler(subFilterData[cursor]);
-      setSubFilterData(() => []);
+      setSubFilterData([]);
       // alert('12');
     }
   }
@@ -177,7 +177,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
   });
   const searchItems = async (e: any) => {
-    setSubFilterData(() => []);
+    setSubFilterData([]);
     setCursor(0);
     let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
     // setFilterData(() => result);
@@ -189,7 +189,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const callingRateCardsAndSkuList = async (e: any, referName: any) => {
 
     setLoading(true);
-    setSubFilterData(() => []);
+    setSubFilterData([]);
     // setData([]);
     setCursor(0)
     e.preventDefault();
@@ -311,7 +311,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const doctorResulthandler = (context: any) => {
     // console.log(data?.filter((objRef: any) => objRef?.referralId === context?.referralId), "getRefferdBygetRefferdBy");
-    setSubFilterData(() => []);
+    setSubFilterData([]);
     setSearchedValue(context?.referralName);
     ApiData.referralInfo.referralId = context?.referralId;
     ApiData.referralInfo.referralName = context?.referralName;

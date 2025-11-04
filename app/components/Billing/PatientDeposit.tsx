@@ -159,7 +159,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       try {
         // const patientAddress:any = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
         //     : medexUser?.appUserInfo?.temporaryAddress?.address
-        const createPatientDepositObj = {
+        const createPatientDepositObj: any = {
           clientId: loggedInUser?.clientId,
           customerInfo: {
             medexUID: medexUser?.medexUID,
@@ -333,7 +333,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositData.facilityInfo = loggedInUser?.facilityInfo;
       setPatientDepositData(() => patientDepositData);
 
-      const creditNoteShema = {
+      const creditNoteShema: any = {
         invoiceId: "",
         patientDepositId: patientDepositData?.patientDepositId,
         clientId: patientDepositData?.clientId,

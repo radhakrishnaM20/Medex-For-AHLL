@@ -13,7 +13,7 @@ import LeadsModal from "../Billing/LeadsModal";
 import PatientInfo from "./patientInfo";
 import ItemsList from "./ItemList";
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   selectType: null,
 };

@@ -254,9 +254,9 @@ export default function BookAppointmentPopup({
           doctorRateCardName: objCards?.doctorRateCardName
         })
       })
-      setConsultationRatecards(() => objData)
+      setConsultationRatecards(objData)
     } else {
-      setConsultationRatecards(() => []);
+      setConsultationRatecards([]);
     }
   }
 
