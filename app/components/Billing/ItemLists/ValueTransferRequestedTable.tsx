@@ -159,7 +159,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                               DiscountType.PERCENTAGE
                               ? "%"
                               : contest?.discountInfo?.discountType ==
-                              DiscountType.RUPEE ?? "₹"}
+                              DiscountType.RUPEE ? "₹":""}
                           </p>
                         </div>
                       ) : (
