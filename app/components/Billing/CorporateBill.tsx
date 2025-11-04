@@ -824,6 +824,7 @@ const CorporateBill = () => {
     getCreditNoteByPatientId();
     setLoading(false);
   };
+  
   // console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
   // console.log(apiSchemaData, "api schema data first");
 
