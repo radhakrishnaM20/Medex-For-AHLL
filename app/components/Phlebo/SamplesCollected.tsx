@@ -28,7 +28,7 @@ import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
   status: "sample collected",

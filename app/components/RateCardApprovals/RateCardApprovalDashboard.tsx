@@ -381,7 +381,7 @@ function RateCardApprovalDashboard() {
     }
   }
 
-  const exportCSVFileNew = (csvList: any, fileTitle = null) => {
+  const exportCSVFileNew = (csvList: any, fileTitle?: any) => {
 
     var exportedFilenmae = fileTitle || 'ratecard.csv';
 

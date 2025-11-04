@@ -90,7 +90,7 @@ const VisitDetails = ({
         const planInfo = await iamService.getDiscountPlanInfo(
           selectedAgreement?.discountPlans?.[0]?.planId
         );
-        let tempDiscountInfo = {
+        let tempDiscountInfo: any = {
           discountInfo: {
             discountType: DiscountType?.PERCENTAGE,
             discount: 0

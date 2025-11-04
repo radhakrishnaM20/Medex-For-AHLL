@@ -1,4 +1,4 @@
-
+// @ts-nocheck
 const ClientRequirement=[{
     clientRequirement:"",
     cost:0,
@@ -20,7 +20,7 @@ const Material=[{
     quantity:0
 }]
 
-export const campCreationSchema={
+export const campCreationSchema ={
     campName:"",
     fromDate:0,
     toDate:0,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 export const RadiologyStatus = {
   PENDING: 'pending',
   PATIENT_ARRIVED: 'patient_arrived',

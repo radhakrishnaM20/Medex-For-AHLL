@@ -430,8 +430,8 @@ const BookAppointments = () => {
     // console.log("handleSelectDoctor", item)
     setLoading(() => true);
     setAvailableDocSlots(() => []);
-    setSelectedSlots(() => null);
-    setAvailableSlot(() => null);
+    setSelectedSlots(null);
+    setAvailableSlot(null);
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item['rateCardId'] = doc.doctorRateCardId;
@@ -465,8 +465,8 @@ const BookAppointments = () => {
   const handleDateChange = async (date: any) => {
     setLoading(() => true);
     setAvailableDocSlots(() => []);
-    setSelectedSlots(() => null);
-    setAvailableSlot(() => null);
+    setSelectedSlots(null);
+    setAvailableSlot(null);
     if (resourcedetails?.migratedInfo?.username) {
       getAvailableSlotsByDate(date, doctorId);
     }

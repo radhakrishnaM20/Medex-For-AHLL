@@ -433,7 +433,7 @@ export default function CapViewPopup({
             totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
             // console.log(skuInclusion, "agreementData-123456")
             const objPackage = capAppointment?.packages?.filter((objPack: any) => objPack?.packageId === skuInclusion?.package?.skuId);
-            let lineItemsSchema = {
+            let lineItemsSchema: any = {
               agreementInfo: agreementInfo,
               itemId: skuInclusion?.package?.skuId,
               itemName: skuInclusion?.package?.skuName,

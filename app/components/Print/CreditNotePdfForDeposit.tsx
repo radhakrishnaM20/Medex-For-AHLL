@@ -592,7 +592,7 @@ const CreditNotePdfForDeposit = ({
                                         isFloat(Number(item?.totalAfterDiscount))
                                           ? Number(item?.totalAfterDiscount).toFixed(2)
                                           : Number(item?.totalAfterDiscount) + ".00" :
-                                        "0.00" || item?.price ?
+                                        item?.price ?
                                           isFloat(Number(item?.price))
                                             ? Number(item?.price).toFixed(2)
                                             : Number(item?.price) + ".00" :
