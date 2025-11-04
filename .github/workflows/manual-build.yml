@@ -3,6 +3,9 @@ name: Build & Push Docker Image for Any branch(Preprod)
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: 'Version to release (e.g., 2.0.0 or patch)'
+        required: true
       title:
         description: 'Optional release title'
         required: false
@@ -31,10 +34,11 @@ jobs:
         id: bump_version
         run: |
           cd app
-          npm version patch -m "chore: bump version to %s [skip ci]"
+          VERSION=${{ github.event.inputs.version }}
+          npm version $VERSION -m "chore: set version to %s [skip ci]"
           NEW_VERSION=$(node -p "require('./package.json').version")
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          git push origin HEAD:${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME} --tags
           echo "📦 New npm version: $NEW_VERSION"
 
       # 4️⃣ Login to GitHub Container Registry
