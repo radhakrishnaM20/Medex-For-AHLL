@@ -1485,7 +1485,7 @@ const RetailBill = () => {
   //     0))?.toFixed(2)),
   //   apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
 
-  const updateOpenOrder = () => {
+  const updateOpenOrder = async() => {
     let tempApiSchemaData = { ...apiSchemaData };
     // debugger;
     if (
@@ -1512,7 +1512,7 @@ const RetailBill = () => {
     setApiSchemaData({ ...tempApiSchemaData });
     // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
 
-    ordersService.createOrdersData(tempApiSchemaData).then((res) => {
+   await ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
@@ -1609,12 +1609,12 @@ const RetailBill = () => {
   //   }
   // };
 
-  const createPaymentOrder = () => {
+  const createPaymentOrder = async() => {
     // debugger;
     // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
     apiSchemaData.lineItems = tableItemData;
-    if (router.query?.visitId) {
+    if (router?.query?.visitId) {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
@@ -1665,7 +1665,7 @@ const RetailBill = () => {
 
       setApiSchemaData({ ...apiSchemaData });
 
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
+     await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
@@ -1743,7 +1743,7 @@ const RetailBill = () => {
             });
         }
       });
-    } else if (router.query?.leadId) {
+    } else if (router?.query?.leadId) {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
@@ -1752,7 +1752,7 @@ const RetailBill = () => {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
       setApiSchemaData(apiSchemaData);
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
+     await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         const convertOrder = {
           orderId: orderId,
@@ -1866,10 +1866,7 @@ const RetailBill = () => {
 
       let checkout = paymentOrderCreate;
 
-      // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
-
-
-      ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
+     await ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
         if (result?.data?.status === "Success") {
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
@@ -1917,7 +1914,7 @@ const RetailBill = () => {
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
 
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
+    await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -2315,7 +2312,7 @@ const RetailBill = () => {
     );
   };
 
-  const saveOrderAsDraft = async () => {
+  const saveOrderAsDraft = async() => {
     apiSchemaData.remarks = remarks;
     const medexOrder = await ordersService
       .getOrderByVisitId(
@@ -2399,7 +2396,7 @@ const RetailBill = () => {
       }
 
 
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
+     await ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {
           // setOrderId(()=>res?.data?.orderId);
           let tempApiData = { ...apiSchemaData };

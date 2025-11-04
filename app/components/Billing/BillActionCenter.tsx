@@ -1002,8 +1002,7 @@ const BillActionCenter = ({
       ApiData.lineItems = tableItemData;
       if (checkOut) {
         if (
-          ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.status === MedexOrderStatus?.OPEN
+          ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
         ) {
           // console.log(`apiSchemaData=====>`, ApiData)
           await ordersService.createOrdersData(ApiData);

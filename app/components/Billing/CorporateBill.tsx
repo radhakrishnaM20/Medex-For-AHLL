@@ -828,7 +828,7 @@ const CorporateBill = () => {
   // console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
-  const CreateOrdersData = () => {
+  const CreateOrdersData = async() => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     apiSchemaData.status = MedexOrderStatus?.OPEN;
@@ -847,7 +847,7 @@ const CorporateBill = () => {
     setApiSchemaData((apiSchemaData) => apiSchemaData);
 
     // console.log(apiSchemaData, "api schema in create order");
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
+   await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setOrderId((orderId) => res?.data?.orderId);
@@ -991,7 +991,7 @@ const CorporateBill = () => {
 
   // console.log(billInstructions, `paymentOrderCreate`);
 
-  const updateOpenOrder = () => {
+  const updateOpenOrder = async() => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
     for (const itemData of tableItemData) {
@@ -1000,7 +1000,7 @@ const CorporateBill = () => {
           apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0
         ) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
     }
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
+   await ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status === "Success") {
         if (res?.data?.result) {
           setAlertMessage(res?.data?.result);
@@ -1092,7 +1092,7 @@ const CorporateBill = () => {
           ) +
           Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
       }
-      ordersService.createOrdersData(apiSchemaData).then((res: any) => {
+     await ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
         // debugger;
         paymentOrderCreate.orderRefId = orderId;
@@ -1203,7 +1203,7 @@ const CorporateBill = () => {
         }
         paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay * 100), 2));
         let checkout = paymentOrderCreate;
-        ordersService.createOrdersData(apiSchemaData).then((res) => {
+       await ordersService.createOrdersData(apiSchemaData).then((res) => {
           if (res?.data?.status === "Success") {
             // debugger;
             checkoutService
@@ -1257,7 +1257,7 @@ const CorporateBill = () => {
         //   " checkout amount in func"
         // );
         // debugger;
-        ordersService.createOrdersData(apiSchemaData).then((res) => {
+       await ordersService.createOrdersData(apiSchemaData).then((res) => {
           let checkout = paymentOrderCreate;
           if (!apiSchemaData?.checkoutId) {
             checkoutService
