@@ -63,6 +63,7 @@ import CustomerModal from "./CustomerModal";
 import ReferralDoctorPopUp from "../ReferralDoctor";
 
 import "antd/dist/antd.css";
+import InfoPopUp from "../../Cancel/Info-Pop-Up";
 
 const CustomerDataComponent = () => {
   const { Panel } = Collapse;
@@ -102,6 +103,8 @@ const CustomerDataComponent = () => {
   const [skeleton, setSkeleton] = useState<boolean>(true);
   const inputRef = useRef<InputRef>(null);
   const [openRefDocPop, setOpenRefDocPop] = useState<boolean>(false);
+  const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
+  const [selection, setSelection] = useState<string>("");
   const [allowBtns, setAllowBtns] = useState<any>({
     allowDraft: false,
     allowCreditBill: false,
@@ -417,7 +420,7 @@ const CustomerDataComponent = () => {
         case "checkout": {
           let result = await pharmacyOrdersService.createOrder(resultForOrder);
           let orderPayload = {
-            updateTime: true
+            updateTime: true,
           };
           let updateTime = await pharmacyOrdersService.updateOrder(
             { ...orderPayload },
@@ -446,7 +449,7 @@ const CustomerDataComponent = () => {
             payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
             payload.checkoutId = null;
             payload.isFromOrders = true;
-            
+
             let response: any = null;
             let transactionKey: string = "";
             if (activeOrder && activeOrder?.checkoutId) {
@@ -470,7 +473,8 @@ const CustomerDataComponent = () => {
               );
               if (updateOrder) {
                 let link: string = checkoutService.connectRazorpaygateway(
-                  response?.data?.checkoutId || response?.data?.data?.checkoutId,
+                  response?.data?.checkoutId ||
+                    response?.data?.data?.checkoutId,
                   customerInfo?.appUserInfo?.mobileNumber,
                   customerInfo?.appUserInfo?.email,
                   customerInfo?.medexUID,
@@ -598,29 +602,39 @@ const CustomerDataComponent = () => {
       payload.status = MedexOrderStatus.CANCELLED;
       payload.lineItems = payload.lineItems.map((item: any) => {
         let cgstAfterDiscount: number = roundToTwo(
-          Number(item.batchInfo.packMrp) * item.quantity * (Number(item.batchInfo.cgst) / 100)
+          Number(item.batchInfo.packMrp) *
+            item.quantity *
+            (Number(item.batchInfo.cgst) / 100)
         );
         let sgstAfterDiscount: number = roundToTwo(
-          Number(item.batchInfo.packMrp) * item.quantity * (Number(item.batchInfo.sgst) / 100)
+          Number(item.batchInfo.packMrp) *
+            item.quantity *
+            (Number(item.batchInfo.sgst) / 100)
         );
         if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
           cgstAfterDiscount = roundToTwo(
-            ((Number(item.batchInfo.packMrp) * item.quantity * Number(item.batchInfo.cgst)) /
+            ((Number(item.batchInfo.packMrp) *
+              item.quantity *
+              Number(item.batchInfo.cgst)) /
               100) *
               ((100 - item.discountInfo.discount) / 100)
           );
           sgstAfterDiscount = roundToTwo(
-            ((Number(item.batchInfo.packMrp) * item.quantity * Number(item.batchInfo.sgst)) /
+            ((Number(item.batchInfo.packMrp) *
+              item.quantity *
+              Number(item.batchInfo.sgst)) /
               100) *
               ((100 - item.discountInfo.discount) / 100)
           );
         } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
           cgstAfterDiscount = roundToTwo(
-            (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
+            (Number(item.batchInfo.packMrp) * item.quantity -
+              item.discountInfo.discount) *
               (Number(item.batchInfo.cgst) / 100)
           );
           sgstAfterDiscount = roundToTwo(
-            (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
+            (Number(item.batchInfo.packMrp) * item.quantity -
+              item.discountInfo.discount) *
               (Number(item.batchInfo.sgst) / 100)
           );
         }
@@ -783,16 +797,23 @@ const CustomerDataComponent = () => {
   }
 
   function renderHeader(customerInfo: any) {
-
     function routeToCustomer() {
-      router.push(`/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`);
+      router.push(
+        `/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`
+      );
     }
     return (
       <div>
         <span>Customer Info: {customerInfo?.appUserInfo?.fullName} &nbsp;</span>
-        <Button className="text-blue-500 font-semibold p-0" onClick={() => routeToCustomer()} type="text">{customerInfo?.appUserDisplayId}</Button>
+        <Button
+          className="text-blue-500 font-semibold p-0"
+          onClick={() => routeToCustomer()}
+          type="text"
+        >
+          {customerInfo?.appUserDisplayId}
+        </Button>
       </div>
-    )
+    );
   }
 
   return (
@@ -915,6 +936,15 @@ const CustomerDataComponent = () => {
                 )}
               </>
             )}
+            <Button
+              onClick={() => {
+                setSelection("auditLogInfo");
+                setShowInfoPopup(true);
+              }}
+              type="link"
+            >
+              View Audit Log Info
+            </Button>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4 px-4">
@@ -1048,8 +1078,15 @@ const CustomerDataComponent = () => {
         {customerInfo && Object.keys(customerInfo).length > 0 && (
           <>
             <div className="py-2 px-4" id="pharmacy-collapse">
-              <Collapse defaultActiveKey={["1"]} className="shadow-md rounded-md">
-                <Panel header={renderHeader(customerInfo)} key="1" className="bg-blue-50">
+              <Collapse
+                defaultActiveKey={["1"]}
+                className="shadow-md rounded-md"
+              >
+                <Panel
+                  header={renderHeader(customerInfo)}
+                  key="1"
+                  className="bg-blue-50"
+                >
                   <div className="p-2">
                     <Descriptions className="">
                       <Descriptions.Item label="Customer Name">
@@ -1126,6 +1163,13 @@ const CustomerDataComponent = () => {
           )}
         </div>
       </div>
+      <InfoPopUp
+        orderInfo={activeOrder}
+        showModal={showInfoPopup}
+        setShowModal={setShowInfoPopup}
+        selection={selection}
+        setSelection={setSelection}
+      />
       <CustomerModal
         isModalOpen={openCustomerModal}
         setIsModalOpen={setOpenCustomerModal}
