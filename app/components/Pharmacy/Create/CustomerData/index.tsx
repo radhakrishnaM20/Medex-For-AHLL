@@ -893,13 +893,24 @@ const CustomerDataComponent = () => {
                 {activeOrder && activeOrder?.status === "new" ? (
                   <>
                     {allowBtns.allowCancel && (
-                      <Button
-                        style={{ height: "36px", borderRadius: "6px" }}
-                        onClick={() => cancelDraftOrder()}
-                        className="border-none text-white bg-red-500"
-                      >
-                        Cancel Order
-                      </Button>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          onClick={() => {
+                            setSelection("auditLogInfo");
+                            setShowInfoPopup(true);
+                          }}
+                          type="link"
+                        >
+                          View Audit Log Info
+                        </Button>
+                        <Button
+                          style={{ height: "36px", borderRadius: "6px" }}
+                          onClick={() => cancelDraftOrder()}
+                          className="border-none text-white bg-red-500"
+                        >
+                          Cancel Order
+                        </Button>
+                      </div>
                     )}
                   </>
                 ) : (
@@ -936,15 +947,6 @@ const CustomerDataComponent = () => {
                 )}
               </>
             )}
-            <Button
-              onClick={() => {
-                setSelection("auditLogInfo");
-                setShowInfoPopup(true);
-              }}
-              type="link"
-            >
-              View Audit Log Info
-            </Button>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4 px-4">
