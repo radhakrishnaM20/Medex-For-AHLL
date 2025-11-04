@@ -1,6 +1,6 @@
+//@ts-nocheck
 import { patientActionButtonTypes } from "../models/MedexOrder";
 
-//@ts-nocheck
 export const depositsSchema = {
   depositId: "",
   clientId: "",

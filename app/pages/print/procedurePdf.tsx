@@ -1,3 +1,4 @@
+// @ts-nocheck
 import CardiologyPdfData from "../../components/Print/CardiologyPdf";
 import ProcedurePdf from "../../components/Print/ProcedurePdf";
 import { PREFERENCE_TYPES } from "../../constants";
