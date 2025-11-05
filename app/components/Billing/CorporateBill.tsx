@@ -824,7 +824,7 @@ const CorporateBill = () => {
     getCreditNoteByPatientId();
     setLoading(false);
   };
-  
+
   // console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
   // console.log(apiSchemaData, "api schema data first");
 
@@ -1093,7 +1093,7 @@ const CorporateBill = () => {
           ) +
           Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
       }
-     await ordersService.createOrdersData(apiSchemaData).then((res: any) => {
+     await ordersService.createOrdersData(apiSchemaData).then(async(res: any) => {
         let orderId = res?.data?.orderId;
         // debugger;
         paymentOrderCreate.orderRefId = orderId;
@@ -1110,18 +1110,18 @@ const CorporateBill = () => {
 
         if (!apiSchemaData?.checkoutId) {
           // console.log(paymentOrderCreate, "paymentOrderCreate1");
-          checkoutService
+         await checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
-            .then((rescheck: any) => {
+            .then(async(rescheck: any) => {
               if (rescheck?.data?.status === "Success") {
                 // console.log(rescheck, "OrderCreate res");
                 apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
 
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData?.checkoutId)
-                  .then((resOrder: any) => {
+                  .then(async(resOrder: any) => {
                     if (resOrder?.data?.status === "Success") {
-                      let razorpayLink = checkoutService.connectRazorpaygateway(
+                      let razorpayLink = await checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
@@ -1154,14 +1154,14 @@ const CorporateBill = () => {
                 refundAfterValueTransfer)
             ) * 100), 2));
         }
-        checkoutService
+       await checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
-          .then((rescheck: any) => {
+          .then(async(rescheck: any) => {
             if (rescheck?.data?.status === "Success") {
               // console.log(rescheck, "OrderCreate res");
               apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
               // debugger;
-              ordersService
+             await ordersService
                 .updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId)
                 .then((resOrder: any) => {
                   if (resOrder?.data?.status === "Success") {
@@ -1204,17 +1204,17 @@ const CorporateBill = () => {
         }
         paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay * 100), 2));
         let checkout = paymentOrderCreate;
-       await ordersService.createOrdersData(apiSchemaData).then((res) => {
+       await ordersService.createOrdersData(apiSchemaData).then(async(res) => {
           if (res?.data?.status === "Success") {
             // debugger;
-            checkoutService
+           await checkoutService
               .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
                 checkout,
               })
-              .then((res) => {
+              .then(async(res) => {
                 if (res?.data?.status === "Success") {
                   // debugger;
-                  let razorpayLink = checkoutService.connectRazorpaygateway(
+                  let razorpayLink =await checkoutService.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
                     apiSchemaData?.customerInfo?.email,
