@@ -1158,36 +1158,38 @@ const CorporateBill = () => {
           let checkout = paymentOrderCreate;
           if (!apiSchemaData?.checkoutId) {
             checkoutService
-              .paymentCheckoutCreate(paymentOrderCreate)
-              .then((res) => {
-                if (res?.data?.status === "Success") {
-                  apiSchemaData.checkoutId = res?.data?.checkoutId;
-                  ordersService
-                    .updateCheckoutIdByOrderId(
-                      apiSchemaData?.orderId,
-                      apiSchemaData?.checkoutId
-                    )
-                    .then((res) => {
-                      if (res?.data?.status === "Success") {
-                        // debugger;
-                        let razorpayLink =
-                          checkoutService.connectRazorpaygateway(
-                            apiSchemaData?.checkoutId,
-                            apiSchemaData?.customerInfo?.phone,
-                            apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId,
-                            apiSchemaData?.customerInfo?.appUserId,
-                            "",
-                            res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
-                          );
-                        router.push(razorpayLink);
-                      }
-                    })
-                    .catch((err) => {
-                      // console.log(err);
-                    });
-                }
-              });
+            .paymentCheckoutCreate(paymentOrderCreate)
+            .then((res) => {
+              if (res?.data?.status === "Success") {
+                // debugger
+                apiSchemaData.checkoutId = res?.data?.checkoutId;
+                // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+                ordersService
+                  .updateCheckoutIdByOrderId(
+                    apiSchemaData?.orderId,
+                    apiSchemaData?.checkoutId
+                  )
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
+                      //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                      // debugger
+                      let razorpayLink = checkoutService.connectRazorpaygateway(
+                        apiSchemaData?.checkoutId,
+                        apiSchemaData?.customerInfo?.phone,
+                        apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
+                      );
+                      router.push(razorpayLink);
+                    }
+                  })
+                  .catch((err) => {
+                    // console.log(err);
+                  });
+              }
+            });
           } else {
             checkoutService
               .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
