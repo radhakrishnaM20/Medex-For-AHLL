@@ -7,11 +7,12 @@ class MainDocument extends Document {
   }
 
   render() {
+    const env = process.env.NEXT_PUBLIC_ENV?.toUpperCase() || "PROD";
     return (
       <Html lang="en">
         <Head>
           {/* Primary Meta Tags */}
-          <title>One Hub</title>
+          <title>One Hub {env}</title>
           <meta name="title" content="One Hub" />
           <meta
             name="description"
