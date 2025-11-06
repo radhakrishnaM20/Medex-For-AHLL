@@ -1154,35 +1154,94 @@ const CorporateBill = () => {
                 refundAfterValueTransfer)
             ) * 100), 2));
         }
-       await checkoutService
-          .paymentCheckoutCreate(paymentOrderCreate)
-          .then(async(rescheck: any) => {
-            if (rescheck?.data?.status === "Success") {
-              // console.log(rescheck, "OrderCreate res");
-              apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
-              // debugger;
-             await ordersService
-                .updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId)
-                .then((resOrder: any) => {
-                  if (resOrder?.data?.status === "Success") {
-                    // debugger;
-                    let razorpayLink = checkoutService.connectRazorpaygateway(
-                      apiSchemaData?.checkoutId,
-                      apiSchemaData?.customerInfo?.phone,
-                      apiSchemaData?.customerInfo?.email,
-                      apiSchemaData?.customerInfo?.appUserId,
-                      apiSchemaData?.customerInfo?.appUserId,
-                      "",
-                      rescheck?.data?.checkoutId
-                    );
-                    router.push(razorpayLink);
-                  }
-                })
-                .catch((err) => {
-                  // console.log(err);
-                });
-            }
-          });
+        await ordersService.createOrdersData(apiSchemaData).then((res) => {
+          let checkout = paymentOrderCreate;
+          if (!apiSchemaData?.checkoutId) {
+            checkoutService
+              .paymentCheckoutCreate(paymentOrderCreate)
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  apiSchemaData.checkoutId = res?.data?.checkoutId;
+                  ordersService
+                    .updateCheckoutIdByOrderId(
+                      apiSchemaData?.orderId,
+                      apiSchemaData?.checkoutId
+                    )
+                    .then((res) => {
+                      if (res?.data?.status === "Success") {
+                        // debugger;
+                        let razorpayLink =
+                          checkoutService.connectRazorpaygateway(
+                            apiSchemaData?.checkoutId,
+                            apiSchemaData?.customerInfo?.phone,
+                            apiSchemaData?.customerInfo?.email,
+                            apiSchemaData?.customerInfo?.appUserId,
+                            apiSchemaData?.customerInfo?.appUserId,
+                            "",
+                            res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
+                          );
+                        router.push(razorpayLink);
+                      }
+                    })
+                    .catch((err) => {
+                      // console.log(err);
+                    });
+                }
+              });
+          } else {
+            checkoutService
+              .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+                checkout,
+              })
+              .then((res) => {
+                if (res?.data?.status === "Success") {
+                  // debugger;
+                  let razorpayLink = checkoutService.connectRazorpaygateway(
+                    apiSchemaData?.checkoutId,
+                    apiSchemaData?.customerInfo?.phone,
+                    apiSchemaData?.customerInfo?.email,
+                    apiSchemaData?.customerInfo?.appUserId,
+                    apiSchemaData?.customerInfo?.appUserId,
+                    "",
+                    res?.data?.data?.transactionKey
+                  );
+                  router.push(razorpayLink);
+                }
+              });
+          }
+        });
+
+        //#region commented below code due to  order is not updating while going to checkout page
+      //  await checkoutService
+      //     .paymentCheckoutCreate(paymentOrderCreate)
+      //     .then(async(rescheck: any) => {
+      //       if (rescheck?.data?.status === "Success") {
+      //         // console.log(rescheck, "OrderCreate res");
+      //         apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
+      //         // debugger;
+      //        await ordersService
+      //           .updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId)
+      //           .then((resOrder: any) => {
+      //             if (resOrder?.data?.status === "Success") {
+      //               // debugger;
+      //               let razorpayLink = checkoutService.connectRazorpaygateway(
+      //                 apiSchemaData?.checkoutId,
+      //                 apiSchemaData?.customerInfo?.phone,
+      //                 apiSchemaData?.customerInfo?.email,
+      //                 apiSchemaData?.customerInfo?.appUserId,
+      //                 apiSchemaData?.customerInfo?.appUserId,
+      //                 "",
+      //                 rescheck?.data?.checkoutId
+      //               );
+      //               router.push(razorpayLink);
+      //             }
+      //           })
+      //           .catch((err) => {
+      //             // console.log(err);
+      //           });
+      //       }
+      //     });
+      //#endregion
       } else if (
         apiSchemaData?.status === MedexOrderStatus?.OPEN &&
         apiSchemaData?.checkoutId
