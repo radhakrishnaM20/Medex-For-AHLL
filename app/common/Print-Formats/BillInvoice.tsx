@@ -223,7 +223,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         });
       }
       const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS,
+        PREFERENCE_TYPES.PHARMACY_PRINT_LOGOS,
         authToken,
         orderInfo.facilityInfo.facilityId
       );
