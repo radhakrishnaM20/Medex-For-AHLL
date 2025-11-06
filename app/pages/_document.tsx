@@ -7,12 +7,13 @@ class MainDocument extends Document {
   }
 
   render() {
+    const env = process.env.NEXT_PUBLIC_ENV?.toUpperCase() || "PROD";
     return (
       <Html lang="en">
         <Head>
           {/* Primary Meta Tags */}
-          <title>One Hub</title>
-          <meta name="title" content="One Hub" />
+          <title>One Hub {env}</title>
+          <meta name="title" content={`One Hub ${env}`} />
           <meta
             name="description"
             content="One Hub by Apollo Health and Lifestyle Limited"
