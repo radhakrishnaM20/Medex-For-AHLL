@@ -113,7 +113,7 @@ const CorporateItemsList = ({
         //   });
         // }
       }
-      setDiscretionaryDiscountApprovers(() => []);
+      setDiscretionaryDiscountApprovers([]);
       //#endregion
     } else {
       setAlertMessageStatus(true);
@@ -474,7 +474,7 @@ const CorporateItemsList = ({
 
       setTableItemData([...tableItemData]);
     }
-    setDiscretionaryDiscountApprovers(() => []);
+    setDiscretionaryDiscountApprovers([]);
   };
 
   console.log(serviceWiseDiscount, ApiData?.discountInfo, "serviceWiseDiscountserviceWiseDiscount");
@@ -612,7 +612,7 @@ const CorporateItemsList = ({
     }
     ApiData.discountInfo.approverInfo = {};
     setDiscountApprover(() => { });
-    setDiscretionaryDiscountApprovers(() => []);
+    setDiscretionaryDiscountApprovers([]);
     setTableItemData([...tableItemData]);
     setApiSchemaData(() => ApiData);
 
@@ -686,7 +686,7 @@ const CorporateItemsList = ({
     }
     ApiData.discountInfo.approverInfo = {};
     setDiscountApprover(() => { });
-    setDiscretionaryDiscountApprovers(() => []);
+    setDiscretionaryDiscountApprovers([]);
     setTableItemData([...tableItemData]);
     setApiSchemaData(() => ApiData);
   }
@@ -1302,7 +1302,7 @@ const CorporateItemsList = ({
                                           DiscountType.PERCENTAGE
                                           ? "%"
                                           : contest?.discountInfo?.discountType ===
-                                          DiscountType.RUPEE ?? "₹"}
+                                            DiscountType.RUPEE ? "₹" : ""}
                                       </p>
                                     </div>
                                   ) : (

@@ -437,7 +437,7 @@ const RefundDashboard = () => {
         }
     }
     const facilityResulthandler = (context: any) => {
-        setSubFilterData(() => []);
+        setSubFilterData([]);
         setSearchedValue(context?.facilityId);
         setSearchKey(() => context?.facilityName);
         setCursor(0);
@@ -466,7 +466,7 @@ const RefundDashboard = () => {
         }
         if (event.keyCode === 13) {
             facilityResulthandler(subFilterData[cursor]);
-            setSubFilterData(() => []);
+            setSubFilterData([]);
         }
         else {
             getData(dateFilters?.from, dateFilters?.to);
@@ -481,7 +481,7 @@ const RefundDashboard = () => {
     });
 
     const searchItems = async (e: any) => {
-        setSubFilterData(() => []);
+        setSubFilterData([]);
         setCursor(0);
         let result = allFacilities?.filter((objItems: any) => objItems?.facilityName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.facilityCode?.toLowerCase()?.includes(e?.toLowerCase()));
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
@@ -489,7 +489,7 @@ const RefundDashboard = () => {
 
     const callingRateCardsAndSkuList = async (e: any, facName: any) => {
         setLoading(true);
-        setSubFilterData(() => []);
+        setSubFilterData([]);
         setCursor(0)
         e.preventDefault();
         facName?.length >= 2 ?

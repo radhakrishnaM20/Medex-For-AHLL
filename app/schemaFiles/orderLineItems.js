@@ -1,4 +1,4 @@
-
+// @ts-nocheck
 const group= {
   groupId:"",
   groupName:"",

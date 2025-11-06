@@ -66,8 +66,8 @@ function PaginationAndFilter({
 
 
   const labSampleCollection = async (filter: any) => {
-    setGetOrders(() => []);
-    setOrderDataByFilter(() => []);
+    setGetOrders([]);
+    setOrderDataByFilter([]);
     const objSampleObject: any = [];
     setLoading(true);
     filter["from"] = dateFilters?.from;
@@ -119,8 +119,8 @@ function PaginationAndFilter({
   };
 
   const getUniqueDepartment = async (filter: any) => {
-    setGetOrders(() => []);
-    setOrderDataByFilter(() => []);
+    setGetOrders([]);
+    setOrderDataByFilter([]);
     const objSampleObject: any = [];
     setLoading(true);
 
@@ -143,8 +143,8 @@ function PaginationAndFilter({
       setOpenCalendar(false);
       setDateFilters({});
     }
-    setGetOrders(() => []);
-    setOrderDataByFilter(() => []);
+    setGetOrders([]);
+    setOrderDataByFilter([]);
   };
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -161,7 +161,7 @@ function PaginationAndFilter({
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
-    setOrderDataByFilter(()=>[]);
+    setOrderDataByFilter([]);
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
@@ -213,7 +213,7 @@ function PaginationAndFilter({
   }
 
   const filterOrderByName = async (e: any) => {
-    setOrderDataByFilter(()=>[]);
+    setOrderDataByFilter([]);
     let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     // AllFilters(departmentFilterBy, testName, SerchValue);
@@ -295,7 +295,7 @@ function PaginationAndFilter({
 
   const FilterByDepartment = async (e: any) => {
     setLoading(true);
-    setOrderDataByFilter(()=>[]);
+    setOrderDataByFilter([]);
     setDepartmentFilterBy(() => e.target.value);
     setTestName(() => 'none');
     const uniqueTestNames: any = [];
@@ -329,7 +329,7 @@ function PaginationAndFilter({
   }
   // console.log(uniqueTestName, "uniqueTestNameuniqueTestName")
   const FilterByTestName = (e: any) => {
-    setOrderDataByFilter(()=>[]);
+    setOrderDataByFilter([]);
     setTestName(() => e.target.value);
     // AllFilters(departmentFilterBy, e.target.value, patientName);
   }

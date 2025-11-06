@@ -1185,7 +1185,7 @@ import StatusBadge from "../../common/Status/StatusBadge";
 
 
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
   status: null,

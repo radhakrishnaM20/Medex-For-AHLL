@@ -39,7 +39,7 @@ const objparamsSchema: { parameterType: string, parameterValue: string } = {
   parameterValue: ""
 };
 
-const initialGroupState = {
+const initialGroupState: any = {
   groups: [],
   subGroups: [],
   selectedGroup: null,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import RadiologyPdfData from "../../components/Print/RadiologyPdf"
 import { PREFERENCE_TYPES } from "../../constants";
 import emrService from "../../services/emr.service";

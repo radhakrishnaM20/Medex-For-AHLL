@@ -150,7 +150,7 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
-    setDiscretionaryDiscountApprovers(() => []);
+    setDiscretionaryDiscountApprovers([]);
     // debugger
     setDiscountApprover(null);
     setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
@@ -209,7 +209,7 @@ const BillAddDoctors = ({
     setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
-    setDiscretionaryDiscountApprovers(() => []);
+    setDiscretionaryDiscountApprovers([]);
     setDiscountApprover(null);
     setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
   };
@@ -227,7 +227,7 @@ const BillAddDoctors = ({
       const planInfo = await iamService.getDiscountPlanInfo(
         selectedAgreement?.discountPlans?.[0]?.planId
       );
-      let tempDiscountInfo = {
+      let tempDiscountInfo: any = {
         discountInfo: {
           discountType: DiscountType?.PERCENTAGE,
           discount: 0
