@@ -13,7 +13,7 @@ class MainDocument extends Document {
         <Head>
           {/* Primary Meta Tags */}
           <title>One Hub {env}</title>
-          <meta name="title" content="One Hub" />
+          <meta name="title" content={`One Hub ${env}`} />
           <meta
             name="description"
             content="One Hub by Apollo Health and Lifestyle Limited"
