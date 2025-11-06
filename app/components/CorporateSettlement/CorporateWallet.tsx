@@ -32,7 +32,7 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
 const initialAgreementState: any = { employersList: [], selectedEmployer: null, employerDepositList: [], selectedEmpDeposit: null };
 
 export default function CorporateWallet() {
-
+    
     const [data, setData] = useState<any>([]);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -93,37 +93,32 @@ export default function CorporateWallet() {
 
     //handle corporates
 
-    async function handleAgreementSelection(val: any) {
+    async function handleEmployerSelection(val: any) {
         try {
-            agreementsDispatch({ type: "selected-employer", value: val ? val : null });
             if (val) {
-                // debugger;
-                const selectedAg = agreementsState?.employersList?.find((item: any) => item.agreementId === val?.value?.split('~')[0] && item?.agreementName === val?.value?.split('~')[1]);
-
-                const selectedAgForRetail = agreementsState?.employersList?.find((item: any) => ((item?.cntRateCards?.length > 0 || item?.discountPlans?.length > 0 || item?.rateCards?.length > 0) && item.agreementId === val?.value?.split('~')[0]));
-
-                if (selectedAgForRetail) {
-                    selectedAg.cntRateCards = selectedAgForRetail?.cntRateCards;
-                    selectedAg.rateCards = selectedAgForRetail?.rateCards;
-                    selectedAg.discountPlans = selectedAgForRetail?.discountPlans;
-                    selectedAg.isRetailBillApplied = true;
+                debugger;
+                const selectedEmp = agreementsState?.employersList?.find((item: any) => item.employerId === val?.value);
+                if (selectedEmp) {
+                    agreementsDispatch({ type: "selected-employer", value: selectedEmp });
+                }else{
+                    agreementsDispatch({ type: "selected-employer", value:  null });
                 }
-                console.log(selectedAg, "selectedAgselectedAgselectedAg");
+                console.log(selectedEmp, "selectedEmpselectedEmpselectedEmp");
 
             } else {
-
+                agreementsDispatch({ type: "selected-employer", value: null });
             }
         } catch (error: any) {
             console.error(error);
         }
     }
 
-    async function handleAgreementName(val: any): Promise<any[]> {
+    async function handleEmployerName(val: any): Promise<any[]> {
         if (val && val?.length >= 3) {
             const response = await sponsorsService.getEmployersByName(val);
             agreementsDispatch({ type: "employer-list", value: response?.data?.employers });
             // debugger;
-            const agreements = response?.data?.employers?.map((item: any) => { return { label: item?.employerName, value: item?.employerId} });
+            const agreements = response?.data?.employers?.map((item: any) => { return { label: item?.employerName, value: item?.employerId } });
             return [...agreements];
         } else {
             agreementsDispatch({ type: "employer-list", value: [] });
@@ -137,10 +132,10 @@ export default function CorporateWallet() {
             <div className="sticky top-4 bg-white rounded-lg shadow-sm p-4 w-[950px] mb-4">
                 <div className="flex flex-row justify-between gap-8 text-sm text-gray-800">
                     <div className="grid grid-cols-3 gap-2 w-[950px]">
-                        <span className="font-semibold"> Corporate Name</span>
+                        <span className="font-semibold">Corporate Name</span>
                         <span>:</span>
                         <span>
-                            <DebounceSelect value={agreementsState.selectedEmployer} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} />
+                            <DebounceSelect value={agreementsState?.selectedEmployer?.employerName} allowClear onChange={handleEmployerSelection} placeholder="Search and Select Employer" noFoundContent={"No Employers Found"} className="w-full" id="employerName" fetchOptions={handleEmployerName} />
                         </span>
                     </div>
                 </div>
@@ -155,22 +150,22 @@ export default function CorporateWallet() {
                     <div className="grid grid-cols-3 gap-2 w-full">
                         <span className="font-semibold">Corporate Name</span>
                         <span>:</span>
-                        <span>ABC Health Services Pvt Ltd</span>
+                        <span>{agreementsState?.selectedEmployer?.employerName}</span>
 
                         <span className="font-semibold">Corporate Id</span>
                         <span>:</span>
-                        <span>CRP12345</span>
+                        <span>{agreementsState?.selectedEmployer?.employerDisplayId}</span>
 
                         <span className="font-semibold">Contact No</span>
                         <span>:</span>
-                        <span>+91 9876543210</span>
+                        <span>{agreementsState?.selectedEmployer?.contactInfo?.phoneNumber}</span>
                     </div>
 
                     {/* Right section */}
                     <div className="grid grid-cols-3 gap-2 w-full">
                         <span className="font-semibold">Address</span>
                         <span>:</span>
-                        <span>123 MG Road, Bengaluru</span>
+                        <span>{agreementsState?.selectedEmployer?.contactInfo?.address}</span>
                         <span className="font-semibold">Balance</span>
                         <span>:</span>
                         <span>10000.00</span>
