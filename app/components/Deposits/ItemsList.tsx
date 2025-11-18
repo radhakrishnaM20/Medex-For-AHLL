@@ -554,8 +554,8 @@ const ItemsList = ({
     var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {
       tableItemData.splice(0, 1);
-      setSelectedOrderItems(() => []);
-      setTableItemData(() => []);
+      setSelectedOrderItems([]);
+      setTableItemData([]);
     }
   };
 

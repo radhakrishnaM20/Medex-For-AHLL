@@ -1000,14 +1000,15 @@ const BillActionCenter = ({
       }
       ApiData.remarks = remarks;
       ApiData.lineItems = tableItemData;
+
       if (checkOut) {
-        if (
-          ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.status === MedexOrderStatus?.OPEN
-        ) {
-          // console.log(`apiSchemaData=====>`, ApiData)
-          await ordersService.createOrdersData(ApiData);
-        }
+        // if (
+        //   ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
+        // ) {
+        //   ApiData.status = ApiData.status === MedexOrderStatus?.NEW ? MedexOrderStatus?.OPEN : ApiData.status;
+        //   // console.log(`apiSchemaData=====>`, ApiData)
+        //   await ordersService.createOrdersData(ApiData);
+        // }
         return partialPayHandler();
       } else {
         setAlertMessage("Not authorised to go for checkout");
@@ -1169,7 +1170,7 @@ const BillActionCenter = ({
         return;
       }
     }
-    
+
     if (isNullOrEmpty(ApiData?.discountInfo?.discCategoryType)) {
       setAlertMessage('Please Select Discount Category Type');
       setAlertMessageStatus(true);

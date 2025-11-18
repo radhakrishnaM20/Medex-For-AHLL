@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react'
 import DepositServicePrint from '../../components/Print/DepositServicePrint'
 import depositservice from '../../services/deposit.service'

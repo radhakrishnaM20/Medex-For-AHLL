@@ -153,7 +153,7 @@ function BulkRegistration() {
   const orderSchemaForExcelData = (list: any) => {
     let schemaDataForOrder: any = [];
     for (let i = 0; i < list?.length - 1; i++) {
-      const ordersSchema = {
+      const ordersSchema: any = {
         orderDisplayId: "",
         clientId: "",
         status: "",

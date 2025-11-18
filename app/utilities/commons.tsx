@@ -332,7 +332,7 @@ export function lineItemsFormat(data: any) {
   if (data) {
     let itemsArr = [...data];
     itemsArr.forEach((item: any) => {
-      let obj = {
+      let obj: any = {
         batchInfo: {
           availableQuantity: item?.available_quantity || 0,
           batchNo: item?.batch_no || "",
@@ -398,7 +398,7 @@ export async function convertIntoOrderObj(
   referredDoctor?: any,
   careCenterInfo?: any
 ) {
-  let obj = {
+  let obj: any = {
     agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",

@@ -23,6 +23,7 @@ NEXT_PUBLIC_AUTH0_CONNECTION=ahll-preprod-db
 NEXT_PUBLIC_MEDEX_AUDIENCE=https://preprod.medeintegra.dev
 
 # App URLs
+NEXT_PUBLIC_ENV=UAT-Clinics >> .env.local
 NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.preprod.ahll.one
 NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.preprod.ahll.one
 NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.preprod.ahll.one

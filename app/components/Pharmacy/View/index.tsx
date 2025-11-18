@@ -69,7 +69,6 @@ const OrderViewComponent = () => {
   const [selfCreditNoteModelPopup, setSelfCreditNoteModelPopup] =
     useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
   const [showBtns, setShowBtns] = useState<any>({
     print: false,
@@ -80,6 +79,7 @@ const OrderViewComponent = () => {
     refundNotes: false,
   });
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
+  const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [selection, setSelection] = useState<string>("");
   const [drawer, setDrawer] = useState<any>({ open: false, record: [] });
 

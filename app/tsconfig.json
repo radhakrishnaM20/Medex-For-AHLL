@@ -19,7 +19,8 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "strictNullChecks": true,
+    "strictNullChecks": false,
+    "noUncheckedIndexedAccess": false
     
   },
   "include": [

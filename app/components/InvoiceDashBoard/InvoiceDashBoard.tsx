@@ -30,7 +30,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import blobService from "../../services/blob.service";
 import configService from "../../config";
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
 };

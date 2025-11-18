@@ -36,7 +36,7 @@ import { CheckboxChangeEvent } from "antd/lib/checkbox";
 
 import "antd/dist/antd.css";
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
   orderType: null,

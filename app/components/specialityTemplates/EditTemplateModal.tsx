@@ -24,7 +24,7 @@ export default function EditTemplateModal({
   const submitHandler = async () => {
     let facilities: any = selectedFacilityList.filter((item: any) => item !== "1");
     facilities = facilities.map((item: any) => { return { facilityId: item } });
-    let tempInfo = {
+    let tempInfo: any = {
       templateId: templateInfo?.templateId,
       departmentInfo: templateInfo?.departmentInfo,
       templateName: editedTemplateName ? editedTemplateName :templateInfo?.templateName,

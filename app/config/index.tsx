@@ -171,7 +171,8 @@ class CONFIG {
         },
         resource: {
           updatePassword: "resources/update/password",
-          getSignature: "resources/get"
+          getSignature: "resources/get",
+          resetPassword: "resources/resetPassword"
         },
         announcements: {
           getAnnouncements: "announcement"

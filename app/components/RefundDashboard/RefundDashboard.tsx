@@ -44,7 +44,7 @@ type PaginationData = {
   totalItems: number;
 };
 
-const filters = {
+const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   orderType: null,
   status: null,

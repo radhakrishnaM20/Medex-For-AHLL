@@ -1,9 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Table, Typography, Tag, Card, Spin, message, Empty } from "antd";
+import {
+  Table,
+  Typography,
+  Tag,
+  Card,
+  Spin,
+  message,
+  Empty,
+  Collapse,
+  Descriptions,
+} from "antd";
 import AuditLogsService from "../../../../services/auditlog.service";
 import { formatUnixToDDMMYYYYWithTime } from "../../../../utilities/commons";
 
 const { Title, Text } = Typography;
+const { Panel } = Collapse;
 
 // Kind-to-label mapper
 const getOperationLabel = (kind: string) => {
@@ -39,6 +50,97 @@ const AuditLogTable = ({ collection, documentId }: any) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const renderValue = (val: any, record?: any) => {
+    if (!val && !record) return "-";
+
+    // ✅ Handle Array Change type (kind: "A")
+    if (record?.item) {
+      const { item, index, path } = record;
+      const op = item.kind; // N, D, E
+      const headerLabel =
+        op === "N" ? "Added to" : op === "D" ? "Deleted from" : "Edited in";
+
+      const tagColor = op === "N" ? "green" : op === "D" ? "red" : "blue";
+
+      const dataObject = op === "D" ? item.lhs : item.rhs;
+
+      return (
+        <Collapse ghost defaultActiveKey={["main"]}>
+          <Panel
+            key="main"
+            header={
+              <div className="flex items-center gap-2">
+                <Tag color="purple">Array Change</Tag>
+                <Tag color={tagColor}>{headerLabel}</Tag>
+                <span className="text-gray-600">
+                  {path?.join(".")} [Index: {index}]
+                </span>
+              </div>
+            }
+          >
+            <Descriptions
+              bordered
+              size="small"
+              column={1}
+              labelStyle={{ fontWeight: 600, width: "40%" }}
+              contentStyle={{ wordBreak: "break-word" }}
+            >
+              {Object.entries(dataObject || {}).map(([key, value]) => (
+                <Descriptions.Item key={key} label={key}>
+                  {typeof value === "object" ? (
+                    <Collapse ghost>
+                      <Panel header="View Details" key={key}>
+                        <pre
+                          style={{
+                            whiteSpace: "pre-wrap",
+                            wordBreak: "break-word",
+                            margin: 0,
+                            background: "#f8f8f8",
+                            borderRadius: 6,
+                            padding: "8px 10px",
+                          }}
+                        >
+                          {JSON.stringify(value, null, 2)}
+                        </pre>
+                      </Panel>
+                    </Collapse>
+                  ) : (
+                    String(value)
+                  )}
+                </Descriptions.Item>
+              ))}
+            </Descriptions>
+          </Panel>
+        </Collapse>
+      );
+    }
+
+    // ✅ Handle plain objects/arrays (non-array-change diffs)
+    if (Array.isArray(val) || typeof val === "object") {
+      return (
+        <Collapse ghost>
+          <Panel header="View JSON" key="json">
+            <pre
+              style={{
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                margin: 0,
+                background: "#f8f8f8",
+                borderRadius: 6,
+                padding: "8px 10px",
+              }}
+            >
+              {JSON.stringify(val, null, 2)}
+            </pre>
+          </Panel>
+        </Collapse>
+      );
+    }
+
+    // ✅ Primitive fallback
+    return String(val);
   };
 
   const renderEmpty = () => {
@@ -135,15 +237,13 @@ const AuditLogTable = ({ collection, documentId }: any) => {
                     title: "Old Value",
                     dataIndex: "lhs",
                     key: "lhs",
-                    render: (val) =>
-                      val !== undefined ? JSON.stringify(val) : "-",
+                    render: (_, record) => renderValue(record.lhs, record),
                   },
                   {
                     title: "New Value",
                     dataIndex: "rhs",
                     key: "rhs",
-                    render: (val) =>
-                      val !== undefined ? JSON.stringify(val) : "-",
+                    render: (_, record) => renderValue(record.rhs, record),
                   },
                 ]}
               />

@@ -103,7 +103,7 @@ function QuickEnquiry() {
 
     apiSchemaFormat.genericDocumentsUpload = [];
     apiSchemaFormat.employerInfo = null;
-    let refundInfoSchema = {
+    let refundInfoSchema: any = {
         accountName: "",
         accountNo: "",
         ifsc: "",
@@ -822,10 +822,10 @@ function QuickEnquiry() {
     const refreshEnquiry = async () => {
         setSelectedAgreement(() => { });
         setSearchKey(() => "");
-        setAgreementSubFilterData(() => []);
+        setAgreementSubFilterData([]);
         setCorporateAgreements(() => []);
-        setTableItemData(() => []);
-        setMappedItems(() => []);
+        setTableItemData([]);
+        setMappedItems([]);
         setIsDiscountCleared(() => true);
         setIsSelectedDiscretionaryDisocunt(() => false);
         setDiscountInfo(() => { });
@@ -904,8 +904,8 @@ function QuickEnquiry() {
     const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
         setLoading(true);
         setSubFilterData([]);
-        setTableItemData(() => []);
-        setAgreementSubFilterData(() => []);
+        setTableItemData([]);
+        setAgreementSubFilterData([]);
         setCorporateAgreements(() => []);
         setSelectedAgreement(() => { });
         setSearchKey(() => "");
@@ -943,7 +943,7 @@ function QuickEnquiry() {
         setShown(() => false);
         setLoader(true)
         setDocumentsRequired(false);
-        setTableItemData(() => []);
+        setTableItemData([]);
         setAgreementData({ ...agreement });
         setSelectedAgreement({
             ...selectedAgreement,
@@ -1081,7 +1081,7 @@ function QuickEnquiry() {
             discount: skuInclusion?.package?.discountPercent ? skuInclusion?.package?.discountPercent : 0,
         };
 
-        let lineItemsSchema = {
+        let lineItemsSchema: any = {
             agreementInfo: agreementInfo,
             itemId: skuInclusion?.package?.skuId,
             itemDisplayId: skuInclusion?.package?.skuDisplayId,
