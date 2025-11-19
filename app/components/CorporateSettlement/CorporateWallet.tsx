@@ -8,7 +8,6 @@ import OrdersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
-import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
 const PAGE_SIZE = 10;
@@ -450,11 +449,17 @@ export default function CorporateWallet() {
                 remarks: agreementsState?.selectedEmpDeposit?.remarks,
                 corpDepositHistory: agreementsState?.addPayments
             }
+
             const objResponse = await OrdersService.createCorporateDeposits(objCorporateDepositSchema);
+            
             if (objResponse?.data?.status === 'success') {
                 message.success("corporate deposit completed successfully...!");
                 agreementsDispatch({ type: "add-payments", value: null });
-                agreementsDispatch({ type: "add-payments", value: null });
+                agreementsDispatch({ type: "selected-empDepositList", value: null });
+                agreementsDispatch({ type: "selected-employer", value: null });
+                agreementsDispatch({ type: "selected-empDepositList", value: null });
+                agreementsDispatch({ type: "selected-empDepositListHis", value: null });
+                
                 return;
             }
         }
