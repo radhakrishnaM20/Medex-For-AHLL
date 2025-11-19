@@ -46,9 +46,13 @@ const Reports = ({ medexUser }: any) => {
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url);
     } else {
-      const blobName = reportData?.reportUrl.split(`${blobUrl}/blob/`);
-      const res: any = await blobService.getShortLivedUrl(blobName[1]);
-      window.open(res.url);
+      if (reportData?.reportType === REPORT_TYPE?.PRESCRIPTION) {
+        window.open(reportData?.reportUrl);
+      } else {
+        const blobName = reportData?.reportUrl.split(`${blobUrl}/blob/`);
+        const res: any = await blobService.getShortLivedUrl(blobName[1]);
+        window.open(res.url);
+      }
     }
     setOpenModal(() => false);
   }
@@ -202,14 +206,14 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.providerInfo?.doctorName}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ? null :
+                                  {contest?.reportType === REPORT_TYPE?.RADIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.CARDIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.PROCEDURE_REPORT || contest?.reportType === REPORT_TYPE?.PRESCRIPTION ? null :
                                     <>
                                       <button className=" text-xs bg-primary-500 mr-4 font-semibold text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, true)}>With Header</button>
                                       <button className="text-xs bg-red-500  font-semibold text-white py-1 px-2 border border-red-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, false)}>Without Header</button>
                                     </>
                                   }
 
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ?
+                                  {contest?.reportType === REPORT_TYPE?.RADIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.CARDIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.PROCEDURE_REPORT || contest?.reportType === REPORT_TYPE?.PRESCRIPTION ?
                                     <a
                                       rel="noreferrer"
                                       // href={(contest?.reportUrl !== null && contest?.reportUrl !== undefined && !contest?.reportUrl) ? contest?.reportUrl : null}
