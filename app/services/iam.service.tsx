@@ -237,6 +237,13 @@ class IAM {
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.DiscountApprovalAuthorities.approvingAuthorityList}?facilityId=${facilityId}&planId=${DiscountPlanId}`
     });
   }
+
+  async resetPassword() {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.resource.resetPassword}`
+    })
+  }
 }
 const iamService = new IAM();
 export default iamService;
