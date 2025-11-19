@@ -68,7 +68,7 @@ function DebounceSelect<
       notFoundContent={fetching ? <Spin size="small" /> : <>{noFoundContent}</>}
       {...props}
     >
-      {options.map((option: any) => (
+      {options?.map((option: any) => (
         <Select.Option key={optionRender ? option[optionKey || "value"]: option.value} value={option.value}>
           {optionRender ? optionRender(option) : option.label}
         </Select.Option>

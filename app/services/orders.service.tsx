@@ -712,6 +712,21 @@ class OrdersService {
       data: { remarks: objRemarks, status: objStatus },
     });
   }
+
+  getCorporateDeposits(employerId: string, adId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateDeposits}/${employerId}/adId/${adId}`
+    });
+  }
+
+  createCorporateDeposits(corporateDeposit: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createCorporateDeposits}`,
+      data: corporateDeposit
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
