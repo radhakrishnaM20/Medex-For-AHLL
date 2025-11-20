@@ -9,6 +9,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const PAGE_SIZE = 10;
 
@@ -307,12 +308,17 @@ export default function CorporateSettle() {
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-                    <Select placeholder="Select Status" size="middle" className="w-full" />
+                    <select placeholder="Select Status" className="w-full h-9 middle" >
+                        <option value="">-- Select --</option>
+                        <option value={MedexOrderStatus?.CLOSED}>{MedexOrderStatus?.CLOSED}</option>
+                        <option value={MedexOrderStatus?.PARTIALLY_CANCELLED}>{MedexOrderStatus?.PARTIALLY_CANCELLED}</option>
+
+                    </select>
                 </div>
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Select Deposit</label>
-                    <Select placeholder="Deposit Type" size="middle" className="w-full" />
+                    <select placeholder="Deposit Type"  className="w-full h-9" ></select>
                 </div>
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Deposited Balance Amount</label>
@@ -341,7 +347,7 @@ export default function CorporateSettle() {
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Total Amount</label>
                     <input placeholder="0.00" className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
-                <div>
+                <div className="mt-5">
                     <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded flex items-center gap-2">
                         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'><path d='M19 11H13V5h-2v6H5v2h6v6h2v-6h6z'/></svg>"
                             alt="add" className="w-4 h-4" />
@@ -356,7 +362,7 @@ export default function CorporateSettle() {
                     <input placeholder="Search by UHID/Bill No/Visit No" className="w-full h-8" />
                 </div>
 
-                <div>
+                <div className="mt-5">
                     <button className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded flex items-center gap-4">
                         <img src="data:image/svg+xml;utf8,
       <svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'>
