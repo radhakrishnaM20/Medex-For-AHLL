@@ -47,7 +47,7 @@ function Radiology() {
   const [disableSaveButton, setDisableSaveButton] = useState(false)
   const [reportStatus, setReportStatus] = useState(null);
   const [openModal, setOpenModal] = useState(false);
-  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
+  const [isPacsRequired, setIsPacsRequired] = useState();//router?.query?.isRequired ? router?.query?.isRequired : false
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -99,7 +99,7 @@ function Radiology() {
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
-    apiBody.isPacsRequired = getData?.isPacsRequired;
+    apiBody.isPacsRequired = Boolean(getData?.isPacsRequired);
     apiBody.subStatus = getData?.subStatus;
     apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
     apiBody.pacsStatus = getData?.pacsStatus;
@@ -125,7 +125,7 @@ function Radiology() {
       setReversedReportNotes([...reportNotes]?.reverse());
     }
 
-    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true ) {
+    if (getData?.isPacsRequired === "true" || getData?.isPacsRequired === true) {
       setIsPacsRequired(() => getData?.isPacsRequired);
     }
 
@@ -191,7 +191,7 @@ function Radiology() {
 
   const updateRadiologyData = async (e: any) => {
 
-    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR ) {
+    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR) {
       apiBody.status = reportStatus;
       if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
         setOpen(true);
@@ -209,7 +209,8 @@ function Radiology() {
     } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
-    if (isPacsRequired === 'true' && reportStatus === RadiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+    debugger;
+    if ((isPacsRequired === true || isPacsRequired === "true") && reportStatus === RadiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {//isPacsRequired === 'true'
       setOpen(true);
       setAlertMessage('Please select Priority');
       return;
@@ -218,7 +219,7 @@ function Radiology() {
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
-    radiologyData.isPacsRequired = radiologyData?.isPacsRequired ? radiologyData?.isPacsRequired : isPacsRequired;
+    radiologyData.isPacsRequired =  isPacsRequired;//radiologyData?.isPacsRequired ? radiologyData?.isPacsRequired :
     // console.log(e, `changedStatus`);
     try {
       const response: any = await radiologyService.addRadiologyReport({ radiologyData });
@@ -286,6 +287,8 @@ function Radiology() {
         disableSaveButton={disableSaveButton}
         setDisableSaveButton={setDisableSaveButton}
         isPacs={isPacsRequired}
+        setIsPacsRequired={setIsPacsRequired}
+        pacsRequired={router?.query?.isRequired}
       />
 
       <div className="overflow-y-scroll lg:h-full">
