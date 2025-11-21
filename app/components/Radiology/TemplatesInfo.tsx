@@ -40,7 +40,9 @@ function TemplatesInfo({
   setOpenDocModal,
   setDisableSaveButton,
   disableSaveButton,
-  isPacs
+  isPacs,
+  setIsPacsRequired,
+  pacsRequired
 }: any) {
   const router = useRouter();
 
@@ -453,7 +455,11 @@ function TemplatesInfo({
     setHeaderAndFooterState(!headerAndFooterState);
   };
 
-  // console.log("apiBody?.reportNotes", radiologyData, apiBody);
+  const isPacsHandler = (e: any) => {
+    setIsPacsRequired(e.target.checked);
+  };
+
+  console.log("apiBody?.reportNotes", radiologyData, apiBody);
 
   const acceptConsent = async () => {
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -1132,8 +1138,16 @@ position:absolute;
             </div>
             <div className="flex justify-between items-end">
               {
-                isPacs === "true" ? <>
-                  <div className="">
+                pacsRequired === "true" && radiologyData?.status === RadiologyStatus?.PENDING ? <>
+                  <div className="text-right text-mm font-medium pr-7 text-primary-700">
+                    <input
+                      className="mr-2"
+                      checked={isPacs}
+                      onClick={(e) => isPacsHandler(e)}
+                      type="checkbox"
+                    />
+                    Is PACS Required
+
                     <select
                       className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       name="Proc_Priority"
