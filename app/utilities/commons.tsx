@@ -17,6 +17,11 @@ import he from "he";
 import { htmlToText } from "html-to-text";
 import "moment-precise-range-plugin";
 import { DateTime } from "luxon";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import { nanoid } from "nanoid";
+
+dayjs.extend(utc);
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -50,7 +55,7 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
   if (dobEpoch == null || isNaN(dobEpoch)) {
     return; // Guard clause for invalid input
   }
-  
+
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.utc().startOf("day");
 
@@ -69,7 +74,6 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
 
   return ageParts.join(" ");
 };
-
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
@@ -230,6 +234,11 @@ export function convertString(input: string): string {
 export function disableFutureDates(current: any) {
   // Disable dates after today
   return current && current > moment().endOf("day");
+}
+
+export function disablePastDates(current: any) {
+  // Disable dates before today
+  return current && current < moment().endOf("day");
 }
 
 export function getDifferences(obj1: any, obj2: any) {
@@ -471,15 +480,21 @@ export async function convertIntoOrderObj(
       {
         type: "CGST",
         amount: roundToTwo(
-          data.lineItems.reduce((accm: any, item: any) => accm + item.cgstAfterDiscount, 0)
+          data.lineItems.reduce(
+            (accm: any, item: any) => accm + item.cgstAfterDiscount,
+            0
+          )
         ),
       },
       {
         type: "SGST",
         amount: roundToTwo(
-          data.lineItems.reduce((accm: any, item: any) => accm + item.sgstAfterDiscount, 0)
+          data.lineItems.reduce(
+            (accm: any, item: any) => accm + item.sgstAfterDiscount,
+            0
+          )
         ),
-      }
+      },
     ],
     valueTransferInfo: {},
   };
@@ -522,20 +537,23 @@ export async function convertIntoOrderObj(
       referralName: "Self",
       referralType: "Self",
       referralTypeId: "Self",
-      referralDisplayId: null
+      referralDisplayId: null,
     };
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {
     if (activeDiscount?.planId === DISCOUNT_TYPES.DISCRETIONARY) {
-      if (activeDiscount?.planType && activeDiscount?.planType === 'service_wise') {
+      if (
+        activeDiscount?.planType &&
+        activeDiscount?.planType === "service_wise"
+      ) {
         obj.discountInfo = {
           ...activeDiscount,
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
+            ? DiscountStatus.pending
+            : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -557,8 +575,8 @@ export async function convertIntoOrderObj(
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
+            ? DiscountStatus.pending
+            : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -568,27 +586,27 @@ export async function convertIntoOrderObj(
       }
     } else {
       let activeItem = data.lineItems.find((item: any) => {
-          if (item.discountInfo.isDiscountApplicable) {
-            return true;
-          }
-        });
-        obj.discountInfo = {
-          ...activeDiscount,
-          discountInfo: {
-            discountType: activeItem.discountInfo.discountType,
-            discount: activeItem.discountInfo.discount,
-          },
-          discountStatus: activeDiscount.discountStatus
-            ? activeDiscount.discountStatus
-            : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
-          isApprovalRequired: activeDiscount.isApprovalRequired,
-          isDocumentsRequired: false,
-          planId: activeDiscount.planId,
-          planName: activeDiscount.planName,
-          planCategory: activeDiscount.planCategory,
-        };
+        if (item.discountInfo.isDiscountApplicable) {
+          return true;
+        }
+      });
+      obj.discountInfo = {
+        ...activeDiscount,
+        discountInfo: {
+          discountType: activeItem.discountInfo.discountType,
+          discount: activeItem.discountInfo.discount,
+        },
+        discountStatus: activeDiscount.discountStatus
+          ? activeDiscount.discountStatus
+          : activeDiscount.isApprovalRequired
+          ? DiscountStatus.pending
+          : DiscountStatus.canProceed,
+        isApprovalRequired: activeDiscount.isApprovalRequired,
+        isDocumentsRequired: false,
+        planId: activeDiscount.planId,
+        planName: activeDiscount.planName,
+        planCategory: activeDiscount.planCategory,
+      };
     }
   } else {
     obj.discountInfo = {};
@@ -818,8 +836,8 @@ export function returnPaymentType(payment: string) {
       return "Early Fin";
     case "one_apollo":
       return "One Apollo";
-      case "cheque":
-        return "cheque";
+    case "cheque":
+      return "cheque";
     default:
       return undefined;
   }
@@ -858,8 +876,9 @@ export const getAgeFromEpoch = (dob: any) => {
         yearAge--;
       }
     }
-    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+      monthAge == -1 ? 11 : monthAge
+    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
     return age;
   }
 };
@@ -887,14 +906,14 @@ export function htmlToPlainText(rawHtml: string): any {
 }
 
 export function formatDateIST(epochTimestamp: number): string {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: 'short',     // "Jun"
-    day: '2-digit',     // "02"
-    hour: 'numeric',    // "4"
-    minute: '2-digit',  // "30"
-    hour12: true        // "PM"
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "short", // "Jun"
+    day: "2-digit", // "02"
+    hour: "numeric", // "4"
+    minute: "2-digit", // "30"
+    hour12: true, // "PM"
   });
 
   return formatter.format(new Date(epochTimestamp * 1000));
@@ -940,4 +959,269 @@ export const formatAge = (days: any, months: any, years: any) => {
   } else {
     return `${days || 0} Day${days > 1 ? "s" : ""}`;
   }
+};
+
+export function convertToUploadFormat(list: any[]) {
+  return list.map((item: any) => ({
+    uid: item.uid || nanoid(),
+    name: item.name,
+    status: "done",
+    url: item.url,
+  }));
+}
+
+export const convertPatientDataToFormData = (patientData: any) => {
+  if (!patientData) return {};
+
+  const dob = dayjs(patientData.appUserInfo?.dob, "DD/MM/YYYY");
+  const now = dayjs();
+
+  // Stepwise age calculation
+  let temp = dob.clone();
+
+  const years = now.diff(temp, "year");
+  temp = temp.add(years, "year");
+
+  const months = now.diff(temp, "month");
+  temp = temp.add(months, "month");
+
+  const days = now.diff(temp, "day");
+  return {
+    title: patientData?.appUserInfo?.title,
+    gender: patientData?.appUserInfo?.gender,
+    parentName: patientData?.appUserInfo?.babyOf,
+    firstName: patientData?.appUserInfo?.firstName,
+    middleName: patientData?.appUserInfo?.middleName,
+    lastName: patientData?.appUserInfo?.lastName,
+    dateOfBirth: dob,
+    age: {
+      years,
+      months,
+      days,
+    },
+    preferredLanguage: patientData?.appUserInfo?.preferredLanguage,
+    mobileNumber: patientData?.appUserInfo?.mobileNumber,
+    altMobileNumber: patientData?.appUserInfo?.altMobileNumber || "+91",
+    email: patientData?.appUserInfo?.email,
+    communicationMobileType: patientData?.appUserInfo?.communicationMobileType,
+    tempLocation: patientData?.appUserInfo?.temporaryAddress?.location,
+    tempPincode: patientData?.appUserInfo?.temporaryAddress?.pincode,
+    tempArea: patientData?.appUserInfo?.temporaryAddress?.area,
+    tempCity: patientData?.appUserInfo?.temporaryAddress?.city,
+    tempState: patientData?.appUserInfo?.temporaryAddress?.state,
+    tempCountry: patientData?.appUserInfo?.temporaryAddress?.country,
+    isCurrentAddressPermanent:
+      patientData?.appUserInfo?.isCurrentAddressPermanent,
+    location: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.location
+      : patientData?.appUserInfo?.permanentAddress?.location,
+    pincode: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.pincode
+      : patientData?.appUserInfo?.permanentAddress?.pincode,
+    area: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.area
+      : patientData?.appUserInfo?.permanentAddress?.area,
+    city: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.city
+      : patientData?.appUserInfo?.permanentAddress?.city,
+    state: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.state
+      : patientData?.appUserInfo?.permanentAddress?.state,
+    country: patientData?.appUserInfo?.isCurrentAddressPermanent
+      ? patientData?.appUserInfo?.temporaryAddress?.country
+      : patientData?.appUserInfo?.permanentAddress?.country,
+    addressProof:
+      patientData?.appUserInfo?.identificationDetails?.addressProof || null,
+    addressProofNumber:
+      patientData?.appUserInfo?.identificationDetails?.addressProofNumber ||
+      null,
+    maritalStatus: patientData?.appUserInfo?.personalInfo?.maritalStatus,
+    occupation: patientData?.appUserInfo?.personalInfo?.occupation,
+    education: patientData?.appUserInfo?.personalInfo?.education,
+    bloodGroup: patientData?.appUserInfo?.bloodGroup,
+    incomeGroup: patientData?.appUserInfo?.incomeGroup,
+    workSector: patientData?.appUserInfo?.WorkSector,
+    customerIdentity:
+      patientData?.appUserInfo?.identificationDetails?.isCustomerDomestic ||
+      false
+        ? "Domestic"
+        : "International",
+    isCustomerMlc:
+      patientData?.appUserInfo?.identificationDetails?.isCustomerMlc,
+    isCustomerVip:
+      patientData?.appUserInfo?.identificationDetails?.isCustomerVip,
+    passportNumber:
+      patientData?.appUserInfo?.identificationDetails?.passportNumber,
+    passportExpiryDate:
+      patientData?.appUserInfo?.identificationDetails?.passportExpiryDate,
+    addressAsPerPassportNumber:
+      patientData?.appUserInfo?.identificationDetails
+        ?.addressAsPerPassportNumber,
+    docsForInterationalCustomer: convertToUploadFormat(
+      patientData?.appUserInfo?.identificationDetails
+        ?.docsForInterationalCustomer || []
+    ),
+    accompaniedBy:
+      patientData?.appUserInfo?.identificationDetails?.accompaniedBy,
+    policeBatchNumber:
+      patientData?.appUserInfo?.identificationDetails?.policeBatchNumber,
+    additionalIformation:
+      patientData?.appUserInfo?.identificationDetails?.additionalIformation,
+    docsForMlcCustomer: convertToUploadFormat(
+      patientData?.appUserInfo?.identificationDetails?.docsForMlcCustomer || []
+    ),
+    docsForVipCustomer: convertToUploadFormat(
+      patientData?.appUserInfo?.identificationDetails?.docsForVipCustomer || []
+    ),
+    mothersName: patientData?.appUserInfo?.personalInfo?.mothersName,
+    nextToKinName: patientData?.appUserInfo?.personalInfo?.nextToKinName,
+    nextToKinRelation:
+      patientData?.appUserInfo?.personalInfo?.nextToKinRelation,
+    nextToKinPhoneNo:
+      patientData?.appUserInfo?.personalInfo?.nextToKinPhoneNo || "+91",
+    nextToKinAddress: patientData?.appUserInfo?.personalInfo?.nextToKinAddress,
+    employerName: patientData?.employerInfo?.employerName,
+    employerId: patientData?.employerInfo?.employerId,
+    insurance: patientData?.employerInfo?.insurance,
+    employeeId: patientData?.employerInfo?.employeeId,
+    documents: convertToUploadFormat(patientData?.employerInfo?.documents || []),
+    dp: patientData?.appUserInfo?.dp,
+    consentFormUrl: patientData?.appUserInfo?.consentFormUrl,
+    isConsentGiven: patientData?.appUserInfo?.isConsentGiven,
+  };
+};
+
+export const convertFormDataToPatientObj = (
+  data: any,
+  patientInfo: any,
+  tokenInfo: any
+) => {
+  let obj: any = {
+    uhid: patientInfo.prismUHID || null,
+    appUserDisplayId: patientInfo?.appUserDisplayId || null,
+    appUserInfo: {
+      title: data.title,
+      mobileNumber: data.mobileNumber,
+      altMobileNumber: data.altMobileNumber || null,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      middleName: data.middleName || null,
+      fullName:
+        data.middleName && data.middleName.length >= 1
+          ? `${data.title} ${data.firstName} ${data.middleName} ${data.lastName}`
+          : `${data.title} ${data.firstName} ${data.lastName}`,
+      babyOf: data.parentName || null,
+      age: data.age.years,
+      ageDay: data.age.days,
+      ageMonth: data.age.months,
+      ageYear: data.age.years,
+      dobInEpoch: dayjs(data.dateOfBirth).utc().startOf("day").unix(),
+      ahllDobInEpoch: dayjs(data.dateOfBirth).utc().startOf("day").unix(),
+      gender: data.gender,
+      email: data.email,
+      dob: dayjs(data.dateOfBirth).utc().startOf("day").format("DD/MM/YYYY"),
+      bloodGroup: data.bloodGroup || null,
+      WorkSector: data.workSector || null,
+      citizenship: "Indian",
+      incomeGroup: data.incomeGroup || null,
+      isCurrentAddressPermanent: data.isCurrentAddressPermanent,
+      isConsentGiven: data.isConsentGiven,
+      hideParmanentAddress: true,
+      addressChecked: true,
+      isDateAuthentic: true,
+      consentFormUrl: data.consentFormUrl || null,
+      communication: { emailId: data.email, isEmailVerified: false },
+      dp: data.dp || null,
+      preferredLanguage: data.preferredLanguage || null,
+      personalInfo: {
+        nextToKinName: data.nextToKinName || null,
+        nextToKinRelation: data.nextToKinRelation || null,
+        nextToKinPhoneNo: data.nextToKinPhoneNo || null,
+        nextToKinAddress: data.nextToKinAddress || null,
+        mothersName: data.mothersName || null,
+        caste: "",
+        maritalStatus: data.maritalStatus || null,
+        occupation: data.occupation || null,
+        education: data.education || null,
+      },
+      identificationDetails: {
+        aadharNumber: null,
+        addressProof: data.addressProof || null,
+        addressProofNumber: data.addressProofNumber || null,
+        passportNumber: data.passportNumber || null,
+        passportExpiryDate: data.passportExpiryDate
+          ? dayjs(data.passportExpiryDate)
+              .utc()
+              .startOf("day")
+              .format("DD/MM/YYYY")
+          : null,
+        addressAsPerPassportNumber: data.addressAsPerPassportNumber || null,
+        accompaniedBy: data.accompaniedBy || null,
+        policeBatchNumber: data.policeBatchNumber || null,
+        additionalIformation: data.additionalIformation || null,
+        docsForInterationalCustomer: data.docsForInterationalCustomer || [],
+        isCustomerDomestic: data.customerIdentity === "Domestic" || false,
+        isCustomerInternational:
+          data.customerIdentity === "International" || false,
+        isCustomerVip: data.isCustomerVip || false,
+        employeeNumberRequired: false,
+        addressChecked: true,
+        isCustomerMlc: data.isCustomerMlc || false,
+        docsForMlcCustomer: data.docsForMlcCustomer || [],
+        docsForVipCustomer: data.docsForVipCustomer || [],
+      },
+      temporaryAddress: {
+        address:
+          data.tempLocation && data.tempLocation.length > 0
+            ? `${data.tempLocation}, ${data.tempArea}, ${data.tempCity}, ${data.tempState}, ${data.tempCountry}-${data.tempPincode}`
+            : `${data.tempArea}, ${data.tempCity}, ${data.tempState}, ${data.tempCountry}-${data.tempPincode}`,
+        location: data.tempLocation || null,
+        area: data.tempArea || null,
+        city: data.tempCity || null,
+        state: data.tempState || null,
+        country: data.tempCountry || null,
+        pincode: data.tempPincode || null,
+      },
+      permanentAddress: {
+        address:
+          data.location && data.location.length > 0
+            ? `${data.location}, ${data.area}, ${data.city}, ${data.state}, ${data.country}-${data.pincode}`
+            : `${data.area}, ${data.city}, ${data.state}, ${data.country}-${data.pincode}`,
+        location: data.location || null,
+        area: data.area || null,
+        city: data.city || null,
+        state: data.state || null,
+        country: data.country || null,
+        pincode: data.pincode || null,
+      },
+      fdeFeedback: [...patientInfo.appUserInfo?.fdeFeedback],
+      communicationMobileType: data.communicationMobileType,
+    },
+    employerInfo: {
+      employerName: data.employerName || null,
+      employeeId: data.employeeId || null,
+      employerId: data.employerId || null,
+      documents: data.documents || [],
+      employerTpa: null,
+      insurance: null,
+      planStarted: null,
+      planEnded: null,
+      planLimit: null,
+      policyHolder: null,
+      policyHolderRelation: null,
+      policyNumber: null,
+      coPay: null,
+      availableLimit: null,
+    },
+    registrationInfo: {
+      ...patientInfo.registrationInfo,
+    },
+    facilities: {
+      ...patientInfo.facilities,
+    },
+    appId: patientInfo.appId || tokenInfo.azp,
+    appUserId: patientInfo.appUserId || null,
+    medexUID: patientInfo.medexUID,
+  };
+  return obj;
 };

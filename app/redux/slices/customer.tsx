@@ -5,7 +5,8 @@ interface InitialStateModel {
 }
 
 const initialState: InitialStateModel = {
-    customerInfo: {}
+    customerInfo: {},
+    patientInfo: {},
 };
 
 const customerInfoSlice = createSlice({
@@ -14,8 +15,11 @@ const customerInfoSlice = createSlice({
     reducers: {
         setActiveCustomer(state, action: PayloadAction<any>) {
             state.customerInfo = action.payload;
+        },
+        setPatientInfo(state, action: PayloadAction<any>) {
+            state.patientInfo = action.payload;
         }
     },
 });
-export const { setActiveCustomer } = customerInfoSlice.actions;
+export const { setActiveCustomer, setPatientInfo } = customerInfoSlice.actions;
 export default customerInfoSlice.reducer;

@@ -1820,7 +1820,7 @@ function MedeXAppShell({
                       height: "100%",
                       overflow: "auto",
                     }}
-                    bodyStyle={{ padding: 0 }}
+                    bodyStyle={{ padding: 0, height: "100%" }}
                   >
                     {children}
                   </Card>

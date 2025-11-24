@@ -1007,3 +1007,17 @@ table[data-align="left"] {
 .ant-table-tbody > tr.ant-table-row-selected > td {
   background: #f2fafc !important;
 }
+
+.mask-circle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55); /* dark overlay */
+  border-radius: 8px;
+  /* Create circular transparent cutout */
+  mask: radial-gradient(circle 100px at center, transparent 0, transparent 140px, black 141px);
+  -webkit-mask: radial-gradient(circle 100px at center, transparent 0, transparent 140px, black 141px);
+ 
+
+}
+

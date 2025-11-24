@@ -789,7 +789,7 @@ const RefundModel = () => {
                             style={{ width: "100%" }}
                             allowClear={false}
                             placeholder="Select date and time"
-                            disabledDate={(current) =>
+                            disabledDate={(current: any) =>
                               current && current > dayjs().endOf("day")
                             }
                             disabledTime={(current) => {
@@ -887,9 +887,9 @@ const RefundModel = () => {
                           className="w-60 overflow-auto"
                           customRequest={handleCustomUpload}
                           listType="text"
+                          beforeUpload={beforeUpload}
                           disabled={fileList.length > 0}
                           fileList={fileList}
-                          beforeUpload={beforeUpload}
                           maxCount={1}
                         >
                           <Button
