@@ -32,7 +32,7 @@ type PaginationData = {
   totalItems: number;
 };
 
-const filters = {
+const filters: any = {
   inputSearch: null
 };
 

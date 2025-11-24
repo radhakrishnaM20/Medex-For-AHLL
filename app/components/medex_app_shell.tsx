@@ -1048,6 +1048,7 @@ import ChartsIcon from "../public/icons/line-chart.svg";
 import DayBookIcon from "../public/icons/book-svgrepo.svg";
 import SCMIcon from "../public/icons/logistics-svgrepo.svg";
 import StrapiIcon from "../public/icons/strapi-svgrepo.svg";
+import AuditLogsIcon from "../public/icons/audit-svgrepo.svg";
 
 import "antd/dist/antd.css";
 
@@ -1301,6 +1302,13 @@ function MedeXAppShell({
       label: "S.C.M.",
       icon: <SCMIcon width={20} height={20} />,
       href: config.getScmUrl(),
+      iconClass: "color",
+    },
+    {
+      key: "auditLogs",
+      label: "Audit Logs",
+      icon: <AuditLogsIcon width={22} height={22} />,
+      href: "/audit-logs/view",
       iconClass: "color",
     },
     {

@@ -259,6 +259,9 @@ class CONFIG {
         auditLogs: {
           getAuditLogs: "audit-logs"
         },
+        auditLog: {
+          getAuditLogInfo: "audit-log"
+        },
         fulfillments: {
           listFulfillments: "fulfillments/list",
           fulfillmentUpdate: "fulfillments",
