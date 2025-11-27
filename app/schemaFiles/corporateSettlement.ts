@@ -35,3 +35,13 @@ export type corporateDepositHistory = {
     metaInfo: any;
     refundedInfo: any
 }
+export type GetCorporateSettlePayload = {
+    limit?: number;
+    skip?: number;
+    corporate?:string;
+    agreement?:string;
+    dates?: any;
+    orderStatus?: string | string[];
+    search?: string;  
+    authToken?:string 
+  }

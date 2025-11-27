@@ -337,8 +337,8 @@ class CONFIG {
           getOrderDetailsByBookAppointmentId: "orders/getOrderDetailsByBookAppointmentId",
           updateOrderRemarks: "orders/updateOrderRemarks",
           getCorporateDeposits:'corporatedeposits/getCorporatedeposits',
-          createCorporateDeposits:'corporatedeposits/create'
-
+          createCorporateDeposits:'corporatedeposits/create',
+          getCorporateOrdersSettle:'orders/getCorporateOrdersSettle'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

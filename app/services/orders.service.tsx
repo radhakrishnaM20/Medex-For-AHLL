@@ -4,6 +4,7 @@ import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 import { toConstantCase } from "../utilities/commons";
 import moment from "moment";
+import { GetCorporateSettlePayload } from "../schemaFiles/corporateSettlement";
 class OrdersService {
   ordersConfig = configService.orders();
   checkOutConfig = configService.checkoutApi();
@@ -727,6 +728,36 @@ class OrdersService {
       data: corporateDeposit
     });
   }
+
+  async getCorporateOrders(payload: GetCorporateSettlePayload): Promise<any> {
+    try {
+      const { limit,skip,corporate,agreement,dates,orderStatus, search,authToken } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip);
+      if (corporate) params.append("corporate", corporate);
+      if (agreement) params.append("agreement", agreement);
+      if (dates) params.append("dates", dates);
+      if (orderStatus) params.append("orderStatus", orderStatus);
+      if (search) params.append("search", search);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result: any = {};
+      if (authToken) {
+        result = await axios({ method: HTTP_METHODS.GET, headers: { "Authorization": `Bearer ${authToken}` }, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateOrdersSettle}${queryString}` });
+      } else {
+        result = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateOrdersSettle}${queryString}` });
+      }
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  };
 }
 const ordersService = new OrdersService();
 export default ordersService;
