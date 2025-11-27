@@ -32,7 +32,6 @@ jobs:
           cd ..
           git add -A
           git commit -m "play version : $curr_version"
-           #git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
           git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Health-Net-Global/MedeX-For-AHLL.git
 
       - name: Login to ghcr
