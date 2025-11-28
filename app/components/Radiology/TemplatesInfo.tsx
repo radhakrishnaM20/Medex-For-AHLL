@@ -1067,6 +1067,11 @@ position:absolute;
                   Referral Name :  {radiologyData?.referralInfo?.referralName}
                 </dt>
               </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Pacs Status :  {radiologyData?.isPacsRequired===true?'Item sent to PACS':''}
+                </dt>
+              </div>
             </div>
           </div>
           <div className=" px-2 mt-6 flex justify-between">
@@ -1172,78 +1177,82 @@ position:absolute;
                     </select>
                   </div>
                 </> :
-                  <>
-                    <div>
-                      {/* {radiologyData} */}
+                  <>{
+                    radiologyData?.isPacsRequired === true ? <></> : <>
+                      <div>
+                        {/* {radiologyData} */}
 
-                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                        .isRadiologyChooseTemplateEnable ? (
-                        radiologyData?.status ===
-                          RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                          (apiBody?.reportNotes?.length === 0 &&
-                            radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
-                          <div className="">
-                            {loading ? (
-                              <Loader />
-                            ) : (
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                          .isRadiologyChooseTemplateEnable ? (
+                          radiologyData?.status ===
+                            RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                            (apiBody?.reportNotes?.length === 0 &&
+                              radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
+                            <div className="">
+                              {loading ? (
+                                <Loader />
+                              ) : (
+                                <button
+                                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  onClick={editTemplatePreview}
+                                >
+                                  Choose Template
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="">
                               <button
-                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                                 onClick={editTemplatePreview}
+                                disabled={true}
                               >
                                 Choose Template
                               </button>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="">
-                            <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                              onClick={editTemplatePreview}
-                              disabled={true}
-                            >
-                              Choose Template
-                            </button>
-                          </div>
-                        )
-                      ) : null}
-                    </div>
-                    <div>
-                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
-                        printButton ? (
-                          <div className="">
-                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
-                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
-                            <button
-                              className="m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              onClick={() => printAll()}
-                            >
-                              Print Report
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="">
-                            <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                              onClick={() => printAll()}
-                              disabled={true}
-                            >
-                              Print Report
-                            </button>
-                          </div>
-                        )
-                      ) : null}
-                    </div>
-
-                    {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
-                      <div className="">
-                        <button
-                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={viewRemarksHandler}
-                        >
-                          View Remarks
-                        </button>
+                            </div>
+                          )
+                        ) : null}
                       </div>
-                    ) : null}
+                      <div>
+                        {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
+                          printButton ? (
+                            <div className="">
+                              {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
+                              {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
+                              <button
+                                className="m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                onClick={() => printAll()}
+                              >
+                                Print Report
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="">
+                              <button
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                                onClick={() => printAll()}
+                                disabled={true}
+                              >
+                                Print Report
+                              </button>
+                            </div>
+                          )
+                        ) : null}
+                      </div>
+
+                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
+                        <div className="">
+                          <button
+                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            onClick={viewRemarksHandler}
+                          >
+                            View Remarks
+                          </button>
+                        </div>
+                      ) : null}
+                    </>
+                  }
+
                   </>
               }
 
