@@ -12,6 +12,10 @@ import { UploadOutlined } from "@ant-design/icons";
 import StatusBadge from "../../common/Status/StatusBadge";
 import { formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 import fulfillmentService from "../../services/fulfillment.service";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
+import { useCallback, useEffect } from "react";
+import { ahllServiceTypes } from "../../models/MedexOrder";
 
 enum Status {
   CREATED = "created",
@@ -21,29 +25,80 @@ enum Status {
 }
 const { Option } = Select;
 const UpdateFulfillmentModal = (props: any) => {
-  const { open, setOpen, fulfillmentInfo, manualEntry } = props;
+  const { open, setOpen, fulfillmentInfo, manualEntry, viewOrder } = props;
   const [form] = Form.useForm();
   const disabledStatuses: any = {
     [Status.CREATED]: [],
     [Status.IN_PROGRESS]: [Status.CREATED, Status.IN_PROGRESS],
-    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS, Status.FULFILLED],
+    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS],
     [Status.CANCELLED]: [Status.CREATED, Status.IN_PROGRESS, Status.FULFILLED],
   };
 
+  useEffect(() => {
+    if (fulfillmentInfo?.outSourceReportUrl) {
+      const url = fulfillmentInfo.outSourceReportUrl;
+      const fileName = url.split("/").pop();
+
+      form.setFieldsValue({
+        manualReport: [
+          {
+            uid: "-1",
+            name: fileName,
+            status: "done",
+            type: "application/pdf",
+            url,
+          },
+        ],
+      });
+    }
+  }, [fulfillmentInfo]);
+
   async function handleSubmit(values: any) {
     try {
-      let payload: any = {
-        ...values,
-      };
-      const result: any = await fulfillmentService.updateFulfillmentStatus(
-        fulfillmentInfo?.fulfillmentId,
-        payload
+      let checkLimit: any = fulfillmentInfo.statusLog.filter(
+        (item: any) => item.status === "fulfilled"
       );
-      if (result) {
-        message.success(`Fulfillment Status updated successfully.`, 2);
-        setOpen(false);
-        form.resetFields();
-        // await getFulfillmentInfo(fulfillmentInfo?.fulfillmentId);
+      debugger
+      if (values.status === "fulfilled" && checkLimit.length > 2) {
+        message.error(`Limit reached for updating.`, 2);
+        return;
+      } else {
+        if (
+          manualEntry.allowUpload &&
+          values.status === "fulfilled" &&
+          (values.manualReport && values.manualReport?.length > 0)
+        ) {
+          let payload: any = {
+            ...values,
+            subStatus: values.subStatus || ""
+          };
+          const result: any =
+            await fulfillmentService.updateFulfillmentReportStatus(
+              fulfillmentInfo?.fulfillmentId,
+              payload
+            );
+          if (result) {
+            message.success(`Fulfillment updated successfully.`, 2);
+            setOpen(false);
+            form.resetFields();
+            viewOrder();
+          }
+        } else {
+          let payload: any = {
+            ...values,
+            subStatus: values.subStatus || ""
+          };
+          const result: any = await fulfillmentService.updateFulfillmentStatus(
+            fulfillmentInfo?.fulfillmentId,
+            payload
+          );
+          if (result) {
+            message.success(`Fulfillment Status updated successfully.`, 2);
+            setOpen(false);
+            form.resetFields();
+            viewOrder();
+          }
+        }
       }
     } catch (error: any) {
       console.error(error);
@@ -61,15 +116,73 @@ const UpdateFulfillmentModal = (props: any) => {
     return Promise.resolve();
   };
 
-  async function handleFileUpload(e:any) {
+  async function uploadHandler(
+    { file, onSuccess, onError }: any,
+    type: string
+  ) {
     try {
-      
-    } catch (error: any) {
-      console.error(error);
-      message.error(`Error while uploading Document`, 2);
+      const formData = new FormData();
+      formData.append("file", file);
+      const photoid = nanoid();
+      const uploadResult = await blobService.uploadBlob({
+        photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      });
+      // Get current list from form
+      file.url = uploadResult.data.data.blobUrl;
+
+      onSuccess("ok", file);
+      message.success(`File uploaded successfully.`);
+    } catch (err) {
+      onError(err);
+      message.error("Upload failed.");
     }
-    debugger    
   }
+
+  const handleRemove = (file: any, type: any) => {
+    const currentList = form.getFieldValue(type) || [];
+    const updated = currentList.filter((x: any) => x.uid !== file.uid);
+    form.setFieldsValue({
+      [type]: updated,
+    });
+
+    return updated;
+  };
+
+  const beforeUpload = (file: any, fileList: any) => {
+    if (fileList.length >= 1) {
+      message.warning("You can upload only one file.");
+      return Upload.LIST_IGNORE;
+    }
+    const isAllowedType =
+      file.type === "application/pdf" || "image/jpeg" || "image/png"; // PDF or images only
+    if (!isAllowedType) {
+      message.error("You can only upload PDF or image files!");
+    }
+
+    const isLt2M = file.size / 1024 / 1024 < 2; // max 2MB
+    if (!isLt2M) {
+      message.error("File must be smaller than 2MB!");
+    }
+    return isAllowedType && isLt2M;
+  };
+
+  const renderView = useCallback(() => {
+    if (manualEntry.allowUpload) {
+      switch (fulfillmentInfo?.itemInfo?.serviceType) {
+        case ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION:
+        case ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION:
+        case ahllServiceTypes.AHLL_PROCEDURE:
+          return true;
+        default:
+          return false;
+      }
+    } else {
+      return false;
+    }
+  }, [manualEntry.allowUpload]);
 
   return (
     <Modal
@@ -93,11 +206,11 @@ const UpdateFulfillmentModal = (props: any) => {
             <StatusBadge status={fulfillmentInfo?.status} />
           </Descriptions.Item>
           <Descriptions.Item label="Current Sub-Status">
-            {fulfillmentInfo?.statusLog[fulfillmentInfo?.statusLog?.length - 1]
+            {fulfillmentInfo?.statusLog?.[fulfillmentInfo?.statusLog?.length - 1]
               ?.subStatus || "--"}
           </Descriptions.Item>
           <Descriptions.Item label="Current Status Date">
-            {fulfillmentInfo?.statusLog[fulfillmentInfo?.statusLog?.length - 1]
+            {fulfillmentInfo?.statusLog?.[fulfillmentInfo?.statusLog?.length - 1]
               ?.updatedAt
               ? formatUnixToDDMMYYYYWithTime(
                   fulfillmentInfo?.statusLog[
@@ -171,7 +284,7 @@ const UpdateFulfillmentModal = (props: any) => {
                 />
               </Form.Item>
             </div>
-            {manualEntry.allowUpload && (
+            {renderView() && (
               <div className="flex flex-col gap-1">
                 <label>Report (Manual Entry)</label>
                 <Form.Item
@@ -182,14 +295,37 @@ const UpdateFulfillmentModal = (props: any) => {
                     return e?.fileList;
                   }}
                 >
-                  <Upload customRequest={handleFileUpload} accept=".pdf,.jpg,.jpeg,.png">
-                    <Button
-                      className="flex justify-center items-center rounded-md w-full"
-                      icon={<UploadOutlined />}
+                  <Form.Item
+                    name="manualReport"
+                    valuePropName="fileList"
+                    getValueFromEvent={(e) => e?.fileList}
+                  >
+                    <Upload
+                      fileList={form.getFieldValue("manualReport") || []}
+                      onChange={() => {}}
+                      maxCount={1}
+                      showUploadList={{
+                        showRemoveIcon: !manualEntry.allowModify,
+                      }}
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      customRequest={(e) => uploadHandler(e, "manualReport")}
+                      onRemove={(file) => handleRemove(file, "manualReport")}
+                      beforeUpload={(file, fileList) =>
+                        beforeUpload(file, fileList)
+                      }
                     >
-                      Upload Report
-                    </Button>
-                  </Upload>
+                      <Button
+                        className="rounded-md w-full flex justify-center items-center text-blue-400 border-blue-400"
+                        disabled={
+                          !manualEntry.allowModify &&
+                          form.getFieldValue("manualReport")?.length === 1
+                        }
+                        icon={<UploadOutlined />}
+                      >
+                        Upload Report
+                      </Button>
+                    </Upload>
+                  </Form.Item>
                 </Form.Item>
               </div>
             )}
