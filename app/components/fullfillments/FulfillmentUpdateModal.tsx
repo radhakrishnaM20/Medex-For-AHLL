@@ -152,7 +152,7 @@ const UpdateFulfillmentModal = (props: any) => {
   };
 
   const beforeUpload = (file: any, fileList: any) => {
-    if (fileList.length >= 1) {
+    if (fileList.length > 1) {
       message.warning("You can upload only one file.");
       return Upload.LIST_IGNORE;
     }
