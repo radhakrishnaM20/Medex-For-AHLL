@@ -34,6 +34,20 @@ class FulfillmentService {
     });
   }
 
+  async updateFulfillmentReportStatus(fulfillmentId: string, data: any) {
+    try {
+      const result: any = await axios({
+        method: HTTP_METHODS.PUT,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.fulfillmentUpdate}/${fulfillmentId}/updateReport`,
+        data,
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error);
+    }
+  }
+
   updateItemStatus(fulfillmentId: string, itemId:string, data: any){
     return axios({
         method: HTTP_METHODS.PUT,
