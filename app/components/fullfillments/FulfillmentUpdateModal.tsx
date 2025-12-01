@@ -305,7 +305,7 @@ const UpdateFulfillmentModal = (props: any) => {
                       onChange={() => {}}
                       maxCount={1}
                       showUploadList={{
-                        showRemoveIcon: !manualEntry.allowModify,
+                        showRemoveIcon: manualEntry.allowModify,
                       }}
                       accept=".pdf,.jpg,.jpeg,.png"
                       customRequest={(e) => uploadHandler(e, "manualReport")}
