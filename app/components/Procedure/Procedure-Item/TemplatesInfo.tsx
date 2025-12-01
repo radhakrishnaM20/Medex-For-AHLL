@@ -21,6 +21,7 @@ import PatientConsentFormModal from "../../Registration/PatientConsentFormModal"
 import blobService from "../../../services/blob.service";
 import iamService from "../../../services/iam.service";
 import procedureService from "../../../services/procedures.service";
+import configService from "../../../config";
 
 function TemplatesInfo({
   cardiologyData,
@@ -43,7 +44,7 @@ function TemplatesInfo({
   isPacs
 }: any) {
   const router = useRouter();
-
+  const blobUrl: any = configService.blob().url;
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -116,6 +117,16 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
+
+  async function downloadReport() {
+    if (cardiologyData?.outSourceReportUrl) {
+      const blobName = cardiologyData?.outSourceReportUrl.split(
+        `${blobUrl}/blob/`
+      );
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url, "_blank");
+    }
+  }
 
   console.log(oneHubUserPreferences);
   // console.log(
@@ -1264,6 +1275,15 @@ position:absolute;
                         )
                       ) : null}
                     </div>
+                    {cardiologyData?.outSourceReportUrl &&
+                    cardiologyData?.outSourceReportUrl?.length > 0 && (
+                      <button
+                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        onClick={downloadReport}
+                      >
+                        Download Report
+                      </button>
+                    )}
                     {oneHubUserPreferences?.preferenceInfo.procedureActions.config
                       .isProcedureViewRemarksEnable ? (
                       <div className="">

@@ -209,7 +209,6 @@ function Radiology() {
     } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
-    debugger;
     if ((isPacsRequired === true || isPacsRequired === "true") && reportStatus === RadiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {//isPacsRequired === 'true'
       setOpen(true);
       setAlertMessage('Please select Priority');
