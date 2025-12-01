@@ -10,12 +10,17 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import { Button } from "antd";
+import { Button, Modal } from "antd";
 import "antd/dist/antd.css";
 import StatusBadge from "../../common/Status/StatusBadge";
+import UpdateFulfillmentModal from "../../components/fullfillments/FulfillmentUpdateModal";
 
 const FulfillmentDetails = () => {
   const [open, setOpen] = useState<boolean>(false);
+  const [manualEntry, setManualEntry] = useState<any>({
+    allowUpload: false,
+    allowModify: false,
+  });
   const [trackOpen, setTrackOpen] = useState<boolean>(false);
   const [trackOrder, setTrackOrder] = useState<boolean>(false);
   const [updateOpen, setUpdateOpen] = useState<boolean>(false);
@@ -30,7 +35,7 @@ const FulfillmentDetails = () => {
   const [statusesArray, setStatusesArray] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const itemInfoEndRef = useRef<any>(null);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -40,11 +45,21 @@ const FulfillmentDetails = () => {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  const getAhllAppScopes = async () => {
 
+  const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
+      let fulfillInfo: any =
+        preferneces.preferenceInfo.fullfillment.fulfillmentPage.config;
+      setManualEntry((prev: any) => ({
+        ...prev,
+        allowUpload: fulfillInfo?.isUploadDocFulfillmentEnable || false,
+        allowModify: fulfillInfo?.isModifyFulfillmentEnable || false,
+      }));
     }
   };
 
@@ -115,7 +130,6 @@ const FulfillmentDetails = () => {
     fulfillmentService
       .updateFulfillmentStatus(fulfillment?.fulfillmentId, body)
       .then((response: any) => {
-
         toast.success(response?.data?.message);
         ViewOrder();
       })
@@ -135,7 +149,6 @@ const FulfillmentDetails = () => {
     fulfillmentService
       .updateItemStatus(fulfillment?.fulfillmentId, selectedItem.itemId, body)
       .then((response: any) => {
-
         toast.success(response?.data?.message);
         ViewOrder();
       })
@@ -184,8 +197,8 @@ const FulfillmentDetails = () => {
 
   return (
     <div className="overflow-y-scroll h-screen m-2">
-
-      {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.isFulfillmentPageEnable ?
+      {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage
+        .isFulfillmentPageEnable ? (
         <div>
           <div className="flex justify-between items-center shadow-md rounded-md p-2 bg-gray-100">
             <div className="text-xl flex font-semibold">Item Fulfillment</div>
@@ -200,17 +213,18 @@ const FulfillmentDetails = () => {
               >
                 Track Fulfillment
               </Button>
-              {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable ?
+              {oneHubUserPreferences?.preferenceInfo.fullfillment
+                .fulfillmentPage.config.isUpdateFulfillmentEnable ? (
                 <Button
                   onClick={openDailog}
                   className="bg-white border border-green-500 text-green-500 rounded-md font-semibold"
                 >
                   Update Fulfillment
                 </Button>
-                : null}
+              ) : null}
             </div>
           </div>
-          
+
           <div className="bg-gray-100 p-2 mt-2 flex flex-col gap-2 rounded-md shadow-md">
             <div className="bg-white rounded-md p-2">
               <div className="flex justify-between items-center">
@@ -245,23 +259,39 @@ const FulfillmentDetails = () => {
                     ? fulfillment?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="font-semibold text-md text-gray-700">Email:</div>
+                <div className="font-semibold text-md text-gray-700">
+                  Email:
+                </div>
                 <div className="font-normal text-md text-gray-900 break-words">
                   {fulfillment?.customerInfo?.email
                     ? fulfillment?.customerInfo?.email
                     : "--"}
                 </div>
-                <div className="font-semibold text-md text-gray-700">Date-Of-Birth:</div>
-                <div className="font-normal text-md text-gray-900">
-                  {fulfillment?.customerInfo?.dobInEpoch ? moment.unix(fulfillment?.customerInfo?.dobInEpoch).format('DD-MM-YYYY') : "--"}
+                <div className="font-semibold text-md text-gray-700">
+                  Date-Of-Birth:
                 </div>
-                <div className="font-semibold text-md text-gray-700">Gender:</div>
                 <div className="font-normal text-md text-gray-900">
-                  {fulfillment?.customerInfo?.gender ? fulfillment?.customerInfo?.gender : "--"}
+                  {fulfillment?.customerInfo?.dobInEpoch
+                    ? moment
+                        .unix(fulfillment?.customerInfo?.dobInEpoch)
+                        .format("DD-MM-YYYY")
+                    : "--"}
                 </div>
-                <div className="font-semibold text-md text-gray-700">Address:</div>
+                <div className="font-semibold text-md text-gray-700">
+                  Gender:
+                </div>
+                <div className="font-normal text-md text-gray-900">
+                  {fulfillment?.customerInfo?.gender
+                    ? fulfillment?.customerInfo?.gender
+                    : "--"}
+                </div>
+                <div className="font-semibold text-md text-gray-700">
+                  Address:
+                </div>
                 <div className="font-normal h-max text-md text-gray-900">
-                  {fulfillment?.customerInfo?.address ? fulfillment?.customerInfo?.address : "--"}
+                  {fulfillment?.customerInfo?.address
+                    ? fulfillment?.customerInfo?.address
+                    : "--"}
                 </div>
               </div>
             </div>
@@ -316,8 +346,8 @@ const FulfillmentDetails = () => {
                   <div className="font-normal text-md text-gray-900">
                     {fulfillment.orderInfo?.orderClosedAt
                       ? moment
-                        .unix(fulfillment.orderInfo?.orderClosedAt)
-                        .format("DD-MM-YYYY")
+                          .unix(fulfillment.orderInfo?.orderClosedAt)
+                          .format("DD-MM-YYYY")
                       : "--"}
                   </div>
                 </div>
@@ -339,7 +369,9 @@ const FulfillmentDetails = () => {
                   ) : null}
                 </div>
                 <div className="grid grid-cols-4 gap-2 px-4">
-                  <div className="font-semibold text-md text-gray-700">Name:</div>
+                  <div className="font-semibold text-md text-gray-700">
+                    Name:
+                  </div>
                   <div className="font-normal text-md text-gray-900 break-words">
                     {fulfillment?.itemInfo?.itemName
                       ? fulfillment?.itemInfo?.itemName
@@ -361,13 +393,17 @@ const FulfillmentDetails = () => {
                       ? Number(+fulfillment?.itemInfo?.quantity)?.toFixed(2)
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-700">Price:</div>
+                  <div className="font-semibold text-md text-gray-700">
+                    Price:
+                  </div>
                   <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.price
                       ? Number(+fulfillment?.itemInfo?.price)?.toFixed(2)
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-700">Group:</div>
+                  <div className="font-semibold text-md text-gray-700">
+                    Group:
+                  </div>
                   <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.group?.groupName
                       ? fulfillment?.itemInfo?.group?.groupName
@@ -501,13 +537,15 @@ const FulfillmentDetails = () => {
                   <h3 className="text-base leading-6 font-semibold text-gray-900">
                     Doctor Details
                   </h3>
-
                 </div>
                 <div className="grid grid-cols-4 gap-2 px-4 pb-2">
-                  <div className="font-semibold text-md text-gray-700">Name:</div>
+                  <div className="font-semibold text-md text-gray-700">
+                    Name:
+                  </div>
                   <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.careProviderInfo?.careProviderName
-                      ? fulfillment?.itemInfo?.careProviderInfo?.careProviderName
+                      ? fulfillment?.itemInfo?.careProviderInfo
+                          ?.careProviderName
                       : "--"}
                   </div>
                   <div className="font-semibold text-md text-gray-700">
@@ -515,7 +553,8 @@ const FulfillmentDetails = () => {
                   </div>
                   <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.careProviderInfo?.specialityInfo
-                      ? fulfillment?.itemInfo?.careProviderInfo?.specialityInfo?.specialityName
+                      ? fulfillment?.itemInfo?.careProviderInfo?.specialityInfo
+                          ?.specialityName
                       : "--"}
                   </div>
                   <div className="font-semibold text-md text-gray-700">
@@ -526,14 +565,10 @@ const FulfillmentDetails = () => {
                       ? fulfillment?.itemInfo?.careProviderInfo?.visitType
                       : "--"}
                   </div>
-
-
-
                 </div>
-
               </div>
             ) : null}
-            
+
             {fulfillment?.facilityInfo ? (
               <div className="bg-white rounded-lg shadow-md p-2">
                 <h3 className="text-base leading-6 font-semibold text-gray-900">
@@ -552,216 +587,13 @@ const FulfillmentDetails = () => {
               </div>
             ) : null}
           </div>
-          <div className="relative top-0 right-0">
-            <Transition.Root show={open} as={Fragment}>
-              <Dialog
-                as="div"
-                className="fixed z-30 inset-0 overflow-y-auto"
-                onClose={() => {
-                  setOpen(false);
-                  setSelectedValue("");
-                  setSubStatus("");
-                }}
-              >
-                <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                  <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                  >
-                    <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-                  </Transition.Child>
+          <UpdateFulfillmentModal
+            open={open}
+            setOpen={setOpen}
+            manualEntry={manualEntry}
+            fulfillmentInfo={fulfillment}
+          />
 
-                  {/* This element is to trick the browser into centering the modal contents. */}
-                  <span
-                    className="hidden sm:inline-block sm:align-middle sm:h-screen"
-                    aria-hidden="true"
-                  >
-                    &#8203;
-                  </span>
-                  <Transition.Child
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    enterTo="opacity-100 translate-y-0 sm:scale-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                    leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                  >
-                    <div className="relative inline-block align-bottom bg-white rounded-lg text-left w-[36rem] overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle">
-                      <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-surface">
-                        <div className="text-xl items-center ml-1 justify-center font-medium  leading-normal text-gray-800">
-                          Update Fulfillment Status
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
-                          onClick={() => {
-                            setOpen(false);
-                            setSelectedValue("");
-                            setSubStatus("");
-                          }}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 p-6">
-                        <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                          Fulfillment Status:
-                        </div>
-                        <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                          {" " + fulfillment?.status}
-                        </div>
-                        {fulfillment?.statusLog?.length > 0 ? (
-                          <>
-                            <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
-                              Sub Status:
-                            </div>
-                            <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
-                              {fulfillment?.statusLog ? (
-                                <>
-                                  <div>
-                                    {fulfillment?.statusLog?.length > 0 &&
-                                      fulfillment?.statusLog[
-                                        fulfillment?.statusLog?.length - 1
-                                      ].subStatus
-                                      ? `${fulfillment?.statusLog[
-                                        fulfillment?.statusLog?.length - 1
-                                      ].subStatus
-                                      }`
-                                      : null}
-                                  </div>
-                                  <div>
-                                    {fulfillment?.statusLog?.length > 0 &&
-                                      fulfillment?.statusLog[
-                                        fulfillment?.statusLog?.length - 1
-                                      ].updatedAt
-                                      ? `${moment
-                                        .unix(
-                                          fulfillment?.statusLog[
-                                            fulfillment?.statusLog?.length - 1
-                                          ].updatedAt
-                                        )
-                                        .format("lll")}`
-                                      : ""}
-                                  </div>
-                                </>
-                              ) : (
-                                "-"
-                              )}
-                            </div>
-                          </>
-                        ) : null}
-                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
-                          Change Status:
-                        </div>
-                        <div>
-                          <select
-                            defaultValue={Status.DEFAULT}
-                            onChange={(e: any) => {
-                              setSelectedValue(e.target.value);
-                              setSubStatus("");
-                            }}
-                            className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                            aria-label="Default select example"
-                          >
-                            <option value={Status.DEFAULT}>Choose Status</option>
-
-                            {fulfillment?.status == Status.IN_PROGRESS ||
-                              fulfillment?.status == Status.FULFILLED ||
-                              fulfillment?.status == Status.CANCELLED ? null : (
-                              <option value={Status.CREATED}>Created</option>
-                            )}
-
-                            {fulfillment?.status == Status.FULFILLED ||
-                              fulfillment?.status == Status.CANCELLED ? null : (
-                              <option value={Status.IN_PROGRESS}>
-                                In Progress
-                              </option>
-                            )}
-
-                            {fulfillment?.status == Status.CANCELLED ? null : (
-                              <option value={Status.FULFILLED}>Fulfilled</option>
-                            )}
-
-                            {fulfillment?.status == Status.FULFILLED ? null : (
-                              <>
-                                <option value={Status.CANCELLED}>Cancelled</option>
-                              </>
-                            )}
-                          </select>
-                        </div>
-                        <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
-                          Enter Sub Status
-                          {fulfillment?.status == selectedValue ? (
-                            <span className="text-red-800 text-bold">*</span>
-                          ) : null}
-                        </div>
-
-                        <div className="text-lg">
-                          <input
-                            value={subStatus}
-                            onChange={(e: any) => {
-                              setSubStatus(e.target.value);
-                            }}
-                            className="appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
-                            type="text"
-                          />
-                        </div>
-                      </div>
-                      <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button
-                          disabled={
-                            !selectedValue || selectedValue == Status.DEFAULT
-                              ? true
-                              : fulfillment?.status == selectedValue
-                                ? subStatus && subStatus?.length > 0
-                                  ? false
-                                  : true
-                                : false
-                          }
-                          type="submit"
-                          className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-                          onClick={UpdateOrder}
-                        >
-                          Update
-                        </button>
-
-                        <button
-                          type="button"
-                          className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                          onClick={() => {
-                            setOpen(false);
-                            setSelectedValue("");
-                            setSubStatus("");
-                          }}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  </Transition.Child>
-                </div>
-              </Dialog>
-            </Transition.Root>
-          </div>
           <div className="relative top-0 right-0">
             <Transition.Root show={updateOpen} as={Fragment}>
               <Dialog
@@ -845,27 +677,29 @@ const FulfillmentDetails = () => {
                                 <>
                                   <div>
                                     {selectedItem?.statusLog?.length > 0 &&
-                                      selectedItem?.statusLog[
-                                        selectedItem?.statusLog?.length - 1
-                                      ].subStatus
-                                      ? `${selectedItem?.statusLog[
-                                        selectedItem?.statusLog?.length - 1
-                                      ].subStatus
-                                      }`
+                                    selectedItem?.statusLog[
+                                      selectedItem?.statusLog?.length - 1
+                                    ].subStatus
+                                      ? `${
+                                          selectedItem?.statusLog[
+                                            selectedItem?.statusLog?.length - 1
+                                          ].subStatus
+                                        }`
                                       : null}
                                   </div>
                                   <div>
                                     {selectedItem?.statusLog?.length > 0 &&
-                                      selectedItem?.statusLog[
-                                        selectedItem?.statusLog?.length - 1
-                                      ].updatedAt
+                                    selectedItem?.statusLog[
+                                      selectedItem?.statusLog?.length - 1
+                                    ].updatedAt
                                       ? `${moment
-                                        .unix(
-                                          selectedItem?.statusLog[
-                                            selectedItem?.statusLog?.length - 1
-                                          ].updatedAt
-                                        )
-                                        .format("lll")}`
+                                          .unix(
+                                            selectedItem?.statusLog[
+                                              selectedItem?.statusLog?.length -
+                                                1
+                                            ].updatedAt
+                                          )
+                                          .format("lll")}`
                                       : ""}
                                   </div>
                                 </>
@@ -888,28 +722,34 @@ const FulfillmentDetails = () => {
                             className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
                             aria-label="Default select example"
                           >
-                            <option value={Status.DEFAULT}>Choose Status</option>
+                            <option value={Status.DEFAULT}>
+                              Choose Status
+                            </option>
 
                             {selectedItem?.status == Status.IN_PROGRESS ||
-                              selectedItem?.status == Status.FULFILLED ||
-                              selectedItem?.status == Status.CANCELLED ? null : (
+                            selectedItem?.status == Status.FULFILLED ||
+                            selectedItem?.status == Status.CANCELLED ? null : (
                               <option value={Status.CREATED}>Created</option>
                             )}
 
                             {selectedItem?.status == Status.FULFILLED ||
-                              selectedItem?.status == Status.CANCELLED ? null : (
+                            selectedItem?.status == Status.CANCELLED ? null : (
                               <option value={Status.IN_PROGRESS}>
                                 In Progress
                               </option>
                             )}
 
                             {selectedItem?.status == Status.CANCELLED ? null : (
-                              <option value={Status.FULFILLED}>Fulfilled</option>
+                              <option value={Status.FULFILLED}>
+                                Fulfilled
+                              </option>
                             )}
 
                             {selectedItem?.status == Status.FULFILLED ? null : (
                               <>
-                                <option value={Status.CANCELLED}>Cancelled</option>
+                                <option value={Status.CANCELLED}>
+                                  Cancelled
+                                </option>
                               </>
                             )}
                           </select>
@@ -938,10 +778,10 @@ const FulfillmentDetails = () => {
                             !selectedValue || selectedValue == Status.DEFAULT
                               ? true
                               : selectedItem?.status == selectedValue
-                                ? subStatus && subStatus?.length > 0
-                                  ? false
-                                  : true
-                                : false
+                              ? subStatus && subStatus?.length > 0
+                                ? false
+                                : true
+                              : false
                           }
                           type="submit"
                           className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
@@ -977,9 +817,223 @@ const FulfillmentDetails = () => {
             )}
           </div>
         </div>
-        : <NotAuthorized />}
+      ) : (
+        <NotAuthorized />
+      )}
     </div>
   );
 };
 
 export default FulfillmentDetails;
+
+// <div className="relative top-0 right-0">
+//   <Transition.Root show={open} as={Fragment}>
+//     <Dialog
+//       as="div"
+//       className="fixed z-30 inset-0 overflow-y-auto"
+//       onClose={() => {
+//         setOpen(false);
+//         setSelectedValue("");
+//         setSubStatus("");
+//       }}
+//     >
+//       <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+//         <Transition.Child
+//           as={Fragment}
+//           enter="ease-out duration-300"
+//           enterFrom="opacity-0"
+//           enterTo="opacity-100"
+//           leave="ease-in duration-200"
+//           leaveFrom="opacity-100"
+//           leaveTo="opacity-0"
+//         >
+//           <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+//         </Transition.Child>
+
+//         {/* This element is to trick the browser into centering the modal contents. */}
+//         <span
+//           className="hidden sm:inline-block sm:align-middle sm:h-screen"
+//           aria-hidden="true"
+//         >
+//           &#8203;
+//         </span>
+//         <Transition.Child
+//           as={Fragment}
+//           enter="ease-out duration-300"
+//           enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+//           enterTo="opacity-100 translate-y-0 sm:scale-100"
+//           leave="ease-in duration-200"
+//           leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+//           leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+//         >
+//           <div className="relative inline-block align-bottom bg-white rounded-lg text-left w-[36rem] overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle">
+//             <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-surface">
+//               <div className="text-xl items-center ml-1 justify-center font-medium  leading-normal text-gray-800">
+//                 Update Fulfillment Status
+//               </div>
+//               <button
+//                 type="button"
+//                 className="btn-close box-content mr-5 w-4 h-4 p-1 text-black border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+//                 onClick={() => {
+//                   setOpen(false);
+//                   setSelectedValue("");
+//                   setSubStatus("");
+//                 }}
+//               >
+//                 <svg
+//                   xmlns="http://www.w3.org/2000/svg"
+//                   className="h-6 w-6"
+//                   fill="none"
+//                   viewBox="0 0 24 24"
+//                   stroke="currentColor"
+//                   strokeWidth="2"
+//                 >
+//                   <path
+//                     strokeLinecap="round"
+//                     strokeLinejoin="round"
+//                     d="M6 18L18 6M6 6l12 12"
+//                   />
+//                 </svg>
+//               </button>
+//             </div>
+//             {/* <div className="grid grid-cols-2 gap-3 p-6">
+//                         <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+//                           Fulfillment Status:
+//                         </div>
+//                         <div className="font-normal text-gray-600 -ml-20 capitalize text-md tracking-wide">
+//                           {" " + fulfillment?.status}
+//                         </div>
+//                         {fulfillment?.statusLog?.length > 0 ? (
+//                           <>
+//                             <div className="font-normal text-gray-800 text-md tracking-wide capitalize">
+//                               Sub Status:
+//                             </div>
+//                             <div className="font-normal flex flex-col text-gray-600 -ml-20 capitalize text-md tracking-wide">
+//                               {fulfillment?.statusLog ? (
+//                                 <>
+//                                   <div>
+//                                     {fulfillment?.statusLog?.length > 0 &&
+//                                       fulfillment?.statusLog[
+//                                         fulfillment?.statusLog?.length - 1
+//                                       ].subStatus
+//                                       ? `${fulfillment?.statusLog[
+//                                         fulfillment?.statusLog?.length - 1
+//                                       ].subStatus
+//                                       }`
+//                                       : null}
+//                                   </div>
+//                                   <div>
+//                                     {fulfillment?.statusLog?.length > 0 &&
+//                                       fulfillment?.statusLog[
+//                                         fulfillment?.statusLog?.length - 1
+//                                       ].updatedAt
+//                                       ? `${moment
+//                                         .unix(
+//                                           fulfillment?.statusLog[
+//                                             fulfillment?.statusLog?.length - 1
+//                                           ].updatedAt
+//                                         )
+//                                         .format("lll")}`
+//                                       : ""}
+//                                   </div>
+//                                 </>
+//                               ) : (
+//                                 "-"
+//                               )}
+//                             </div>
+//                           </>
+//                         ) : null}
+//                         <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
+//                           Change Status:
+//                         </div>
+//                         <div>
+//                           <select
+//                             defaultValue={Status.DEFAULT}
+//                             onChange={(e: any) => {
+//                               setSelectedValue(e.target.value);
+//                               setSubStatus("");
+//                             }}
+//                             className="form-select appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+//                             aria-label="Default select example"
+//                           >
+//                             <option value={Status.DEFAULT}>Choose Status</option>
+
+//                             {fulfillment?.status == Status.IN_PROGRESS ||
+//                               fulfillment?.status == Status.FULFILLED ||
+//                               fulfillment?.status == Status.CANCELLED ? null : (
+//                               <option value={Status.CREATED}>Created</option>
+//                             )}
+
+//                             {fulfillment?.status == Status.FULFILLED ||
+//                               fulfillment?.status == Status.CANCELLED ? null : (
+//                               <option value={Status.IN_PROGRESS}>
+//                                 In Progress
+//                               </option>
+//                             )}
+
+//                             {fulfillment?.status == Status.CANCELLED ? null : (
+//                               <option value={Status.FULFILLED}>Fulfilled</option>
+//                             )}
+
+//                             {fulfillment?.status == Status.FULFILLED ? null : (
+//                               <>
+//                                 <option value={Status.CANCELLED}>Cancelled</option>
+//                               </>
+//                             )}
+//                           </select>
+//                         </div>
+//                         <div className="space-y-3 font-sarif text-gray-800 font-normal font-lg mt-5 mb-1">
+//                           Enter Sub Status
+//                           {fulfillment?.status == selectedValue ? (
+//                             <span className="text-red-800 text-bold">*</span>
+//                           ) : null}
+//                         </div>
+
+//                         <div className="text-lg">
+//                           <input
+//                             value={subStatus}
+//                             onChange={(e: any) => {
+//                               setSubStatus(e.target.value);
+//                             }}
+//                             className="appearance-none block w-full px-3 py-1.5 -ml-20 text-base font-normal text-gray-600 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out mt-3 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+//                             type="text"
+//                           />
+//                         </div>
+//                       </div> */}
+
+//             <div className="bg-gray-50 p-4  sm:px-6 sm:flex sm:flex-row-reverse">
+//               <button
+//                 disabled={
+//                   !selectedValue || selectedValue == Status.DEFAULT
+//                     ? true
+//                     : fulfillment?.status == selectedValue
+//                     ? subStatus && subStatus?.length > 0
+//                       ? false
+//                       : true
+//                     : false
+//                 }
+//                 type="submit"
+//                 className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+//                 onClick={UpdateOrder}
+//               >
+//                 Update
+//               </button>
+
+//               <button
+//                 type="button"
+//                 className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+//                 onClick={() => {
+//                   setOpen(false);
+//                   setSelectedValue("");
+//                   setSubStatus("");
+//                 }}
+//               >
+//                 Cancel
+//               </button>
+//             </div>
+//           </div>
+//         </Transition.Child>
+//       </div>
+//     </Dialog>
+//   </Transition.Root>
+// </div>;
