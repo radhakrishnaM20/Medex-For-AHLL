@@ -34,7 +34,7 @@ import { Button, Collapse } from "antd";
 export default function CreateDeposit() {
   const { Panel } = Collapse;
   const [depositDetails, setDepositDetails] = useState([]);
-  const [apiSchemaData, setApiSchemaData] = useState(() => {});
+  const [apiSchemaData, setApiSchemaData] = useState(() => { });
   const [tableItemData, setTableItemData] = useState(() => []);
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
@@ -269,7 +269,7 @@ export default function CreateDeposit() {
           setpartialAmount(() =>
             Number(
               Number(res?.data?.depositData?.totalAmount) -
-                Number(Number(res?.data?.depositData?.paidAmount))?.toFixed(2)
+              Number(Number(res?.data?.depositData?.paidAmount))?.toFixed(2)
             )
           );
           setTableItemData(() => res?.data?.depositData?.skus);
@@ -323,9 +323,8 @@ export default function CreateDeposit() {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
-          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${
-              apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
-            }`
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+          }`
           : apiSchemaData?.customerInfo?.fullName,
       middleName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
@@ -376,18 +375,21 @@ export default function CreateDeposit() {
       let paidAmount = apiSchemaData?.paidAmount
         ? Number(apiSchemaData?.paidAmount)
         : 0;
+      // debugger;
+      console.log(Number(partialAmount) > 0, Number(partialAmount), Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2)), "Number(partialAmount)")
       if (
-        partialAmount > 0 &&
-        partialAmount <=
-          Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
+        Number(partialAmount) > 0 &&
+        Number(partialAmount) <=
+        Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
+        // debugger;
         if (
           ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
             tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
             Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
-              Number(tableItemData?.[0]?.quantity) ===
-              Number(partialAmount)) ||
+            Number(tableItemData?.[0]?.quantity) ===
+            Number(partialAmount)) ||
           tableItemData?.[0]?.itemType === "item" ||
           tableItemData?.[0]?.itemType === "sku" ||
           tableItemData?.[0]?.itemType === "service" ||
@@ -399,14 +401,16 @@ export default function CreateDeposit() {
         ) {
           if (
             tableItemData?.[0]?.packageCategory ===
-              Sku_Category?.MULTI_VISIT_PACKAGE &&
+            Sku_Category?.MULTI_VISIT_PACKAGE &&
             Number(tableItemData?.[0]?.netValue) *
-              Number(tableItemData?.[0]?.quantity) >
-              Number(partialAmount)
+            Number(tableItemData?.[0]?.quantity) >
+            Number(partialAmount) + Number(paidAmount)
           ) {
+            // debugger;
             setAlertMessage(
-              `You cannot deposit less than   ${
-                Number(apiSchemaData?.totalAmount) - Number(paidAmount)
+              `You cannot deposit less than   ${(
+                Number(totalAmount) - Number(paidAmount)
+              )?.toFixed(2)}
               }`
             );
             setOpen(true);
@@ -449,16 +453,16 @@ export default function CreateDeposit() {
               if (
                 depositId &&
                 partialAmount >
-                  Number(
-                    (
-                      apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
-                    )?.toFixed(2)
-                  )
+                Number(
+                  (
+                    apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
+                  )?.toFixed(2)
+                )
               ) {
+                // debugger;
                 setAlertMessage(
-                  `You cannot deposit less than   ${
-                    Number(apiSchemaData?.totalAmount) -
-                    Number(apiSchemaData?.paidAmount)
+                  `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
+                  Number(apiSchemaData?.paidAmount)
                   }`
                 );
                 setOpen(true);
@@ -529,6 +533,7 @@ export default function CreateDeposit() {
             // setOpenModal(() => false);
           }
         } else {
+          // debugger;
           setAlertMessage(
             `You cannot deposit less than  ${(
               Number(totalAmount) - Number(paidAmount)
@@ -657,7 +662,7 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) ||
       (convertToOrder?.length === 0 &&
         tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE)
+        Sku_Category?.MULTI_VISIT_PACKAGE)
     ) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
@@ -727,7 +732,7 @@ export default function CreateDeposit() {
         (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
           tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
         tableItemData?.[0]?.packageCategory !==
-          Sku_Category?.MULTI_VISIT_PACKAGE
+        Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
         orderSchemaFormat.totalAfterDiscount = tableItemData?.[0]?.netValue;
         // orderSchemaFormat.lineItems = tableItemData;
@@ -810,7 +815,7 @@ export default function CreateDeposit() {
         (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
           tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
         tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+        Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.reduce(
           (acc: any, items: any) => {
@@ -940,11 +945,10 @@ export default function CreateDeposit() {
             partialAmount={partialAmount}
           />
           <div
-            className={`grid gap-1 px-2 ${
-              apiSchemaData?.employerInfo?.employerId
-                ? "grid-cols-1"
-                : "grid-cols-1"
-            }`}
+            className={`grid gap-1 px-2 ${apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+              }`}
           >
             {/* Customer */}
             <Collapse defaultActiveKey={["0"]} className="mt-1 customCollapse">

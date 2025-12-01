@@ -20,7 +20,7 @@ type agreementsStateType = {
     employerDepositList: any[];
     selectedEmpDeposit: any;
     employerDepositListHis: any[];
-    selectedEmpDepositHis: any;
+    selectedEmpDepositHis: any[];
     paymentModes: any[];
     selectedPayModes: any;
     banksList: any;
@@ -155,21 +155,95 @@ export default function CorporateSettle() {
             if (parts[1]?.length > 2) {
                 value = parts[0] + "." + parts[1].slice(0, 2);
             }
+            debugger;
+            if (type === 'tdsAmt' || type === 'disAmt' || type === 'settleAmt') {
+                if (type === 'tdsAmt') {
+                    if (Number((record?.employerToPay * 10) / 100) < Number(value)) {
+                        message.warning('Amount should not be more then 10 % of the settlement amount...!!! ');
+                        return;
+                    }
+                    if (Number(record?.employerToPay) < Number(value) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100) + Number(record?.disallowanceAmt ?? 0)) {
+                        message.warning('Amount should not be more then credit amount...!!! ');
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.tdsAmt = 0;
+                            }
+                        });
+                        return;
+                    }
+                    else {
+                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.disallowanceAmt ?? 0) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100));
+                        if (objBal <= 0) {
+                            objBal = 0;
+                        }
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.Balance = objBal;
+                            }
+                        });
+                    }
+                }
+                if (type === 'disAmt') {
+                    if (Number(record?.employerToPay) < Number(value) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100) + Number(record?.tdsAmt ?? (record?.employerToPay * 10) / 100)) {
+                        message.warning('Amount should not be more then credit amount...!!! ');
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.disallowanceAmt = 0;
+                            }
+                        });
+                        return;
+                    }
+                    else {
+                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * 10) / 100) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100));
+                        if (objBal <= 0) {
+                            objBal = 0;
+                        }
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.Balance = objBal;
+                            }
+                        });
+                    }
+                }
+                if (type === 'settleAmt') {
+                    // debugger;
+                    if (Number(record?.employerToPay) < Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0)) {
+                        message.warning('Amount should not be more then credit amount...!!! ');
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.settleAmt = 0;
+                            }
+                        });
+                        return;
+                    } else {
+                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0));
+                        if (objBal <= 0) {
+                            objBal = 0;
+                        }
+                        agreementsState.ordersList.map((objsettle: any) => {
+                            if (objsettle?.orderBillId === record?.orderBillId) {
+                                objsettle.Balance = objBal;
+                            }
+                        });
+                    }
+                }
+            }
         }
 
         agreementsState.ordersList.map((objsettle: any) => {
             if (objsettle?.orderBillId === record?.orderBillId) {
+                // debugger;
                 if (type === 'approvalNo') {
                     objsettle.approvalNo = value;
                 }
                 if (type === 'settleAmt') {
-                    objsettle.settleAmt = value;
+                    objsettle.settleAmt = Number(value);
                 }
                 if (type === 'tdsAmt') {
-                    objsettle.tdsAmt = value;
+                    objsettle.tdsAmt = Number(value);
                 }
                 if (type === 'disAmt') {
-                    objsettle.disallowanceAmt = value;
+                    objsettle.disallowanceAmt = Number(value);
                 }
                 if (type === 'remarks') {
                     objsettle.remarks = value;
@@ -259,7 +333,7 @@ export default function CorporateSettle() {
             key: "settleAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'settleAmt')} type="text" value={value} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'settleAmt')} type="text" value={value ?? (record?.employerToPay * (100 - 10)) / 100} />
             ),
         },
 
@@ -269,7 +343,7 @@ export default function CorporateSettle() {
             key: "tdsAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'tdsAmt')} type="text" value={value} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'tdsAmt')} type="text" value={value ?? (record?.employerToPay * (100 - 90)) / 100} />
             ),
         },
 
@@ -283,7 +357,12 @@ export default function CorporateSettle() {
             ),
         },
 
-        { title: "Balance", dataIndex: "Balance", width: 150 },
+        {
+            title: "Balance", dataIndex: "Balance", width: 150,
+            render: (value: any, record: any, index: number) => (
+                <input disabled className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'balance')} type="text" value={record?.Balance ?? value} />
+            )
+        },
         { title: "Status", dataIndex: "Status", width: 180 },
 
         {
@@ -423,16 +502,17 @@ export default function CorporateSettle() {
         }
     }
 
-    async function onDepositChangeHandler(e: any) {
+    async function onDepositChangeHandler(e: any[]) {
         try {
             debugger;
-            const objValue = agreementsState?.employerDepositListHis?.find((objDep: any) =>
-                objDep?.paymentInfo?.some((objPay: any) => objPay?.paymentDisplayId === e.target.value)
+            console.log("Selected:", e);
+            const objValue = agreementsState?.employerDepositListHis?.filter((objDep: any) =>
+                objDep?.paymentInfo?.some((objPay: any) => e?.includes(objPay?.paymentDisplayId))
             );
             if (objValue) {
                 agreementsDispatch({ type: "selected-empDepositHisList", value: objValue });
                 setSelectedFilter((obj: any) => ({
-                    ...obj, depositId: e.target.value
+                    ...obj, depositId: e
                 }));
             }
             else {
@@ -442,7 +522,7 @@ export default function CorporateSettle() {
                 }));
             }
             agreementsDispatch({ type: "orders-list", value: [] });
-            console.log(e.target.value, objValue, "onDepositChangeHandler");
+            console.log(e, objValue, "onDepositChangeHandler");
 
         } catch (error: any) {
             console.error(error);
@@ -500,8 +580,9 @@ export default function CorporateSettle() {
             ...obj, commonSearch: e.target.value
         }));
     }
-    console.log(moment(new Date(), 'DD/MM/YYYY', 'Asia/Kolkata'), "moment(new Date()).tz('Asia/Kolkata')");
-    const [selectedFilter, setSelectedFilter] = useState({ from: moment(new Date(), 'DD/MM/YYYY', 'Asia/Kolkata'), to: moment(new Date(), 'DD/MM/YYYY', 'Asia/Kolkata'), status: null, depositId: null, commonSearch: null });
+
+    // console.log(moment(new Date(), 'DD/MM/YYYY', 'Asia/Kolkata'), "moment(new Date()).tz('Asia/Kolkata')");
+    const [selectedFilter, setSelectedFilter] = useState({ from: null, to: null, status: null, depositId: null, commonSearch: null });
 
     const handleDateChange = (date: any, dateString: any, record: any, index: Number) => {
         console.log("Dayjs object:", date);            // Full Dayjs object
@@ -593,18 +674,23 @@ export default function CorporateSettle() {
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Select Deposit</label>
-                    <select placeholder="Deposit Type" className="w-full h-9" onChange={(e: any) => onDepositChangeHandler(e)} >
-                        <option value="">-- Select --</option>
-                        {
-                            agreementsState.employerDepositListHis?.map((objDep: any) => {
-                                return objDep?.paymentInfo?.map((objPay: any) => objPay?.paymentDisplayId && (
-                                    <option value={objPay?.paymentDisplayId}>
-                                        {objPay?.paymentDisplayId}
-                                    </option>
+                    <Select
+                        mode="multiple"
+                        allowClear
+                        placeholder="Deposit Payments"
+                        style={{ width: "100%" }}
+                        onChange={onDepositChangeHandler}
+                    >
+                        {agreementsState.employerDepositListHis?.flatMap((objDep: any) =>
+                            objDep?.paymentInfo
+                                ?.filter((objPay: any) => objPay?.paymentDisplayId)
+                                ?.map((objPay: any) => (
+                                    <Select.Option key={objPay.paymentDisplayId} value={objPay.paymentDisplayId}>
+                                        {objPay.paymentDisplayId}
+                                    </Select.Option>
                                 ))
-                            })
-                        }
-                    </select>
+                        )}
+                    </Select>
                 </div>
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Deposited Balance Amount</label>
@@ -616,30 +702,42 @@ export default function CorporateSettle() {
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Submission Amount</label>
-                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.paymentInfo?.[0]?.paymentAmount} className="w-full h-8 bg-gray-50 font-semibold" disabled />
+                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+                        const total = Number(Number(item?.paymentInfo?.[0]?.paymentAmount)) || 0
+                        return accumulator + total;
+                    }, 0)} className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">TDS</label>
-                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.paymentInfo?.[0]?.tds} className="w-full h-8 bg-gray-50 font-semibold" disabled />
+                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+                        const total = Number(Number(item?.paymentInfo?.[0]?.tds)) || 0
+                        return accumulator + total;
+                    }, 0)} className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Disallowance Amount</label>
-                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.paymentInfo?.[0]?.disAllowAmt} className="w-full h-8 bg-gray-50 font-semibold" disabled />
+                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+                        const total = Number(Number(item?.paymentInfo?.[0]?.disAllowAmt)) || 0
+                        return accumulator + total;
+                    }, 0)} className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
 
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Total Amount</label>
-                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.paymentInfo?.[0]?.paymentAmount} className="w-full h-8 bg-gray-50 font-semibold" disabled />
+                    <input placeholder="0.00" value={agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+                        const total = Number(Number(item?.paymentInfo?.[0]?.paymentAmount)) || 0
+                        return accumulator + total;
+                    }, 0)} className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
-                <div className="mt-5">
+                {/* <div className="mt-5">
                     <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded flex items-center gap-2">
                         <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'><path d='M19 11H13V5h-2v6H5v2h6v6h2v-6h6z'/></svg>"
                             alt="add" className="w-4 h-4" />
 
                     </button>
-                </div>
+                </div> */}
             </div>
             {/* fourth row */}
             <div className="grid grid-cols-3 gap-4 mb-1 items-center">
@@ -670,7 +768,7 @@ export default function CorporateSettle() {
                 <div
                     ref={tableContainerRef}
                     onScroll={handleScroll}
-                    className="h-[500px] overflow-auto border rounded-lg shadow-sm"
+                    className="h-[350px] overflow-auto border rounded-lg shadow-sm"
                 >
                     <Table
                         columns={columns}
@@ -678,11 +776,39 @@ export default function CorporateSettle() {
                         pagination={false}
                         size="middle"
                         rowKey="key"
-                    // scroll={{
-                    //     y: 500,
-                    //     x: "max-content" // if you need horizontal scroll
-                    // }}
-                    // sticky
+                        summary={(pageData) => {
+                            let tdsAmt = 0;
+                            let settleAmt = 0;
+                            let disallowanceAmt = 0;
+                            let balanceAmt = 0;
+
+                            pageData.forEach((item) => {
+                                settleAmt += Number(item?.settleAmt || 0);
+                                tdsAmt += Number(item?.tdsAmt || 0);
+                                disallowanceAmt += Number(item?.disallowanceAmt || 0);
+                                balanceAmt += Number(item?.Balance || 0);
+                            });
+
+                            return (
+                                <Table.Summary.Row>
+                                    <Table.Summary.Cell index={0}><b>Total</b></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={1}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={2}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={3}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={4}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={5}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={6}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={7}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={8}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={9}></Table.Summary.Cell>
+                                    <Table.Summary.Cell index={10}>{settleAmt}</Table.Summary.Cell>
+                                    <Table.Summary.Cell index={11}>{tdsAmt}</Table.Summary.Cell>
+                                    <Table.Summary.Cell index={12}>{disallowanceAmt}</Table.Summary.Cell>
+                                    <Table.Summary.Cell index={13}>{balanceAmt}</Table.Summary.Cell>
+                                    {/* Continue for remaining columns */}
+                                </Table.Summary.Row>
+                            );
+                        }}
                     />
                     {loading && (
                         <div className="absolute bottom-2 left-0 right-0 flex justify-center bg-white/70 py-2">
@@ -695,6 +821,7 @@ export default function CorporateSettle() {
                         </div>
                     )}
                 </div>
+
             </div>
         </div>
 
