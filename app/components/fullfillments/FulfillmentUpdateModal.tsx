@@ -182,7 +182,7 @@ const UpdateFulfillmentModal = (props: any) => {
     } else {
       return false;
     }
-  }, [manualEntry.allowUpload]);
+  }, [manualEntry.allowUpload, fulfillmentInfo]);
 
   return (
     <Modal
