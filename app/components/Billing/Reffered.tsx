@@ -73,10 +73,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           let referredVal: any = datavals.find(
             (item: any) => item.referralId === ApiData?.referralInfo?.referralId
           );
-          setReferralValue({
-            label: referredVal?.referralName,
-            value: referredVal?.referralId,
-          });
+          setReferralValue(referredVal?.referralName);
           setData(list?.data?.referrals);
         } else if (
           ApiData?.referralInfo?.referralType?.toLowerCase() ===
@@ -90,10 +87,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           let referredVal: any = datavals.find(
             (item: any) => item.resourceId === ApiData?.referralInfo?.referralId
           );
-          setReferralValue({
-            label: referredVal?.user_metadata.fullName,
-            value: referredVal?.resourceId,
-          });
+          setReferralValue(referredVal?.user_metadata.fullName);
           setData(list?.data?.data);
         } else if (
           ApiData?.referralInfo?.referralType?.toLowerCase() === "facility"
@@ -105,6 +99,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
             referralData.push({ ...referrals });
           });
           setData(referralData);
+        } else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "others") {
+          setSearchedValue(ApiData?.referralInfo?.referralName);
         }
       })();
     }

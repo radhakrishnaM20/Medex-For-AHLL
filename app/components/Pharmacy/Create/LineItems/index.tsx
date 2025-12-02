@@ -2,9 +2,11 @@ import { memo, useEffect, useMemo, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
+  Checkbox,
   Col,
   Divider,
   Input,
+  InputNumber,
   message,
   Row,
   Select,
@@ -30,12 +32,12 @@ import {
   roundToTwo,
 } from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
+import ordersService from "../../../../services/orders.service";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
 import "antd/dist/antd.css";
-import ordersService from "../../../../services/orders.service";
 
 type InitialStateType = {
   discountType: string | null;
@@ -155,6 +157,7 @@ const LineItemsComponent = memo(() => {
   const { customerInfo, products, activeOrder, activeDiscount } =
     useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
+  const [roundOff, setRoundOff] = useState<any>({ isEnabled: false, value: 0 });
   const [discountError, setDiscountError] = useState<any>({});
   const [discountVals, setDiscountVals] = useState<any>({});
   const [openProductSearchModal, setOpenProductSearchModal] =
@@ -804,19 +807,23 @@ const LineItemsComponent = memo(() => {
       default:
         break;
     }
+    // if (roundOff && type === "total") {
+    //   return Math.round(Number(count));
+    // }
     return roundToTwo(Number(count));
   }
 
   const getCheckoutTransactionsByCheckoutId = async () => {
     setLoading(true);
-    const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(activeOrder?.checkoutId);
+    const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(
+      activeOrder?.checkoutId
+    );
     if (getAllTransactions?.data?.medexOrder?.transactions?.length > 0) {
       const missedTrans =
         getAllTransactions?.data?.medexOrder?.transactions?.filter(
           (trans: any) =>
             !activeOrder?.payments?.some(
-              (pays: any) =>
-                pays?.paymentDisplayId === trans?.paymentDisplayId
+              (pays: any) => pays?.paymentDisplayId === trans?.paymentDisplayId
             )
         );
       if (missedTrans?.length > 0) {
@@ -841,6 +848,31 @@ const LineItemsComponent = memo(() => {
     }
     setLoading(false);
   };
+
+  function handleRoundOffChange(e: any) {
+    setRoundOff((prev: any) => ({
+      ...prev,
+      isEnabled: e.target.checked,
+      value: Math.round(activeOrder.totalAfterDiscount),
+    }));
+    let payload: any = {
+      ...activeOrder,
+      isRoundOffEnabled: e.target.checked,
+      roundOffAmount: e.target.checked
+        ? Math.round(activeOrder.totalAfterDiscount)
+        : undefined,
+    };
+    dispatch(addActiveOrder(payload));
+  }
+
+  function handleRoundOffAmount(val: any) {
+    setRoundOff((prev: any) => ({ ...prev, value: val }));
+    let payload: any = {
+      ...activeOrder,
+      roundOffAmount: val,
+    };
+    dispatch(addActiveOrder(payload));
+  }
 
   return (
     <>
@@ -875,6 +907,35 @@ const LineItemsComponent = memo(() => {
             lineItems={products}
           />
         )}
+        <div className="ml-auto px-2">
+          <Checkbox
+            checked={roundOff.isEnabled}
+            onChange={(e: any) => handleRoundOffChange(e)}
+          >
+            Round Off Amount To Pay
+          </Checkbox>
+          {roundOff.isEnabled && (
+            <div className="flex flex-col gap-1 mt-2">
+              <label htmlFor="roundOffAmt" className="text-md font-normal">
+                Round Off Amount
+              </label>
+              <InputNumber
+                value={roundOff.value}
+                min={`${
+                  activeOrder.totalAfterDiscount < 1
+                    ? 0.01
+                    : Math.floor(activeOrder.totalAfterDiscount)
+                }`}
+                precision={2}
+                max={`${Math.ceil(activeOrder.totalAfterDiscount)}`}
+                id="roundOffAmt"
+                className="rounded-md w-full"
+                placeholder="Enter Round Off Amount"
+                onChange={(e: any) => handleRoundOffAmount(e)}
+              />
+            </div>
+          )}
+        </div>
         <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
             <Col style={{ textAlign: "right" }}>
@@ -929,16 +990,16 @@ const LineItemsComponent = memo(() => {
         setOpenProductModal={setOpenProductSearchModal}
         setRefChange={setEditProduct}
       />
-      {activeOrder?.checkoutId && 
-      <div className="mx-4 float-right">
-        <Button
-        onClick={() => getCheckoutTransactionsByCheckoutId()}
-        className="flex items-center text-white font-semibold justify-center bg-red-500 border-red-500 rounded-md"
-      >
-        Get Missed Transactions
-      </Button>
-      </div>
-      }
+      {activeOrder?.checkoutId && (
+        <div className="mx-4 float-right">
+          <Button
+            onClick={() => getCheckoutTransactionsByCheckoutId()}
+            className="flex items-center text-white font-semibold justify-center bg-red-500 border-red-500 rounded-md"
+          >
+            Get Missed Transactions
+          </Button>
+        </div>
+      )}
     </>
   );
 });

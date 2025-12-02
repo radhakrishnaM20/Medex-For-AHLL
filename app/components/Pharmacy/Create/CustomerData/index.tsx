@@ -347,9 +347,13 @@ const CustomerDataComponent = () => {
 
   function generateTotal(): number {
     let count = 0;
-    products.forEach((product: any) => {
-      count += product.totalAfterDiscount;
-    });
+    if (activeOrder.isRoundOffEnabled) {
+      count = activeOrder.roundOffAmount;
+    } else {
+      products.forEach((product: any) => {
+        count += product.totalAfterDiscount;
+      });
+    }
     return roundToTwo(Number(count));
   }
 
