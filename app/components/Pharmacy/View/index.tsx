@@ -917,6 +917,19 @@ const OrderViewComponent = () => {
                   />
                 )}
               </Col>
+              {orderInfo?.isRoundOffEnabled && <><Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
+                  <Statistic
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    title="Rounded Off Amount"
+                    value={orderInfo?.roundOffAmount}
+                    precision={2}
+                  />
+                )}
+              </Col></>}
               <Divider className="h-16 bg-gray-200" type="vertical" />
               <Col style={{ textAlign: "right" }}>
                 {loading ? (
