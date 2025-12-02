@@ -143,6 +143,7 @@ export default function CorporateSettle() {
             });
         }
     };
+
     const numericHandler = (e: any, record: any, index: number, type: string) => {
         let value = e.target.value;
         if (type !== 'remarks' && type !== 'approvalNo') {
@@ -256,6 +257,57 @@ export default function CorporateSettle() {
         });
         agreementsDispatch({ type: 'orders-list', value: agreementsState?.ordersList });
     }
+
+    const onSelectChangeHandler = (e: any, record: any) => {
+        
+        agreementsState.ordersList.map((objsettle: any) => {
+            if (objsettle?.orderBillId === record?.orderBillId) {
+                objsettle.isSelected = e.target.checked;
+            }
+        });
+
+        let objAllSubmisnAmt = agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+            const total = Number(Number(item?.paymentInfo?.[0]?.paymentAmount)) || 0
+            return accumulator + total;
+        }, 0);
+
+        let objAllTdsAmt = agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+            const total = Number(Number(item?.paymentInfo?.[0]?.tds)) || 0
+            return accumulator + total;
+        }, 0);
+
+        let objAllDisAllwncAmt = agreementsState?.selectedEmpDepositHis?.reduce((accumulator: any, item: any) => {
+            const total = Number(Number(item?.paymentInfo?.[0]?.disAllowAmt)) || 0
+            return accumulator + total;
+        }, 0);
+
+
+        let objValidatingSetAmount = agreementsState.ordersList?.reduce((accumulator: any, item: any) => {
+            const total = item?.isSelected === true ? Number(item?.settleAmt ?? (item?.employerToPay * 90) / 100) : 0
+            return accumulator + total;
+        }, 0);
+
+        let objValidatingTdsAmount = agreementsState.ordersList?.reduce((accumulator: any, item: any) => {
+            const total = item?.isSelected === true ? Number(item?.tdsAmt ?? (item?.employerToPay * 10) / 100) : 0
+            return accumulator + total;
+        }, 0);
+
+        let objValidatingDisAmount = agreementsState.ordersList?.reduce((accumulator: any, item: any) => {
+            const total = item?.isSelected === true ? Number(item?.disallowanceAmt ?? 0) : 0
+            return accumulator + total;
+        }, 0);
+        if (Number(objAllSubmisnAmt) < Number(objValidatingSetAmount)) {
+            message.warning('settle amount is Exceeed then available settlement amount');
+            agreementsState.ordersList.map((objsettle: any) => {
+                debugger;
+                if (objsettle?.orderBillId === record?.orderBillId) {
+                    objsettle.isSelected = false;
+                }
+            });
+            return;
+        }
+
+    }
     const columns: any = [
         // ---------- STATIC LEFT COLUMNS ----------
         {
@@ -299,8 +351,8 @@ export default function CorporateSettle() {
             fixed: "left",
             render: (value: any, record: any, index: number) =>
                 <div className="w-32 px-2 py-1 border rounded">
-                    {Number(record?.billDateInfo.billCreatedAt) > 0
-                        ? formatDateIST(record?.billDateInfo.billCreatedAt)
+                    {Number(record?.billDateInfo?.billCreatedAt) > 0
+                        ? formatDateIST(record?.billDateInfo?.billCreatedAt)
                         : "--"}
                 </div>
 
@@ -353,14 +405,14 @@ export default function CorporateSettle() {
             key: "disallowanceAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'disAmt')} type="text" value={value} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'disAmt')} type="text" value={record?.disallowanceAmt ?? value} />
             ),
         },
 
         {
             title: "Balance", dataIndex: "Balance", width: 150,
             render: (value: any, record: any, index: number) => (
-                <input disabled className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'balance')} type="text" value={record?.Balance ?? value} />
+                <input disabled className="w-32 px-2 py-1 border rounded" maxLength={10} type="text" value={record?.Balance ?? value} />
             )
         },
         { title: "Status", dataIndex: "Status", width: 180 },
@@ -395,7 +447,7 @@ export default function CorporateSettle() {
             fixed: "right",
             align: "center",
             render: (value: any, record: any, index: number) => (
-                <input type="checkbox" checked={value} />
+                <input type="checkbox" checked={record?.isSelected ?? value} onChange={(e: any) => onSelectChangeHandler(e, record)} />
             ),
         },
     ];
