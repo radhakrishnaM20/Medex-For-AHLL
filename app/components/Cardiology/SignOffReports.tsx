@@ -427,14 +427,14 @@ function SignOffReports() {
                         {item?.orderInfo?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.customerInfo?.appUserDisplayId}
+                        {item?.customerInfo?.appUserDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.customerInfo?.fullName}
                       </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.testName}
+                        {item?.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <span

@@ -470,6 +470,12 @@ function TabSignedOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
+                    Referral Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
                     Status
                   </th>
                   <th
@@ -502,13 +508,16 @@ function TabSignedOffReports() {
                         {item?.orderInfo?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.customerInfo?.appUserDisplayId}
+                        {item?.customerInfo?.appUserDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.customerInfo?.fullName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.testName}
+                        {item?.testName}
+                      </td>
+                      <td className="text-left px-6 py-4 break-words w-96 text-sm text-gray-500">
+                        {item?.referralInfo?.referralName || "--"}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <span

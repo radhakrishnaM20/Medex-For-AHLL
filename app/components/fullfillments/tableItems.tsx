@@ -623,6 +623,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
         manualEntry={manualEntry}
         fulfillmentInfo={fulfillment}
         viewOrder={ViewOrder}
+        orderData={orderData}
       />
       <FullfillmentSlider
         show={show}

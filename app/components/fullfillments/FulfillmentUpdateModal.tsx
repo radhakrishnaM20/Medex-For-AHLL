@@ -25,7 +25,8 @@ enum Status {
 }
 const { Option } = Select;
 const UpdateFulfillmentModal = (props: any) => {
-  const { open, setOpen, fulfillmentInfo, manualEntry, viewOrder } = props;
+  const { open, setOpen, fulfillmentInfo, manualEntry, viewOrder, orderData } =
+    props;
   const [form] = Form.useForm();
   const disabledStatuses: any = {
     [Status.CREATED]: [],
@@ -35,6 +36,7 @@ const UpdateFulfillmentModal = (props: any) => {
   };
 
   useEffect(() => {
+    form.resetFields();
     if (fulfillmentInfo?.outSourceReportUrl) {
       const url = fulfillmentInfo.outSourceReportUrl;
       const fileName = url.split("/").pop();
@@ -58,7 +60,6 @@ const UpdateFulfillmentModal = (props: any) => {
       let checkLimit: any = fulfillmentInfo.statusLog.filter(
         (item: any) => item.status === "fulfilled"
       );
-      debugger
       if (values.status === "fulfilled" && checkLimit.length > 2) {
         message.error(`Limit reached for updating.`, 2);
         return;
@@ -66,11 +67,12 @@ const UpdateFulfillmentModal = (props: any) => {
         if (
           manualEntry.allowUpload &&
           values.status === "fulfilled" &&
-          (values.manualReport && values.manualReport?.length > 0)
+          values.manualReport &&
+          values.manualReport?.length > 0
         ) {
           let payload: any = {
             ...values,
-            subStatus: values.subStatus || ""
+            subStatus: values.subStatus || "",
           };
           const result: any =
             await fulfillmentService.updateFulfillmentReportStatus(
@@ -82,11 +84,14 @@ const UpdateFulfillmentModal = (props: any) => {
             setOpen(false);
             form.resetFields();
             viewOrder();
+            if (orderData) {
+              orderData(fulfillmentInfo?.orderInfo?.orderId);
+            }
           }
         } else {
           let payload: any = {
             ...values,
-            subStatus: values.subStatus || ""
+            subStatus: values.subStatus || "",
           };
           const result: any = await fulfillmentService.updateFulfillmentStatus(
             fulfillmentInfo?.fulfillmentId,
@@ -132,7 +137,6 @@ const UpdateFulfillmentModal = (props: any) => {
       });
       // Get current list from form
       file.url = uploadResult.data.data.blobUrl;
-
       onSuccess("ok", file);
       message.success(`File uploaded successfully.`);
     } catch (err) {
@@ -152,21 +156,32 @@ const UpdateFulfillmentModal = (props: any) => {
   };
 
   const beforeUpload = (file: any, fileList: any) => {
-    if (fileList.length >= 1) {
+    // Allow only one file
+    if (fileList.length > 1) {
       message.warning("You can upload only one file.");
       return Upload.LIST_IGNORE;
     }
+
+    // Allow only PDF or Images
     const isAllowedType =
-      file.type === "application/pdf" || "image/jpeg" || "image/png"; // PDF or images only
+      file.type === "application/pdf" ||
+      file.type === "image/jpeg" ||
+      file.type === "image/png";
+
     if (!isAllowedType) {
       message.error("You can only upload PDF or image files!");
+      return Upload.LIST_IGNORE;
     }
 
-    const isLt2M = file.size / 1024 / 1024 < 2; // max 2MB
+    // Size check (2MB)
+    const isLt2M = file.size / 1024 / 1024 < 2;
+
     if (!isLt2M) {
       message.error("File must be smaller than 2MB!");
+      return Upload.LIST_IGNORE;
     }
-    return isAllowedType && isLt2M;
+
+    return true; // allow upload
   };
 
   const renderView = useCallback(() => {
@@ -206,12 +221,14 @@ const UpdateFulfillmentModal = (props: any) => {
             <StatusBadge status={fulfillmentInfo?.status} />
           </Descriptions.Item>
           <Descriptions.Item label="Current Sub-Status">
-            {fulfillmentInfo?.statusLog?.[fulfillmentInfo?.statusLog?.length - 1]
-              ?.subStatus || "--"}
+            {fulfillmentInfo?.statusLog?.[
+              fulfillmentInfo?.statusLog?.length - 1
+            ]?.subStatus || "--"}
           </Descriptions.Item>
           <Descriptions.Item label="Current Status Date">
-            {fulfillmentInfo?.statusLog?.[fulfillmentInfo?.statusLog?.length - 1]
-              ?.updatedAt
+            {fulfillmentInfo?.statusLog?.[
+              fulfillmentInfo?.statusLog?.length - 1
+            ]?.updatedAt
               ? formatUnixToDDMMYYYYWithTime(
                   fulfillmentInfo?.statusLog[
                     fulfillmentInfo?.statusLog?.length - 1

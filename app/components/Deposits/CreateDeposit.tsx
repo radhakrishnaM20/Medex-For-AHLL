@@ -408,9 +408,7 @@ export default function CreateDeposit() {
           ) {
             // debugger;
             setAlertMessage(
-              `You cannot deposit less than   ${(
-                Number(totalAmount) - Number(paidAmount)
-              )?.toFixed(2)}
+              `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(paidAmount)
               }`
             );
             setOpen(true);

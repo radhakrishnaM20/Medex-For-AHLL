@@ -141,6 +141,7 @@ const AllTestsComponent = () => {
         billNo: item.orderInfo.orderBillId,
         uhid: item.customerInfo.appUserDisplayId,
         patientName: item.customerInfo.fullName,
+        referralName: item?.referralInfo?.referralName,
         testName: item.testName,
         status: item.status,
       };
@@ -249,9 +250,18 @@ const AllTestsComponent = () => {
       },
     },
     {
+      key: "referralName",
+      title: "Referral Name",
+      dataIndex: "referralName",
+      render(value, record, index) {
+        return <div className="w-40">{value || "--"}</div>;
+      },
+    },
+    {
       key: "status",
       title: "Status",
       dataIndex: "status",
+      fixed: "right",
       render(value, record, index) {
         return (
           <div className="w-28">
@@ -264,16 +274,21 @@ const AllTestsComponent = () => {
       key: "actions",
       title: "Actions",
       dataIndex: "actions",
+      fixed: "right",
       render(value, record, index) {
         return (
-            <Tooltip title="View Test Info">
-              <Button
-                className="flex items-center justify-center w-20"
-                type="text"
-                icon={<ArrowCircleRightIcon width={24} height={24} />}
-                onClick={() => router.push(`/procedure/procedure?reportId=${record.reportId}&isRequired=false`)}
-              ></Button>
-            </Tooltip>
+          <Tooltip title="View Test Info">
+            <Button
+              className="flex items-center justify-center w-20"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/procedure/procedure?reportId=${record.reportId}&isRequired=false`
+                )
+              }
+            ></Button>
+          </Tooltip>
         );
       },
     },
@@ -348,9 +363,7 @@ const AllTestsComponent = () => {
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
           style={{ width: "200px" }}
           className="rounded-md shadow-sm text-sm"
-          options={[
-            ...departments
-          ]}
+          options={[...departments]}
         ></Select>
         <Select
           size="middle"
@@ -422,26 +435,31 @@ const AllTestsComponent = () => {
     `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-      const { dateRange, inputSearch, selectType, orderType } = filterState;
-      let payload: any = {};
-      if (getDirtyValues(filterState, filters)) {
-        payload = {
-          limit: pageSize,
-          skip: page,
-          from: dateRange[0],
-          to: dateRange[1],
-          search: inputSearch,
-          status: selectType,
-          orderType: orderType
-        };
-      } else {
-        payload = { from: filters.dateRange[0], to: filters.dateRange[1], skip: page, limit: pageSize };
-      }
-      setLoading(true);
-      debouncedFetchProcedures(payload);
-      paginationDispatch({ type: "currentPage", value: page });
-      paginationDispatch({ type: "pageSize", value: pageSize });
-    };
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page,
+        from: dateRange[0],
+        to: dateRange[1],
+        search: inputSearch,
+        status: selectType,
+        orderType: orderType,
+      };
+    } else {
+      payload = {
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
+        skip: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
 
   function footer() {
     return (
@@ -453,7 +471,7 @@ const AllTestsComponent = () => {
           className="flex justify-center"
           responsive={true}
           showTotal={showTotal}
-            onChange={handleChange}
+          onChange={handleChange}
           showLessItems={true}
           showSizeChanger
         />
@@ -462,10 +480,12 @@ const AllTestsComponent = () => {
   }
 
   useEffect(() => {
-    (async() => {
+    (async () => {
       let departs: any = await procedureService.getDepartmentsList();
       let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
+      data = data.map((item: any) => {
+        return { label: item.departmentName, value: item.departmentId };
+      });
       setDepartments(data);
       debouncedFetchProcedures({
         from: filters.dateRange[0],
@@ -485,7 +505,9 @@ const AllTestsComponent = () => {
       columns={columnsList}
       dataSource={tableData}
       emptyText="No Procedures Found"
-      scrollY={window.innerHeight - 20}
+      scrollY={window.innerHeight - 330}
+      styles={{ height: "calc(100vh - 256px)" }}
+      className="rounded-md h-inherit"
     />
   );
 };
