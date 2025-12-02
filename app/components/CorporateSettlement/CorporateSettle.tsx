@@ -11,6 +11,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import { formatDateIST } from "../../utilities/commons";
 import dayjs from "dayjs";
+import Loader from "../Billing/Loader";
 
 const PAGE_SIZE = 10;
 
@@ -146,7 +147,7 @@ export default function CorporateSettle() {
 
     const numericHandler = (e: any, record: any, index: number, type: string) => {
         let value = e.target.value;
-        if (type !== 'remarks' && type !== 'approvalNo') {
+        if (type !== 'remarks' && type !== 'claimNo') {
             value = value.replace(/[^0-9.]/g, "");
             const parts = value.split(".");
             if (parts.length > 2) {
@@ -234,7 +235,7 @@ export default function CorporateSettle() {
         agreementsState.ordersList.map((objsettle: any) => {
             if (objsettle?.orderBillId === record?.orderBillId) {
                 // debugger;
-                if (type === 'approvalNo') {
+                if (type === 'claimNo') {
                     objsettle.approvalNo = value;
                 }
                 if (type === 'settleAmt') {
@@ -259,7 +260,7 @@ export default function CorporateSettle() {
     }
 
     const onSelectChangeHandler = (e: any, record: any) => {
-        
+
         agreementsState.ordersList.map((objsettle: any) => {
             if (objsettle?.orderBillId === record?.orderBillId) {
                 objsettle.isSelected = e.target.checked;
@@ -370,12 +371,12 @@ export default function CorporateSettle() {
 
         // ---------- SCROLLABLE COLUMNS ----------
         {
-            title: "Approval No",
-            dataIndex: "approvalNo",
-            key: "approvalNo",
+            title: "Claim No",
+            dataIndex: "claimNo",
+            key: "claimNo",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={20} onChange={(e) => numericHandler(e, record, index, 'approvalNo')} type="text" value={value} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={20} onChange={(e) => numericHandler(e, record, index, 'claimNo')} type="text" value={value} />
             ),
         },
 
@@ -587,7 +588,7 @@ export default function CorporateSettle() {
     }
     async function searchOnclickHandler() {
         try {
-            // debugger;
+            debugger;
             if (!agreementsState?.selectedEmployer?.employerName) {
                 message.warning("Please Select Employer Before Search ");
                 return;
@@ -615,8 +616,8 @@ export default function CorporateSettle() {
             if (selectedFilter?.commonSearch) {
                 objpayload.search = selectedFilter?.commonSearch;
             }
-            // console.log(loggedInUser?.decodedTokenInfo?.authToken,selectedFilter, "loggedInUser?.decodedTokenInfo?.authToken");
-            objpayload.authToken = loggedInUser?.decodedTokenInfo?.authToken;
+            console.log(loggedInUser?.decodedTokenInfo,selectedFilter, "loggedInUser?.decodedTokenInfo?.authToken");
+            // objpayload.authToken = loggedInUser?.decodedTokenInfo?.authToken;
 
             const obj: any = await ordersService.getCorporateOrders(objpayload);
             agreementsDispatch({ type: "orders-list", value: obj?.orders });
@@ -817,7 +818,9 @@ export default function CorporateSettle() {
                 </span>
             </div>
             <div className="grid grid-cols-1 gap-2 mb-1 items-center">
-                <div
+                {loading ? (
+                    <Loader loading={loading} />
+                ) : <div
                     ref={tableContainerRef}
                     onScroll={handleScroll}
                     className="h-[350px] overflow-auto border rounded-lg shadow-sm"
@@ -872,7 +875,8 @@ export default function CorporateSettle() {
                             🎉 All records loaded
                         </div>
                     )}
-                </div>
+                </div>}
+
 
             </div>
         </div>
