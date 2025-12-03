@@ -103,6 +103,7 @@ function radilogyDashboard() {
     (state: any) => state.preferences
   );
   const [isPacs, setIspacs] = useState(false);
+
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -111,7 +112,7 @@ function radilogyDashboard() {
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      // debugger;
+      debugger;
       let objIsPacs = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED   
@@ -121,7 +122,7 @@ function radilogyDashboard() {
         objIsPacs === undefined ||
         objIsPacs === null ||
         objIsPacs?.preferenceInfo?.isPACSRequired === false ||
-        !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===true ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
+        !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===false ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
       ) {
         let preferneces = userPreferences?.find(
           (AllScopes: any) =>
