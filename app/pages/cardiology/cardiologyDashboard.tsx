@@ -68,7 +68,7 @@ function cardiologyDashboard() {
     if (userPreferences?.length > 0) {
       let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
       // console.log(objIsPacs, "objIsPacsobjIsPacs");
-      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false || !objIsPacs?.preferenceInfo?.isPACSRequired || !objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology || objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true) {
+      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false || !objIsPacs?.preferenceInfo?.isPACSRequired || !objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology || objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === false) {
         let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
         setOneHubUserPreferences(preferneces)
 
@@ -85,7 +85,6 @@ function cardiologyDashboard() {
       else {
         setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
         let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isCardiologyAllTestsEnable' || defaultTabs?.value === 'isCardiologyInProgressEnable' || defaultTabs?.value === 'isCardiologyRejectedReportsEnable');
-        // console.log(objTabs, "objTabs")
         setTabs(() => objTabs);
       }
     }
