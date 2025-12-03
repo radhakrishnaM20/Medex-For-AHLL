@@ -157,7 +157,7 @@ export default function CorporateSettle() {
             if (parts[1]?.length > 2) {
                 value = parts[0] + "." + parts[1].slice(0, 2);
             }
-            debugger;
+
             if (type === 'tdsAmt' || type === 'disAmt' || type === 'settleAmt') {
                 if (type === 'tdsAmt') {
                     if (Number((record?.employerToPay * 10) / 100) < Number(value)) {
@@ -303,9 +303,10 @@ export default function CorporateSettle() {
                 debugger;
                 if (objsettle?.orderBillId === record?.orderBillId) {
                     objsettle.isSelected = false;
+                    e.target.checked = false;
                 }
             });
-            return;
+            return false;
         }
 
     }
@@ -616,7 +617,7 @@ export default function CorporateSettle() {
             if (selectedFilter?.commonSearch) {
                 objpayload.search = selectedFilter?.commonSearch;
             }
-            console.log(loggedInUser?.decodedTokenInfo,selectedFilter, "loggedInUser?.decodedTokenInfo?.authToken");
+            console.log(loggedInUser?.decodedTokenInfo, selectedFilter, "loggedInUser?.decodedTokenInfo?.authToken");
             // objpayload.authToken = loggedInUser?.decodedTokenInfo?.authToken;
 
             const obj: any = await ordersService.getCorporateOrders(objpayload);
