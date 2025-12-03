@@ -860,13 +860,13 @@ const LineItemsComponent = memo(() => {
     setRoundOff((prev: any) => ({
       ...prev,
       isEnabled: e.target.checked,
-      value: Math.round(activeOrder.totalAfterDiscount),
+      value: Math.ceil(activeOrder.totalAfterDiscount),
     }));
     let payload: any = {
       ...activeOrder,
       isRoundOffEnabled: e.target.checked,
       roundOffAmount: e.target.checked
-        ? Math.round(activeOrder.totalAfterDiscount)
+        ? Math.ceil(activeOrder.totalAfterDiscount)
         : undefined,
     };
     dispatch(addActiveOrder(payload));
