@@ -114,14 +114,14 @@ function radilogyDashboard() {
       // debugger;
       let objIsPacs = userPreferences?.find(
         (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED   
       );
       // console.log(objIsPacs, "objIsPacsobjIsPacs");
       if (
         objIsPacs === undefined ||
         objIsPacs === null ||
         objIsPacs?.preferenceInfo?.isPACSRequired === false ||
-        !objIsPacs?.preferenceInfo?.isPACSRequired
+        !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===true ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
       ) {
         let preferneces = userPreferences?.find(
           (AllScopes: any) =>

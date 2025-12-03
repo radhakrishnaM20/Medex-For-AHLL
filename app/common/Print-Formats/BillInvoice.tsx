@@ -747,6 +747,20 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           ['Net Amount', `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-` ],
           ["Paid Amount", `${Number(objOrderData?.amountPaid).toFixed(2)} /-`],
         ];
+        if (objOrderData?.isRoundOffEnabled) {
+          summaryData = [
+            ["Bill Amount", `${Number(objOrderData?.totalAmount).toFixed(2)} /-`],
+          [
+            "Disc. Amount",
+            `${Number(
+              objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
+            ).toFixed(2)} /-`,
+          ],
+          ['Net Amount', `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-` ],
+          ['Rounded Off Amount', `${Number(objOrderData?.roundOffAmount).toFixed(2)} /-`],
+          ["Paid Amount", `${Number(objOrderData?.amountPaid).toFixed(2)} /-`],
+          ]
+        }
         if (objOrderData?.dueAmount > 0) {
           summaryData = [...summaryData, ['Due Amount', `${Number(objOrderData?.dueAmount).toFixed(2)} /-`]]
         }
