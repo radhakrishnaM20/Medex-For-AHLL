@@ -726,7 +726,7 @@ const LineItemsComponent = memo(() => {
       let valsList: any = {};
       let errorsList: any = {};
       if (activeOrder.isRoundOffEnabled) {
-        if (activeOrder.roundOffAmount >= Math.floor(activeOrder.totalAfterDiscount) || activeOrder.roundOffAmount <= Math.ceil(activeOrder.totalAfterDiscount)) {
+        if (activeOrder.roundOffAmount >= Math.floor(activeOrder.totalAfterDiscount) && activeOrder.roundOffAmount <= Math.ceil(activeOrder.totalAfterDiscount)) {
           setRoundOff({ isEnabled: activeOrder?.isRoundOffEnabled, value: activeOrder.roundOffAmount });
         } else {
           let payload: any = {
