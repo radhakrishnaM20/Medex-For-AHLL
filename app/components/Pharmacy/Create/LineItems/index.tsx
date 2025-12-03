@@ -701,10 +701,6 @@ const LineItemsComponent = memo(() => {
     setOpenProductSearchModal(true);
   }
 
-  useEffect(() => {
-    console.log(discountVals);
-  }, [discountVals]);
-
   // side-effects
   useEffect(() => {
     setLoading(true);
@@ -729,6 +725,17 @@ const LineItemsComponent = memo(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
       let valsList: any = {};
       let errorsList: any = {};
+      if (activeOrder.isRoundOffEnabled) {
+        if (activeOrder.roundOffAmount >= Math.floor(activeOrder.totalAfterDiscount) && activeOrder.roundOffAmount <= Math.ceil(activeOrder.totalAfterDiscount)) {
+          setRoundOff({ isEnabled: activeOrder?.isRoundOffEnabled, value: activeOrder.roundOffAmount });
+        } else {
+          let payload: any = {
+            ...activeOrder,
+            roundOffAmount: Math.ceil(activeOrder.totalAfterDiscount)
+          };
+          dispatch(addActiveOrder(payload));
+        }
+      }
       activeOrder.lineItems.forEach((item: any) => {
         let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
         valsList[key] = {
@@ -853,13 +860,13 @@ const LineItemsComponent = memo(() => {
     setRoundOff((prev: any) => ({
       ...prev,
       isEnabled: e.target.checked,
-      value: Math.round(activeOrder.totalAfterDiscount),
+      value: Math.ceil(activeOrder.totalAfterDiscount),
     }));
     let payload: any = {
       ...activeOrder,
       isRoundOffEnabled: e.target.checked,
       roundOffAmount: e.target.checked
-        ? Math.round(activeOrder.totalAfterDiscount)
+        ? Math.ceil(activeOrder.totalAfterDiscount)
         : undefined,
     };
     dispatch(addActiveOrder(payload));
@@ -926,7 +933,7 @@ const LineItemsComponent = memo(() => {
                     ? 0.01
                     : Math.floor(activeOrder.totalAfterDiscount)
                 }`}
-                precision={2}
+                precision={0}
                 max={`${Math.ceil(activeOrder.totalAfterDiscount)}`}
                 id="roundOffAmt"
                 className="rounded-md w-full"
