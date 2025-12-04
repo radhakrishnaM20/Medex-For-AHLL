@@ -375,18 +375,20 @@ export default function CreateDeposit() {
       let paidAmount = apiSchemaData?.paidAmount
         ? Number(apiSchemaData?.paidAmount)
         : 0;
+
       if (
         Number(partialAmount) > 0 &&
         Number(partialAmount) <=
         Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
+        // debugger;
         if (
           ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
             tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
             Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
             Number(tableItemData?.[0]?.quantity) ===
-            Number(partialAmount)) ||
+            Number(partialAmount) + Number(paidAmount)) ||
           tableItemData?.[0]?.itemType === "item" ||
           tableItemData?.[0]?.itemType === "sku" ||
           tableItemData?.[0]?.itemType === "service" ||
@@ -403,6 +405,7 @@ export default function CreateDeposit() {
             Number(tableItemData?.[0]?.quantity) >
             Number(partialAmount) + Number(paidAmount)
           ) {
+            // debugger;
             setAlertMessage(
               `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(paidAmount)
               }`
@@ -444,6 +447,7 @@ export default function CreateDeposit() {
                 return;
               });
             } else if (depositId) {
+              // debugger;
               if (
                 depositId &&
                 partialAmount >
