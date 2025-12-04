@@ -81,6 +81,8 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
                 ...state,
                 selectedOrdersList: [...state.selectedOrdersList, action.value],
             };
+        case "RESET":
+            return initialAgreementState;
         default:
             return { ...state };
     }
@@ -261,6 +263,12 @@ export default function CorporateSettle() {
 
     const onSelectChangeHandler = (e: any, record: any) => {
 
+        if (agreementsState?.selectedEmpDepositHis?.length === 0) {
+            message.warning('Please select deposit');
+            e.target.checked = false;
+            return;
+        }
+
         agreementsState.ordersList.map((objsettle: any) => {
             if (objsettle?.orderBillId === record?.orderBillId) {
                 objsettle.isSelected = e.target.checked;
@@ -299,6 +307,29 @@ export default function CorporateSettle() {
         }, 0);
         if (Number(objAllSubmisnAmt) < Number(objValidatingSetAmount)) {
             message.warning('settle amount is Exceeed then available settlement amount');
+            agreementsState.ordersList.map((objsettle: any) => {
+                debugger;
+                if (objsettle?.orderBillId === record?.orderBillId) {
+                    objsettle.isSelected = false;
+                    e.target.checked = false;
+                }
+            });
+            return false;
+        }
+
+        if (Number(objAllTdsAmt) < Number(objValidatingTdsAmount)) {
+            message.warning('tds amount is Exceeed then available tds amount');
+            agreementsState.ordersList.map((objsettle: any) => {
+                debugger;
+                if (objsettle?.orderBillId === record?.orderBillId) {
+                    objsettle.isSelected = false;
+                    e.target.checked = false;
+                }
+            });
+            return false;
+        }
+        if (Number(objAllDisAllwncAmt) < Number(objValidatingDisAmount)) {
+            message.warning('disallowance amount is Exceeed then available disallowance amount');
             agreementsState.ordersList.map((objsettle: any) => {
                 debugger;
                 if (objsettle?.orderBillId === record?.orderBillId) {
@@ -673,6 +704,15 @@ export default function CorporateSettle() {
         agreementsDispatch({ type: "orders-list", value: [] });
     };
 
+    async function saveClickHandler() {
+        debugger;
+        if (agreementsState?.ordersList?.some((obj: any) => obj?.isSelected === true)) {
+
+        } else {
+            message.warning("Please select atleast one order before submit ");
+            return;
+        }
+    }
     // console.log(selectedDate, "selectedDate");
     return <>
         <div className="w-full bg-white p-2 rounded-lg shadow-md border mb-4">
@@ -878,6 +918,59 @@ export default function CorporateSettle() {
                     )}
                 </div>}
 
+
+            </div>
+            <div className="grid grid-cols-4 gap-4 mb-1 items-center">
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Overall Comments</label>
+                <input multiple={true} placeholder="Overall Comments" value={0} className="w-full h-8 bg-gray-50 font-semibold" />
+                <div className="flex gap-3">
+
+                    {/* SAVE BUTTON */}
+                    <button
+                        className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded flex items-center gap-2" onClick={saveClickHandler}
+                    >
+                        <img
+                            src="data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'>
+        <path d='M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zM12 19a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z'/>
+      </svg>"
+                            alt="save"
+                            className="w-4 h-4"
+                        />
+                        Save
+                    </button>
+
+                    {/* RESET BUTTON */}
+                    <button
+                        className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded flex items-center gap-2" onClick={() => agreementsDispatch({ type: "RESET" })}
+                    >
+                        <img
+                            src="data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'>
+        <path d='M6 6l-4 4 4 4V11a5 5 0 015 5 5 5 0 005 5v-2a3 3 0 01-3-3 7 7 0 00-7-7V6z'/>
+      </svg>"
+                            alt="reset"
+                            className="w-4 h-4"
+                        />
+                        Reset
+                    </button>
+
+                    {/* SAVE & APPROVE BUTTON */}
+                    <button
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 rounded flex items-center gap-2"
+                    >
+                        <img
+                            src="data:image/svg+xml;utf8,
+      <svg xmlns='http://www.w3.org/2000/svg' fill='white' viewBox='0 0 24 24'>
+        <path d='M9 16.2l-3.5-3.5L4 14.2l5 5 10-10-1.5-1.4L9 16.2z'/>
+      </svg>"
+                            alt="approve"
+                            className="w-4 h-4"
+                        />
+                        Save & Approve
+                    </button>
+
+                </div>
 
             </div>
         </div>
