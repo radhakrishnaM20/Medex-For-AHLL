@@ -394,7 +394,7 @@ const ItemsList = ({
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = 0; //(Number(obj?.taxAmount?.toFixed(2)));
             schemaObject.taxAfterDiscount = 0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
-            schemaObject.netValue = Number(Number(obj?.skuPrice));
+            schemaObject.netValue = Number(Number(obj?.skuPrice?.toFixed(2)));
             schemaObject.taxGroup = obj?.taxGroup;
             schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice));
             schemaObject.consumedQuantity = ApiData?.convertedInfo
@@ -487,7 +487,7 @@ const ItemsList = ({
           attachmentInfo.push({ ...objAttachsSchema });
         });
       }
-
+      // debugger;
       let ConvertToOrderFormat = {
         rateCardInfo: content?.rateCardInfo,
         itemId: content?.itemId,
@@ -530,7 +530,7 @@ const ItemsList = ({
 
         taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount)) : 0,
 
-        netValue: (Number(content?.netValue)),
+        netValue: (Number(content?.netValue?.toFixed(2))),
 
         taxGroup: content?.taxGroup,
         totalAfterDiscount: (Number(content?.netValue)),
@@ -1034,11 +1034,12 @@ const ItemsList = ({
                                     )}
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
                                     ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
-                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel === true) ? true : false}
+                                        disabled={(Number(ApiData?.availableAmount?.toFixed(2)) < Number(contest?.netValue?.toFixed(2)) || Number(ApiData?.paidAmount) === 0 || hidecancel === true) ? true : false}
                                         onClick={(e) => {
                                           AddConvertToOrder(idx, contest, e);
                                         }}
