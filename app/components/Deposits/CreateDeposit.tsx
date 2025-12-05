@@ -375,8 +375,6 @@ export default function CreateDeposit() {
       let paidAmount = apiSchemaData?.paidAmount
         ? Number(apiSchemaData?.paidAmount)
         : 0;
-      // debugger;
-      console.log(Number(partialAmount) > 0, Number(partialAmount), Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2)), "Number(partialAmount)")
       if (
         Number(partialAmount) > 0 &&
         Number(partialAmount) <=
@@ -389,7 +387,7 @@ export default function CreateDeposit() {
             tableItemData?.[0]?.isFullAmountApplicable === true &&
             Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
             Number(tableItemData?.[0]?.quantity) ===
-            Number(partialAmount)) ||
+            Number(partialAmount) + Number(paidAmount)) ||
           tableItemData?.[0]?.itemType === "item" ||
           tableItemData?.[0]?.itemType === "sku" ||
           tableItemData?.[0]?.itemType === "service" ||
@@ -448,6 +446,7 @@ export default function CreateDeposit() {
                 return;
               });
             } else if (depositId) {
+              // debugger;
               if (
                 depositId &&
                 partialAmount >
