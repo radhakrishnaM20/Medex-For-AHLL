@@ -524,3 +524,24 @@ a:hover #iconWrapper {
 #pharmacy-collapse .ant-collapse .ant-collapse-item .ant-collapse-header {
     padding: 8px;
 }
+
+/* Style entire table */
+.ck-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+/* Cell borders */
+.ck-content table td,
+.ck-content table th {
+  border: 1px solid #ccc;
+  padding: 8px;
+}
+
+/* Header style */
+.ck-content table th {
+  background-color: #f5f5f5;
+  font-weight: 600;
+  text-align: left;
+}
