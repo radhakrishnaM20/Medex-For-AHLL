@@ -162,11 +162,11 @@ export default function CorporateSettle() {
 
             if (type === 'tdsAmt' || type === 'disAmt' || type === 'settleAmt') {
                 if (type === 'tdsAmt') {
-                    if (Number((record?.employerToPay * 10) / 100) < Number(value)) {
+                    if (Number(((record?.employerBalanceAmount ?? record?.employerToPay) * 10) / 100) < Number(value)) {
                         message.warning('Amount should not be more then 10 % of the settlement amount...!!! ');
                         return;
                     }
-                    if (Number(record?.employerToPay) < Number(value) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100) + Number(record?.disallowanceAmt ?? 0)) {
+                    if (Number((record?.employerBalanceAmount ?? record?.employerToPay)) < Number(value) + Number(record?.settleAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 90) / 100) + Number(record?.disallowanceAmt ?? 0)) {
                         message.warning('Amount should not be more then credit amount...!!! ');
                         agreementsState.ordersList.map((objsettle: any) => {
                             if (objsettle?.orderBillId === record?.orderBillId) {
@@ -176,7 +176,7 @@ export default function CorporateSettle() {
                         return;
                     }
                     else {
-                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.disallowanceAmt ?? 0) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100));
+                        let objBal = Number(record?.employerBalanceAmount ?? record?.employerToPay) - (Number(value) + Number(record?.disallowanceAmt ?? 0) + Number(record?.settleAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 90) / 100));
                         if (objBal <= 0) {
                             objBal = 0;
                         }
@@ -188,7 +188,7 @@ export default function CorporateSettle() {
                     }
                 }
                 if (type === 'disAmt') {
-                    if (Number(record?.employerToPay) < Number(value) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100) + Number(record?.tdsAmt ?? (record?.employerToPay * 10) / 100)) {
+                    if (Number((record?.employerBalanceAmount ?? record?.employerToPay)) < Number(value) + Number(record?.settleAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 90) / 100) + Number(record?.tdsAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 10) / 100)) {
                         message.warning('Amount should not be more then credit amount...!!! ');
                         agreementsState.ordersList.map((objsettle: any) => {
                             if (objsettle?.orderBillId === record?.orderBillId) {
@@ -198,7 +198,7 @@ export default function CorporateSettle() {
                         return;
                     }
                     else {
-                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * 10) / 100) + Number(record?.settleAmt ?? (record?.employerToPay * 90) / 100));
+                        let objBal = Number((record?.employerBalanceAmount ?? record?.employerToPay)) - (Number(value) + Number(record?.tdsAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 10) / 100) + Number(record?.settleAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * 90) / 100));
                         if (objBal <= 0) {
                             objBal = 0;
                         }
@@ -211,7 +211,7 @@ export default function CorporateSettle() {
                 }
                 if (type === 'settleAmt') {
                     // debugger;
-                    if (Number(record?.employerToPay) < Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0)) {
+                    if (Number((record?.employerBalanceAmount ?? record?.employerToPay)) < Number(value) + Number(record?.tdsAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0)) {
                         message.warning('Amount should not be more then credit amount...!!! ');
                         agreementsState.ordersList.map((objsettle: any) => {
                             if (objsettle?.orderBillId === record?.orderBillId) {
@@ -220,7 +220,7 @@ export default function CorporateSettle() {
                         });
                         return;
                     } else {
-                        let objBal = Number(record?.employerToPay) - (Number(value) + Number(record?.tdsAmt ?? (record?.employerToPay * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0));
+                        let objBal = Number((record?.employerBalanceAmount ?? record?.employerToPay)) - (Number(value) + Number(record?.tdsAmt ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * (100 - 90)) / 100) + Number(record?.disallowanceAmt ?? 0));
                         if (objBal <= 0) {
                             objBal = 0;
                         }
@@ -340,7 +340,7 @@ export default function CorporateSettle() {
             return false;
         }
     }
-    
+
     const columns: any = [
         // ---------- STATIC LEFT COLUMNS ----------
         {
@@ -392,7 +392,17 @@ export default function CorporateSettle() {
         },
 
         { title: "Bill Amt", dataIndex: "totalAfterDiscount", key: "totalAfterDiscount", width: 130, fixed: "left" },
-        { title: "Paid Amt", dataIndex: "amountPaid", key: "amountPaid", width: 130, fixed: "left" },
+        { title: "Customer Paid Amt", dataIndex: "amountPaid", key: "amountPaid", width: 130, fixed: "left" },
+        {
+            title: "Corporate Paid Amt", dataIndex: "corporatePaidAmt", key: "corporatePaidAmt", width: 130, fixed: "left",
+            render: (value: any, record: any, index: number) =>
+                <div className="w-32 px-2 py-1 border rounded">
+                    {record?.employerPayments?.reduce((accumulator: any, item: any) => {
+                        const total = Number(Number(item?.paymentAmount)) || 0
+                        return accumulator + total;
+                    }, 0)}
+                </div>
+        },
         {
             title: "Credit Amt", dataIndex: "employerToPay", key: "employerToPay", width: 180,
             render: (value: any, record: any, index: number) =>
@@ -408,17 +418,16 @@ export default function CorporateSettle() {
             key: "claimNo",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={20} onChange={(e) => numericHandler(e, record, index, 'claimNo')} type="text" value={value} />
+                <input className="w-32 px-2 py-1 border rounded" disabled={record?.employerBalanceAmount === 0 ? true : false} maxLength={20} onChange={(e) => numericHandler(e, record, index, 'claimNo')} type="text" value={value} />
             ),
         },
-
         {
             title: "Settle Amt",
             dataIndex: "settleAmt",
             key: "settleAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'settleAmt')} type="text" value={value ?? (record?.employerToPay * (100 - 10)) / 100} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(e) => numericHandler(e, record, index, 'settleAmt')} type="text" value={value ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * (100 - 10)) / 100} />
             ),
         },
 
@@ -428,7 +437,7 @@ export default function CorporateSettle() {
             key: "tdsAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'tdsAmt')} type="text" value={value ?? (record?.employerToPay * (100 - 90)) / 100} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(e) => numericHandler(e, record, index, 'tdsAmt')} type="text" value={value ?? ((record?.employerBalanceAmount ?? record?.employerToPay) * (100 - 90)) / 100} />
             ),
         },
 
@@ -438,7 +447,7 @@ export default function CorporateSettle() {
             key: "disallowanceAmt",
             width: 180,
             render: (value: any, record: any, index: number) => (
-                <input className="w-32 px-2 py-1 border rounded" maxLength={10} onChange={(e) => numericHandler(e, record, index, 'disAmt')} type="text" value={record?.disallowanceAmt ?? value} />
+                <input className="w-32 px-2 py-1 border rounded" maxLength={10} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(e) => numericHandler(e, record, index, 'disAmt')} type="text" value={record?.disallowanceAmt ?? value} />
             ),
         },
 
@@ -456,7 +465,7 @@ export default function CorporateSettle() {
             key: "remarks",
             width: 260,
             render: (value: any, record: any, index: number) => (
-                <input className="w-50 px-2 py-1 border rounded" maxLength={200} onChange={(e) => numericHandler(e, record, index, 'remarks')} type="text" value={value} />
+                <input className="w-50 px-2 py-1 border rounded" maxLength={200} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(e) => numericHandler(e, record, index, 'remarks')} type="text" value={value} />
             ),
         },
 
@@ -466,7 +475,7 @@ export default function CorporateSettle() {
             key: "settlementDate",
             width: 250,
             render: (value: any, record: any, index: number) => (
-                <DatePicker format="DD/MM/YYYY" className="w-32 px-2 py-1 border rounded" size="middle" showToday={true} onChange={(date, dateString) => handleDateChange(date, dateString, record, index)} disabledDate={(current) => current && current > dayjs().endOf("day")} />
+                <DatePicker format="DD/MM/YYYY" className="w-32 px-2 py-1 border  rounded" size="middle" showToday={true} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(date, dateString) => handleDateChange(date, dateString, record, index)} disabledDate={(current) => current && current > dayjs().endOf("day")} />
                 // <input className="w-32 px-2 py-1 border rounded" onChange={(e) => numericHandler(e, record, index, 'settleDt')} type="text" value={value} />
             ),
         },
@@ -480,7 +489,7 @@ export default function CorporateSettle() {
             fixed: "right",
             align: "center",
             render: (value: any, record: any, index: number) => (
-                <input type="checkbox" checked={record?.isSelected ?? value} onChange={(e: any) => onSelectChangeHandler(e, record)} />
+                <input type="checkbox" checked={record?.isSelected ?? value} disabled={record?.employerBalanceAmount === 0 ? true : false} onChange={(e: any) => onSelectChangeHandler(e, record)} />
             ),
         },
     ];
@@ -723,11 +732,13 @@ export default function CorporateSettle() {
                 selectedDeposits: agreementsState?.selectedEmpDepositHis,
                 settleBills: agreementsState?.ordersList?.filter((objFil: any) => objFil?.isSelected === true)?.map((obj: any) => ({
                     orderBillId: obj?.orderBillId,
+                    employerToPay: obj?.employerToPay,
                     claimNo: obj?.approvalNo,
                     settleAmt: obj?.settleAmt,
                     tdsAmt: obj?.tdsAmt,
                     disallowanceAmt: obj?.disallowanceAmt,
                     remarks: obj?.remarks,
+                    settledAt: obj?.settlementDate,
                     balance: Number(obj?.employerToPay ?? 0) - Number(obj?.settleAmt ?? 0) - Number(obj?.tdsAmt ?? 0) - Number(obj?.disAllowAmt ?? 0)
                 })),
                 commonRemarks: agreementsState?.selectedFilter?.commonRemarks,
@@ -816,7 +827,7 @@ export default function CorporateSettle() {
                 </div>
                 <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">Deposited Balance Amount</label>
-                    <input placeholder="Deposited Balance Amount" value={agreementsState?.selectedEmpDeposit?.totalBalance ?? 0.00} className="w-full h-8 bg-gray-50 font-semibold" disabled />
+                    <input placeholder="Deposited Balance Amount" value={agreementsState?.selectedEmpDeposit?.depositBalance ?? 0.00} className="w-full h-8 bg-gray-50 font-semibold" disabled />
                 </div>
             </div>
             {/* third row */}
@@ -950,7 +961,15 @@ export default function CorporateSettle() {
             </div>
             <div className="grid grid-cols-4 gap-4 mb-1 items-center">
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Overall Comments</label>
-                <input multiple={true} placeholder="Overall Comments" value={0} className="w-full h-8 bg-gray-50 font-semibold" />
+                <textarea
+                    value={selectedFilter?.commonRemarks}
+                    onChange={(e: any) => setSelectedFilter((obj: any) => ({
+                        ...obj, commonRemarks: e?.tatget?.value
+                    }))}
+                    placeholder="Overall Comments"
+                    className="w-full bg-gray-50 font-semibold p-2 rounded resize-none"
+                    rows={4}
+                />
                 <div className="flex gap-3">
 
                     {/* SAVE BUTTON */}
