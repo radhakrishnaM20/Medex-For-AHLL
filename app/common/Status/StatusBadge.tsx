@@ -11,6 +11,8 @@ const StatusBadge = (props: {status: Status}) => {
     <>
       {(() => {
         switch (props.status) {
+          case "credit":
+            return <Badge text={"Credit"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           case "retail":
             return <Badge text={props.status} className="capitalize" color="cyan" />
           case "corporate_agreement":

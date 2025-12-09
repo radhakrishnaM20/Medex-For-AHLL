@@ -1,679 +1,1046 @@
-import { corporateDeposit, corporateDepositHistory } from "../../schemaFiles/corporateSettlement";
-import React, { useEffect, useState, useRef, useReducer } from "react";
-import { Table, Spin, Button, Drawer, message, Select, Tooltip } from "antd";
-import "antd/dist/antd.css";
+import React, { useEffect, useState, useReducer } from "react";
+import {
+  Button,
+  Drawer,
+  message,
+  Select,
+  Descriptions,
+  Statistic,
+  TableProps,
+  Form,
+  Input,
+  DatePicker,
+  InputNumber,
+} from "antd";
+import {
+  ReceiptRefundIcon,
+  TrashIcon,
+  ViewGridAddIcon,
+} from "@heroicons/react/outline";
+import { useWatch } from "antd/lib/form/Form";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { nanoid } from "nanoid";
+
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
+import DataTable from "../../common/DataTable/DataTableComponent";
 import sponsorsService from "../../services/sponsors.service";
 import OrdersService from "../../services/orders.service";
+import ordersService from "../../services/orders.service";
+import StatusBadge from "../../common/Status/StatusBadge";
 import { useAppSelector } from "../../redux/hooks";
-import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
-import moment from "moment";
-import "react-datepicker/dist/react-datepicker.css";
+import { RootState } from "../../redux/store";
+import {
+  convertString,
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  formatUnixToDDMMYYYYWithTime,
+  returnPaymentType,
+} from "../../utilities/commons";
 
-const PAGE_SIZE = 10;
+import "antd/dist/antd.css";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 type agreementsStateType = {
-    employersList: any[];
-    selectedEmployer: any;
-    employerDepositList: any[];
-    selectedEmpDeposit: any;
-    selectedEmpDepositHis: any;
-    paymentModes: any[];
-    selectedPayModes: any;
-    banksList: any;
-    selectedBank: any;
-    addPayments: any[]
-}
+  employersList: any[];
+  selectedEmployer: any;
+  employerDepositList: any[];
+  selectedEmpDeposit: any;
+  selectedEmpDepositHis: any;
+  paymentModes: any[];
+  selectedPayModes: any;
+  banksList: any;
+  selectedBank: any;
+  addPayments: any[];
+};
 
 const agreementsReducer = (state: agreementsStateType, action: any) => {
-    switch (action.type) {
-        case "employer-list":
-            return { ...state, employersList: action.value };
-        case "selected-employer":
-            return { ...state, selectedEmployer: action.value };
-        case "empDeposit-list":
-            return { ...state, employerDepositList: action.value };
-        case "selected-empDepositList":
-            return { ...state, selectedEmpDeposit: action.value };
-        case "selected-empDepositHisList":
-            return { ...state, selectedEmpDepositHis: action.value };
-        case "payModes-list":
-            return { ...state, paymentModes: action.value };
-        case "selected-payModes":
-            return { ...state, selectedPayModes: action.value };
+  switch (action.type) {
+    case "employer-list":
+      return { ...state, employersList: action.value };
+    case "selected-employer":
+      return { ...state, selectedEmployer: action.value };
+    case "empDeposit-list":
+      return { ...state, employerDepositList: action.value };
+    case "selected-empDepositList":
+      return { ...state, selectedEmpDeposit: action.value };
+    case "selected-empDepositHisList":
+      return { ...state, selectedEmpDepositHis: action.value };
+    case "payModes-list":
+      return { ...state, paymentModes: action.value };
+    case "selected-payModes":
+      return { ...state, selectedPayModes: action.value };
+    case "banks-list":
+      return { ...state, banksList: action.value };
+    case "selected-banks":
+      return { ...state, selectedBank: action.value };
+    case "add-payments":
+      return {
+        ...state,
+        addPayments: [...state.addPayments, action.value],
+      };
+    case "remove-payments":
+      return {
+        ...state,
+        addPayments: state.addPayments.filter(
+          (_, index) => index !== action.value
+        ),
+      };
+    default:
+      return { ...state };
+  }
+};
 
-        case "banks-list":
-            return { ...state, banksList: action.value };
-        case "selected-banks":
-            return { ...state, selectedBank: action.value };
-        case "add-payments":
-            return {
-                ...state,
-                addPayments: [...state.addPayments, action.value],
-            };
-        case "remove-payments":
-            return {
-                ...state,
-                addPayments: state.addPayments.filter((_, index) => index !== action.value),
-            };
-        default:
-            return { ...state };
-    }
-}
+const initialAgreementState: any = {
+  employersList: [],
+  selectedEmployer: null,
+  employerDepositList: [],
+  selectedEmpDeposit: null,
+  selectedEmpDepositHis: null,
+  paymentModes: [],
+  selectedPayModes: null,
+  banksList: [],
+  selectedBank: null,
+  addPayments: [],
+};
 
-const initialAgreementState: any = { employersList: [], selectedEmployer: null, employerDepositList: [], selectedEmpDeposit: null, selectedEmpDepositHis: null, paymentModes: [], selectedPayModes: null, banksList: [], selectedBank: null, addPayments: [] };
+const refundInfoItems: any[] = [
+  {
+    id: 1,
+    label: "accountHolderName",
+    type: "input",
+    maxLength: 256,
+    required: true,
+  },
+  {
+    id: 2,
+    label: "accountNumber",
+    type: "input",
+    maxLength: 128,
+    required: true,
+  },
+  { id: 3, label: "ifscCode", type: "input", maxLength: 128, required: true },
+  { id: 4, label: "bankName", type: "input", maxLength: 256, required: true },
+  {
+    id: 5,
+    label: "accountType",
+    type: "select",
+    required: true,
+    options: [
+      { label: "Savings", value: 1 },
+      { label: "Current", value: 2 },
+    ],
+  },
+];
 
-export default function CorporateWallet() {
+const { TextArea } = Input;
+export default function CorporateWallet(props: any) {
+  const { prefInfo } = props;
+  const [form] = Form.useForm();
+  // state variables
+  const loggedInUser: any = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const scopes = useAppSelector((state: RootState) => state?.preferences);
+  // component variables
+  const [remarks, setRemarks] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [disabledDep, setDisabledDep] = useState<boolean>(false);
+  const [depositsList, setDepositsList] = useState<any[]>([]);
+  const [openDeposit, setOpenDeposit] = useState<boolean>(false);
+  const [dataList, setDataList] = useState<any>({
+    bankNames: [],
+    cardTypes: [],
+  });
+  const [agreementsState, agreementsDispatch] = useReducer(
+    agreementsReducer,
+    initialAgreementState
+  );
 
-    const loggedInUser: any = useAppSelector(
-        (state: any) => state.loggedInUserInfo
+  // side-effects
+  useEffect(() => {
+    getDefaultData();
+  }, []);
+
+  function getDefaultData() {
+    const payModesInfo: any = scopes.find(
+      (item: any) =>
+        item.preferenceType === PREFERENCE_TYPES.CORPORATE_PAYMENT_MODES
     );
-    let getScopes: any = [];
-    getScopes = useAppSelector((state: any) => state?.preferences);
-    const [data, setData] = useState<any>([]);
-    const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(false);
-    const [hasMore, setHasMore] = useState(true);
-    const [selectedPayments, setSelectedPayments] = useState({ paymentMode: null, bank: null, refNo: null, submisnAmt: null, tds: null, disAllwnAmt: null, paymentDate: null });
+    const bankNamesInfo: any = scopes.find(
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.BANK_NAMES
+    );
+    const cardTypesInfo: any = scopes.find(
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.BANK_CARD_TYPES
+    );
+    let banksList: any = bankNamesInfo?.preferenceInfo?.bankNames.map(
+      (item: any) => ({ label: item, value: item })
+    );
+    let cardTypesList: any = cardTypesInfo?.preferenceInfo?.cardTypes.map(
+      (item: any) => ({ label: item, value: item })
+    );
+    setDataList((prev: any) => ({
+      ...prev,
+      bankNames: banksList,
+      cardTypes: cardTypesList,
+    }));
+    const payModesList: any = payModesInfo?.preferenceInfo?.gateways
+      .filter((item: any) => item.isEnabled)
+      .map((child: any, index: number) => ({
+        key: `${index + 1}`,
+        label: child.gatewayName.toUpperCase(),
+        value: child.gatewayName,
+      }));
+    const bankNamesList: any = bankNamesInfo?.preferenceInfo?.bankNames.map(
+      (item: any, index: number) => ({
+        key: `${index + 1}`,
+        label: item,
+        value: item,
+      })
+    );
+    agreementsDispatch({ type: "payModes-list", value: payModesList });
+    agreementsDispatch({ type: "banks-list", value: bankNamesList });
+  }
 
-    const [agreementsState, agreementsDispatch] = useReducer(agreementsReducer, initialAgreementState);
+  async function handleEmployerSelection(val: any) {
+    try {
+      setLoading(true);
 
-    const tableContainerRef = useRef(null);
-
-    // ✅ Mock API call
-    const fetchData = async (pageNumber: number) => {
-        setLoading(true);
-
-        // Simulate API delay
-        await new Promise((resolve) => setTimeout(resolve, 100));
-
-        // Simulated total of 50 records
-        const totalRecords = 50;
-
-        const start = (pageNumber - 1) * PAGE_SIZE;
-        const end = Math.min(start + PAGE_SIZE, totalRecords);
-
-        const newData = Array.from({ length: end - start }, (_, i) => ({
-            key: start + i + 1,
-            name: `John Doe - ${start + i + 1}`,
-            age: 25 + ((start + i) % 10),
-            address: `Address ${start + i + 1}`,
-        }));
-
-        setData((prev: any) => [...prev, ...newData]);
-        setHasMore(end < totalRecords);
-        setLoading(false);
-    };
-
-    // ✅ Initial load
-    useEffect(() => {
-        fetchData(1);
-    }, []);
-
-    // ✅ Scroll handler
-    const handleScroll = () => {
-        if (!tableContainerRef.current || loading || !hasMore) return;
-        const { scrollTop, scrollHeight, clientHeight } = tableContainerRef.current;
-        if (scrollTop + clientHeight >= scrollHeight - 50) {
-            setPage((prev) => {
-                const nextPage = prev + 1;
-                fetchData(nextPage);
-                return nextPage;
-            });
-        }
-    };
-    const columns: any = [
-        {
-            title: "S.No",
-            dataIndex: "key",
-            key: "key",
-            width: 80,
-            render: (value: any, record: any, index: number) => (
-                <div className="w-max">{index + 1}</div>
-            ),
-            fixed: "left",
-        },
-        { title: "Pay Mode", dataIndex: "paymentMethod", key: "paymentMethod", width: 150 },
-        { title: "Bank", dataIndex: "bank", width: 100, key: "bank" },
-        { title: "Ref.No", dataIndex: "gatewayReferenceNo", width: 120, key: "gatewayReferenceNo" },
-        { title: "Submission Amount", dataIndex: "paymentAmount", width: 180, key: "paymentAmount" },
-        { title: "TDS", dataIndex: "tds", width: 120, key: "tds" },
-        { title: "DisAllowance Amount", dataIndex: "disAllowAmt", width: 180, key: "disAllowAmt" },
-        {
-            key: "actions",
-            title: "Actions",
-            dataIndex: "actions",
-            fixed: "right",
-            render(value: any, record: any, index: number) {
-                return <div className="w-16"><Tooltip placement="right" ><Button onClick={(e: any) => deletePaymodes(index)} tabIndex={index + 8} className="w-max" type="text" > <div className="space-x-3 space-y-3">
-                    <div
-                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                        data-tip="Delete"
-                    >
-                        <a href="#">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 fill-error"
-                                viewBox="0 0 20 20"
-                            >
-                                <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                />
-                            </svg>
-                        </a>
-                    </div>
-                </div></Button></Tooltip></div>;
-            },
-        }
-    ];
-
-    //handle corporates
-
-    async function handleEmployerSelection(val: any) {
-        try {
-            if (val) {
-                const selectedEmp = agreementsState?.employersList?.find((item: any) => item.employerId === val?.value);
-                if (selectedEmp) {
-                    agreementsDispatch({ type: "selected-employer", value: selectedEmp });
-                    const objCorpDeposits: any = await OrdersService.getCorporateDeposits(selectedEmp?.employerId, selectedEmp?.employerDisplayId);
-                    debugger;
-                    if (objCorpDeposits?.data?.CorporateDeposit) {
-                        agreementsDispatch({ type: "selected-empDepositList", value: objCorpDeposits?.data?.CorporateDeposit });
-                    }
-                    if (objCorpDeposits?.data?.corporateDepositHis) {
-                        agreementsDispatch({ type: "selected-empDepositHisList", value: objCorpDeposits?.data?.corporateDepositHis });
-                    }
-
-                } else {
-                    agreementsDispatch({ type: "selected-employer", value: null });
-                    agreementsDispatch({ type: "selected-empDepositList", value: {} });
-                }
-            } else {
-                agreementsDispatch({ type: "selected-employer", value: null });
-                agreementsDispatch({ type: "selected-empDepositList", value: null });
-            }
-        } catch (error: any) {
-            console.error(error);
-        }
-    }
-
-    async function handleEmployerName(val: any): Promise<any[]> {
-        if (val && val?.length >= 3) {
-            const response = await sponsorsService.getEmployersByName(val);
-            agreementsDispatch({ type: "employer-list", value: response?.data?.employers });
-            // debugger;
-            const agreements = response?.data?.employers?.map((item: any) => { return { label: item?.employerName, value: item?.employerId } });
-            return [...agreements];
-        } else {
-            agreementsDispatch({ type: "employer-list", value: [] });
-            return [];
-        }
-    }
-    async function getPayModes(val: any): Promise<any[]> {
-        if (val && val?.length >= 1) {
-            let preferneces = getScopes?.find(
-                (AllScopes: any) =>
-                    AllScopes?.preferenceType === PREFERENCE_TYPES?.CORPORATE_PAYMENT_MODES
-            );
-            agreementsDispatch({ type: "payModes-list", value: preferneces?.preferenceInfo?.gateways?.filter((obj: any) => obj?.isEnabled === true && obj?.gatewayName?.toLowerCase().includes(val?.toLowerCase())) });
-            const objPayModes = preferneces?.preferenceInfo?.gateways?.filter((obj: any) => obj?.isEnabled === true && obj?.gatewayName?.toLowerCase().includes(val?.toLowerCase()))?.map((item: any) => { return { label: item?.gatewayName, value: item?.gatewayName } });
-            // console.log(objPayModes, "prefernecesprefernecesprefernecespreferneces");
-            if (objPayModes) {
-                return [...objPayModes];
-            } else {
-                return [];
-            }
-        } else {
-            agreementsDispatch({ type: "payModes-list", value: [] });
-            return [];
-        }
-    }
-
-    async function handlePayModeSelection(val: any) {
-
-        agreementsDispatch({ type: "selected-payModes", value: val ? val : null });
-        if (val) {
-        } else {
-            agreementsDispatch({ type: "banks-list", value: [] });
-        }
-    }
-    console.log(agreementsState?.selectedPayModes, "agreementsState?.selectedPayModes");
-    async function getBanks(): Promise<any[]> {
-
-        let preferneces = getScopes?.find(
-            (AllScopes: any) =>
-                AllScopes?.preferenceType === PREFERENCE_TYPES?.BANK_NAMES
+      agreementsDispatch({ type: "selected-empDepositList", value: null });
+      agreementsDispatch({ type: "selected-empDepositHisList", value: [] });
+      if (val) {
+        const selectedEmp = agreementsState?.employersList?.find(
+          (item: any) => item.employerId === val?.value
         );
-        agreementsDispatch({ type: "banks-list", value: preferneces?.preferenceInfo?.bankNames?.filter((objItem: any) => objItem) });
-        const objBanksList = preferneces?.preferenceInfo?.bankNames?.filter((obj: any) => obj)?.map((item: any) => { return { label: item, value: item } });
-        if (objBanksList) {
-            return [...objBanksList];
+        if (selectedEmp) {
+          agreementsDispatch({ type: "selected-employer", value: selectedEmp });
+          const objCorpDeposits: any = await OrdersService.getCorporateDeposits(
+            selectedEmp?.employerId,
+            selectedEmp?.employerDisplayId
+          );
+          if (objCorpDeposits?.data?.CorporateDeposit) {
+            agreementsDispatch({
+              type: "selected-empDepositList",
+              value: objCorpDeposits?.data?.CorporateDeposit,
+            });
+          }
+          if (objCorpDeposits?.data?.corporateDepositHis) {
+            agreementsDispatch({
+              type: "selected-empDepositHisList",
+              value: objCorpDeposits?.data?.corporateDepositHis,
+            });
+          }
         } else {
-            return [];
+          agreementsDispatch({ type: "selected-employer", value: null });
+          agreementsDispatch({ type: "selected-empDepositList", value: {} });
         }
+      } else {
+        agreementsDispatch({ type: "selected-employer", value: null });
+        agreementsDispatch({ type: "selected-empDepositList", value: null });
+      }
+    } catch (error: any) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    async function handleBankSelection(val: any) {
-        if (val) {
-            console.log(agreementsState?.banksList, val?.value, "response11111");
-            agreementsDispatch({ type: "selected-banks", value: val?.value ? val?.value : null });
-        } else {
-            agreementsDispatch({ type: "selected-banks", value: null });
-        }
+  async function handleEmployerName(val: any): Promise<any[]> {
+    if (val && val?.length >= 3) {
+      const response = await sponsorsService.getEmployersByName(val);
+      agreementsDispatch({
+        type: "employer-list",
+        value: response?.data?.employers,
+      });
+      const agreements = response?.data?.employers?.map((item: any) => {
+        return { label: item?.employerName, value: item?.employerId };
+      });
+      return [...agreements];
+    } else {
+      agreementsDispatch({ type: "employer-list", value: [] });
+      return [];
     }
+  }
 
-    async function handleChange(e: React.ChangeEvent<HTMLInputElement>, objType: string) {
-        let value = e.target.value;
-        if (objType !== "refno" && objType !== "remarks") {
-            // ✅ Remove all invalid characters except digits and one decimal point
-            value = value.replace(/[^0-9.]/g, "");
+  async function submitPayment() {
+    try {
+      setDisabledDep(true);
+      if (depositsList.length === 0) {
+        message.error(`Payment details are empty. Add to continue.`, 2);
+        return;
+      }
+      let previousItem = agreementsState.selectedEmpDeposit;
+      let totalAmount: number = depositsList.reduce(
+        (accm: any, item: any) => (accm += item.paymentAmount),
+        0
+      );
+      let totalTdsAmount: number = depositsList.reduce(
+        (accm: any, item: any) => (accm += item.tds),
+        0
+      );
+      let totalDAAmount: number = depositsList.reduce(
+        (accm: any, item: any) => (accm += item.disAllowAmt),
+        0
+      );
+      const payload: any = {
+        corporateDepositId: previousItem?.corporateDepositId || null,
+        corporateDepositdisplayId:
+          previousItem?.corporateDepositdisplayId || null,
+        employerInfo: {
+          ...previousItem?.employerInfo,
+          employerId: agreementsState.selectedEmployer.employerId,
+          employerName: agreementsState.selectedEmployer.employerName,
+          employerDisplayId: agreementsState.selectedEmployer.employerDisplayId,
+          employerSpocDetails: agreementsState?.selectedEmployer?.contactInfo,
+        },
+        corporateType:
+          agreementsState?.selectedEmployer?.settlementType || "pan_india",
+        facilities:
+          (agreementsState?.selectedEmployer?.settlementType || "pan_india") ===
+          "facility"
+            ? [loggedInUser?.decodedTokenInfo?.facility.facilityId]
+            : [],
+        totalBalance: (previousItem?.depositBalance || 0) + totalAmount,
+        tdsAmount: (previousItem?.tdsAmount || 0) + totalTdsAmount,
+        disAllowanceAmount:
+          (previousItem?.disallowanceAmount || 0) + totalDAAmount,
+        remarks: remarks,
+        holdFunds: previousItem?.holdFunds || 0,
+        corpDepositHistory: depositsList.map((item: any) => {
+          delete item.recordId;
+          return item;
+        }),
+        isActive: previousItem?.isActive || true,
+        isDeleted: previousItem?.isDeleted || false,
+      };
+      const result: any = await ordersService.createCorporateDeposits(payload);
+      if (result) {
+        setOpenDeposit(false);
+        setDepositsList([]);
+        setRemarks(null);
+        message.success(`Deposit(s) added successfully.`, 2);
+        handleEmployerName(agreementsState?.selectedEmployer.employerName);
+      }
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while adding Deposit(s).`, 2);
+    } finally {
+      setDisabledDep(false);
+    }
+  }
 
-            // ✅ Allow only one dot
-            const parts = value.split(".");
-            if (parts.length > 2) {
-                value = parts[0] + "." + parts.slice(1).join("");
-            }
+  const columns: TableProps<any>["columns"] = [
+    {
+      key: "key",
+      title: "S.No",
+      dataIndex: "key",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+    },
+    {
+      key: "paymentInfo",
+      title: "Transaction Id",
+      dataIndex: "paymentInfo",
+      render(value, record, index) {
+        return <div>{value[0]?.paymentDisplayId}</div>;
+      },
+    },
+    {
+      key: "transactionAmount",
+      title: "Transaction Amount",
+      dataIndex: "transactionAmount",
+      render(value, record, index) {
+        return (
+          <div className="w-36">
+            <Statistic
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px", fontWeight: "500" }}
+              value={value}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "paymentInfo",
+      title: "Disallowance Amount",
+      dataIndex: "paymentInfo",
+      render(value, record, index) {
+        return (
+          <div>
+            <Statistic
+              value={value[0]?.disAllowAmt}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "paymentInfo",
+      title: "TDS Amount",
+      dataIndex: "paymentInfo",
+      render(value, record, index) {
+        return (
+          <div>
+            <Statistic
+              value={value[0]?.tds}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "metaInfo",
+      title: "Created On",
+      dataIndex: "metaInfo",
+      render(value, record, index) {
+        return <div>{formatUnixToDDMMYYYYWithTime(value.createdAt)}</div>;
+      },
+    },
+    {
+      key: "paymentInfo",
+      title: "Created By",
+      dataIndex: "paymentInfo",
+      render(value, record, index) {
+        return <div>{`${value[0]?.fullName}`}</div>;
+      },
+    },
+    {
+      key: "transactionType",
+      title: "Transaction Type",
+      dataIndex: "transactionType",
+      render(value, record, index) {
+        return <StatusBadge status={value} />;
+      },
+    },
+  ];
 
-            // ✅ Restrict to two decimals
-            if (parts[1]?.length > 2) {
-                value = parts[0] + "." + parts[1].slice(0, 2);
-            }
+  function renderHeader() {
+    return (
+      <div className="w-full flex justify-end gap-4">
+        {prefInfo?.config?.addDeposit && (
+          <Button
+            onClick={() => setOpenDeposit(true)}
+            loading={loading}
+            icon={<ViewGridAddIcon width={20} height={20} />}
+            disabled={!agreementsState.selectedEmployer}
+            className="rounded-md flex items-center gap-1 text-white bg-green-600 border-green-600"
+          >
+            Add Deposit(s)
+          </Button>
+        )}
+        {prefInfo?.config?.refundDeposit && (
+          <Button
+            // onClick={() => setOpenDeposit(true)}
+            loading={loading}
+            icon={<ReceiptRefundIcon width={20} height={20} />}
+            disabled={!agreementsState.selectedEmployer}
+            className="rounded-md flex items-center gap-1 text-white bg-blue-600 border-blue-600"
+          >
+            Refund Deposit
+          </Button>
+        )}
+      </div>
+    );
+  }
 
-            if (objType === "submissionamt") {
-                if (Number(value) < Number((selectedPayments?.tds ?? 0) + (selectedPayments?.disAllwnAmt ?? 0))) {
-                    message.error("Submission Amount should not be less then combination of TDS Amount and Disallowance Amount");
-                    setSelectedPayments((obj: any) => ({ ...obj, tds: null, disAllwnAmt: null }));
-                    return;
-                }
-                setSelectedPayments((obj: any) => ({ ...obj, submisnAmt: value }));
-            }
-            if (objType === "tds") {
-                if (Number(value) > Number((selectedPayments?.submisnAmt ?? 0) - (selectedPayments?.disAllwnAmt ?? 0))) {
-                    message.error("TDS Amount should not be greater then Submission Amount");
-                    setSelectedPayments((obj: any) => ({ ...obj, tds: null }));
-                    return;
-                }
-                setSelectedPayments((obj: any) => ({ ...obj, tds: value }));
-            }
-            if (objType === "disallowamt") {
-                if (Number(value) > Number((selectedPayments?.submisnAmt ?? 0) - selectedPayments?.tds ?? 0)) {
-                    message.error("DisAllowance Amount should not be greater then Submission Amount-TDS Amount");
-                    setSelectedPayments((obj: any) => ({ ...obj, disAllwnAmt: null }));
-                    return;
-                }
-                setSelectedPayments((obj: any) => ({ ...obj, disAllwnAmt: value }));
-            }
+  function deleteLineItem(record: any) {
+    let list: any[] = [...depositsList];
+    list = list.filter((item: any) => item.recordId !== record.recordId);
+    setDepositsList(list);
+  }
 
-        } else if (objType === "refno") {
-            value = value.replace(/[^a-zA-Z0-9]/g, "");
-            const isValid = /^[a-zA-Z0-9]*$/.test(value);
-            if (isValid) {
-                setSelectedPayments((obj: any) => ({ ...obj, refNo: value }));
-            }
-        } else {
+  const depositColumns: TableProps<any>["columns"] = [
+    {
+      key: "key",
+      dataIndex: "key",
+      title: "S.No",
+      render(value, record, index) {
+        return <div className="w-4">{index + 1}</div>;
+      },
+    },
+    {
+      key: "paymentMethod",
+      dataIndex: "paymentMethod",
+      title: "Pay Mode",
+      render(value, record, index) {
+        return <div className="w-16">{value}</div>;
+      },
+    },
+    {
+      key: "paymentAmount",
+      dataIndex: "paymentAmount",
+      title: "Submission Amount",
+      render(value, record, index) {
+        return (
+          <div>
+            <Statistic
+              value={value}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "tds",
+      dataIndex: "tds",
+      title: "TDS Amount",
+      render(value, record, index) {
+        return (
+          <div>
+            <Statistic
+              value={value}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "disAllowAmt",
+      dataIndex: "disAllowAmt",
+      title: "Disallowance",
+      render(value, record, index) {
+        return (
+          <div>
+            <Statistic
+              value={value}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "paymentDate",
+      dataIndex: "paymentDate",
+      title: "Payment Date",
+      render(value, record, index) {
+        return <div>{formatUnixToDDMMYYYY(value)}</div>;
+      },
+    },
+    {
+      key: "recordId",
+      dataIndex: "recordId",
+      title: "Actions",
+      render(value, record, index) {
+        return (
+          <div>
+            <Button
+              onClick={() => deleteLineItem(record)}
+              className="text-red-500"
+              type="text"
+              icon={<TrashIcon width={18} height={18} />}
+            ></Button>
+          </div>
+        );
+      },
+    },
+  ];
 
-            let objCorpDeposits: any = agreementsState.selectedEmpDeposit;
-            if (!objCorpDeposits) {
-                objCorpDeposits = {
-                    remarks: value
-                };
-            } else {
-                objCorpDeposits.remarks = value;
-            }
+  const submissionAmt = useWatch("submissionAmount", form);
+  const tdsAmt = useWatch("tdsAmount", form);
+  const disallowAmt = useWatch("disallowanceAmount", form);
+  const selectedPaymentMode = useWatch("paymentMode", form);
 
-            agreementsDispatch({ type: "selected-empDepositList", value: objCorpDeposits });
-        }
+  function addRowToDeposit(values: any) {
+    const paymentDateUnix = dayjs(values.paymentDate).tz("Asia/Kolkata").unix();
+    let payload: any = {
+      recordId: nanoid(),
+      paymentMethod: values.paymentMode,
+      gatewayReferenceNo: values.referenceNo,
+      paymentAmount: values.submissionAmount,
+      tds: values.tdsAmount,
+      disAllowAmt: values.disallowanceAmount,
+      paymentDisplayId: "",
+      paymentStatus: "captured",
+      paymentDate: paymentDateUnix,
+      fullName: loggedInUser?.user_metadata?.fullName,
+      paymentReceivedBy: loggedInUser?.resourceId,
+      paymentGateway: PAYMENT_MODES?.CORPORATE_DEPOSIT,
     };
-
-    const AddPaymetDetails = async () => {
-        console.log(agreementsState, selectedPayments, "agreementsStateagreementsState");
-        const payMode = agreementsState?.selectedPayModes?.value;
-        const bank = agreementsState?.selectedBank;
-        const refNo = selectedPayments?.refNo?.trim();
-        const submissionAmt = selectedPayments?.submisnAmt;
-        const tds = selectedPayments?.tds;
-        const disAllowAmt = selectedPayments?.disAllwnAmt;
-        console.log(refNo, "AddPaymetDetailsAddPaymetDetails");
-
-        let today = moment().startOf("day").unix();
-        let DeathDateTime = moment(selectedPayments?.paymentDate ?? new Date()).startOf("day").unix();
-        if (today < DeathDateTime) {
-            message.warning("Future dates are not allowed");
-            getSafeDefaultDateTime();
-
-        }
-
-        // ✅ Validation checks
-        if (!payMode) {
-            message.error("Please select a payment mode.");
-            return;
-        }
-
-        if (!bank) {
-            message.error("Please select a bank.");
-            return;
-        }
-
-        if (!refNo) {
-            message.error("Please enter reference number.");
-            return;
-        }
-
-        if (!submissionAmt || isNaN(Number(submissionAmt)) || Number(submissionAmt) <= 0) {
-            message.error("Please enter a valid submission amount.");
-            return;
-        }
-
-        if (tds && isNaN(Number(tds))) {
-            message.error("Please enter a valid TDS amount.");
-            return;
-        }
-
-        if (disAllowAmt && isNaN(Number(disAllowAmt))) {
-            message.error("Please enter a valid disallow amount.");
-            return;
-        }
-        let objPayments: any = {
-            paymentMethod: payMode,
-            bank: bank,
-            gatewayReferenceNo: refNo,
-            paymentAmount: Number(submissionAmt ?? 0),
-            tds: Number(tds ?? 0),
-            disAllowAmt: Number(disAllowAmt ?? 0),
-            paymentDisplayId: null,
-            paymentStatus: 'captured',
-            paymentDate: selectedPayments?.paymentDate ?? moment(new Date()).unix(),
-            userName: loggedInUser?.userName,
-            fullName: loggedInUser?.user_metadata?.fullName,
-            paymentReceivedBy: loggedInUser?.resourceId,
-            paymentGateway: PAYMENT_MODES?.CORPORATE_DEPOSIT
-        }
-        setSelectedPayments(prev => ({
-            ...prev,
-            refNo: null,
-            submisnAmt: null,
-            tds: null,
-            disAllwnAmt: null
-        }));
-
-        agreementsDispatch({ type: "selected-payModes", value: null });
-        agreementsDispatch({ type: "selected-banks", value: null });
-
-        agreementsDispatch({ type: "add-payments", value: objPayments });
-
-        message.success("Payment details added successfully!");
-    };
-
-
-    const deletePaymodes = async (objIndex: number) => {
-        agreementsDispatch({ type: "remove-payments", value: objIndex });
+    switch (values.paymentMode) {
+      case "neft":
+        payload = {
+          ...payload,
+          bankDetails: {
+            accountName: values.accountHolderName,
+            accountNo: values.accountNumber,
+            ifsc: values.ifscCode,
+            bankName: values.bankName,
+            accountType: values.accountType,
+          },
+        };
+        break;
+      case "cheque":
+      case "upi":
+        payload = {
+          ...payload,
+          bankDetails: {
+            bankName: values.bankName,
+          },
+        };
+        break;
+      case "card":
+        payload = {
+          ...payload,
+          cardDetails: {
+            cardType: values.cardType,
+            cardNo: values.cardNo,
+          },
+        };
+      default:
+        break;
     }
+    setDepositsList((prev: any) => [...prev, payload]);
+    form.setFieldsValue({
+      paymentMode: null,
+      bankName: null,
+      referenceNo: null,
+      submissionAmount: null,
+      tdsAmount: null,
+      disallowanceAmount: null,
+      paymentDate: null,
+    });
+  }
 
-    const submitPaymentHandler = async () => {
-        try {
-            if (agreementsState?.addPayments?.length === 0) {
-                message.warning("Please add payment details before submitting..!!!");
-                return;
-            }
-            if (!agreementsState?.selectedEmpDeposit?.remarks) {
-                message.warning("Please Enter Remarks..!!!");
-                return;
-            }
-            // debugger;
-            let objCorporateDepositSchema: any = {
-                corporateDepositId: agreementsState?.selectedEmpDeposit?.corporateDepositId,
-                corporateDepositdisplayId: agreementsState?.selectedEmpDeposit?.corporateDepositDisplayId,
-                clientId: loggedInUser?.clientId,
-                employerInfo: {
-                    employerId: agreementsState?.selectedEmployer?.employerId,
-                    employerName: agreementsState?.selectedEmployer?.employerName,
-                    employerDisplayId: agreementsState?.selectedEmployer?.employerDisplayId,
-                    employerSpocDetails: agreementsState?.selectedEmployer?.contactInfo
-                },
-                trasactionType: 'credit',
-                transactionAmount: Number(agreementsState?.addPayments?.reduce(
-                    (acc: any, item: any) => acc + Number(item?.paymentAmount),
-                    0
-                )),
-                tdsAmount: Number(agreementsState?.addPayments?.reduce(
-                    (acc: any, item: any) => acc + Number(item?.tds),
-                    0
-                )),
-                disAllowanceAmount: Number(agreementsState?.addPayments?.reduce(
-                    (acc: any, item: any) => acc + Number(item?.disAllowAmt),
-                    0
-                )),
-                holdFunds: agreementsState?.selectedEmpDeposit?.holdFunds ?? 0,
-                remarks: agreementsState?.selectedEmpDeposit?.remarks,
-                corpDepositHistory: agreementsState?.addPayments
-            }
-
-            const objResponse = await OrdersService.createCorporateDeposits(objCorporateDepositSchema);
-            
-            if (objResponse?.data?.status === 'success') {
-                message.success("corporate deposit completed successfully...!");
-                agreementsDispatch({ type: "add-payments", value: null });
-                agreementsDispatch({ type: "selected-empDepositList", value: null });
-                agreementsDispatch({ type: "selected-employer", value: null });
-                agreementsDispatch({ type: "selected-empDepositList", value: null });
-                agreementsDispatch({ type: "selected-empDepositListHis", value: null });
-                
-                return;
-            }
-        }
-        catch (error: any) {
-            message.error(`error - ${error}`);
-            return;
-        }
-
-    }
-
-    function getSafeDefaultDateTime() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = (now.getMonth() + 1).toString().padStart(2, "0");
-        const day = now.getDate().toString().padStart(2, "0");
-        const hours = now.getHours().toString().padStart(2, "0");
-        const minutes = now.getMinutes().toString().padStart(2, "0");
-
-        const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
-        return currentDateTime;
-    }
-    const handleRefundDateForCombinePayementMode = async (e: any) => {
-        let today = moment().startOf("day").unix();
-        let DeathDateTime = moment(e.target.value).startOf("day").unix();
-        if (today < DeathDateTime) {
-            message.warning("Future dates are not allowed");
-            setSelectedPayments((obj: any) => ({ ...obj, paymentDate: moment(new Date()).unix() }));
-            // return;
-        }
-        setSelectedPayments((obj: any) => ({ ...obj, paymentDate: moment(e.target.value).unix() }));
-    };
-
-    return <>
-        <div className="py-2 flex flex-col items-start">
-            {/* Corporate name input */}
-            <div className="sticky top-4 bg-white rounded-lg shadow-sm p-4 w-[950px] mb-4">
-                <div className="flex flex-row justify-between gap-8 text-sm text-gray-800">
-                    <div className="grid grid-cols-3 gap-2 w-[950px]">
-                        <span className="font-semibold">Corporate Name</span>
-                        <span>:</span>
-                        <span>
-                            <DebounceSelect tabIndex={0} value={agreementsState?.selectedEmployer?.employerName} allowClear onChange={handleEmployerSelection} placeholder="Search and Select Employer" noFoundContent={"No Employers Found"} className="w-full" id="employerName" fetchOptions={handleEmployerName} />
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            {/* ✅ Corporate Info Section (sticky while scrolling) */}
-
-            <div className="sticky top-4 bg-white rounded-lg shadow-sm p-4 w-[950px]">
-                <div className="flex flex-row justify-between gap-8 text-sm text-gray-800">
-
-                    {/* Left section */}
-                    <div className="grid grid-cols-3 gap-2 w-full">
-                        <span className="font-semibold">Corporate Name</span>
-                        <span>:</span>
-                        <span>{agreementsState?.selectedEmployer?.employerName}</span>
-
-                        <span className="font-semibold">Corporate Id</span>
-                        <span>:</span>
-                        <span>{agreementsState?.selectedEmployer?.employerDisplayId}</span>
-
-                        <span className="font-semibold">Contact No</span>
-                        <span>:</span>
-                        <span>{agreementsState?.selectedEmployer?.contactInfo?.phoneNumber}</span>
-                    </div>
-
-
-                    {/* Right section */}
-                    <div className="grid grid-cols-3 gap-2 w-full">
-                        <span className="font-semibold">Address</span>
-                        <span>:</span>
-                        <span>{agreementsState?.selectedEmployer?.contactInfo?.address}</span>
-                        <span className="font-semibold">Deposit Balance</span>
-                        <span>:</span>
-                        <span>{agreementsState?.selectedEmpDeposit?.totalBalance ? agreementsState?.selectedEmpDeposit?.totalBalance : "N/A"}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="sticky top-4 bg-white rounded-lg shadow-sm p-4 w-[950px]">
-                <div className="flex flex-row justify-between gap-8 text-sm text-gray-800">
-
-                    {/* Left section */}
-                    <div className="grid grid-cols-3 gap-2 w-full">
-                        <span className="font-semibold">Payment Mode(s)</span>
-                        <span>:</span>
-                        <span> <DebounceSelect tabIndex={1} value={agreementsState?.selectedPayModes?.value} className={`w-full ${!agreementsState?.selectedPayModes?.value ? "border-red-500" : "border-gray-300"
-                            }`} allowClear onChange={handlePayModeSelection} placeholder="Search and Select paymodes" noFoundContent={"No Paymodes Found"} id="payModes" fetchOptions={getPayModes} /></span>
-
-                        <span className="font-semibold">Choose Bank</span>
-                        <span>:</span>
-                        <span><DebounceSelect tabIndex={2} className={`w-full ${!agreementsState?.selectedBank ? "border-red-500" : "border-gray-300"
-                            }`} value={agreementsState?.selectedBank} allowClear onChange={handleBankSelection} placeholder="Search and Select bank" noFoundContent={"No Paymodes Found"} id="payModes" fetchOptions={getBanks} /></span>
-
-                        <span className="font-semibold">Reference No</span>
-                        <span>:</span>
-                        <span><input type="text" id='txtRefNo' tabIndex={3} name='txtRefNo' className={`w-full ${selectedPayments?.refNo === null || selectedPayments?.refNo === "" || selectedPayments?.refNo === undefined ? "border-red-500" : "border-gray-300"
-                            }`} value={selectedPayments?.refNo ?? ""} maxLength={25} placeholder="Enter Reference No" onChange={(e: any) => handleChange(e, "refno")} /></span>
-
-                        <span className="font-semibold">Payment Date</span>
-                        <span>:</span>
-                        <span> <div> <input
-                            type="datetime-local"
-                            name="refundDate"
-                            defaultValue={getSafeDefaultDateTime()}
-                            max={getSafeDefaultDateTime()}
-                            id="dateEnd"
-                            onChange={(e) =>
-                                handleRefundDateForCombinePayementMode(e)
-                            }
-                            className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                        /></div></span>
-                    </div>
-
-                    {/* Right section */}
-                    <div className="grid grid-cols-3 gap-2 w-full">
-                        <span className="font-semibold">Submission Amount</span>
-                        <span>:</span>
-                        <span><input type="text" id='txtSubmissionAmt' tabIndex={4} className={`border rounded px-2 py-1 ${selectedPayments?.submisnAmt === null || selectedPayments?.submisnAmt === "" || selectedPayments?.submisnAmt === undefined ? "border-red-500" : "border-gray-300"
-                            }`} value={selectedPayments?.submisnAmt ?? ""} maxLength={12} name='txtSubmissionAmt' placeholder="Enter Submission Amt" onChange={(e: any) => handleChange(e, "submissionamt")} /></span>
-
-                        <span className="font-semibold">TDS</span>
-                        <span>:</span>
-                        <span><input type="text" id='txtTdsAmt' tabIndex={5} name='txtTdsAmt' className={`border rounded px-2 py-1 ${selectedPayments?.tds === null || selectedPayments?.tds === undefined || selectedPayments?.tds === "" ? "border-red-500" : "border-gray-300"
-                            }`} value={selectedPayments?.tds ?? ""} placeholder="Enter TDS Amt" maxLength={12} onChange={(e: any) => handleChange(e, "tds")} /></span>
-                        <span className="font-semibold">DisAllowance Amt</span>
-                        <span>:</span>
-                        <div className="flex items-center justify-between">
-                            <span><input
-                                type="text"
-                                id="txtDisAllowAmt"
-                                name="txtDisAllowAmt"
-                                tabIndex={6}
-                                value={selectedPayments?.disAllwnAmt ?? ""}
-                                onChange={(e: any) => handleChange(e, "disallowamt")}
-                                maxLength={12}
-                                placeholder="Enter DisAllowance Amt"
-                                className={`border rounded px-2 py-1 ${selectedPayments?.disAllwnAmt === null || selectedPayments?.disAllwnAmt === undefined || selectedPayments?.disAllwnAmt === "" ? "border-red-500" : "border-gray-300"
-                                    }`}
-
-                                title="Enter a valid amount (up to 2 decimals)"
-                            /></span>
-                            <button
-                                id="btnAdd"
-                                name="btnAdd"
-                                title="Add"
-                                tabIndex={7}
-                                onClick={AddPaymetDetails}
-                                className="ml-3 bg-blue-500 hover:bg-blue-600 text-white font-medium px-3 py-1 rounded flex items-center gap-1"
-                            >
-                                Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div
-                ref={tableContainerRef}
-                onScroll={handleScroll}
-                className="h-[280px] overflow-auto border rounded-lg shadow-sm"
-            >
-                <Table
-                    columns={columns}
-                    dataSource={agreementsState?.addPayments}
-                    pagination={false}
-                    size="middle"
-                    rowKey="key"
-                />
-                {loading && (
-                    <div className="absolute bottom-2 left-0 right-0 flex justify-center bg-white/70 py-2">
-                        <Spin tip="Loading..." />
-                    </div>
-                )}
-                {!hasMore && (
-                    <div className="text-center py-3 text-gray-500 text-sm">
-                        🎉 All records loaded
-                    </div>
-                )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 w-[670px]">
-
-                <span className="font-semibold">Remarks</span>
-
-                <div className="flex items-center justify-between">
-                    <span><textarea
-                        id="txtRemarks"
-                        name="txtRemarks"
-                        tabIndex={18}
-                        value={agreementsState?.employerDepositList?.remarks}
-                        onChange={(e: any) => handleChange(e, "remarks")}
-                        maxLength={500}
-                        rows={4} cols={50}
-                        placeholder="Enter Remarks"
-                        className={`resize: none border rounded px-2 py-1 ${!agreementsState?.employerDepositList?.remarks ? "border-red-500" : "border-gray-300"
-                            }`}
-
-                        title="Enter a valid amount (up to 2 decimals)"
-                    ></textarea></span>
-                    <button
-                        id="btnSubmit"
-                        name="btnSubmit"
-                        title="Submit"
-                        tabIndex={19}
-                        onClick={submitPaymentHandler}
-                        className="ml-3 bg-orange-500 hover:bg-orange-600 text-white font-medium px-3 py-1 rounded flex items-center gap-1"
-                    >
-                        Submit
-                    </button>
-                </div>
-            </div>
-
-
+  return (
+    <>
+      <div className="grid grid-cols-2 p-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="corporateSearch" className="text-md font-semibold">
+            Corporate Name
+          </label>
+          <DebounceSelect
+            value={agreementsState?.selectedEmployer?.employerName}
+            allowClear
+            onChange={handleEmployerSelection}
+            placeholder="Search and Select Corporate Name"
+            noFoundContent={"No Employers Found"}
+            className="w-full"
+            id="corporateSearch"
+            fetchOptions={handleEmployerName}
+          />
         </div>
+      </div>
+      <div className="p-2">
+        <Descriptions bordered>
+          <Descriptions.Item label="Corporate Name">
+            {agreementsState?.selectedEmployer?.employerName || "--"}
+          </Descriptions.Item>
+          <Descriptions.Item label="Corporate Id">
+            {agreementsState?.selectedEmployer?.employerDisplayId || "--"}
+          </Descriptions.Item>
+          <Descriptions.Item label="Contact No">
+            {agreementsState?.selectedEmployer?.contactInfo?.phoneNumber ||
+              "--"}
+          </Descriptions.Item>
+          <Descriptions.Item label="Deposit Balance">
+            <Statistic
+              precision={2}
+              loading={loading}
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px", fontWeight: "700" }}
+              value={agreementsState?.selectedEmpDeposit?.depositBalance || 0}
+            />
+          </Descriptions.Item>
+          <Descriptions.Item label="Address">
+            {agreementsState?.selectedEmployer?.contactInfo?.address || "--"}
+          </Descriptions.Item>
+        </Descriptions>
+      </div>
+      <DataTable
+        title={renderHeader}
+        columns={columns}
+        dataSource={agreementsState.selectedEmpDepositHis}
+        scrollY={350}
+        loading={loading}
+        rowKey={"corporateDepsoitHistoryId"}
+        emptyText="No Deposits Found"
+      />
+      <Drawer
+        title={`Add Deposit Balance To ${agreementsState?.selectedEmployer?.employerName}`}
+        headerStyle={{ background: "oklch(97% 0.014 254.604)" }}
+        width={800}
+        open={openDeposit}
+        destroyOnClose
+        maskClosable={false}
+        onClose={() => setOpenDeposit(false)}
+      >
+        <Form form={form} layout="vertical" onFinish={addRowToDeposit}>
+          <div className="grid grid-cols-2 gap-x-4 w-full">
+            <div className="flex flex-col gap-1 w-full">
+              <label htmlFor="paymentMode" className="text-md font-normal">
+                Payment Mode(s) <span className="text-red-600">*</span>
+              </label>
+              <Form.Item
+                name={"paymentMode"}
+                rules={[
+                  { required: true, message: "Payment mode is required" },
+                ]}
+              >
+                <Select
+                  id="paymentMode"
+                  className="w-full"
+                  options={agreementsState.paymentModes}
+                  placeholder={"Select Payment Mode(s)"}
+                />
+              </Form.Item>
+            </div>
+            {selectedPaymentMode === "neft" && (
+              <>
+                {refundInfoItems.map((refundItem: any, index: number) => (
+                  <div
+                    key={`${refundItem.label}_${index}`}
+                    className="flex flex-col gap-1"
+                  >
+                    <label className="flex items-center gap-1">
+                      {convertString(refundItem.label)}
+                      {refundItem.required && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </label>
+                    {(() => {
+                      switch (refundItem.type) {
+                        case "select":
+                          return (
+                            <Form.Item
+                              name={`${refundItem.label}`}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: `${convertString(
+                                    refundItem.label
+                                  )} is required`,
+                                },
+                              ]}
+                            >
+                              <Select
+                                options={refundItem.options}
+                                placeholder={`Select ${convertString(
+                                  refundItem.label
+                                )}`}
+                                className="flex items-center"
+                                style={{ height: "32px" }}
+                              />
+                            </Form.Item>
+                          );
+                        case "input":
+                          return (
+                            <Form.Item
+                              name={`${refundItem.label}`}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: `${convertString(
+                                    refundItem.label
+                                  )} is required`,
+                                },
+                              ]}
+                            >
+                              <Input
+                                maxLength={refundItem.maxLength}
+                                className="rounded-md"
+                                placeholder={`Enter ${convertString(
+                                  refundItem.label
+                                )}`}
+                              />
+                            </Form.Item>
+                          );
+                      }
+                    })()}
+                  </div>
+                ))}
+              </>
+            )}
+            {selectedPaymentMode && selectedPaymentMode !== "neft" && (
+              <div key={`referenceNo`} className="flex flex-col gap-1">
+                <label className="flex items-center gap-1">
+                  {convertString("referenceNo")}
+                  <span className="text-red-500">*</span>
+                </label>
+                <Form.Item
+                  name={"referenceNo"}
+                  rules={[
+                    {
+                      required: true,
+                      message: `${convertString("referenceNo")} is required`,
+                    },
+                  ]}
+                >
+                  <Input
+                    placeholder={`Enter ${convertString("referenceNo")}`}
+                    maxLength={64}
+                    className="flex items-center rounded-md"
+                    style={{ height: "32px" }}
+                  />
+                </Form.Item>
+              </div>
+            )}
+            {(selectedPaymentMode === "upi" ||
+              selectedPaymentMode === "cheque") && (
+              <div key={`bankName`} className="flex flex-col gap-1">
+                <label className="flex items-center gap-1">
+                  {convertString("bankName")}
+                  <span className="text-red-500">*</span>
+                </label>
+                <Form.Item
+                  name={"bankName"}
+                  rules={[{ required: true, message: "Bank Name is required" }]}
+                >
+                  <Select
+                    options={dataList.bankNames}
+                    placeholder={`Select ${convertString("bankName")}`}
+                    className="flex items-center rounded-md"
+                    style={{ height: "32px" }}
+                  />
+                </Form.Item>
+              </div>
+            )}
+            {selectedPaymentMode && selectedPaymentMode?.includes("card") && (
+              <>
+                <div key={`cardType`} className="flex flex-col gap-1">
+                  <label className="flex items-center gap-1">
+                    {convertString("cardType")}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Form.Item
+                    name={"cardType"}
+                    rules={[
+                      { required: true, message: "Card Type is required" },
+                    ]}
+                  >
+                    <Select
+                      options={dataList.cardTypes}
+                      placeholder={`Select ${convertString("cardType")}`}
+                      className="flex items-center rounded-md"
+                      style={{ height: "32px" }}
+                    />
+                  </Form.Item>
+                </div>
+                <div key={`cardNo`} className="flex flex-col gap-1 w-full">
+                  <label className="flex items-center gap-1">
+                    {convertString("cardNo")}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Form.Item
+                    name={"cardNo"}
+                    rules={[
+                      { required: true, message: "Credit Card No is required" },
+                    ]}
+                  >
+                    <InputNumber
+                      type="number"
+                      placeholder={`Enter last 4 digits of ${convertString(
+                        "cardNo"
+                      )}`}
+                      className="w-full rounded-md"
+                      maxLength={4}
+                      minLength={4}
+                      min={1000}
+                      max={9999}
+                    />
+                  </Form.Item>
+                </div>
+              </>
+            )}
+            <div className="flex flex-col gap-1">
+              <label htmlFor="paymentDate" className="text-md font-normal">
+                Payment Date <span className="text-red-600">*</span>
+              </label>
+              <Form.Item
+                name={"paymentDate"}
+                rules={[
+                  { required: true, message: "Payment Date is required" },
+                ]}
+              >
+                <DatePicker
+                  id="paymentDate"
+                  format={"DD/MM/YYYY"}
+                  disabledDate={disableFutureDates}
+                  placeholder={"Select Payment Date"}
+                  className="w-full rounded-md"
+                />
+              </Form.Item>
+            </div>
+            <div className="flex flex-col gap-1 w-full">
+              <label htmlFor="submissionAmount" className="text-md font-normal">
+                Submission Amount <span className="text-red-600">*</span>
+              </label>
+              <Form.Item
+                name={"submissionAmount"}
+                rules={[
+                  { required: true, message: "Submission Amount is required" },
+                  {
+                    validator(_, value) {
+                      const tds = tdsAmt || 0;
+                      const disallowance = disallowAmt || 0;
+
+                      if (!value || tds + disallowance <= value) {
+                        return Promise.resolve();
+                      }
+
+                      return Promise.reject(
+                        new Error(
+                          "TDS + Disallowance exceeds Submission Amount"
+                        )
+                      );
+                    },
+                  },
+                ]}
+              >
+                <InputNumber
+                  precision={2}
+                  min={1}
+                  id="submissionAmount"
+                  className="w-full rounded-md"
+                  placeholder={"Enter Submission Amount"}
+                />
+              </Form.Item>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="tdsAmount" className="text-md font-normal">
+                TDS Amount <span className="text-red-600">*</span>
+              </label>
+              <Form.Item
+                name={"tdsAmount"}
+                rules={[
+                  { required: true, message: "TDS Amount is required" },
+                  {
+                    validator(_, value) {
+                      const submission = submissionAmt || 0;
+                      const disallowance = disallowAmt || 0;
+
+                      if (!value || value + disallowance <= submission) {
+                        return Promise.resolve();
+                      }
+
+                      return Promise.reject(
+                        new Error(
+                          "TDS + Disallowance exceeds Submission Amount"
+                        )
+                      );
+                    },
+                  },
+                ]}
+              >
+                <InputNumber
+                  precision={2}
+                  min={1}
+                  id="tdsAmount"
+                  className="w-full rounded-md"
+                  placeholder={"Enter TDS Amount"}
+                />
+              </Form.Item>
+            </div>
+            <div className="flex flex-col gap-1 w-full">
+              <label
+                htmlFor="disallowanceAmount"
+                className="text-md font-normal"
+              >
+                Disallowance Amount <span className="text-red-600">*</span>
+              </label>
+              <Form.Item
+                name={"disallowanceAmount"}
+                rules={[
+                  {
+                    required: true,
+                    message: "Disallowance Amount is required",
+                  },
+                  {
+                    validator(_, value) {
+                      const submission = submissionAmt || 0;
+                      const tds = tdsAmt || 0;
+
+                      if (!value || value + tds <= submission) {
+                        return Promise.resolve();
+                      }
+
+                      return Promise.reject(
+                        new Error(
+                          "TDS + Disallowance exceeds Submission Amount"
+                        )
+                      );
+                    },
+                  },
+                ]}
+              >
+                <InputNumber
+                  precision={2}
+                  min={1}
+                  id="disallowanceAmount"
+                  className="w-full rounded-md"
+                  placeholder={"Enter Disallowance Amount"}
+                />
+              </Form.Item>
+            </div>
+          </div>
+          <div className="border-t pt-2 flex justify-end gap-3">
+            <Button
+              htmlType="reset"
+              className="rounded-md bg-white border-gray-300 text-black font-semibold"
+            >
+              Reset
+            </Button>
+            <Button
+              htmlType="submit"
+              className="rounded-md bg-green-600 text-white font-semibold border-green-600"
+            >
+              Submit
+            </Button>
+          </div>
+        </Form>
+        <DataTable
+          className="mt-3"
+          columns={depositColumns}
+          dataSource={depositsList}
+          loading={false}
+          emptyText="No Entries Found"
+          scrollY={280}
+          rowKey="recordId"
+        />
+        <div className="grid grid-cols-1 mt-4">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="remarks">Remarks</label>
+            <TextArea
+              id="remarks"
+              className="rounded-md w-[70%]"
+              value={remarks}
+              onChange={(e: any) => setRemarks(e.target.value)}
+              placeholder="Enter Remarks..."
+              autoSize={{ minRows: 3, maxRows: 5 }}
+            />
+          </div>
+        </div>
+        <div className="mt-3 flex justify-end w-full">
+          <Button
+            onClick={() => submitPayment()}
+            disabled={disabledDep}
+            className="rounded-md bg-cyan-600 border-cyan-600 text-white"
+          >
+            Add Deposit(s)
+          </Button>
+        </div>
+      </Drawer>
     </>
+  );
 }
