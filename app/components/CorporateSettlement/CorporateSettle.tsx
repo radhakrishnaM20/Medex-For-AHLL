@@ -339,8 +339,8 @@ export default function CorporateSettle() {
             });
             return false;
         }
-
     }
+    
     const columns: any = [
         // ---------- STATIC LEFT COLUMNS ----------
         {
@@ -485,10 +485,10 @@ export default function CorporateSettle() {
         },
     ];
 
-
     const deletePaymodes = async (objIndex: number) => {
         agreementsDispatch({ type: "remove-payments", value: objIndex });
     }
+
     //handle corporates
 
     async function handleEmployerSelection(val: any) {
@@ -529,6 +529,7 @@ export default function CorporateSettle() {
             console.error(error);
         }
     }
+
     // console.log(agreementsState, "agreementsStateagreementsState");
 
     async function handleEmployerName(val: any): Promise<any[]> {
@@ -666,8 +667,7 @@ export default function CorporateSettle() {
         }));
     }
 
-    // console.log(moment(new Date(), 'DD/MM/YYYY', 'Asia/Kolkata'), "moment(new Date()).tz('Asia/Kolkata')");
-    const [selectedFilter, setSelectedFilter] = useState({ from: null, to: null, status: null, depositId: null, commonSearch: null });
+    const [selectedFilter, setSelectedFilter] = useState({ from: null, to: null, status: null, depositId: null, commonSearch: null, commonRemarks: null });
 
     const handleDateChange = (date: any, dateString: any, record: any, index: Number) => {
         console.log("Dayjs object:", date);            // Full Dayjs object
@@ -683,7 +683,9 @@ export default function CorporateSettle() {
         agreementsDispatch({ type: 'orders-list', value: agreementsState?.ordersList });
 
     };
-    console.log(agreementsState?.ordersList, "agreementsState?.ordersList");
+
+    // console.log(agreementsState?.ordersList, "agreementsState?.ordersList");
+
     const handleFromDateChange = (date: any, dateString: any) => {
         console.log("Dayjs object:", date);
         console.log("Formatted string:", dateString);
@@ -706,14 +708,40 @@ export default function CorporateSettle() {
 
     async function saveClickHandler() {
         debugger;
+        if (agreementsState?.selectedEmpDepositHis?.length === 0) {
+            message.warning("Please select deposits before proceed to save...!!! ");
+            return;
+        }
+        if (agreementsState?.ordersList?.filter((objFil: any) => objFil?.isSelected === true && (!objFil?.approvalNo || !objFil?.settleAmt))?.length > 0) {
+            message.warning("Please enter claimNo or settle Amount for selected records...!! ");
+            return;
+        }
         if (agreementsState?.ordersList?.some((obj: any) => obj?.isSelected === true)) {
-
+            let payload: any = {
+                employerId: agreementsState?.selectedEmployer?.employerId,
+                agreementId: agreementsState?.selectedAgreement?.agreementId,
+                selectedDeposits: agreementsState?.selectedEmpDepositHis,
+                settleBills: agreementsState?.ordersList?.filter((objFil: any) => objFil?.isSelected === true)?.map((obj: any) => ({
+                    orderBillId: obj?.orderBillId,
+                    claimNo: obj?.approvalNo,
+                    settleAmt: obj?.settleAmt,
+                    tdsAmt: obj?.tdsAmt,
+                    disallowanceAmt: obj?.disallowanceAmt,
+                    remarks: obj?.remarks,
+                    balance: Number(obj?.employerToPay ?? 0) - Number(obj?.settleAmt ?? 0) - Number(obj?.tdsAmt ?? 0) - Number(obj?.disAllowAmt ?? 0)
+                })),
+                commonRemarks: agreementsState?.selectedFilter?.commonRemarks,
+            }
+            const objReturn = await OrdersService.saveCorporateOrdersSettle(payload);
+            message.success("Selected bills are settled successfully...!!! ");
+            agreementsDispatch({ type: "RESET" });
+            return;
         } else {
             message.warning("Please select atleast one order before submit ");
             return;
         }
     }
-    // console.log(selectedDate, "selectedDate");
+
     return <>
         <div className="w-full bg-white p-2 rounded-lg shadow-md border mb-4">
             <div className="py-2">

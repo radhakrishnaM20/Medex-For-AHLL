@@ -758,6 +758,14 @@ class OrdersService {
       return error;
     }
   };
+  
+  saveCorporateOrdersSettle(corporateSettles: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.saveCorporateOrdersSettle}`,
+      data: corporateSettles
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
