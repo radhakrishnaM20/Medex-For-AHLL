@@ -90,7 +90,7 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
 
 const initialAgreementState: any = { employersList: [], selectedEmployer: null, employerDepositList: [], employerDepositListHis: [], selectedEmpDeposit: null, selectedEmpDepositHis: null, agreementList: null, selectedAgreement: null };
 
-export default function CorporateSettle() {
+export default function CorporateSettle(props: any) {
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo

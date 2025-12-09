@@ -58,6 +58,7 @@ import {
   CollectionOutline,
   Exclamation,
   ExclamationOutline,
+  OfficeBuilding,
 } from "heroicons-react";
 import config from "../config";
 import iamService from "../services/iam.service";
@@ -136,7 +137,13 @@ const navigation = [
     current: false,
     value: "scmDashBoard",
   },
-
+  {
+    name: "Corporate Settlement",
+    href: "/corporateSettlement",
+    icon: OfficeBuilding,
+    current: false,
+    value: "corporate"
+  },
   {
     name: "Approval Desk For User",
     href: "/cancellation/cancellationDashboard",

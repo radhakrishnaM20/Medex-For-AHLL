@@ -1,8 +1,8 @@
 import CorporateSettle from "../../components/CorporateSettlement/CorporateSettle";
 
-const corporateWallet = () => {
+const CorporateSettlePage = () => {
     return <>
         <CorporateSettle />
     </>
 }
-export default corporateWallet
+export default CorporateSettlePage
