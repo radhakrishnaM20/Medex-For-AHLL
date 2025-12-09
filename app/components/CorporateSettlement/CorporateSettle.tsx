@@ -716,13 +716,13 @@ export default function CorporateSettle(props: any) {
     };
 
     async function saveClickHandler() {
-        debugger;
+        // debugger;
         if (agreementsState?.selectedEmpDepositHis?.length === 0) {
             message.warning("Please select deposits before proceed to save...!!! ");
             return;
         }
-        if (agreementsState?.ordersList?.filter((objFil: any) => objFil?.isSelected === true && (!objFil?.approvalNo || !objFil?.settleAmt))?.length > 0) {
-            message.warning("Please enter claimNo or settle Amount for selected records...!! ");
+        if (agreementsState?.ordersList?.filter((objFil: any) => objFil?.isSelected === true && (!objFil?.approvalNo || !objFil?.settleAmt ||!objFil?.settlementDate))?.length > 0) {
+            message.warning("Please enter claimNo or settle Amount or settled date for selected records...!! ");
             return;
         }
         if (agreementsState?.ordersList?.some((obj: any) => obj?.isSelected === true)) {
