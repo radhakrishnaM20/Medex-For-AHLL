@@ -329,7 +329,7 @@ const RadiologyPdf = ({
                               <p id="bg-text"> Provisional Report</p>
                             ) : null}
                           </div>
-                          <div className="notes p-1 py-2">
+                          <div className="notes p-1 py-2 ck-content">
                             {radiologyData?.reportNotes?.length > 0 ? (
                               <div
                                 key={
