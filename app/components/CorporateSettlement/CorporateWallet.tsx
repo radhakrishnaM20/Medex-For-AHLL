@@ -37,7 +37,6 @@ import {
   disableFutureDates,
   formatUnixToDDMMYYYY,
   formatUnixToDDMMYYYYWithTime,
-  returnPaymentType,
 } from "../../utilities/commons";
 
 import "antd/dist/antd.css";

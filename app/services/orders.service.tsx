@@ -669,7 +669,7 @@ class OrdersService {
 
   async getOrdersFromDashboard(payload: any): Promise<any> {
     try {
-      const { limit, search, skip, orderType, dates, orderId, billType, myOrders } = payload;
+      const { limit, search, skip, orderType, dates, orderId, billType, myOrders, employerId, agreementId } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
@@ -677,6 +677,8 @@ class OrdersService {
       if (search) params.append("search", search);
       if (skip) params.append("skip", skip);
       if (orderType) params.append("orderType", orderType);
+      if (employerId) params.append('employerId', employerId);
+      if (agreementId) params.append('agreementId', agreementId);
       if (billType) params.append("billType", billType);
       if (dates) params.append("dates", dates);
       if (orderId) params.append("orderId", orderId);
