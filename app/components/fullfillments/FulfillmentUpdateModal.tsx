@@ -31,7 +31,7 @@ const UpdateFulfillmentModal = (props: any) => {
   const disabledStatuses: any = {
     [Status.CREATED]: [],
     [Status.IN_PROGRESS]: [Status.CREATED, Status.IN_PROGRESS],
-    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS],
+    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS, Status.CANCELLED],
     [Status.CANCELLED]: [Status.CREATED, Status.IN_PROGRESS, Status.FULFILLED],
   };
 
