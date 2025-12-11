@@ -652,6 +652,17 @@ export default function CreateDeposit() {
     setIsProcessingPayment(() => false);
     setIsRedirecting(() => false);
     let convertDepositToOrder = null;
+
+    // if((convertToOrder?.reduce((acc: any, items: any) => {
+    //   return (
+    //     Number(acc) + Number(items?.netValue)
+    //   )
+    // }, 0)) >= Number(apiSchemaData?.availableAmount)){
+    //   setAlertMessage("Please settle dueamount before converting order");
+    //   setOpen(true);
+    //   return;
+    // }
+
     if (
       (convertToOrder?.length === 0 &&
         tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE &&
@@ -813,6 +824,7 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.packageCategory ===
         Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
+        debugger;
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.reduce(
           (acc: any, items: any) => {
             return Number(acc) + Number(items?.netValue);
