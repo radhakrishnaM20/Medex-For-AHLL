@@ -149,7 +149,7 @@ const ProcedurePdf = ({
             <div className="radioheader1 w-full" style={{ paddingBottom: "4px" }}>
               <div style={{ height: "230px" }} className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
-                  <img className="w-full print:w-[49rem]" style={{ height: "60px" }} src={headerPref} />
+                  <img className="w-full" style={{ height: "60px" }} src={headerPref} />
                 ) : <div style={{ height: "60px" }}></div>}
                 {/* Single Card Container */}
                 <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
@@ -381,7 +381,7 @@ const ProcedurePdf = ({
               { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
-                  <img className="print:w-[49rem]" src={footerContentPref} />
+                  <img className="w-full" src={footerContentPref} />
                 ) : null}
               </div>
             </div>

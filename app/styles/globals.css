@@ -662,6 +662,47 @@ a:hover #iconWrapper {
   margin-top: 0.75rem;
 }
 
+/* TipTap column layouts (used by Editor toolbar insert commands)
+   These classes are intentionally global so printed/exported HTML
+   and other viewers keep the same column layout. */
+.tiptap-columns {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tiptap-columns-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tiptap-columns-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tiptap-column {
+  padding: 8px;
+  min-height: 40px;
+  background: #fff;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .tiptap-columns-2,
+  .tiptap-columns-3 {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .tiptap-columns {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .tiptap-column {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    -webkit-region-break-inside: avoid;
+  }
+}
+
 .tiptap-table {
   table-layout: fixed;
   width: 100%;

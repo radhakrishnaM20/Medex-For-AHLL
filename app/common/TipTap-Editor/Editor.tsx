@@ -64,6 +64,7 @@ import TableInsertPopup from "./Table/Table";
 import TableAlignmentButtons from "./Table/TableAlignments";
 import CustomTable from "./extensions/TableExtension";
 import CustomTableCell from "./extensions/TableCellExtension";
+import { Columns, Column } from "./extensions/ColumnsExtension";
 
 import "antd/dist/antd.css";
 
@@ -183,19 +184,24 @@ const MenuBar = ({ editor }: any) => {
 };
 
 const UploadImageButton = ({ editor }: any) => {
-  const beforeUpload = async (file: File) => {
+  const beforeUpload = async (file: any) => {
     if (!file.type.startsWith("image/")) {
       message.error("Only image files are allowed!");
       return Upload.LIST_IGNORE;
     }
 
     try {
-      const response = await blobService.uploadBlob({
-        file,
-        photoid: nanoid(),
-        thumbnailWidth: 300,
-        thumbnailHeight: 300,
-      });
+      const formData = new FormData();
+      formData.append("file", file);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+
+      const response = await blobService.uploadBlob(data);
 
       const imageUrl = response?.data?.data?.blobUrl;
       editor.chain().focus().setImage({ src: imageUrl }).run();
@@ -268,6 +274,26 @@ const EditorToolbar = ({ editor }: any) => {
     </div>
   );
 
+  const insertColumns = (count: number) => {
+    if (!editor) return;
+
+    const children = Array.from({ length: count }).map(() => ({
+      type: "column",
+      attrs: { class: "tiptap-column" },
+      content: [{ type: "paragraph" }],
+    }));
+
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: "columns",
+        attrs: { count, class: `tiptap-columns tiptap-columns-${count}` },
+        content: children,
+      })
+      .run();
+  };
+
   return (
     <div className="flex justify-start items-center gap-2 py-2">
       <div className="italic font-semibold">Font Styles:</div>
@@ -335,6 +361,17 @@ const EditorToolbar = ({ editor }: any) => {
           <Button className="rounded-md" icon={<HighlightOutlined />}></Button>
         </Tooltip>
       </Dropdown>
+
+      <Tooltip title="Insert 2 Columns">
+        <Button className="rounded-md" onClick={() => insertColumns(2)}>
+          2 Col
+        </Button>
+      </Tooltip>
+      <Tooltip title="Insert 3 Columns">
+        <Button className="rounded-md" onClick={() => insertColumns(3)}>
+          3 Col
+        </Button>
+      </Tooltip>
     </div>
   );
 };
@@ -360,6 +397,8 @@ const TiptapEditor = forwardRef((props: any, ref) => {
         orderedList: false,
         listItem: false,
       }),
+      Columns,
+      Column,
       ImageResize,
       TextStyle,
       Color.configure({ types: ["textStyle"] }),

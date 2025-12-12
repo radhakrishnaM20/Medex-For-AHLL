@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
-import React, { useEffect, useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
+import React, { useEffect } from "react";
 import router from "next/router";
 import {
   formatAgeByDOB,
@@ -203,7 +202,7 @@ const CardiologyPdf = ({
                 {status === undefined || status === "true" ? (
                   <img
                     style={{ height: "60px" }}
-                    className="w-full print:w-[49rem]"
+                    className="w-full"
                     src={headerPref}
                   />
                 ) : (
@@ -480,7 +479,7 @@ const CardiologyPdf = ({
               ) : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
-                  <img className="print:w-[49rem]" src={footerContentPref} />
+                  <img className="w-full" src={footerContentPref} />
                 ) : (
                   <div style={{ height: "60px" }}></div>
                 )}

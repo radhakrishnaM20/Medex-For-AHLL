@@ -202,7 +202,7 @@ const RadiologyPdf = ({
                 {status === undefined || status === "true" ? (
                   <img
                     style={{ height: "60px" }}
-                    className="w-full print:w-[49rem]"
+                    className="w-full"
                     src={headerPref}
                   />
                 ) : (
@@ -481,7 +481,7 @@ const RadiologyPdf = ({
               ) : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
-                  <img className="print:w-[49rem]" src={footerContentPref} />
+                  <img className="w-full" src={footerContentPref} />
                 ) : (
                   <div style={{ height: "60px" }}></div>
                 )}
