@@ -284,6 +284,24 @@ const CorporateSettle = (props: any) => {
       },
     },
     {
+      key: "employerPaidAmount",
+      dataIndex: "employerPaidAmount",
+      title: "Corporate Paid",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              value={value}
+              valueStyle={{ fontSize: "14px" }}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    // employerBalanceAmount
+    {
       key: "settleAmt",
       dataIndex: "settleAmt",
       title: "Settlement Amount",
@@ -546,6 +564,7 @@ const CorporateSettle = (props: any) => {
       ...payload,
       orderType: "corporate_agreement",
       employerId: agreementsState.selectedEmployer.employerId,
+      employerPaymentStatus: "paid",
     };
     if (agreementsState.selectedAgreement) {
       payload = {
@@ -916,7 +935,7 @@ const CorporateSettle = (props: any) => {
     let payload: any = {
       employerId: agreementsState?.selectedEmployer?.employerId,
       agreementId: agreementsState?.selectedAgreement?.agreementId,
-      selectedDeposits: agreementsState?.selectedEmpDepositHis,
+      selectedDeposits: [agreementsState?.selectedEmpDepositEnt],
       settleBills: agreementsState?.ordersList
         ?.filter((objFil: any) => objFil?.isSelected === true)
         ?.map((obj: any) => ({
@@ -936,7 +955,10 @@ const CorporateSettle = (props: any) => {
         })),
       commonRemarks: agreementsState?.selectedFilter?.commonRemarks,
     };
-    // const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
+    const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
+    if (objReturn) {
+      message.success(`Corporate bill settled successfully.`, 2);
+    }
   }
 
   return (
@@ -1055,7 +1077,7 @@ const CorporateSettle = (props: any) => {
           columns={columns}
           dataSource={tableData}
           className="overflow-auto"
-          scrollY={window.innerHeight - 500}
+          scrollY={window.innerHeight - 300}
           styles={{ height: "calc(100vh - 300px)" }}
           rowKey={"orderBillId"}
           loading={loading}
