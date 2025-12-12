@@ -8,6 +8,7 @@ import {
   Select,
   Upload,
 } from "antd";
+import { useRouter } from "next/router";
 import { UploadOutlined } from "@ant-design/icons";
 import StatusBadge from "../../common/Status/StatusBadge";
 import { formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
@@ -15,7 +16,7 @@ import fulfillmentService from "../../services/fulfillment.service";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { useCallback, useEffect } from "react";
-import { ahllServiceTypes } from "../../models/MedexOrder";
+import { ahllServiceTypes, MedexOrderType } from "../../models/MedexOrder";
 
 enum Status {
   CREATED = "created",
@@ -25,13 +26,14 @@ enum Status {
 }
 const { Option } = Select;
 const UpdateFulfillmentModal = (props: any) => {
+  const router = useRouter();
   const { open, setOpen, fulfillmentInfo, manualEntry, viewOrder, orderData } =
     props;
   const [form] = Form.useForm();
   const disabledStatuses: any = {
     [Status.CREATED]: [],
     [Status.IN_PROGRESS]: [Status.CREATED, Status.IN_PROGRESS],
-    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS],
+    [Status.FULFILLED]: [Status.CREATED, Status.IN_PROGRESS, Status.CANCELLED],
     [Status.CANCELLED]: [Status.CREATED, Status.IN_PROGRESS, Status.FULFILLED],
   };
 
@@ -56,6 +58,7 @@ const UpdateFulfillmentModal = (props: any) => {
   }, [fulfillmentInfo]);
 
   async function handleSubmit(values: any) {
+    debugger;
     try {
       let checkLimit: any = fulfillmentInfo.statusLog.filter(
         (item: any) => item.status === "fulfilled"
@@ -79,6 +82,7 @@ const UpdateFulfillmentModal = (props: any) => {
               fulfillmentInfo?.fulfillmentId,
               payload
             );
+          debugger;
           if (result) {
             message.success(`Fulfillment updated successfully.`, 2);
             setOpen(false);
@@ -86,6 +90,20 @@ const UpdateFulfillmentModal = (props: any) => {
             viewOrder();
             if (orderData) {
               orderData(fulfillmentInfo?.orderInfo?.orderId);
+            }
+            if (fulfillmentInfo?.orderInfo?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) {
+              router.push({
+                pathname: "/billing/retailBill",
+                query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
+              });
+              router.reload();
+            }
+            if (fulfillmentInfo?.orderInfo?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+              router.push({
+                pathname: "/billing/corporatebill",
+                query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
+              });
+              router.reload();
             }
           }
         } else {
@@ -97,11 +115,29 @@ const UpdateFulfillmentModal = (props: any) => {
             fulfillmentInfo?.fulfillmentId,
             payload
           );
+          // debugger;
           if (result) {
             message.success(`Fulfillment Status updated successfully.`, 2);
             setOpen(false);
             form.resetFields();
             viewOrder();
+            if (fulfillmentInfo?.orderInfo?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) {
+
+              router.push({
+                pathname: "/billing/retailBill",
+                query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
+              });
+              router.reload();
+              // router.push(`./retailBill?orderId=${fulfillmentInfo?.orderInfo?.orderId}`);
+            }
+            if (fulfillmentInfo?.orderInfo?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+
+              router.push({
+                pathname: "/billing/corporatebill",
+                query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
+              });
+              router.reload();
+            }
           }
         }
       }
@@ -230,10 +266,10 @@ const UpdateFulfillmentModal = (props: any) => {
               fulfillmentInfo?.statusLog?.length - 1
             ]?.updatedAt
               ? formatUnixToDDMMYYYYWithTime(
-                  fulfillmentInfo?.statusLog[
-                    fulfillmentInfo?.statusLog?.length - 1
-                  ]?.updatedAt
-                )
+                fulfillmentInfo?.statusLog[
+                  fulfillmentInfo?.statusLog?.length - 1
+                ]?.updatedAt
+              )
               : "--"}
           </Descriptions.Item>
         </Descriptions>
@@ -319,7 +355,7 @@ const UpdateFulfillmentModal = (props: any) => {
                   >
                     <Upload
                       fileList={form.getFieldValue("manualReport") || []}
-                      onChange={() => {}}
+                      onChange={() => { }}
                       maxCount={1}
                       showUploadList={{
                         showRemoveIcon: manualEntry.allowModify,
