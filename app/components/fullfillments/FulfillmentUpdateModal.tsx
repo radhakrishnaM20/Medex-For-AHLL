@@ -93,14 +93,14 @@ const UpdateFulfillmentModal = (props: any) => {
             }
             if (fulfillmentInfo?.orderInfo?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) {
               router.push({
-                pathname: "/retailBill",
+                pathname: "/billing/retailBill",
                 query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
               });
               router.reload();
             }
             if (fulfillmentInfo?.orderInfo?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
               router.push({
-                pathname: "/corporatebill",
+                pathname: "/billing/corporatebill",
                 query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
               });
               router.reload();
@@ -124,7 +124,7 @@ const UpdateFulfillmentModal = (props: any) => {
             if (fulfillmentInfo?.orderInfo?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT) {
 
               router.push({
-                pathname: "/retailBill",
+                pathname: "/billing/retailBill",
                 query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
               });
               router.reload();
@@ -133,12 +133,10 @@ const UpdateFulfillmentModal = (props: any) => {
             if (fulfillmentInfo?.orderInfo?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
 
               router.push({
-                pathname: "/corporatebill",
+                pathname: "/billing/corporatebill",
                 query: { orderId: fulfillmentInfo?.orderInfo?.orderId },
               });
               router.reload();
-
-
             }
           }
         }
