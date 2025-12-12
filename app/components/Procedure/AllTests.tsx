@@ -141,6 +141,7 @@ const AllTestsComponent = (props: any) => {
         billNo: item.orderInfo.orderBillId,
         uhid: item.customerInfo.appUserDisplayId,
         patientName: item.customerInfo.fullName,
+        referralName: item?.referralInfo?.referralName,
         testName: item.testName,
         status: item.status,
       };
@@ -249,9 +250,18 @@ const AllTestsComponent = (props: any) => {
       },
     },
     {
+      key: "referralName",
+      title: "Referral Name",
+      dataIndex: "referralName",
+      render(value, record, index) {
+        return <div className="w-40">{value || "--"}</div>;
+      },
+    },
+    {
       key: "status",
       title: "Status",
       dataIndex: "status",
+      fixed: "right",
       render(value, record, index) {
         return (
           <div className="w-28">
@@ -264,16 +274,21 @@ const AllTestsComponent = (props: any) => {
       key: "actions",
       title: "Actions",
       dataIndex: "actions",
+      fixed: "right",
       render(value, record, index) {
         return (
-            <Tooltip title="View Test Info">
-              <Button
-                className="flex items-center justify-center w-20"
-                type="text"
-                icon={<ArrowCircleRightIcon width={24} height={24} />}
-                onClick={() => router.push(`/procedure/procedure?reportId=${record.reportId}&isRequired=false`)}
-              ></Button>
-            </Tooltip>
+          <Tooltip title="View Test Info">
+            <Button
+              className="flex items-center justify-center w-20"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/procedure/procedure?reportId=${record.reportId}&isRequired=false`
+                )
+              }
+            ></Button>
+          </Tooltip>
         );
       },
     },
@@ -348,9 +363,7 @@ const AllTestsComponent = (props: any) => {
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
           style={{ width: "200px" }}
           className="rounded-md shadow-sm text-sm"
-          options={[
-            ...departments
-          ]}
+          options={[...departments]}
         ></Select>
         <Select
           size="middle"
@@ -453,7 +466,7 @@ const AllTestsComponent = (props: any) => {
           className="flex justify-center"
           responsive={true}
           showTotal={showTotal}
-            onChange={handleChange}
+          onChange={handleChange}
           showLessItems={true}
           showSizeChanger
         />

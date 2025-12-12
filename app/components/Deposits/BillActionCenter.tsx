@@ -545,7 +545,7 @@ const BillActionCenter = ({
             <div className="flex items-center gap-2">
               {disableButton === false && ApiData?.depositId &&
                 !hidecancel &&
-                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
+                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) ? ( // && ApiData?.availableAmount > 0
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <Button disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} onClick={() => updateDepositToOrder()} className="bg-green-700 border-green-700 h-8 text-white font-semibold rounded-md">Convert To Order</Button>
                   : null

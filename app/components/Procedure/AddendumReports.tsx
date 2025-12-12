@@ -141,6 +141,7 @@ const AddendumComponent = (props: any) => {
         billNo: item.orderInfo.orderBillId,
         uhid: item.customerInfo.appUserDisplayId,
         patientName: item.customerInfo.fullName,
+        referralName: item?.referralInfo?.referralName,
         testName: item.testName,
         status: item.status,
       };
@@ -251,9 +252,18 @@ const AddendumComponent = (props: any) => {
       },
     },
     {
+      key: "referralName",
+      title: "Referral Name",
+      dataIndex: "referralName",
+      render(value, record, index) {
+        return <div className="w-40">{value || "--"}</div>;
+      },
+    },
+    {
       key: "status",
       title: "Status",
       dataIndex: "status",
+      fixed: "right",
       render(value, record, index) {
         return (
           <div className="w-28">
@@ -266,6 +276,7 @@ const AddendumComponent = (props: any) => {
       key: "actions",
       title: "Actions",
       dataIndex: "actions",
+      fixed: "right",
       render(value, record, index) {
         return (
             <Tooltip title="View Test Info">

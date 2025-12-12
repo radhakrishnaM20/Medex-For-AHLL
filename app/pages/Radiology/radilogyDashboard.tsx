@@ -24,27 +24,78 @@ class TabNames {
   static ADDENDUM_REPORTS = "Addendum Reports";
   static AMENDMENT_REPORTS = "Amendment Reports";
   static REPORT_REJECTED = "Rejected Reports";
-  static REPORT_CANCELLED = "Cancel Reports"
+  static REPORT_CANCELLED = "Cancel Reports";
 }
 
 function radilogyDashboard() {
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true, value: "isRadiologyAllTestsEnable" },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false, value: "isRadiologyInProgressEnable" },
-    { name: TabNames.PATIENT_ARRIVED, href: "#", current: false, value: "isRadiologyPatientArrivedEnable" },
-    { name: TabNames.REPORT_DRAFTED, href: "#", current: false, value: "isRadiologyReportDraftedEnable" },
-    { name: TabNames.ASSIGNED_TO_DOCTOR, href: "#", current: false, value: "isRadiologyAssignedToDoctorEnable" },
-    { name: TabNames.REPORT_SIGNED_OFF, href: "#", current: false, value: "isRadiologyReportSignedOffEnable" },
-    { name: TabNames.ADDENDUM_REPORTS, href: "#", current: false, value: "isRadiologyAddendumReportsEnable" },
-    { name: TabNames.AMENDMENT_REPORTS, href: "#", current: false, value: "isRadiologyAmendmentReportsEnable" },
-    { name: TabNames.REPORT_REJECTED, href: "#", current: false, value: "isRadiologyRejectedReportEnable" },
-    { name: TabNames.REPORT_CANCELLED, href: "#", current: false, value: "isRadiologyRejectedReportEnable" },
+    {
+      name: TabNames.ALL_RECORDS,
+      href: "#",
+      current: true,
+      value: "isRadiologyAllTestsEnable",
+    },
+    {
+      name: TabNames.IN_PROGRESS,
+      href: "#",
+      current: false,
+      value: "isRadiologyInProgressEnable",
+    },
+    {
+      name: TabNames.PATIENT_ARRIVED,
+      href: "#",
+      current: false,
+      value: "isRadiologyPatientArrivedEnable",
+    },
+    {
+      name: TabNames.REPORT_DRAFTED,
+      href: "#",
+      current: false,
+      value: "isRadiologyReportDraftedEnable",
+    },
+    {
+      name: TabNames.ASSIGNED_TO_DOCTOR,
+      href: "#",
+      current: false,
+      value: "isRadiologyAssignedToDoctorEnable",
+    },
+    {
+      name: TabNames.REPORT_SIGNED_OFF,
+      href: "#",
+      current: false,
+      value: "isRadiologyReportSignedOffEnable",
+    },
+    {
+      name: TabNames.ADDENDUM_REPORTS,
+      href: "#",
+      current: false,
+      value: "isRadiologyAddendumReportsEnable",
+    },
+    {
+      name: TabNames.AMENDMENT_REPORTS,
+      href: "#",
+      current: false,
+      value: "isRadiologyAmendmentReportsEnable",
+    },
+    {
+      name: TabNames.REPORT_REJECTED,
+      href: "#",
+      current: false,
+      value: "isRadiologyRejectedReportEnable",
+    },
+    {
+      name: TabNames.REPORT_CANCELLED,
+      href: "#",
+      current: false,
+      value: "isRadiologyRejectedReportEnable",
+    },
   ]);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
   const [isPacs, setIspacs] = useState(false);
+
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -53,25 +104,54 @@ function radilogyDashboard() {
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      // debugger;
-      let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
+      debugger;
+      let objIsPacs = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED   
+      );
       // console.log(objIsPacs, "objIsPacsobjIsPacs");
-      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false||!objIsPacs?.preferenceInfo?.isPACSRequired) {
-        let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-        setOneHubUserPreferences(preferneces)
+      if (
+        objIsPacs === undefined ||
+        objIsPacs === null ||
+        objIsPacs?.preferenceInfo?.isPACSRequired === false ||
+        !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===false ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
+      ) {
+        let preferneces = userPreferences?.find(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+        );
+        setOneHubUserPreferences(preferneces);
 
-        let navPreferences: any = preferneces && preferneces?.preferenceInfo?.radiologyDashBoard ?
-          Object?.keys(preferneces.preferenceInfo.radiologyDashBoard.config).map((key: any) => ({
-            key: key,
-            value: preferneces.preferenceInfo.radiologyDashBoard.config[key]
-          })) :
-          [];
-        let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
+        let navPreferences: any =
+          preferneces && preferneces?.preferenceInfo?.radiologyDashBoard
+            ? Object?.keys(
+                preferneces.preferenceInfo.radiologyDashBoard.config
+              ).map((key: any) => ({
+                key: key,
+                value:
+                  preferneces.preferenceInfo.radiologyDashBoard.config[key],
+              }))
+            : [];
+        let objTabs = tabs?.filter((defaultTabs: any) =>
+          navPreferences?.some(
+            (scopes: any) =>
+              scopes?.key === defaultTabs?.value && scopes?.value === true
+          )
+        );
         setTabs(() => objTabs);
-      }
-      else {
-        setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true) ? true : false);
-        let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isRadiologyAllTestsEnable' || defaultTabs?.value === 'isRadiologyInProgressEnable' || defaultTabs?.value === 'isRadiologyRejectedReportEnable');
+      } else {
+        setIspacs(() =>
+          objIsPacs?.preferenceInfo?.isPACSRequired === true &&
+          objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true
+            ? true
+            : false
+        );
+        let objTabs = tabs?.filter(
+          (defaultTabs: any) =>
+            defaultTabs?.value === "isRadiologyAllTestsEnable" ||
+            defaultTabs?.value === "isRadiologyInProgressEnable" ||
+            defaultTabs?.value === "isRadiologyRejectedReportEnable"
+        );
         // console.log(objTabs, "objTabs")
         setTabs(() => objTabs);
       }
@@ -91,28 +171,30 @@ function radilogyDashboard() {
   }
   const renderSelectedTab = () => {
     const selectedTab = tabs?.find((t: any) => t?.current);
-    switch (selectedTab?.name) {
-      case TabNames.ALL_RECORDS:
-        return <RadilogyDashboard isPacs={isPacs} />;
-      case TabNames.IN_PROGRESS:
-        return <TabInProgress />;
-      case TabNames.PATIENT_ARRIVED:
-        return <TabPatientArrived />;
-      case TabNames.REPORT_DRAFTED:
-        return <TabReportCompleted />;
-      case TabNames.ASSIGNED_TO_DOCTOR:
-        return <TabToSignOffReports />;
-      case TabNames.REPORT_SIGNED_OFF:
-        return <TabSignedOffReports />;
-      case TabNames.ADDENDUM_REPORTS:
-        return <TabAddendumReports />;
-      case TabNames.AMENDMENT_REPORTS:
-        return <TabAmendmentReports />;
-      case TabNames.REPORT_REJECTED:
-        return <TabRejectedReports />;
-      case TabNames.REPORT_CANCELLED:
-        return <TabCancelledReports />;
-    }
+    // switch (selectedTab?.name) {
+      // case TabNames.ALL_RECORDS:
+      //   return <RadilogyDashboard isPacs={isPacs} />;
+      // case TabNames.IN_PROGRESS:
+      //   return <TabInProgress />;
+      // case TabNames.PATIENT_ARRIVED:
+      //   return <TabPatientArrived />;
+      // case TabNames.REPORT_DRAFTED:
+      //   return <TabReportCompleted />;
+      // case TabNames.ASSIGNED_TO_DOCTOR:
+      //   return <TabToSignOffReports />;
+      // case TabNames.REPORT_SIGNED_OFF:
+      //   return <TabSignedOffReports />;
+      // case TabNames.ADDENDUM_REPORTS:
+      //   return <TabAddendumReports />;
+      // case TabNames.AMENDMENT_REPORTS:
+      //   return <TabAmendmentReports />;
+      // case TabNames.REPORT_REJECTED:
+      //   return <TabRejectedReports />;
+      // case TabNames.REPORT_CANCELLED:
+      //   return <TabCancelledReports />;
+
+    // }
+    return "";
   };
   // console.log(tabs, `tabstabstabs12322`)
   return (
@@ -132,44 +214,39 @@ function radilogyDashboard() {
                 ))}
               </select>
             </div>
-            {tabs.length > 0 ?
+            {tabs.length > 0 ? (
               <div className="hidden sm:block">
                 <nav
                   className="relative z-0 flex divide-x divide-gray-200 shadow"
                   aria-label="Tabs"
                 >
-                  {
-                    tabs.map((tab: any, tabIdx: any) => (
-                      <a
-                        key={tab?.name}
-                        onClick={() => onTabSelected(tab)}
+                  {tabs.map((tab: any, tabIdx: any) => (
+                    <a
+                      key={tab?.name}
+                      onClick={() => onTabSelected(tab)}
+                      className={classNames(
+                        tab.current
+                          ? "text-gray-900"
+                          : "text-gray-500 hover:text-gray-700",
+                        "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                      )}
+                      aria-current={tab?.current ? "page" : undefined}
+                    >
+                      <span>{tab?.name}</span>
+                      <span
+                        aria-hidden="true"
                         className={classNames(
-                          tab.current
-                            ? "text-gray-900"
-                            : "text-gray-500 hover:text-gray-700",
-                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                          tab.current ? "bg-primary-500" : "bg-transparent",
+                          "absolute inset-x-0 bottom-0 h-0.5"
                         )}
-                        aria-current={tab?.current ? "page" : undefined}
-                      >
-                        <span>{tab?.name}</span>
-                        <span
-                          aria-hidden="true"
-                          className={classNames(
-                            tab.current ? "bg-primary-500" : "bg-transparent",
-                            "absolute inset-x-0 bottom-0 h-0.5"
-                          )}
-                        />
-                      </a>
-                    ))
-                  }
-
+                      />
+                    </a>
+                  ))}
                 </nav>
               </div>
-              :
-
-
+            ) : (
               <NotAuthorized />
-            }
+            )}
           </div>
 
           <div className="h-full">{renderSelectedTab()}</div>
@@ -177,7 +254,6 @@ function radilogyDashboard() {
       </div>
     </div>
   );
-};
+}
 
-export default radilogyDashboard
-
+export default radilogyDashboard;

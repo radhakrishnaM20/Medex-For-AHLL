@@ -303,7 +303,7 @@ const ProcedurePdf = ({
                             <p id="bg-text"> Provisional Report</p>
                           ) : null}
                         </div>
-                        <div className="notes p-1">
+                        <div className="notes p-1 ck-content">
                           {cardiologyData?.reportNotes?.length > 0 ? (
                             <div
                               key={

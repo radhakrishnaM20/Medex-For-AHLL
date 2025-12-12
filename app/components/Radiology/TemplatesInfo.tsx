@@ -20,7 +20,7 @@ import blobService from "../../services/blob.service";
 import radiologyService from "../../services/radiology.service";
 import iamService from "../../services/iam.service";
 import RadiologyPrint from "../../common/Print-Formats/Radiology-Print";
-
+import configService from "../../config";
 
 function TemplatesInfo({
   radiologyData,
@@ -40,10 +40,12 @@ function TemplatesInfo({
   setOpenDocModal,
   setDisableSaveButton,
   disableSaveButton,
-  isPacs
+  isPacs,
+  setIsPacsRequired,
+  pacsRequired,
 }: any) {
   const router = useRouter();
-
+  const blobUrl: any = configService.blob().url;
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -54,7 +56,8 @@ function TemplatesInfo({
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
   const [headerAndFooterState, setHeaderAndFooterState] = useState(true);
-  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] =
+    useState<any>();
 
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [submitButtonHide, setSubmitButtonHide] = useState(false);
@@ -90,6 +93,16 @@ function TemplatesInfo({
     // }
   }, [userPreferences]);
 
+  async function downloadReport() {
+    if (radiologyData?.outSourceReportUrl) {
+      const blobName = radiologyData?.outSourceReportUrl.split(
+        `${blobUrl}/blob/`
+      );
+      const result: any = await blobService.getShortLivedUrl(blobName[1]);
+      window.open(result.url, "_blank");
+    }
+  }
+
   useEffect(() => {
     if (radiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
@@ -97,23 +110,24 @@ function TemplatesInfo({
     if (apiBody?.conductingDoctorInfo) {
       getProviderDetails();
     }
-
   }, [radiologyData?.reportNotes, apiBody?.conductingDoctorInfo]);
 
   const getProviderDetails = async () => {
     let ResourceInfoFromEMRSchema: any;
     if (apiBody?.conductingDoctorInfo?.conductedById) {
-      await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
-        if (objDoc?.data?.resource?.length > 0) {
-          ResourceInfoFromEMRSchema = {
-            qualification: objDoc?.data?.resource?.qualification,
-            registrationId: objDoc?.data?.resource?.registrationId,
-            fullName: objDoc?.data?.resource?.user_metadata?.fullName
-          };
-        }
-        // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
-        setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-      });
+      await iamService
+        .getSignature(apiBody?.conductingDoctorInfo?.conductedById)
+        .then((objDoc: any) => {
+          if (objDoc?.data?.resource?.length > 0) {
+            ResourceInfoFromEMRSchema = {
+              qualification: objDoc?.data?.resource?.qualification,
+              registrationId: objDoc?.data?.resource?.registrationId,
+              fullName: objDoc?.data?.resource?.user_metadata?.fullName,
+            };
+          }
+          // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
+          setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+        });
     }
     // await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
     //   // console.log(res?.data?.data, `ress===>1`)
@@ -133,7 +147,7 @@ function TemplatesInfo({
     //     );
     //   }
     // })
-  }
+  };
 
   const getAhllAppScopes = async () => {
     let radiologyPreferences = userPreferences?.find(
@@ -184,7 +198,7 @@ function TemplatesInfo({
   //             }
   //            .center {
   //            text-align: center;
-  //            }  
+  //            }
   //            .page {
   //            page-break-after: always;
   //            }
@@ -238,7 +252,7 @@ function TemplatesInfo({
   //            font-weight: 400px;
   //            display: flex;
   //            justify-content: center;
-  //            align-items: center; 
+  //            align-items: center;
   //            top: 0;
   //            left: 0;
   //            right: 0;
@@ -362,7 +376,7 @@ function TemplatesInfo({
   //                         </div>
   //                     </div>
   //                   </div>
-  //                  </div>              
+  //                  </div>
   //                 </td>
   //               </tr>
   //             </tbody>
@@ -404,7 +418,6 @@ function TemplatesInfo({
   //   iframeDocument.write(finalTemplate);
   //   iframeDocument.close();
 
-
   //   function applyStylesToIframeContent() {
   //     const style = iframeDocument.createElement('style');
   //     style.type = 'text/css';
@@ -435,11 +448,13 @@ function TemplatesInfo({
   // };
   // console.log(radiologyData?.fulfillmentDisplayId, exchangeToken, "loggedInUser?.authToken");
   const printAll = () => {
-    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`);
+    window.open(
+      `/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`
+    );
     // router.replace({
     //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
     // });
-  }
+  };
 
   const editDoctor = () => {
     setOpenDocModal(true);
@@ -453,7 +468,11 @@ function TemplatesInfo({
     setHeaderAndFooterState(!headerAndFooterState);
   };
 
-  // console.log("apiBody?.reportNotes", radiologyData, apiBody);
+  const isPacsHandler = (e: any) => {
+    setIsPacsRequired(e.target.checked);
+  };
+
+  console.log("apiBody?.reportNotes", radiologyData, apiBody);
 
   const acceptConsent = async () => {
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -518,7 +537,6 @@ function TemplatesInfo({
     return validSign;
   };
   const updateConsentFormData = async (url: any) => {
-
     radiologyData.consentDocumentUrl = url;
 
     await radiologyService
@@ -540,15 +558,19 @@ function TemplatesInfo({
 
   const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('GET', blobUrl, true);
-    xhr.responseType = 'blob';
+    xhr.open("GET", blobUrl, true);
+    xhr.responseType = "blob";
     xhr.onload = function () {
       if (this.status === 200) {
         const blob = this.response;
         const fileReader = new FileReader();
         fileReader.onload = function () {
           const printWindow: any = window.open();
-          printWindow.document.write('<iframe src="' + fileReader.result + '" frameborder="0" width="100%" height="100%"></iframe>');
+          printWindow.document.write(
+            '<iframe src="' +
+              fileReader.result +
+              '" frameborder="0" width="100%" height="100%"></iframe>'
+          );
           printWindow.document.close();
           printWindow.onload = function () {
             printWindow.print();
@@ -558,13 +580,12 @@ function TemplatesInfo({
       }
     };
     xhr.send();
-  }
+  };
 
   const handleConsentFormDownload = () => {
     const pdfUrl = radiologyData.consentDocumentUrl;
-    printBlobUrl(pdfUrl)
+    printBlobUrl(pdfUrl);
   };
-
 
   const ConsentFormContent = `<!DOCTYPE html>
   <html>
@@ -758,7 +779,9 @@ position:absolute;
     <thead>
         <tr>
             <td colspan="2" style="text-align: center;">
-                <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}" />
+                <img class="page-header" src="${
+                  logo?.preferenceInfo?.headerLogo
+                }" />
                 <h1 style="margin-top: 10px; font-size: 20px;">Apollo Clinic</h1>
                 <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
@@ -775,27 +798,41 @@ position:absolute;
             <td style="padding: 10px; width: 50%; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
-                <span>${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</span>
+                <span>${dobInEpochToAge(
+                  dateNew(radiologyData?.customerInfo?.dobInEpoch)
+                )}</span>
             </td>
         </tr>
         <tr>
             <td style="padding:5px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
-                <span style="padding-left: 10px;">${radiologyData?.customerInfo?.appUserDisplayId}</span>
+                <span style="padding-left: 10px;">${
+                  radiologyData?.customerInfo?.appUserDisplayId
+                }</span>
             </td>
             <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
-                <span>${radiologyData?.employerInfo?.employerName || "--"}</span>
+                <span>${
+                  radiologyData?.employerInfo?.employerName || "--"
+                }</span>
             </td>
         </tr>
         <tr>
             <td colspan="2">
                 <div>
                     <p style=" line-height: 2; font-size: 15px;">
-                        I, <b>${radiologyData?.customerInfo?.fullName}</b>, an employee of <b>${radiologyData?.employerInfo?.employerName ? radiologyData?.employerInfo?.employerName : "--"}</b> (Company), want to inform you that I am not interested
-                        in getting <b>${radiologyData?.testName}</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
+                        I, <b>${
+                          radiologyData?.customerInfo?.fullName
+                        }</b>, an employee of <b>${
+    radiologyData?.employerInfo?.employerName
+      ? radiologyData?.employerInfo?.employerName
+      : "--"
+  }</b> (Company), want to inform you that I am not interested
+                        in getting <b>${
+                          radiologyData?.testName
+                        }</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
                 </div>
             </td>
@@ -819,7 +856,9 @@ position:absolute;
     <tfoot>
         <tr>
             <td class="footer" colspan="2">
-                <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" />
+                <img class="page-footer" src="${
+                  logo?.preferenceInfo?.footerLogo
+                }" />
             </td>
         </tr>
     </tfoot>
@@ -1014,15 +1053,19 @@ position:absolute;
       </body>
   </html>`;
 
-
   const template: any = Handlebars.compile(ConsentFormContent);
 
   let finalConsentTemplate: any = template();
 
   const updatingPriority = (e: any) => {
     // setProc_Priority(e.target.value);
-    apiBody.Req_Proc_Priority = e.target.value !== 'Select Priority' ? e.target.value : null;
-    setRadiologyData({ ...radiologyData, Req_Proc_Priority: e.target.value !== 'Select Priority' ? e.target.value : null });
+    apiBody.Req_Proc_Priority =
+      e.target.value !== "Select Priority" ? e.target.value : null;
+    setRadiologyData({
+      ...radiologyData,
+      Req_Proc_Priority:
+        e.target.value !== "Select Priority" ? e.target.value : null,
+    });
   };
 
   return (
@@ -1058,13 +1101,20 @@ position:absolute;
               </div>
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
-                  Referral Name :  {radiologyData?.referralInfo?.referralName}
+                  Referral Name : {radiologyData?.referralInfo?.referralName}
+                </dt>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-secondary-500">
+                  Pacs Status :{" "}
+                  {radiologyData?.isPacsRequired === true
+                    ? "Item sent to PACS"
+                    : ""}
                 </dt>
               </div>
             </div>
           </div>
           <div className=" px-2 mt-6 flex justify-between">
-
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
@@ -1105,9 +1155,9 @@ position:absolute;
                         onClick={() => editDoctor()}
                         disabled={
                           RadiologyStatus.REPORT_SIGNED_OFF ===
-                          radiologyData?.status ||
+                            radiologyData?.status ||
                           radiologyData?.conductingDoctorInfo?.conductedById ===
-                          loggedInUser?.resourceId
+                            loggedInUser?.resourceId
                         }
                       >
                         <svg
@@ -1131,147 +1181,186 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              {
-                isPacs === "true" ? <>
-                  <div className="">
+              {pacsRequired === "true" &&
+              radiologyData?.status === RadiologyStatus?.PENDING ? (
+                <>
+                  <div className="text-right text-mm font-medium pr-7 text-primary-700">
+                    <input
+                      className="mr-2"
+                      checked={isPacs}
+                      onClick={(e) => isPacsHandler(e)}
+                      type="checkbox"
+                    />
+                    Is PACS Required
                     <select
                       className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                       name="Proc_Priority"
                       value={radiologyData?.Req_Proc_Priority}
                       id="Proc_Priority"
-                      onChange={(e) =>
-                        updatingPriority(e)
-                      }
+                      onChange={(e) => updatingPriority(e)}
                     >
                       <option value="Select Priority" selected>
                         Select Priority
                       </option>
-                      {
-                        priorities?.map((objPriority: any) => {
-                          return (
-                            <option value={objPriority}>
-                              {objPriority}
-                            </option>
-                          )
-                        })
-                      }
+                      {priorities?.map((objPriority: any) => {
+                        return (
+                          <option value={objPriority}>{objPriority}</option>
+                        );
+                      })}
                     </select>
                   </div>
-                </> :
-                  <>
-                    <div>
-                      {/* {radiologyData} */}
+                </>
+              ) : (
+                <>
+                  {radiologyData?.isPacsRequired === true ? (
+                    <></>
+                  ) : (
+                    <>
+                      <div>
+                        {/* {radiologyData} */}
 
-                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                        .isRadiologyChooseTemplateEnable ? (
-                        radiologyData?.status ===
-                          RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions
+                          .config.isRadiologyChooseTemplateEnable ? (
+                          radiologyData?.status ===
+                            RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
                           (apiBody?.reportNotes?.length === 0 &&
-                            radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
-                          <div className="">
-                            {loading ? (
-                              <Loader />
-                            ) : (
+                            radiologyData?.status ===
+                              RadiologyStatus.PATIENT_ARRIVED) ? (
+                            <div className="">
+                              {loading ? (
+                                <Loader />
+                              ) : (
+                                <button
+                                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  onClick={editTemplatePreview}
+                                >
+                                  Choose Template
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="">
                               <button
-                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                                 onClick={editTemplatePreview}
+                                disabled={true}
                               >
                                 Choose Template
                               </button>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="">
-                            <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                              onClick={editTemplatePreview}
-                              disabled={true}
-                            >
-                              Choose Template
-                            </button>
-                          </div>
-                        )
-                      ) : null}
-                    </div>
-                    <div>
-                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
-                        printButton ? (
-                          <div className="">
-                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
-                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
-                            <button
-                              className="m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              onClick={() => printAll()}
-                            >
-                              Print Report
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="">
-                            <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                              onClick={() => printAll()}
-                              disabled={true}
-                            >
-                              Print Report
-                            </button>
-                          </div>
-                        )
-                      ) : null}
-                    </div>
-
-                    {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
-                      <div className="">
-                        <button
-                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={viewRemarksHandler}
-                        >
-                          View Remarks
-                        </button>
+                            </div>
+                          )
+                        ) : null}
                       </div>
-                    ) : null}
-                  </>
-              }
-
-              {
-                radiologyData?.status === RadiologyStatus?.REPORT_CANCELLED ?
-                  <>{
-                    <div className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      {
-                        radiologyData?.consentDocumentUrl ?
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Download Consent Form"
+                      <div>
+                        {oneHubUserPreferences?.preferenceInfo?.radiologyActions
+                          ?.config?.isRadiologyPrintReportEnable ? (
+                          printButton ? (
+                            <div className="">
+                              {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
+                              {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
+                              <button
+                                className="m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                onClick={() => printAll()}
+                              >
+                                Print Report
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="">
+                              <button
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                                onClick={() => printAll()}
+                                disabled={true}
+                              >
+                                Print Report
+                              </button>
+                            </div>
+                          )
+                        ) : null}
+                      </div>
+                      {radiologyData?.outSourceReportUrl &&
+                        radiologyData?.outSourceReportUrl?.length > 0 && (
+                          <button
+                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            onClick={downloadReport}
                           >
-                            <button onClick={handleConsentFormDownload}>
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                              </svg>
-                            </button>
-                          </div>
-                          : null}
+                            Download Report
+                          </button>
+                        )}
 
-                      {
-                        !radiologyData?.consentDocumentUrl ?
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Consent Form"
+                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions
+                        ?.config?.isRadiologyViewRemarksEnable ? (
+                        <div className="">
+                          <button
+                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            onClick={viewRemarksHandler}
                           >
-                            <button
-                              onClick={consentForm}
-                              id="consentForm"
+                            View Remarks
+                          </button>
+                        </div>
+                      ) : null}
+                    </>
+                  )}
+                </>
+              )}
+
+              {radiologyData?.status === RadiologyStatus?.REPORT_CANCELLED ? (
+                <>
+                  {
+                    <div className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                      {radiologyData?.consentDocumentUrl ? (
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="Download Consent Form"
+                        >
+                          <button onClick={handleConsentFormDownload}>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth={1.5}
+                              stroke="currentColor"
+                              className="w-6 h-6"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                              </svg>
-                            </button>
-                          </div> : ''
-                      }
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      ) : null}
+
+                      {!radiologyData?.consentDocumentUrl ? (
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="Consent Form"
+                        >
+                          <button onClick={consentForm} id="consentForm">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                              className="w-6 h-6"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      ) : (
+                        ""
+                      )}
                     </div>
                   }
-                  </> : null
-              }
+                </>
+              ) : null}
             </div>
           </div>
           <div className="text-right text-sm font-medium pr-7 text-primary-700">
@@ -1308,7 +1397,7 @@ position:absolute;
           radiologyData={radiologyData}
           // setApiBody={setApiBody}
           updateRadiologyData={updateRadiologyData}
-        // rejectDiscount={rejectDiscount}
+          // rejectDiscount={rejectDiscount}
         />
         <TechnicianRemarksModal
           open={openTechnicianModal}
