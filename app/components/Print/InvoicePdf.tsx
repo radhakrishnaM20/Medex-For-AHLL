@@ -18,7 +18,7 @@ import {
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
-import { calculateAgeByDOB, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
+import { calculateAgeByDOB,calculateAgeByBillDate, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 // import jwtDecode from "jwt-decode";
 
 const Invoicepdf = ({ userSignature, objOrderData,
@@ -330,7 +330,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  const getAgeFromEpoch = (dob: any) => {
+  const getAgeFromEpoch = (dob: any,billDate:any) => {
     let monthAge: any;
 
     var currentDate = new Date(dob);
@@ -341,7 +341,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
       var diffMonths = currentDate.getMonth();
       var diffDays = currentDate.getDate();
 
-      var now = new Date();
+      var now = new Date(billDate);
       var currentYear = now.getFullYear();
       var currentMonth = now.getMonth();
       var currentDay = now.getDate();
@@ -563,9 +563,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.8rem]  font-Bahnschrift">
-                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(objOrderData?.customerInfo?.appUserInfo?.dobInEpoch) :
+                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByBillDate(objOrderData?.customerInfo?.appUserInfo?.dobInEpoch,objOrderData?.billDateInfo?.billCreatedAt?objOrderData?.billDateInfo?.billCreatedAt:objOrderData?.closedInfo?.closedAt) :
                                 objOrderData?.customerInfo?.dobInEpoch ? getAgeFromEpoch(
-                                  dateNew(objOrderData?.customerInfo?.dobInEpoch)
+                                  dateNew(objOrderData?.customerInfo?.dobInEpoch),objOrderData?.billDateInfo?.billCreatedAt?objOrderData?.billDateInfo?.billCreatedAt:objOrderData?.closedInfo?.closedAt
                                 )
                                   : "0"}{" "}
                               /{" "}

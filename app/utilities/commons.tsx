@@ -943,3 +943,28 @@ export const formatAge = (days: any, months: any, years: any) => {
     return `${days || 0} Day${days > 1 ? "s" : ""}`;
   }
 };
+
+export const calculateAgeByBillDate = (dobEpoch: number,billDate:number) => {
+  // debugger;
+  if (dobEpoch == null || isNaN(dobEpoch)) {
+    return; // Guard clause for invalid input
+  }
+  
+  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
+  const today = DateTime.fromSeconds(billDate, { zone: "utc" }).startOf("day");
+
+  const diff = today.diff(dob, ["years", "months", "days"]).toObject();
+
+  const ageParts = [];
+  if (diff.years) {
+    ageParts.push(`${Math.floor(diff.years)}Yrs`);
+  }
+  if (diff.months) {
+    ageParts.push(`${Math.floor(diff.months)}Mths`);
+  }
+  if (diff.days) {
+    ageParts.push(`${Math.floor(diff.days)}Days`);
+  }
+
+  return ageParts.join(" ");
+};
