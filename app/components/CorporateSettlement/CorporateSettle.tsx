@@ -169,6 +169,9 @@ const CorporateSettle = (props: any) => {
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
       setSelectedRows(selectedRowKeys);
+      selectedRowKeys.forEach((id) => {
+        form.validateFields([["rows", id]]);
+      });
     },
     getCheckboxProps: (record: any) => ({
       disabled: record.name === "Disabled User", // Column configuration not to be checked
@@ -284,15 +287,15 @@ const CorporateSettle = (props: any) => {
       },
     },
     {
-      key: "employerPaidAmount",
-      dataIndex: "employerPaidAmount",
+      key: "employerBalanceAmount",
+      dataIndex: "employerBalanceAmount",
       title: "Corporate Paid",
       render(value, record, index) {
         return (
           <div className="w-32">
             <Statistic
               prefix={"₹"}
-              value={value}
+              value={value ? record.employerToPay - value : 0}
               valueStyle={{ fontSize: "14px" }}
               precision={2}
             />
@@ -306,20 +309,35 @@ const CorporateSettle = (props: any) => {
       dataIndex: "settleAmt",
       title: "Settlement Amount",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item
-            name={`${record.orderBillId}_settleAmt`}
-            rules={[
-              { required: true, message: "Settle Amt is required" },
-              {
-                validator(_, value) {
-                  if (value > record.employerToPay) {
-                    return Promise.reject(new Error("Amount exceeds Total"));
-                  }
-                  return Promise.resolve();
-                },
-              },
+            name={[
+              "rows",
+              record.orderBillId,
+              `${record.orderBillId}_settleAmt`,
             ]}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "Settle Amt is required" },
+                    {
+                      validator(_, value) {
+                        let alreadyPaidAmt = record?.employerBalanceAmount
+                          ? record?.employerToPay -
+                            (record?.employerBalanceAmount || 0)
+                          : 0;
+                        if (value + alreadyPaidAmt > record.employerToPay) {
+                          return Promise.reject(
+                            new Error("Amount exceeds Total")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
           >
             <InputNumber
               maxLength={10}
@@ -337,25 +355,37 @@ const CorporateSettle = (props: any) => {
       dataIndex: "tdsAmount",
       title: "TDS Amount",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item
-            name={`${record.orderBillId}_tdsAmt`}
-            rules={[
-              { required: true, message: "TDS Amt is required" },
-              {
-                validator(_, value) {
-                  let total = settleValues[`${record.orderBillId}_settleAmt`];
-                  let disAllowAmt =
-                    settleValues[`${record.orderBillId}_disallowanceAmt`] || 0;
-                  if (value + disAllowAmt > total) {
-                    return Promise.reject(
-                      new Error("TDS + DisAllowance exceeds")
-                    );
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
+            name={["rows", record.orderBillId, `${record.orderBillId}_tdsAmt`]}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "TDS Amt is required" },
+                    {
+                      validator(_, value) {
+                        let total =
+                          settleValues[`${record.orderBillId}_settleAmt`];
+                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                        let disAllowAmt =
+                          settleValues[
+                            `${record.orderBillId}_disallowanceAmt`
+                          ] || 0;
+                        if (
+                          value + disAllowAmt >
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
           >
             <InputNumber
               maxLength={10}
@@ -373,25 +403,39 @@ const CorporateSettle = (props: any) => {
       dataIndex: "disallowanceAmt",
       title: "Disallowance Amount",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item
-            name={`${record.orderBillId}_disallowanceAmt`}
-            rules={[
-              { required: true, message: "TDS Amt is required" },
-              {
-                validator(_, value) {
-                  let total = settleValues[`${record.orderBillId}_settleAmt`];
-                  let tdsAmount =
-                    settleValues[`${record.orderBillId}_tdsAmt`] || 0;
-                  if (value + tdsAmount > total) {
-                    return Promise.reject(
-                      new Error("TDS + DisAllowance exceeds")
-                    );
-                  }
-                  return Promise.resolve();
-                },
-              },
+            name={[
+              "rows",
+              record.orderBillId,
+              `${record.orderBillId}_disallowanceAmt`,
             ]}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "TDS Amt is required" },
+                    {
+                      validator(_, value) {
+                        let total =
+                          settleValues[`${record.orderBillId}_settleAmt`];
+                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                        let tdsAmount =
+                          settleValues[`${record.orderBillId}_tdsAmt`] || 0;
+                        if (
+                          value + tdsAmount >
+                          (alreadyPaidAmt ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
           >
             <InputNumber
               maxLength={10}
@@ -410,12 +454,13 @@ const CorporateSettle = (props: any) => {
       title: "Remaining Balance",
       render(value, record, index) {
         let recvalue = settleValues[`${record.orderBillId}_settleAmt`] || 0;
+        let remainBalance = record?.employerBalanceAmount;
         return (
           <div className="w-28">
             <Statistic
               prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
-              value={record.employerToPay - recvalue}
+              value={recvalue ? record.employerToPay - recvalue : remainBalance}
               precision={2}
             />
           </div>
@@ -427,16 +472,21 @@ const CorporateSettle = (props: any) => {
       dataIndex: "claimNo",
       title: "Claim No",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item
-            name={`${record.orderBillId}_claimNo`}
-            rules={[
-              { required: true, message: "Claim No is required" },
-              {
-                pattern: /^(?! )(?!.* {2})(?!.* $).+$/,
-                message: "Claim No is not valid",
-              },
-            ]}
+            name={["rows", record.orderBillId, `${record.orderBillId}_claimNo`]}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "Claim No is required" },
+                    {
+                      pattern: /^(?! )(?!.* {2})(?!.* $).+$/,
+                      message: "Claim No is not valid",
+                    },
+                  ]
+                : []
+            }
           >
             <Input
               maxLength={32}
@@ -452,10 +502,11 @@ const CorporateSettle = (props: any) => {
       dataIndex: "settlementDate",
       title: "Settlement Date",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item
-            name={`${record.orderBillId}_settlementDate`}
-            rules={[{ required: true, message: "Settle Date is required" }]}
+            name={["rows", record.orderBillId, `${record.orderBillId}_settlementDate`]}
+            rules={isSelected ? [{ required: true, message: "Settle Date is required" }]: []}
           >
             <DatePicker
               format={"DD/MM/YYYY"}
@@ -471,6 +522,7 @@ const CorporateSettle = (props: any) => {
       dataIndex: "remarks",
       title: "Remarks",
       render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
         return (
           <Form.Item name={`${record.orderBillId}_remarks`}>
             <TextArea
@@ -487,9 +539,10 @@ const CorporateSettle = (props: any) => {
       key: "status",
       dataIndex: "status",
       title: "Status",
+      align: "center",
       render(value, record, index) {
         return (
-          <div>
+          <div className="w-28">
             <StatusBadge status={value} />
           </div>
         );
@@ -629,8 +682,10 @@ const CorporateSettle = (props: any) => {
     const selectedRowKeys: any[] = [];
 
     tableData.forEach((row) => {
-      const billAmt = row.employerToPay;
-
+      let billAmt = row.employerToPay;
+      if (row?.employerBalanceAmount) {
+        billAmt = row?.employerBalanceAmount;
+      }
       if (remainingDeposit <= 0) {
         updates[`${row.orderBillId}_settleAmt`] = 0;
         updates[`${row.orderBillId}_tdsAmt`] = 0;
@@ -679,9 +734,11 @@ const CorporateSettle = (props: any) => {
   const consumedAmount = useMemo(() => {
     let sum = 0;
     tableData.forEach((row) => {
-      sum += settleValues[`${row.orderBillId}_settleAmt`];
+      if (selectedRows.includes(row.orderBillId)) {
+        sum += settleValues[`${row.orderBillId}_settleAmt`];
+      }
     });
-    return sum;
+    return sum || 0;
   }, [settleValues]);
 
   function renderHeader() {
@@ -845,6 +902,7 @@ const CorporateSettle = (props: any) => {
             <Button
               disabled={disableData}
               htmlType="submit"
+              onClick={() => form.submit()}
               title="Submit Bills"
               icon={<SaveIcon width={20} height={20} />}
               className="flex items-center gap-1 rounded-md bg-blue-600 font-semibold text-white border-blue-600"
@@ -922,6 +980,7 @@ const CorporateSettle = (props: any) => {
   }
 
   async function submitForm(values: any) {
+    debugger;
     if (selectedRows.length === 0) {
       message.error(`No Bills selected for submission.`, 2);
       return;
@@ -953,8 +1012,8 @@ const CorporateSettle = (props: any) => {
             Number(obj?.tdsAmt ?? 0) -
             Number(obj?.disAllowAmt ?? 0),
         })),
-      commonRemarks: agreementsState?.selectedFilter?.commonRemarks,
     };
+    debugger;
     const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
     if (objReturn) {
       message.success(`Corporate bill settled successfully.`, 2);
