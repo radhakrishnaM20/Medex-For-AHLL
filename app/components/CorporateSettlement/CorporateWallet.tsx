@@ -337,16 +337,18 @@ export default function CorporateWallet(props: any) {
       key: "key",
       title: "S.No",
       dataIndex: "key",
+      fixed: "left",
       render(value, record, index) {
         return <div className="w-8">{index + 1}</div>;
       },
     },
     {
       key: "paymentInfo",
-      title: "Transaction Id",
+      title: "Transaction Id / Claimed Bills",
       dataIndex: "paymentInfo",
+      fixed: "left",
       render(value, record, index) {
-        return <div>{value[0]?.paymentDisplayId}</div>;
+        return <div className="w-44">{value ? value?.[0]?.paymentDisplayId : record?.claimedBills || "--"}</div>;
       },
     },
     {
@@ -355,7 +357,7 @@ export default function CorporateWallet(props: any) {
       dataIndex: "transactionAmount",
       render(value, record, index) {
         return (
-          <div className="w-36">
+          <div className="w-32">
             <Statistic
               prefix={"₹"}
               precision={2}
@@ -372,13 +374,13 @@ export default function CorporateWallet(props: any) {
       dataIndex: "paymentInfo",
       render(value, record, index) {
         return (
-          <div>
-            <Statistic
-              value={value[0]?.disAllowAmt}
+          <div className="w-32">
+            {value ? <Statistic
+              value={value?.[0]?.disAllowAmt || "--"}
               prefix={"₹"}
               precision={2}
               valueStyle={{ fontSize: "14px" }}
-            />
+            /> : "--"}
           </div>
         );
       },
@@ -389,15 +391,24 @@ export default function CorporateWallet(props: any) {
       dataIndex: "paymentInfo",
       render(value, record, index) {
         return (
-          <div>
-            <Statistic
-              value={value[0]?.tds}
+          <div className="w-24">
+            {value ? <Statistic
+              value={value?.[0]?.tds || "--"}
               prefix={"₹"}
               precision={2}
               valueStyle={{ fontSize: "14px" }}
-            />
+            /> : "--"}
           </div>
         );
+      },
+    },
+    {
+      key: "transactionType",
+      title: "Transaction Type",
+      dataIndex: "transactionType",
+      align: "center",
+      render(value, record, index) {
+        return <div className="w-32"><StatusBadge status={value} /></div>;
       },
     },
     {
@@ -405,7 +416,7 @@ export default function CorporateWallet(props: any) {
       title: "Created On",
       dataIndex: "metaInfo",
       render(value, record, index) {
-        return <div>{formatUnixToDDMMYYYYWithTime(value.createdAt)}</div>;
+        return <div className="w-44">{formatUnixToDDMMYYYYWithTime(value.createdAt)}</div>;
       },
     },
     {
@@ -413,15 +424,7 @@ export default function CorporateWallet(props: any) {
       title: "Created By",
       dataIndex: "paymentInfo",
       render(value, record, index) {
-        return <div>{`${value[0]?.fullName}`}</div>;
-      },
-    },
-    {
-      key: "transactionType",
-      title: "Transaction Type",
-      dataIndex: "transactionType",
-      render(value, record, index) {
-        return <StatusBadge status={value} />;
+        return <div className="w-36">{`${value?.[0]?.fullName || record?.metaInfo?.fullName || "--"}`}</div>;
       },
     },
   ];
@@ -562,7 +565,7 @@ export default function CorporateWallet(props: any) {
   const selectedPaymentMode = useWatch("paymentMode", form);
 
   function addRowToDeposit(values: any) {
-    const paymentDateUnix = dayjs(values.paymentDate).tz("Asia/Kolkata").unix();
+    const paymentDateUnix = dayjs(values.paymentDate).tz("Asia/Kolkata").startOf('day').unix();
     let payload: any = {
       recordId: nanoid(),
       paymentMethod: values.paymentMode,
