@@ -935,8 +935,7 @@ const CorporateSettle = (props: any) => {
     });
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   function handleChange(page: any, pageSize: any): any {
     const { dateRange, inputSearch, selectType, orderType } = filterState;
