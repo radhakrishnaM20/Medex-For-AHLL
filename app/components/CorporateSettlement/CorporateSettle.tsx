@@ -908,7 +908,6 @@ const CorporateSettle = (props: any) => {
             <Button
               disabled={disableData}
               htmlType="submit"
-              onClick={() => form.submit()}
               title="Submit Bills"
               icon={<SaveIcon width={20} height={20} />}
               className="flex items-center gap-1 rounded-md bg-blue-600 font-semibold text-white border-blue-600"
