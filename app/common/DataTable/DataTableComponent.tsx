@@ -11,11 +11,12 @@ type DataTableProps = {
   scrollY: number;
   className?: string;
   styles?: any;
+  rowSelection?: any;
   emptyText: string
 };
 
 const DataTable = (props: DataTableProps) => {
-  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id } = props;
+  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, rowSelection, emptyText, id } = props;
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -33,6 +34,7 @@ const DataTable = (props: DataTableProps) => {
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
+        rowSelection={rowSelection}
         loading={loading}
         rowKey={rowKey}
         title={title}

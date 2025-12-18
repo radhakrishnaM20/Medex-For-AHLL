@@ -1,0 +1,1230 @@
+import { useCallback, useMemo, useReducer, useState } from "react";
+import {
+  Button,
+  Input,
+  Select,
+  Statistic,
+  TableProps,
+  Tooltip,
+  DatePicker,
+  Pagination,
+  PaginationProps,
+  InputNumber,
+  Form,
+  message,
+} from "antd";
+import {
+  FilterIcon,
+  SaveIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
+import { useWatch } from "antd/lib/form/Form";
+import moment from "moment";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+import AutoApplyIcon from "../../public/icons/double-check-svgrepo.svg";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
+import ExcelIcon from "../../public/icons/microsoft-excel-svgrepo.svg";
+import DataTable from "../../common/DataTable/DataTableComponent";
+import sponsorsService from "../../services/sponsors.service";
+import { MedexOrderStatus } from "../../models/MedexOrder";
+import ordersService from "../../services/orders.service";
+import StatusBadge from "../../common/Status/StatusBadge";
+import useDebounce from "../../hooks/useDebounce";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  formatUnixToDDMMYYYYWithTime,
+  getDirtyValues,
+} from "../../utilities/commons";
+
+import "antd/dist/antd.css";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type agreementsStateType = {
+  employersList: any[];
+  selectedEmployer: any;
+  agreementsList: any[];
+  selectedAgreement: any;
+  employerDepositList: any[];
+  selectedEmpDeposit: any;
+  selectedEmpDepositList: any[];
+  selectedEmpDepositHis: any;
+  selectedEmpDepositEnt: any;
+};
+
+const initialAgreementState: any = {
+  employersList: [],
+  agreementsList: [],
+  selectedEmployer: null,
+  selectedAgreement: null,
+  employerDepositList: [],
+  selectedEmpDeposit: null,
+  selectedEmpDepositList: [],
+  selectedEmpDepositHis: null,
+  selectedEmpDepositEnt: null,
+};
+
+const agreementsReducer = (state: agreementsStateType, action: any) => {
+  switch (action.type) {
+    case "employer-list":
+      return { ...state, employersList: action.value };
+    case "agreements-list":
+      return { ...state, agreementsList: action.value };
+    case "selected-employer":
+      return { ...state, selectedEmployer: action.value };
+    case "selected-agreement":
+      return { ...state, selectedAgreement: action.value };
+    case "empDeposit-list":
+      return { ...state, employerDepositList: action.value };
+    case "selected-empDepositList":
+      return { ...state, selectedEmpDeposit: action.value };
+    case "selected-empDepositHisList":
+      let creditList: any = action.value.filter((item: any) => item.transactionType === 'credit');
+      return { ...state, selectedEmpDepositList: action.value, selectedEmpDepositHis: creditList };
+    case "selected-empDepositHisEntry":
+      return { ...state, selectedEmpDepositEnt: action.value };
+    default:
+      return { ...state, ...initialAgreementState };
+  }
+};
+
+const filters: any = {
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  inputSearch: "",
+  orderType: "corporate_agreement",
+  selectType: MedexOrderStatus.CLOSED,
+};
+
+const selectOptions = [
+  {
+    label: "Closed",
+    value: MedexOrderStatus.CLOSED,
+    color: "oklch(62.3% 0.214 259.815)",
+  },
+  {
+    label: "Partially-Cancelled",
+    value: MedexOrderStatus.PARTIALLY_CANCELLED,
+    color: "oklch(62.7% 0.265 303.9)",
+  },
+];
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
+const { RangePicker } = DatePicker;
+const { Option } = Select;
+const { TextArea } = Input;
+const CorporateSettle = (props: any) => {
+  const { prefInfo } = props;
+  const [form] = Form.useForm();
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [disableData, setDisableData] = useState<boolean>(true);
+  const [selectedRows, setSelectedRows] = useState<any[]>([]);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
+  const [agreementsState, agreementsDispatch] = useReducer(
+    agreementsReducer,
+    initialAgreementState
+  );
+
+  const rowSelection = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
+      setSelectedRows(selectedRowKeys);
+    },
+    getCheckboxProps: (record: any) => ({
+      disabled: record.name === "Disabled User", // Column configuration not to be checked
+      name: record.name,
+    }),
+  };
+
+  const columns: TableProps<any>["columns"] = [
+    {
+      key: "orderId",
+      dataIndex: "orderId",
+      title: "S.No",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+    },
+    {
+      key: "visitDisplayId",
+      dataIndex: "visitDisplayId",
+      title: "Visit No",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-28">{value}</div>;
+      },
+    },
+    {
+      key: "orderBillId",
+      dataIndex: "orderBillId",
+      title: "Bill No",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-28">{value}</div>;
+      },
+    },
+    {
+      key: "prismUHID",
+      dataIndex: "prismUHID",
+      title: "Customer UHID",
+      render(value, record, index) {
+        return <div className="w-32">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "Customer Name",
+      render(value, record, index) {
+        return <div className="w-32">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "billDate",
+      dataIndex: "billDate",
+      title: "Bill Date and Time",
+      render(value, record, index) {
+        return (
+          <div className="w-44">
+            {formatUnixToDDMMYYYYWithTime(value) || "--"}
+          </div>
+        );
+      },
+    },
+    {
+      key: "amount",
+      dataIndex: "amount",
+      title: "Bill Amount",
+      render(value, record, index) {
+        return (
+          <div className="w-28">
+            <Statistic
+              prefix={"₹"}
+              value={value}
+              valueStyle={{ fontSize: "14px" }}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "customerPaid",
+      dataIndex: "customerPaid",
+      title: "Customer Amount",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              value={value}
+              valueStyle={{ fontSize: "14px" }}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "employerToPay",
+      dataIndex: "employerToPay",
+      title: "Corporate To Pay",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              value={value}
+              valueStyle={{ fontSize: "14px" }}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "employerBalanceAmount",
+      dataIndex: "employerBalanceAmount",
+      title: "Corporate Paid",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              value={value ? record.employerToPay - value : 0}
+              valueStyle={{ fontSize: "14px" }}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    // employerBalanceAmount
+    {
+      key: "settleAmt",
+      dataIndex: "settleAmt",
+      title: "Settlement Amount",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item
+            name={`${record.orderBillId}_settleAmt`}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "Settle Amt is required" },
+                    {
+                      validator(_, value) {
+                        let alreadyPaidAmt = record?.employerBalanceAmount
+                          ? record?.employerToPay -
+                            (record?.employerBalanceAmount || 0)
+                          : 0;
+                        if (value + alreadyPaidAmt > record.employerToPay) {
+                          return Promise.reject(
+                            new Error("Amount exceeds Total")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
+          >
+            <InputNumber
+              maxLength={10}
+              precision={2}
+              min={0}
+              className="rounded-md w-40"
+              placeholder="Enter Settlement Amount"
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "tdsAmount",
+      dataIndex: "tdsAmount",
+      title: "TDS Amount",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item
+            name={`${record.orderBillId}_tdsAmt`}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "TDS Amt is required" },
+                    {
+                      validator(_, value) {
+                        let total =
+                          settleValues[`${record.orderBillId}_settleAmt`];
+                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                        let disAllowAmt =
+                          settleValues[
+                            `${record.orderBillId}_disallowanceAmt`
+                          ] || 0;
+                        if (
+                          value + disAllowAmt >
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
+                          );
+                        }
+                        if (value + disAllowAmt <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
+                            return Promise.reject(
+                            new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
+          >
+            <InputNumber
+              maxLength={10}
+              precision={2}
+              min={0}
+              className="rounded-md w-40"
+              placeholder="Enter TDS Amount"
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "disallowanceAmt",
+      dataIndex: "disallowanceAmt",
+      title: "Disallowance Amount",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item
+            name={`${record.orderBillId}_disallowanceAmt`}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "TDS Amt is required" },
+                    {
+                      validator(_, value) {
+                        let total =
+                          settleValues[`${record.orderBillId}_settleAmt`];
+                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                        let tdsAmount =
+                          settleValues[`${record.orderBillId}_tdsAmt`] || 0;
+                        if (
+                          value + tdsAmount >
+                          (alreadyPaidAmt ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
+                          );
+                        }
+                        if (value + tdsAmount <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
+                            return Promise.reject(
+                            new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
+                : []
+            }
+          >
+            <InputNumber
+              maxLength={10}
+              precision={2}
+              min={0}
+              className="rounded-md w-40"
+              placeholder="Enter Disallowance Amount"
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "balance",
+      dataIndex: "balance",
+      title: "Remaining Balance",
+      render(value, record, index) {
+        let recvalue = settleValues[`${record.orderBillId}_settleAmt`] || 0;
+        let remainBalance = record?.employerBalanceAmount || 0;
+        return (
+          <div className="w-28">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={
+                recvalue
+                  ? remainBalance > 0
+                    ? remainBalance - recvalue
+                    : record.employerToPay - recvalue
+                  : remainBalance
+              }
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "claimNo",
+      dataIndex: "claimNo",
+      title: "Claim No",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item
+            name={`${record.orderBillId}_claimNo`}
+            rules={
+              isSelected
+                ? [
+                    { required: true, message: "Claim No is required" },
+                    {
+                      pattern: /^(?! )(?!.* {2})(?!.* $).+$/,
+                      message: "Claim No is not valid",
+                    },
+                  ]
+                : []
+            }
+          >
+            <Input
+              maxLength={32}
+              className="rounded-md w-40"
+              placeholder="Enter Claim No"
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "settlementDate",
+      dataIndex: "settlementDate",
+      title: "Settlement Date",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item
+            name={`${record.orderBillId}_settlementDate`}
+            rules={
+              isSelected
+                ? [{ required: true, message: "Settle Date is required" }]
+                : []
+            }
+          >
+            <DatePicker
+              format={"DD/MM/YYYY"}
+              className="rounded-md w-40"
+              disabledDate={disableFutureDates}
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "remarks",
+      dataIndex: "remarks",
+      title: "Remarks",
+      render(value, record, index) {
+        const isSelected = selectedRows.includes(record.orderBillId);
+        return (
+          <Form.Item name={`${record.orderBillId}_remarks`}>
+            <TextArea
+              autoSize={{ minRows: 2, maxRows: 3 }}
+              maxLength={200}
+              className="w-60 rounded-md"
+              placeholder="Enter Remarks..."
+            />
+          </Form.Item>
+        );
+      },
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "Status",
+      align: "center",
+      render(value, record, index) {
+        return (
+          <div className="w-28">
+            <StatusBadge status={value} />
+          </div>
+        );
+      },
+    },
+  ];
+
+  async function handleCorporateSearch(val: any): Promise<any[]> {
+    if (val && val?.length >= 3) {
+      const response = await sponsorsService.getEmployersByName(val);
+      agreementsDispatch({
+        type: "employer-list",
+        value: response?.data?.employers,
+      });
+      const agreements = response?.data?.employers?.map((item: any) => {
+        return { label: item?.employerName, value: item?.employerId };
+      });
+      return [...agreements];
+    } else {
+      agreementsDispatch({ type: "employer-list", value: [] });
+      return [];
+    }
+  }
+
+  async function handleCorporateSelection(val: any) {
+    try {
+      agreementsDispatch({ type: undefined, value: null });
+      setTableData([]);
+      setDisableData(true);
+      if (val) {
+        const selectedEmp = agreementsState?.employersList?.find(
+          (item: any) => item.employerId === val?.value
+        );
+        if (selectedEmp) {
+          agreementsDispatch({ type: "selected-employer", value: selectedEmp });
+          const objCorpDeposits: any = await ordersService.getCorporateDeposits(
+            selectedEmp?.employerId,
+            selectedEmp?.employerDisplayId
+          );
+          if (objCorpDeposits?.data?.CorporateDeposit) {
+            agreementsDispatch({
+              type: "selected-empDepositList",
+              value: objCorpDeposits?.data?.CorporateDeposit,
+            });
+          }
+          if (objCorpDeposits?.data?.corporateDepositHis) {
+            let filteredList: any =
+              objCorpDeposits?.data?.corporateDepositHis
+            agreementsDispatch({
+              type: "selected-empDepositHisList",
+              value: filteredList,
+            });
+          }
+        } else {
+          agreementsDispatch({ type: "selected-employer", value: null });
+          agreementsDispatch({ type: "selected-empDepositList", value: {} });
+        }
+      } else {
+        agreementsDispatch({ type: "selected-employer", value: null });
+        agreementsDispatch({ type: "selected-empDepositList", value: null });
+      }
+    } catch (error: any) {
+      console.error(error);
+    }
+  }
+
+  async function fetchProducts(payload: any): Promise<void> {
+    setLoading(true);
+    payload = {
+      ...payload,
+      orderType: "corporate_agreement",
+      employerId: agreementsState.selectedEmployer.employerId,
+      employerPaymentStatus: "paid",
+    };
+    if (agreementsState.selectedAgreement) {
+      payload = {
+        ...payload,
+        agreementId: agreementsState.selectedAgreement.agreeementId,
+      };
+    }
+    const result: any = await ordersService.getOrdersFromDashboard(payload);
+    paginationDispatch({ type: "totalItems", value: result.count });
+    setLoading(false);
+    setTableData([...result.list]);
+  }
+
+  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
+
+  function searchFilter(): void {
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+        dates: dateRange,
+        search: inputSearch,
+        billType: selectType,
+        orderType: orderType,
+      };
+    } else {
+      payload = {
+        dates: filters.dateRange,
+        orderType: "corporate_agreement",
+        limit: paginationState.pageSize,
+        billType: selectType,
+        skip: paginationState.currentPage - 1,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+  }
+
+  function clearFilters(): void {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProducts({
+      dates: filters.dateRange,
+      orderType: "corporate_agreement",
+    });
+  }
+
+  function applyAutoAdjust() {
+    const deposit = agreementsState.selectedEmpDepositEnt.paymentInfo[0];
+
+    let remainingDeposit = renderAmtValue("total");
+    let remainingTDS = renderAmtValue("tdsAmt");
+    let remainingDis = renderAmtValue("disAmt");
+
+    const tdsPercent = deposit.tds / deposit.paymentAmount;
+    const disPercent = deposit.disAllowAmt / deposit.paymentAmount;
+
+    const updates: any = {};
+    const selectedRowKeys: any[] = [];
+
+    tableData.forEach((row) => {
+      let billAmt = row.employerToPay;
+      if (row?.employerBalanceAmount) {
+        billAmt = row?.employerBalanceAmount;
+      }
+      if (remainingDeposit <= 0) {
+        updates[`${row.orderBillId}_settleAmt`] = 0;
+        updates[`${row.orderBillId}_tdsAmt`] = 0;
+        updates[`${row.orderBillId}_disallowanceAmt`] = 0;
+        return;
+      }
+
+      let tdsAmt = billAmt * tdsPercent;
+      let disAmt = billAmt * disPercent;
+
+      if (tdsAmt > remainingTDS) tdsAmt = remainingTDS;
+      if (disAmt > remainingDis) disAmt = remainingDis;
+
+      const totalApplied = tdsAmt + disAmt;
+
+      if (totalApplied <= 0 || totalApplied > remainingDeposit) {
+        // NOTHING APPLIED → DON'T SELECT THE ROW
+        updates[`${row.orderBillId}_settleAmt`] = 0;
+        updates[`${row.orderBillId}_tdsAmt`] = 0;
+        updates[`${row.orderBillId}_disallowanceAmt`] = 0;
+        return;
+      }
+
+      // Deduct balances
+      remainingDeposit -= totalApplied;
+      remainingTDS -= tdsAmt;
+      remainingDis -= disAmt;
+
+      // Update fields
+      updates[`${row.orderBillId}_settleAmt`] = Number(totalApplied.toFixed(2));
+      updates[`${row.orderBillId}_tdsAmt`] = Number(tdsAmt.toFixed(2));
+      updates[`${row.orderBillId}_disallowanceAmt`] = Number(disAmt.toFixed(2));
+
+      // ONLY SELECT IF NON-ZERO APPLIED
+      selectedRowKeys.push(row.orderBillId);
+    });
+
+    // Update Form
+    form.setFieldsValue(updates);
+    // Update row selection in table
+    setSelectedRows(selectedRowKeys);
+  }
+
+  const settleValues = useWatch([], form);
+
+  const consumedAmount = useMemo(() => {
+    let sum = 0;
+    tableData.forEach((row) => {
+      if (selectedRows.includes(row.orderBillId)) {
+        sum += settleValues[`${row.orderBillId}_settleAmt`];
+      }
+    });
+    return sum || 0;
+  }, [settleValues, selectedRows]);
+
+  function renderHeader() {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex gap-2 items-center">
+          <FilterIcon width={20} height={20} />
+          <RangePicker
+            id="rangePicker"
+            allowClear={false}
+            className="rounded-md hover:border-green-200 w-60"
+            disabledDate={disableFutureDates}
+            ranges={{
+              Today: [
+                moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "Last Week": [
+                moment()
+                  .subtract(6, "days")
+                  .startOf("day")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+              ],
+              "This Month": [
+                moment()
+                  .startOf("month")
+                  .set({ hour: 0, minute: 0, second: 0 }),
+                moment()
+                  .endOf("month")
+                  .set({ hour: 23, minute: 59, second: 59 }),
+              ],
+            }}
+            disabled={disableData}
+            format={"DD/MM/YYYY"}
+            placeholder={["Start Date", "End Date"]}
+            open={datePanel}
+            value={filterState.dateRange}
+            onChange={(e: any) =>
+              filterDispatch({ type: "dateRange", value: e })
+            }
+            onOpenChange={(e: any) => setDatePanel(true)}
+            renderExtraFooter={() => {
+              return (
+                <>
+                  <Button
+                    type="primary"
+                    size={"small"}
+                    className="float-right mt-2"
+                    onClick={(e: any) => setDatePanel(false)}
+                  >
+                    Ok
+                  </Button>
+                  <Button
+                    type="default"
+                    size={"small"}
+                    className="float-right mt-2 mr-2"
+                    onClick={(e: any) => {
+                      setDatePanel(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              );
+            }}
+          />
+          <Select
+            id="orderStatus"
+            size="middle"
+            value={filterState.selectType}
+            disabled={disableData}
+            popupClassName="overflow-x-auto"
+            placeholder="Select Order Status"
+            onChange={(e: any) =>
+              filterDispatch({
+                type: "selectType",
+                value: e === undefined ? null : e,
+              })
+            }
+            onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
+            style={{ width: "200px" }}
+            className="rounded-md shadow-sm text-sm"
+          >
+            {selectOptions.map((item) => (
+              <Option
+                label={item.label}
+                value={item.value}
+                key={item.label}
+                className="flex items-center"
+              >
+                <Tooltip title={item.label}>
+                  <div className="flex items-center w-max space-x-2">
+                    <span
+                      className={`h-2 w-2 rounded-md`}
+                      style={{ backgroundColor: item.color }}
+                    ></span>
+                    <span>{item.label}</span>
+                  </div>
+                </Tooltip>
+              </Option>
+            ))}
+          </Select>
+          <Input
+            placeholder="Search by Order Visit Id, Bill Id, Customer Name, Mobile"
+            value={filterState.inputSearch}
+            disabled={disableData}
+            id="searchInput"
+            className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+            onChange={(e) => {
+              filterDispatch({ type: "inputSearch", value: e.target.value });
+              if (e.target.value === "") {
+                setTimeout(() => searchFilter(), 500);
+              }
+            }}
+            onPressEnter={() => searchFilter()}
+            style={{ marginBottom: 16 }}
+          />
+          <Tooltip title="Search" placement="bottom">
+            <Button
+              onClick={() => searchFilter()}
+              disabled={disableData}
+              className="flex justify-center items-center rounded-md"
+              icon={<SearchIcon width={20} height={20} />}
+            ></Button>
+          </Tooltip>
+          {getDirtyValues(filters, filterState) && (
+            <Button
+              onClick={() => clearFilters()}
+              className="flex justify-center items-center rounded-md"
+              icon={<XIcon width={20} height={20} />}
+            ></Button>
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <Statistic
+            title="Consumed Deposit Amount"
+            precision={2}
+            value={consumedAmount}
+            prefix={"₹"}
+            valueStyle={{ fontSize: "14px" }}
+          />
+          <div className="flex items-center justify-end gap-4">
+            <Button
+              title="Import Bills"
+              disabled
+              icon={<ExcelIcon width={18} height={18} />}
+              className="flex items-center gap-1 rounded-md bg-green-600 font-semibold text-white border-green-600"
+            >
+              Import Bills
+            </Button>
+            <Button
+              disabled={disableData}
+              title="Adjust Amount to Bills"
+              onClick={() => applyAutoAdjust()}
+              icon={<AutoApplyIcon width={20} height={20} />}
+              className="flex items-center gap-1 rounded-md bg-violet-600 font-semibold text-white border-violet-600"
+            >
+              Apply Auto Adjust
+            </Button>
+            <Button
+              disabled={disableData}
+              htmlType="submit"
+              title="Submit Bills"
+              icon={<SaveIcon width={20} height={20} />}
+              className="flex items-center gap-1 rounded-md bg-blue-600 font-semibold text-white border-blue-600"
+            >
+              Submit Bills
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function handleDepEntrySel(val: any) {
+    const findItem = agreementsState.selectedEmpDepositHis.find(
+      (item: any) => item.corporateDepositHistoryId === val
+    );
+    if (findItem) {
+      setDisableData(false);
+    } else {
+      setDisableData(true);
+    }
+    agreementsDispatch({
+      type: "selected-empDepositHisEntry",
+      value: findItem || {},
+    });
+  }
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+
+  function handleChange(page: any, pageSize: any): any {
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+        billType: selectType,
+        orderType: orderType,
+      };
+    } else {
+      payload = {
+        dates: filters.dateRange,
+        orderType: "corporate_agreement",
+        billType: selectType,
+        skip: page - 1,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  }
+
+  function footer() {
+    return (
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          disabled={disableData}
+          pageSize={paginationState.pageSize}
+          total={Math.min(100, paginationState.totalItems)}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    );
+  }
+
+  async function submitForm(values: any) {
+    try {
+      setLoading(true);
+      if (selectedRows.length === 0) {
+        message.error(`No Bills selected for submission.`, 2);
+        return;
+      }
+      if (
+        consumedAmount > renderAmtValue("total")
+      ) {
+        message.error(`Amount Exceeds Deposit Balance.`, 2);
+        return;
+      }
+      let payload: any = {
+        employerId: agreementsState?.selectedEmployer?.employerId,
+        agreementId: agreementsState?.selectedAgreement?.agreementId,
+        selectedDeposits: [agreementsState?.selectedEmpDepositEnt],
+        settleBills: selectedRows.map((item: any) => {
+          let obj: any = tableData.find(
+            (record: any) => record.orderBillId === item
+          );
+          let balanceAmt: number = obj?.employerBalanceAmount
+            ? obj?.employerBalanceAmount
+            : 0;
+          return {
+            orderBillId: item,
+            employerToPay: obj?.employerToPay,
+            claimNo: values[`${item}_claimNo`],
+            settleAmt: values[`${item}_settleAmt`],
+            tdsAmt: values[`${item}_tdsAmt`],
+            disallowanceAmt: values[`${item}_disallowanceAmt`],
+            remarks: values[`${item}_remarks`],
+            settledAt: dayjs(values[`${item}_settlementDate`])
+              .tz("Asia/Kolkata")
+              .startOf("day")
+              .unix(),
+            balance:
+              balanceAmt > 0
+                ? Number(balanceAmt) - Number(values[`${item}_settleAmt`])
+                : Number(obj?.employerToPay) -
+                  Number(values[`${item}_settleAmt`]),
+          };
+        }),
+      };
+      const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
+      if (objReturn) {
+        message.success(`Corporate bill settled successfully.`, 2);
+        agreementsDispatch({ type: undefined, value: null });
+        setTableData([]);
+        setDisableData(true);
+      }
+    } catch (error: any) {
+      console.error(error);
+      message.error(`Error while settling bills.`, 2);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const renderAmtValue = useCallback(
+    (val: any) => {
+
+      const selectedDepDebitList = agreementsState.selectedEmpDepositList?.filter(
+        (item: any) =>
+          item.creditReferenceId ===
+          agreementsState?.selectedEmpDepositEnt?.corporateDepositHistoryId
+      );
+
+      const creditSum =
+        agreementsState.selectedEmpDepositEnt?.transactionAmount || 0;
+
+      const debitSum = selectedDepDebitList?.reduce(
+        (accm: number, item: any) => accm + (item.transactionAmount || 0),
+        0
+      );
+      switch (val) {
+        case "total":
+          return creditSum > 0 ? (creditSum - debitSum) : 0;
+        case "tdsAmt": {
+          const creditTdsAmt =
+            agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]?.tds || 0;
+
+          if (!creditSum) return 0;
+
+          // Calculate TDS percentage from credit
+          const tdsPercent = creditTdsAmt / creditSum;
+          // Apply same percentage on debit sum
+          return +((creditSum > 0 ? (creditSum - debitSum) : 0) * tdsPercent).toFixed(2);
+        }
+        case "disAmt": {
+          const creditDisAmt =
+            agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]
+              ?.disAllowAmt || 0;
+
+          if (!creditSum) return 0;
+
+          // Calculate Discount percentage from credit
+          const disPercent = creditDisAmt / creditSum;
+
+          // Apply same percentage on debit sum
+          return +((creditSum > 0 ? (creditSum - debitSum) : 0) * disPercent).toFixed(2);
+        }
+        default:
+          return 0;
+      }
+    },
+    [agreementsState]
+  );
+
+  return (
+    <div className="p-2 overflow-auto">
+      <div className="grid grid-cols-3 gap-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="corporateSearch" className="font-semibold text-md">
+            Corporate Name
+          </label>
+          <DebounceSelect
+            className="w-full"
+            id="corporateSearch"
+            allowClear
+            onChange={handleCorporateSelection}
+            placeholder="Search and Select Corporate Name"
+            noFoundContent="No Corporate Found"
+            fetchOptions={handleCorporateSearch}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="agreementSearch" className="font-semibold text-md">
+            Agreement Name
+          </label>
+          <DebounceSelect
+            className="w-full"
+            id="agreementSearch"
+            noFoundContent="No Agreements Found"
+            placeholder="Search and Select Agreement Name"
+            fetchOptions={handleCorporateSearch}
+          />
+        </div>
+        <div className="flex justify-end gap-1">
+          <Statistic
+            title="Total Deposit Balance"
+            precision={2}
+            prefix={"₹"}
+            value={agreementsState?.selectedEmpDeposit?.depositBalance || 0}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-4 gap-2 w-full mb-2">
+        <div className="flex flex-col gap-1">
+          <label className="text-md font-semibold" htmlFor="depositHisSel">
+            Deposit Transaction
+          </label>
+          <Select
+            id="depositHisSel"
+            placeholder="Select Deposit Transaction"
+            className="w-full"
+            allowClear
+            value={
+              agreementsState?.selectedEmpDepositEnt?.corporateDepositHistoryId
+            }
+            onChange={(e: any) => handleDepEntrySel(e)}
+          >
+            {agreementsState?.selectedEmpDepositHis?.map((item: any) => (
+              <Option
+                value={item.corporateDepositHistoryId}
+                key={item.corporateDepositHistoryId}
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="text-md font-semibold">
+                    {item.paymentInfo[0]?.paymentDisplayId} -{" "}
+                    {formatUnixToDDMMYYYY(item.paymentInfo[0].paymentDate)}
+                  </span>
+                  <Statistic
+                    precision={2}
+                    prefix={"₹"}
+                    className="italic"
+                    valueStyle={{ fontSize: "14px", fontWeight: "500" }}
+                    value={item?.transactionAmount || 0}
+                  />
+                </div>
+              </Option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex justify-end">
+          <Statistic
+            title="Disallowance Amount"
+            precision={2}
+            prefix={"₹"}
+            value={renderAmtValue("disAmt")}
+          />
+        </div>
+        <div className="flex justify-end">
+          <Statistic
+            title="TDS Amount"
+            precision={2}
+            prefix={"₹"}
+            value={renderAmtValue("tdsAmt")}
+          />
+        </div>
+        <div className="flex justify-end">
+          <Statistic
+            title="Deposit Balance"
+            precision={2}
+            prefix={"₹"}
+            value={renderAmtValue("total")}
+          />
+        </div>
+      </div>
+      <Form form={form} layout="vertical" onFinish={submitForm}>
+        <DataTable
+          title={renderHeader}
+          rowSelection={{
+            type: "checkbox",
+            selectedRowKeys: selectedRows,
+            ...rowSelection,
+          }}
+          columns={columns}
+          dataSource={tableData}
+          className="overflow-auto"
+          scrollY={window.innerHeight - 300}
+          styles={{ height: "calc(100vh - 300px)" }}
+          rowKey={"orderBillId"}
+          loading={loading}
+          emptyText="No Orders Found"
+        />
+        {footer()}
+      </Form>
+    </div>
+  );
+};
+
+export default CorporateSettle;

@@ -88,7 +88,7 @@ const Reports = ({ medexUser }: any) => {
         const blobName = res?.data?.response.split(`${blobUrl}/blob/`);
         const result: any = await blobService.getShortLivedUrl(blobName[1]);
         window.open(result.url, '_blank');
-  
+
       }
       setLoading(false)
       setOpenModal(() => false);
@@ -191,10 +191,10 @@ const Reports = ({ medexUser }: any) => {
                                 </td>
 
                                 <td className="text-left py-4 px-3">
-                                  {contest.reportType !==REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED ? contest?.reportData?.test : "--"}
+                                  {contest.reportType !== REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED ? contest?.reportData?.test : "--"}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  {contest.reportType !== REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED ? contest?.reportData?.sampleId : "--"}
+                                  {contest.reportType !== REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED && contest.reportType !== REPORT_TYPE?.PRESCRIPTION ? contest?.reportData?.sampleId : "--"}
                                 </td>
                                 <td className="text-left py-4 px-3">
                                   {contest.reportType}

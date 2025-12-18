@@ -78,7 +78,7 @@ const ItemsList = ({
       // debugger;
       if (tableItemData?.length > 0 && (router?.pathname?.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        // debugger;
+        debugger;
         // console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount");
         if (serviceWiseDiscount?.discountMode === DiscountType?.RUPEE && Number(truncateToFixed(Number(ApiData?.totalAmount), 2)) < Number(discretionaryDiscountable)) {
           setDiscretionaryPercentage(() => Number(0));
@@ -103,7 +103,7 @@ const ItemsList = ({
   }, [tableItemData, ApiData?.discountInfo, ApiData?.totalAmount]);
 
   const retailItemsCalculation = async (tableData: any, taxGroups: any) => {
-    // debugger;
+    debugger;
     let taxTypes = getScopes?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
@@ -159,7 +159,7 @@ const ItemsList = ({
         }
         else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           console.log(data, "without discount plan");
-          // debugger;
+          debugger;
           if (data?.itemType === Sku_Type?.REGISTRATION && data?.isWaivedOff === true) {
             data.taxAfterDiscount = 0;
             data.priceAfterDiscount = 0;

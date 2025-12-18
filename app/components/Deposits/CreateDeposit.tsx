@@ -375,7 +375,6 @@ export default function CreateDeposit() {
       let paidAmount = apiSchemaData?.paidAmount
         ? Number(apiSchemaData?.paidAmount)
         : 0;
-
       if (
         Number(partialAmount) > 0 &&
         Number(partialAmount) <=
@@ -457,6 +456,7 @@ export default function CreateDeposit() {
                   )?.toFixed(2)
                 )
               ) {
+                // debugger;
                 setAlertMessage(
                   `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
                   Number(apiSchemaData?.paidAmount)
@@ -530,6 +530,7 @@ export default function CreateDeposit() {
             // setOpenModal(() => false);
           }
         } else {
+          // debugger;
           setAlertMessage(
             `You cannot deposit less than  ${(
               Number(totalAmount) - Number(paidAmount)

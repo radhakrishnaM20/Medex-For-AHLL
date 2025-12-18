@@ -4,6 +4,7 @@ import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 import { toConstantCase } from "../utilities/commons";
 import moment from "moment";
+import { GetCorporateSettlePayload } from "../schemaFiles/corporateSettlement";
 class OrdersService {
   ordersConfig = configService.orders();
   checkOutConfig = configService.checkoutApi();
@@ -668,7 +669,7 @@ class OrdersService {
 
   async getOrdersFromDashboard(payload: any): Promise<any> {
     try {
-      const { limit, search, skip, orderType, dates, orderId, billType, myOrders } = payload;
+      const { limit, search, skip, orderType, dates, orderId, billType, myOrders, employerId, agreementId, employerPaymentStatus } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       // Append parameters only if they exist
@@ -676,9 +677,12 @@ class OrdersService {
       if (search) params.append("search", search);
       if (skip) params.append("skip", skip);
       if (orderType) params.append("orderType", orderType);
+      if (employerId) params.append('employerId', employerId);
+      if (agreementId) params.append('agreementId', agreementId);
       if (billType) params.append("billType", billType);
       if (dates) params.append("dates", dates);
       if (orderId) params.append("orderId", orderId);
+      if (employerPaymentStatus) params.append("employerPaymentStatus", employerPaymentStatus);
       params.append("myOrders", myOrders);
       // Build the request URL with query parameters
       const queryString = params.toString() ? `?${params.toString()}` : "";
@@ -710,6 +714,59 @@ class OrdersService {
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderRemarks}/${orderId}`,
       data: { remarks: objRemarks, status: objStatus },
+    });
+  }
+
+  getCorporateDeposits(employerId: string, adId: string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateDeposits}/${employerId}/adId/${adId}`
+    });
+  }
+
+  createCorporateDeposits(corporateDeposit: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createCorporateDeposits}`,
+      data: corporateDeposit
+    });
+  }
+
+  async getCorporateOrders(payload: GetCorporateSettlePayload): Promise<any> {
+    try {
+      const { limit,skip,corporate,agreement,dates,orderStatus, search,authToken } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip);
+      if (corporate) params.append("corporate", corporate);
+      if (agreement) params.append("agreement", agreement);
+      if (dates) params.append("dates", dates);
+      if (orderStatus) params.append("orderStatus", orderStatus);
+      if (search) params.append("search", search);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result: any = {};
+      if (authToken) {
+        result = await axios({ method: HTTP_METHODS.GET, headers: { "Authorization": `Bearer ${authToken}` }, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateOrdersSettle}${queryString}` });
+      } else {
+        result = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCorporateOrdersSettle}${queryString}` });
+      }
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  };
+  
+  saveCorporateOrdersSettle(corporateSettles: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.saveCorporateOrdersSettle}`,
+      data: corporateSettles
     });
   }
 }
