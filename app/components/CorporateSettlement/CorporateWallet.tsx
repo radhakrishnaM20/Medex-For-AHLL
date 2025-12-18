@@ -897,8 +897,16 @@ export default function CorporateWallet(props: any) {
                       const tds = tdsAmt || 0;
                       const disallowance = disallowAmt || 0;
 
-                      if (!value || tds + disallowance <= value) {
+                      if (!value || tds + disallowance === value) {
                         return Promise.resolve();
+                      }
+
+                      if (tds + disallowance < value) {
+                        return Promise.reject(
+                        new Error(
+                          "TDS + Disallowance must equal Submission Amount"
+                        )
+                      ); 
                       }
 
                       return Promise.reject(
@@ -932,8 +940,12 @@ export default function CorporateWallet(props: any) {
                       const submission = submissionAmt || 0;
                       const disallowance = disallowAmt || 0;
 
-                      if (!value || value + disallowance <= submission) {
+                      if (!value || value + disallowance === submission) {
                         return Promise.resolve();
+                      }
+
+                      if (value + disallowance < submission) {
+                        return Promise.reject(new Error("TDS + Disallowance must equal Submission Amount"))
                       }
 
                       return Promise.reject(
@@ -973,8 +985,16 @@ export default function CorporateWallet(props: any) {
                       const submission = submissionAmt || 0;
                       const tds = tdsAmt || 0;
 
-                      if (!value || value + tds <= submission) {
+                      if (!value || value + tds === submission) {
                         return Promise.resolve();
+                      }
+
+                      if (value + tds < submission) {
+                        return Promise.reject(
+                        new Error(
+                          "TDS + Disallowance must equal Submission Amount"
+                        )
+                      );
                       }
 
                       return Promise.reject(

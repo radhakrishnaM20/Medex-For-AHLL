@@ -382,6 +382,12 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
+                        if (value + disAllowAmt <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
+                            return Promise.reject(
+                            new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
                         return Promise.resolve();
                       },
                     },
@@ -426,6 +432,12 @@ const CorporateSettle = (props: any) => {
                         ) {
                           return Promise.reject(
                             new Error("TDS + DisAllowance exceeds")
+                          );
+                        }
+                        if (value + tdsAmount <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
+                            return Promise.reject(
+                            new Error("TDS + Dis..Amt must equal Settle Amt")
                           );
                         }
                         return Promise.resolve();
