@@ -341,7 +341,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
       var diffMonths = currentDate.getMonth();
       var diffDays = currentDate.getDate();
 
-      var now = new Date();
+      var now = new Date(billDate);
       var currentYear = now.getFullYear();
       var currentMonth = now.getMonth();
       var currentDay = now.getDate();
