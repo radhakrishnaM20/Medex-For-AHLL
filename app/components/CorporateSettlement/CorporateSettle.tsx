@@ -85,8 +85,14 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
     case "selected-empDepositList":
       return { ...state, selectedEmpDeposit: action.value };
     case "selected-empDepositHisList":
-      let creditList: any = action.value.filter((item: any) => item.transactionType === 'credit');
-      return { ...state, selectedEmpDepositList: action.value, selectedEmpDepositHis: creditList };
+      let creditList: any = action.value.filter(
+        (item: any) => item.transactionType === "credit"
+      );
+      return {
+        ...state,
+        selectedEmpDepositList: action.value,
+        selectedEmpDepositHis: creditList,
+      };
     case "selected-empDepositHisEntry":
       return { ...state, selectedEmpDepositEnt: action.value };
     default:
@@ -319,7 +325,10 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_settleAmt`}
-            dependencies={[`${record.orderBillId}_tdsAmt`,`${record.orderBillId}_disallowanceAmt`]}
+            dependencies={[
+              `${record.orderBillId}_tdsAmt`,
+              `${record.orderBillId}_disallowanceAmt`,
+            ]}
             rules={
               isSelected
                 ? [
@@ -362,7 +371,10 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_tdsAmt`}
-            dependencies={[`${record.orderBillId}_settleAmt`,`${record.orderBillId}_disallowanceAmt`]}
+            dependencies={[
+              `${record.orderBillId}_settleAmt`,
+              `${record.orderBillId}_disallowanceAmt`,
+            ]}
             rules={
               isSelected
                 ? [
@@ -384,9 +396,11 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (value + disAllowAmt <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
-                            return Promise.reject(
+                        if (
+                          value + disAllowAmt <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
                           );
                         }
@@ -417,7 +431,10 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_disallowanceAmt`}
-            dependencies={[`${record.orderBillId}_settleAmt`,`${record.orderBillId}_tdsAmt`]}
+            dependencies={[
+              `${record.orderBillId}_settleAmt`,
+              `${record.orderBillId}_tdsAmt`,
+            ]}
             rules={
               isSelected
                 ? [
@@ -437,9 +454,11 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (value + tdsAmount <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)) {
-                            return Promise.reject(
+                        if (
+                          value + tdsAmount <
+                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
+                        ) {
+                          return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
                           );
                         }
@@ -590,6 +609,26 @@ const CorporateSettle = (props: any) => {
     }
   }
 
+  async function handleAgreementSearch(val: any): Promise<any[]> {
+    if (val && val?.length >= 3) {
+      const response = await sponsorsService.getAgreementBySponsorId(
+        agreementsState.selectedEmployer.employerId,
+        val
+      );
+      agreementsDispatch({
+        type: "agreements-list",
+        value: response?.agreements,
+      });
+      const agreements = response?.agreements?.map((item: any) => {
+        return { label: item?.agreementName, value: item?.agreementId };
+      });
+      return [...agreements];
+    } else {
+      agreementsDispatch({ type: "agreements-list", value: [] });
+      return [];
+    }
+  }
+
   async function handleCorporateSelection(val: any) {
     try {
       agreementsDispatch({ type: undefined, value: null });
@@ -612,8 +651,7 @@ const CorporateSettle = (props: any) => {
             });
           }
           if (objCorpDeposits?.data?.corporateDepositHis) {
-            let filteredList: any =
-              objCorpDeposits?.data?.corporateDepositHis
+            let filteredList: any = objCorpDeposits?.data?.corporateDepositHis;
             agreementsDispatch({
               type: "selected-empDepositHisList",
               value: filteredList,
@@ -632,6 +670,29 @@ const CorporateSettle = (props: any) => {
     }
   }
 
+  async function handleAgreementSelection(val: any) {
+    try {
+      setTableData([]);
+      if (val) {
+        const selectedAg = agreementsState?.agreementsList?.find(
+          (item: any) => item.agreementId === val?.value
+        );
+        if (selectedAg) {
+          agreementsDispatch({
+            type: "selected-agreement",
+            value: selectedAg,
+          });
+        } else {
+          agreementsDispatch({ type: "selected-agreement", value: null });
+        }
+      } else {
+        agreementsDispatch({ type: "selected-agreement", value: null });
+      }
+    } catch (error: any) {
+      console.error(error);
+    }
+  }
+
   async function fetchProducts(payload: any): Promise<void> {
     setLoading(true);
     payload = {
@@ -643,7 +704,7 @@ const CorporateSettle = (props: any) => {
     if (agreementsState.selectedAgreement) {
       payload = {
         ...payload,
-        agreementId: agreementsState.selectedAgreement.agreeementId,
+        agreementId: agreementsState.selectedAgreement.agreementId,
       };
     }
     const result: any = await ordersService.getOrdersFromDashboard(payload);
@@ -950,7 +1011,8 @@ const CorporateSettle = (props: any) => {
     });
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   function handleChange(page: any, pageSize: any): any {
     const { dateRange, inputSearch, selectType, orderType } = filterState;
@@ -1005,9 +1067,7 @@ const CorporateSettle = (props: any) => {
         message.error(`No Bills selected for submission.`, 2);
         return;
       }
-      if (
-        consumedAmount > renderAmtValue("total")
-      ) {
+      if (consumedAmount > renderAmtValue("total")) {
         message.error(`Amount Exceeds Deposit Balance.`, 2);
         return;
       }
@@ -1059,12 +1119,12 @@ const CorporateSettle = (props: any) => {
 
   const renderAmtValue = useCallback(
     (val: any) => {
-
-      const selectedDepDebitList = agreementsState.selectedEmpDepositList?.filter(
-        (item: any) =>
-          item.creditReferenceId ===
-          agreementsState?.selectedEmpDepositEnt?.corporateDepositHistoryId
-      );
+      const selectedDepDebitList =
+        agreementsState.selectedEmpDepositList?.filter(
+          (item: any) =>
+            item.creditReferenceId ===
+            agreementsState?.selectedEmpDepositEnt?.corporateDepositHistoryId
+        );
 
       const creditSum =
         agreementsState.selectedEmpDepositEnt?.transactionAmount || 0;
@@ -1075,7 +1135,7 @@ const CorporateSettle = (props: any) => {
       );
       switch (val) {
         case "total":
-          return creditSum > 0 ? (creditSum - debitSum) : 0;
+          return creditSum > 0 ? creditSum - debitSum : 0;
         case "tdsAmt": {
           const creditTdsAmt =
             agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]?.tds || 0;
@@ -1085,7 +1145,9 @@ const CorporateSettle = (props: any) => {
           // Calculate TDS percentage from credit
           const tdsPercent = creditTdsAmt / creditSum;
           // Apply same percentage on debit sum
-          return +((creditSum > 0 ? (creditSum - debitSum) : 0) * tdsPercent).toFixed(2);
+          return +(
+            (creditSum > 0 ? creditSum - debitSum : 0) * tdsPercent
+          ).toFixed(2);
         }
         case "disAmt": {
           const creditDisAmt =
@@ -1098,7 +1160,9 @@ const CorporateSettle = (props: any) => {
           const disPercent = creditDisAmt / creditSum;
 
           // Apply same percentage on debit sum
-          return +((creditSum > 0 ? (creditSum - debitSum) : 0) * disPercent).toFixed(2);
+          return +(
+            (creditSum > 0 ? creditSum - debitSum : 0) * disPercent
+          ).toFixed(2);
         }
         default:
           return 0;
@@ -1130,10 +1194,13 @@ const CorporateSettle = (props: any) => {
           </label>
           <DebounceSelect
             className="w-full"
+            disabled={!agreementsState.selectedEmployer}
             id="agreementSearch"
+            allowClear
+            onChange={handleAgreementSelection}
             noFoundContent="No Agreements Found"
             placeholder="Search and Select Agreement Name"
-            fetchOptions={handleCorporateSearch}
+            fetchOptions={handleAgreementSearch}
           />
         </div>
         <div className="flex justify-end gap-1">
