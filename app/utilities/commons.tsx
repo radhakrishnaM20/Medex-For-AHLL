@@ -17,6 +17,7 @@ import he from "he";
 import { htmlToText } from "html-to-text";
 import "moment-precise-range-plugin";
 import { DateTime } from "luxon";
+import * as XLSX from "xlsx";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -50,7 +51,7 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
   if (dobEpoch == null || isNaN(dobEpoch)) {
     return; // Guard clause for invalid input
   }
-  
+
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.utc().startOf("day");
 
@@ -69,7 +70,6 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
 
   return ageParts.join(" ");
 };
-
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
@@ -473,15 +473,21 @@ export async function convertIntoOrderObj(
       {
         type: "CGST",
         amount: roundToTwo(
-          data.lineItems.reduce((accm: any, item: any) => accm + item.cgstAfterDiscount, 0)
+          data.lineItems.reduce(
+            (accm: any, item: any) => accm + item.cgstAfterDiscount,
+            0
+          )
         ),
       },
       {
         type: "SGST",
         amount: roundToTwo(
-          data.lineItems.reduce((accm: any, item: any) => accm + item.sgstAfterDiscount, 0)
+          data.lineItems.reduce(
+            (accm: any, item: any) => accm + item.sgstAfterDiscount,
+            0
+          )
         ),
-      }
+      },
     ],
     valueTransferInfo: {},
   };
@@ -524,20 +530,23 @@ export async function convertIntoOrderObj(
       referralName: "Self",
       referralType: "Self",
       referralTypeId: "Self",
-      referralDisplayId: null
+      referralDisplayId: null,
     };
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {
     if (activeDiscount?.planId === DISCOUNT_TYPES.DISCRETIONARY) {
-      if (activeDiscount?.planType && activeDiscount?.planType === 'service_wise') {
+      if (
+        activeDiscount?.planType &&
+        activeDiscount?.planType === "service_wise"
+      ) {
         obj.discountInfo = {
           ...activeDiscount,
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
+            ? DiscountStatus.pending
+            : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -559,8 +568,8 @@ export async function convertIntoOrderObj(
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
+            ? DiscountStatus.pending
+            : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -570,27 +579,27 @@ export async function convertIntoOrderObj(
       }
     } else {
       let activeItem = data.lineItems.find((item: any) => {
-          if (item.discountInfo.isDiscountApplicable) {
-            return true;
-          }
-        });
-        obj.discountInfo = {
-          ...activeDiscount,
-          discountInfo: {
-            discountType: activeItem.discountInfo.discountType,
-            discount: activeItem.discountInfo.discount,
-          },
-          discountStatus: activeDiscount.discountStatus
-            ? activeDiscount.discountStatus
-            : activeDiscount.isApprovalRequired
-              ? DiscountStatus.pending
-              : DiscountStatus.canProceed,
-          isApprovalRequired: activeDiscount.isApprovalRequired,
-          isDocumentsRequired: false,
-          planId: activeDiscount.planId,
-          planName: activeDiscount.planName,
-          planCategory: activeDiscount.planCategory,
-        };
+        if (item.discountInfo.isDiscountApplicable) {
+          return true;
+        }
+      });
+      obj.discountInfo = {
+        ...activeDiscount,
+        discountInfo: {
+          discountType: activeItem.discountInfo.discountType,
+          discount: activeItem.discountInfo.discount,
+        },
+        discountStatus: activeDiscount.discountStatus
+          ? activeDiscount.discountStatus
+          : activeDiscount.isApprovalRequired
+          ? DiscountStatus.pending
+          : DiscountStatus.canProceed,
+        isApprovalRequired: activeDiscount.isApprovalRequired,
+        isDocumentsRequired: false,
+        planId: activeDiscount.planId,
+        planName: activeDiscount.planName,
+        planCategory: activeDiscount.planCategory,
+      };
     }
   } else {
     obj.discountInfo = {};
@@ -820,8 +829,8 @@ export function returnPaymentType(payment: string) {
       return "Early Fin";
     case "one_apollo":
       return "One Apollo";
-      case "cheque":
-        return "cheque";
+    case "cheque":
+      return "cheque";
     default:
       return undefined;
   }
@@ -860,8 +869,9 @@ export const getAgeFromEpoch = (dob: any) => {
         yearAge--;
       }
     }
-    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+      monthAge == -1 ? 11 : monthAge
+    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
     return age;
   }
 };
@@ -889,14 +899,14 @@ export function htmlToPlainText(rawHtml: string): any {
 }
 
 export function formatDateIST(epochTimestamp: number): string {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: 'short',     // "Jun"
-    day: '2-digit',     // "02"
-    hour: 'numeric',    // "4"
-    minute: '2-digit',  // "30"
-    hour12: true        // "PM"
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "short", // "Jun"
+    day: "2-digit", // "02"
+    hour: "numeric", // "4"
+    minute: "2-digit", // "30"
+    hour12: true, // "PM"
   });
 
   return formatter.format(new Date(epochTimestamp * 1000));
@@ -944,12 +954,12 @@ export const formatAge = (days: any, months: any, years: any) => {
   }
 };
 
-export const calculateAgeByBillDate = (dobEpoch: number,billDate:number) => {
+export const calculateAgeByBillDate = (dobEpoch: number, billDate: number) => {
   // debugger;
   if (dobEpoch == null || isNaN(dobEpoch)) {
     return; // Guard clause for invalid input
   }
-  
+
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.fromSeconds(billDate, { zone: "utc" }).startOf("day");
 
@@ -968,3 +978,17 @@ export const calculateAgeByBillDate = (dobEpoch: number,billDate:number) => {
 
   return ageParts.join(" ");
 };
+
+export function parseExcelDate(value: any): moment.Moment | null {
+  if (!value) return null;
+
+  // ✅ Excel numeric date (serial number)
+  if (typeof value === "number") {
+    const date = XLSX.SSF.parse_date_code(value);
+    // Create Moment object
+    return moment(`${date.y}-${date.m}-${date.d}`, "YYYY-M-D");
+  }
+
+  // ✅ Excel string date (DD/MM/YYYY)
+  return moment(value, "DD/MM/YYYY", true); // strict parsing
+}
