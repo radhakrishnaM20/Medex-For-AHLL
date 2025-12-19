@@ -319,6 +319,7 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_settleAmt`}
+            dependencies={[`${record.orderBillId}_tdsAmt`,`${record.orderBillId}_disallowanceAmt`]}
             rules={
               isSelected
                 ? [
@@ -361,6 +362,7 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_tdsAmt`}
+            dependencies={[`${record.orderBillId}_settleAmt`,`${record.orderBillId}_disallowanceAmt`]}
             rules={
               isSelected
                 ? [
@@ -415,6 +417,7 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_disallowanceAmt`}
+            dependencies={[`${record.orderBillId}_settleAmt`,`${record.orderBillId}_tdsAmt`]}
             rules={
               isSelected
                 ? [

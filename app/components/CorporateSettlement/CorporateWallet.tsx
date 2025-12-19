@@ -890,6 +890,7 @@ export default function CorporateWallet(props: any) {
               </label>
               <Form.Item
                 name={"submissionAmount"}
+                dependencies={[`tdsAmount`,`disallowanceAmount`]}
                 rules={[
                   { required: true, message: "Submission Amount is required" },
                   {
@@ -933,6 +934,7 @@ export default function CorporateWallet(props: any) {
               </label>
               <Form.Item
                 name={"tdsAmount"}
+                dependencies={[`submissionAmount`,`disallowanceAmount`]}
                 rules={[
                   { required: true, message: "TDS Amount is required" },
                   {
@@ -975,6 +977,7 @@ export default function CorporateWallet(props: any) {
               </label>
               <Form.Item
                 name={"disallowanceAmount"}
+                dependencies={[`tdsAmount`,`submissionAmount`]}
                 rules={[
                   {
                     required: true,
