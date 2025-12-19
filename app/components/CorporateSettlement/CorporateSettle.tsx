@@ -12,6 +12,7 @@ import {
   InputNumber,
   Form,
   message,
+  Upload,
 } from "antd";
 import {
   FilterIcon,
@@ -24,6 +25,8 @@ import moment from "moment";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
+import weekday from "dayjs/plugin/weekday";
+import * as XLSX from "xlsx";
 
 import AutoApplyIcon from "../../public/icons/double-check-svgrepo.svg";
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
@@ -39,12 +42,15 @@ import {
   formatUnixToDDMMYYYY,
   formatUnixToDDMMYYYYWithTime,
   getDirtyValues,
+  parseExcelDate,
 } from "../../utilities/commons";
 
 import "antd/dist/antd.css";
+import { FolderDownloadOutline } from "heroicons-react";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
+dayjs.extend(weekday);
 
 type agreementsStateType = {
   employersList: any[];
@@ -86,7 +92,9 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
       return { ...state, selectedEmpDeposit: action.value };
     case "selected-empDepositHisList":
       let creditList: any = action.value.filter(
-        (item: any) => item.transactionType === "credit"
+        (item: any) =>
+          item.transactionType === "credit" &&
+          item.transactionAmount - (item?.consumedAmount || 0) > 0
       );
       return {
         ...state,
@@ -355,7 +363,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter Settlement Amount"
             />
           </Form.Item>
@@ -396,12 +404,14 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (
-                          value + disAllowAmt <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
-                        ) {
+                        if (value + disAllowAmt < total) {
                           return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        if (value + disAllowAmt > total) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
                           );
                         }
                         return Promise.resolve();
@@ -415,7 +425,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter TDS Amount"
             />
           </Form.Item>
@@ -454,12 +464,14 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (
-                          value + tdsAmount <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
-                        ) {
+                        if (value + tdsAmount < total) {
                           return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        if (value + tdsAmount > total) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
                           );
                         }
                         return Promise.resolve();
@@ -473,7 +485,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter Disallowance Amount"
             />
           </Form.Item>
@@ -546,7 +558,22 @@ const CorporateSettle = (props: any) => {
             name={`${record.orderBillId}_settlementDate`}
             rules={
               isSelected
-                ? [{ required: true, message: "Settle Date is required" }]
+                ? [
+                    { required: true, message: "Settle Date is required" },
+                    {
+                      validator: (_, value) => {
+                        if (!value) return Promise.resolve();
+
+                        if (value.isAfter(dayjs(), "day")) {
+                          return Promise.reject(
+                            new Error("Future dates not allowed")
+                          );
+                        }
+
+                        return Promise.resolve();
+                      },
+                    },
+                  ]
                 : []
             }
           >
@@ -823,6 +850,81 @@ const CorporateSettle = (props: any) => {
     return sum || 0;
   }, [settleValues, selectedRows]);
 
+  const handleFileUpload = async (file: File) => {
+    const reader = new FileReader();
+
+    reader.onload = async (e: any) => {
+      const workbook = XLSX.read(e.target.result, { type: "binary" });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+
+      const jsonData: any[] = XLSX.utils.sheet_to_json(sheet, {
+        defval: "", // prevent undefined values
+      });
+
+      if (!jsonData.length) {
+        message.error("Empty Excel file");
+        return;
+      }
+      if (jsonData.length > 100) {
+        message.error(
+          `Maximum 100 records allowed. You uploaded ${jsonData.length}.`
+        );
+        return;
+      }
+
+      // Generate table columns dynamically
+
+      const billsList = [...jsonData].map((item: any) => item["Bill No"]);
+      const list: any = await ordersService.returnOrderFromExcel(billsList);
+      const updates: any = {};
+      const selectedRowKeys: any[] = [];
+      list.data.orders.forEach((row: any) => {
+        let findItem: any = jsonData.find(
+          (item: any) => item["Bill No"] === row.orderBillId
+        );
+        updates[`${row.orderBillId}_settleAmt`] = findItem[`Settlement Amount`];
+        updates[`${row.orderBillId}_tdsAmt`] = findItem[`TDS Amount`];
+        updates[`${row.orderBillId}_disallowanceAmt`] =
+          findItem[`Disallowance Amount`];
+        updates[`${row.orderBillId}_claimNo`] = findItem[`Claim No`];
+        updates[`${row.orderBillId}_settlementDate`] = parseExcelDate(
+          findItem[`Settlement Date`]
+        );
+        updates[`${row.orderBillId}_remarks`] = findItem[`Remarks`];
+        selectedRowKeys.push(row.orderBillId);
+      });
+      setTableData(list.data.orders);
+      form.setFieldsValue(updates);
+      setSelectedRows(selectedRowKeys);
+    };
+
+    reader.readAsBinaryString(file);
+    return false; // prevent auto upload
+  };
+
+  function downloadExcel() {
+    const data: any[] = [
+      {
+        "Visit No": "AHLLOPV0001",
+        "Bill No": "AHLL-OCR-0001",
+        "Settlement Amount": "1000",
+        "TDS Amount": "100",
+        "Disallowance Amount": "900",
+        "Claim No": "AHLL-CLAIM-123",
+        "Settlement Date": "31/12/2025",
+        Remarks: "Test Remarks",
+      },
+    ];
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Sample_Format");
+
+    XLSX.writeFile(workbook, "Corporate_Settlement_Sample.xlsx");
+  }
+
   function renderHeader() {
     return (
       <div className="flex flex-col gap-2">
@@ -964,14 +1066,27 @@ const CorporateSettle = (props: any) => {
             valueStyle={{ fontSize: "14px" }}
           />
           <div className="flex items-center justify-end gap-4">
-            <Button
-              title="Import Bills"
-              disabled
-              icon={<ExcelIcon width={18} height={18} />}
-              className="flex items-center gap-1 rounded-md bg-green-600 font-semibold text-white border-green-600"
+            <Tooltip title="Download Format">
+              <Button
+                onClick={() => downloadExcel()}
+                className="flex text-blue-500 items-center justify-center"
+                type="text"
+                icon={<FolderDownloadOutline width={28} height={28} />}
+              ></Button>
+            </Tooltip>
+            <Upload
+              beforeUpload={handleFileUpload}
+              accept=".xlsx,.xls"
+              showUploadList={false}
             >
-              Import Bills
-            </Button>
+              <Button
+                className="flex items-center bg-green-600 rounded-md gap-1 text-white font-semibold border-green-600"
+                icon={<ExcelIcon width={18} height={18} />}
+                disabled={!agreementsState.selectedEmpDepositEnt}
+              >
+                Upload Excel
+              </Button>
+            </Upload>
             <Button
               disabled={disableData}
               title="Adjust Amount to Bills"
@@ -1003,6 +1118,7 @@ const CorporateSettle = (props: any) => {
     if (findItem) {
       setDisableData(false);
     } else {
+      setTableData([]);
       setDisableData(true);
     }
     agreementsDispatch({
@@ -1104,7 +1220,7 @@ const CorporateSettle = (props: any) => {
       };
       const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
       if (objReturn) {
-        message.success(`Corporate bill settled successfully.`, 2);
+        message.success(`Corporate bill(s) settled successfully.`, 2);
         agreementsDispatch({ type: undefined, value: null });
         setTableData([]);
         setDisableData(true);
@@ -1182,6 +1298,7 @@ const CorporateSettle = (props: any) => {
             className="w-full"
             id="corporateSearch"
             allowClear
+            value={agreementsState.selectedEmployer?.employerName || null}
             onChange={handleCorporateSelection}
             placeholder="Search and Select Corporate Name"
             noFoundContent="No Corporate Found"
@@ -1195,6 +1312,7 @@ const CorporateSettle = (props: any) => {
           <DebounceSelect
             className="w-full"
             disabled={!agreementsState.selectedEmployer}
+            value={agreementsState.selectedAgreement?.agreementName || null}
             id="agreementSearch"
             allowClear
             onChange={handleAgreementSelection}
@@ -1242,7 +1360,9 @@ const CorporateSettle = (props: any) => {
                     prefix={"₹"}
                     className="italic"
                     valueStyle={{ fontSize: "14px", fontWeight: "500" }}
-                    value={item?.transactionAmount || 0}
+                    value={
+                      item?.transactionAmount - (item?.consumedAmount || 0)
+                    }
                   />
                 </div>
               </Option>

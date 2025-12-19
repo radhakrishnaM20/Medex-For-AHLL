@@ -769,6 +769,14 @@ class OrdersService {
       data: corporateSettles
     });
   }
+
+  async returnOrderFromExcel(data: any) {
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersListCorporate}`,
+      data: data
+    })
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
