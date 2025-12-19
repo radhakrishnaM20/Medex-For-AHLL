@@ -322,7 +322,7 @@ export default function CorporateWallet(props: any) {
         setDepositsList([]);
         setRemarks(null);
         message.success(`Deposit(s) added successfully.`, 2);
-        handleEmployerName(agreementsState?.selectedEmployer.employerName);
+        handleEmployerSelection({value: agreementsState?.selectedEmployer.employerId});
       }
     } catch (error: any) {
       console.error(error);

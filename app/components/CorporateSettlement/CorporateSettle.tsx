@@ -363,7 +363,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter Settlement Amount"
             />
           </Form.Item>
@@ -404,12 +404,14 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (
-                          value + disAllowAmt <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
-                        ) {
+                        if (value + disAllowAmt < total) {
                           return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        if (value + disAllowAmt > total) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
                           );
                         }
                         return Promise.resolve();
@@ -423,7 +425,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter TDS Amount"
             />
           </Form.Item>
@@ -462,12 +464,14 @@ const CorporateSettle = (props: any) => {
                             new Error("TDS + DisAllowance exceeds")
                           );
                         }
-                        if (
-                          value + tdsAmount <
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
-                        ) {
+                        if (value + tdsAmount < total) {
                           return Promise.reject(
                             new Error("TDS + Dis..Amt must equal Settle Amt")
+                          );
+                        }
+                        if (value + tdsAmount > total) {
+                          return Promise.reject(
+                            new Error("TDS + DisAllowance exceeds")
                           );
                         }
                         return Promise.resolve();
@@ -481,7 +485,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-40"
+              className="rounded-md w-60"
               placeholder="Enter Disallowance Amount"
             />
           </Form.Item>
@@ -1216,7 +1220,7 @@ const CorporateSettle = (props: any) => {
       };
       const objReturn = await ordersService.saveCorporateOrdersSettle(payload);
       if (objReturn) {
-        message.success(`Corporate bill settled successfully.`, 2);
+        message.success(`Corporate bill(s) settled successfully.`, 2);
         agreementsDispatch({ type: undefined, value: null });
         setTableData([]);
         setDisableData(true);
@@ -1294,6 +1298,7 @@ const CorporateSettle = (props: any) => {
             className="w-full"
             id="corporateSearch"
             allowClear
+            value={agreementsState.selectedEmployer?.employerName || null}
             onChange={handleCorporateSelection}
             placeholder="Search and Select Corporate Name"
             noFoundContent="No Corporate Found"
@@ -1307,6 +1312,7 @@ const CorporateSettle = (props: any) => {
           <DebounceSelect
             className="w-full"
             disabled={!agreementsState.selectedEmployer}
+            value={agreementsState.selectedAgreement?.agreementName || null}
             id="agreementSearch"
             allowClear
             onChange={handleAgreementSelection}
@@ -1354,7 +1360,9 @@ const CorporateSettle = (props: any) => {
                     prefix={"₹"}
                     className="italic"
                     valueStyle={{ fontSize: "14px", fontWeight: "500" }}
-                    value={item?.transactionAmount || 0}
+                    value={
+                      item?.transactionAmount - (item?.consumedAmount || 0)
+                    }
                   />
                 </div>
               </Option>
