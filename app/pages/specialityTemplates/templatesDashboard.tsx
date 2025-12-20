@@ -3,10 +3,12 @@ import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
 import TemplatesDashboard from '../../components/specialityTemplates/TemplatesDashboard'
 import { PREFERENCE_TYPES } from '../../constants';
 import { useAppSelector } from '../../redux/hooks';
+import { RootState } from '../../redux/store';
+
 const templatesDashboard = () => {
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
+    (state: RootState) => state.preferences
   );
 
   useEffect(() => {

@@ -1,16 +1,7 @@
-//@ts-nocheck
-
-import React, { useState, useEffect, useRef } from "react";
-import { XIcon } from "@heroicons/react/solid";
-import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
-import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
-import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
+import React, { useState, useEffect, Suspense } from "react";
 import AlertMesseages from "../../Billing/AlertMesseages";
-
-function classNames(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
+import ClientSideCustomEditor from "../../CKEditor/ClientSideEditor";
+import { nanoid } from "nanoid";
 
 export default function TemplateEdit({
   templateContent,
@@ -20,20 +11,8 @@ export default function TemplateEdit({
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
 
-  // let departmentName = "";
-
   useEffect(() => {
     setEditorLoaded(true);
-  }, []);
-
-  const editorRef: any = useRef();
-  const { CKEditor, ClassicEditor, Essentials } = editorRef.current || {};
-
-  useEffect(() => {
-    editorRef.current = {
-      CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
-      ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-    };
   }, []);
 
   return (
@@ -42,19 +21,9 @@ export default function TemplateEdit({
         {editorLoaded ? (
           <div>
             <div className="p-2">
-              <CKEditor
-                type=""
-                name="cardiology"
-                editor={ClassicEditor}
-                //  disabled={true}
-                // config={ editorConfiguration }
-                data={templateContent}
-                onChange={(event: any, editor: any) => {
-                  const data1 = editor.getData();
-                  setTemplateContent(data1);
-                 
-                }}
-              />
+              <Suspense fallback={"Loading..."}>
+                <ClientSideCustomEditor key={nanoid()} data={templateContent} setData={setTemplateContent} />
+              </Suspense>
             </div>
           </div>
         ) : (

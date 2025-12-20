@@ -1,9 +1,5 @@
-//@ts-nocheck
-
 import React from "react";
 import { useState, useEffect } from "react";
-import { ahllServiceTypes } from "../../models/MedexOrder";
-import skuservice from "../../services/sku.service";
 import ordersService from "../../services/orders.service";
 import moment from "moment";
 import EditTemplateModal from "./EditTemplateModal";
@@ -182,7 +178,7 @@ const TemplatesDashboard = () => {
   };
 
   const getDepartmentsList = async () => {
-    let deptList = [];
+    let deptList: any[] = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
       res?.data?.departments?.map((department: any) => {

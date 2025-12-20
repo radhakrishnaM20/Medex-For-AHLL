@@ -1,28 +1,20 @@
 import "../styles/globals.css";
 import "tailwindcss/tailwind.css";
 import "../styles/Regstration.css";
+import "ckeditor5/ckeditor5.css";
 import type { AppProps } from "next/app";
-// import {UserProvider} from "@auth0/nextjs-auth0";
 import { Auth0Provider } from "@auth0/auth0-react";
 import NProgress from "nprogress";
-import Router, { useRouter } from "next/router";
-import MedeXAppShell from "../components/medex_app_shell";
+import Router from "next/router";
 import axios from 'axios';
 import { store } from '../redux/store'
 import { Provider } from 'react-redux'
 import configService from "../config";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useEffect, useState } from 'react';
-//@ts-ignore
-import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
-//@ts-ignore
 
-import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import { useAppSelector } from "../redux/hooks";
 import AfterReduxProvider from "./after_redux_provider";
 
-// @ts-ignore
 
 if (typeof window !== 'undefined') {
   NProgress.configure({ showSpinner: process.env.SHOW_PROGRESS_BAR === 'true' ? true : false });
