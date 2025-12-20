@@ -1,13 +1,13 @@
-//@ts-nocheck
+import React, { useState, useEffect, Suspense } from "react";
+import { Select } from "antd";
 
-import React, { useState, useEffect, useRef } from "react";
-import MedexCombobox from "../../utilities/combobox";
+import CKEditorComponent from "../CKEditor/CKEditor";
 import iamService from "../../services/iam.service";
-import { XIcon } from "@heroicons/react/solid";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
-import { Select } from "antd";
+
 import "antd/dist/antd.css";
+import ClientSideCustomEditor from "../CKEditor/ClientSideEditor";
 
 export default function EditTemplate({
   templateInfo,
@@ -21,14 +21,19 @@ export default function EditTemplate({
   isChecked,
   setIsChecked,
   editedTemplateName,
-  setEditedTemplateName
+  setEditedTemplateName,
 }: any) {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
-  const loggedInUserInfo = useAppSelector((state:RootState) => state.loggedInUserInfo);
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
 
   useEffect(() => {
-    setEditorLoaded(true);
+    return () => {
+      setEditorLoaded(false);
+    }
+  }, []);
+
+  useEffect(() => {
     getFacilityList();
   }, [templateInfo?.templateId]);
 
@@ -41,53 +46,48 @@ export default function EditTemplate({
   };
 
   const filterArrayByMatchingIds = (arr1: any[], arr2: any[]): any[] => {
-    const idsToMatch = arr2.map(item => item.facilityId); // Extract ids from arr2
-    return arr1.filter(item => idsToMatch.includes(item.facilityId));
+    const idsToMatch = arr2.map((item) => item.facilityId); // Extract ids from arr2
+    return arr1.filter((item) => idsToMatch.includes(item.facilityId));
   };
-  
 
   const getFacilityList = () => {
-    iamService
-    .getFacilities()
-      .then((list: any) => {
-        let facilities = [ ...loggedInUserInfo.facilities ];
-        let data: any[] = [...list?.data?.facilities];
-        data = filterArrayByMatchingIds(data, facilities);
-        data.unshift({facilityName: "Select All", facilityId: "1"});
-        setFacilityList((facilityList) => data);
-      }
+    iamService.getFacilities().then((list: any) => {
+      let facilities = [...loggedInUserInfo.facilities];
+      let data: any[] = [...list?.data?.facilities];
+      data = filterArrayByMatchingIds(data, facilities);
+      data.unshift({ facilityName: "Select All", facilityId: "1" });
+      setFacilityList((facilityList) => data);
+    });
+    if (templateInfo?.facilities) {
+      setSelectedFacilityList((selectedFacilityList: any) =>
+        templateInfo?.facilities.map((item: any) => {
+          return item.facilityId;
+        })
       );
-      if (templateInfo?.facilities) {
-        setSelectedFacilityList((selectedFacilityList) => templateInfo?.facilities.map((item: any) => { return item.facilityId }));
-      }
+    }
     displayFacilityList();
   };
 
   const facilitySelectionHandler = (item: any) => {
     if (item.includes("1")) {
-      let data: any = facilityList.map((item: any) => { return item.facilityId });
+      let data: any = facilityList.map((item: any) => {
+        return item.facilityId;
+      });
       setSelectedFacilityList(data);
     } else {
       setSelectedFacilityList(item);
     }
   };
 
-  const editorRef: any = useRef();
-  const { CKEditor, ClassicEditor } = editorRef.current || {};
-
-  const editedName=(e:any)=>{
+  const editedName = (e: any) => {
     setEditedTemplateName(e.target.value);
-  }
+  };
 
   useEffect(() => {
-    editorRef.current = {
-      CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
-      ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-    };
-  }, []);
-
-  useEffect(() => {
-    setData1(templateInfo?.templateContent);
+    if (templateInfo?.templateContent) {
+      setData1(templateInfo.templateContent);
+      setEditorLoaded(true);
+    }
   }, [templateInfo]);
 
   return (
@@ -100,14 +100,14 @@ export default function EditTemplate({
             <h1>Template Name: </h1>
             <span>
               <div>
-                    <input
-                      onChange={(e) => editedName(e)}
-                      type="text"
-                      name="template name"
-                      placeholder={templateInfo?.templateName}
-                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-                    />
-                  </div>
+                <input
+                  onChange={(e) => editedName(e)}
+                  type="text"
+                  name="template name"
+                  placeholder={templateInfo?.templateName}
+                  className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                />
+              </div>
             </span>
           </div>
           <div className="sm:mt-0 sm:pr-1 sm:pl-1 ">
@@ -115,44 +115,37 @@ export default function EditTemplate({
               Select Facility/Facilities
             </label>
             {/* facilities are disabled due to they are changing the facility after mapping template to test after that they are removing the facility and saying that templates are vanishing */}
-            <Select 
-              options={facilityList.map((item: any) => { return { label: item.facilityName, value: item.facilityId } })}
-              className="w-60"
-              mode="multiple" 
-              disabled="true"
+            <Select
+              options={facilityList.map((item: any) => {
+                return { label: item.facilityName, value: item.facilityId };
+              })}
+              className="rounded-md relative pt-1 w-60"
+              mode="multiple"
+              disabled={true}
               showSearch
               optionFilterProp="children"
-              filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
+              filterOption={(input, option: any) =>
+                (option?.label.toLowerCase() ?? "").includes(
+                  input.toLowerCase()
+                )
+              }
               placeholder="Please select facility"
               value={selectedFacilityList}
-              className='rounded-md relative pt-1 w-60'
               onChange={(e: any) => facilitySelectionHandler(e)}
-              maxTagCount='responsive'
-             />
+              maxTagCount="responsive"
+            />
           </div>
         </div>
       </div>
-
       <div className="overflow-y-auto  max-h-[42rem]">
-        {editorLoaded ? (
-          <div className="px-4 ">
-            <CKEditor
-              type=""
-              name={name}
-              editor={ClassicEditor}
-              data={data1}
-              onChange={(event: any, editor: any) => {
-                const data = editor.getData();
-                setData1(data);
-              }}
-            />
-          </div>
-        ) : (
-          <div>Editor loading</div>
-        )}
+        <div className="px-4">
+          {!editorLoaded ? (
+            <div className="p-4 text-gray-500">Loading editor…</div>
+          ) : (
+            <ClientSideCustomEditor key={templateInfo?.templateId} data={data1} setData={setData1} />
+          )}
+        </div>
       </div>
-
-      {/* {JSON.stringify(data)} */}
     </div>
   );
 }

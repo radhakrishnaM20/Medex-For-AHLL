@@ -3,7 +3,6 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import ordersService from "../../services/orders.service";
 import EditTemplate from "./EditTemplate";
-import MedexCombobox from "../../utilities/combobox";
 import AlertMesseages from "../Billing/AlertMesseages";
 
 export default function EditTemplateModal({
