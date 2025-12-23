@@ -66,6 +66,7 @@ import "ckeditor5/ckeditor5.css";
 import { uploadAdapterPlugin } from "./CustomUploadAdapterPlugin";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import useDebounce from "../../hooks/useDebounce";
 
 const LICENSE_KEY = "GPL"; // Or your commercial key.
 
@@ -79,7 +80,6 @@ export default function CKEditorComponent(props: CKEditorProps) {
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<HTMLDivElement | null>(null);
   const [isLayoutReady, setIsLayoutReady] = useState(false);
-  const latestData = useRef<any>(data);
 
   useEffect(() => {
     setIsLayoutReady(true);
@@ -396,6 +396,8 @@ export default function CKEditorComponent(props: CKEditorProps) {
     };
   }, [isLayoutReady]);
 
+  const saveData = useDebounce((data1: any) => setData(data1), 500);
+
   return (
     <div className="main-container">
       <div
@@ -409,10 +411,7 @@ export default function CKEditorComponent(props: CKEditorProps) {
                 <CKEditor
                   data={data}
                   onChange={(_, editor) => {
-                    latestData.current = editor.getData();
-                  }}
-                  onBlur={(_, editor) => {
-                    setData(editor.getData());
+                    saveData(editor.getData());
                   }}
                   editor={ClassicEditor}
                   config={editorConfig}

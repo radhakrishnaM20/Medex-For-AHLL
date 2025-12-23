@@ -261,7 +261,7 @@ export default function ckEditor() {
             </div>
           </div>
           <div className="overflow-y-auto  max-h-[42rem]">
-            <div className="pl-4">
+            <div className="p-4 m-4">
               {editorLoaded && (
                 <Suspense fallback="Loading...">
                   <ClientSideCustomEditor data={data1} setData={setData1} />
