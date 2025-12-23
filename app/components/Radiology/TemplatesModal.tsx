@@ -108,7 +108,7 @@ const TemplatesModal = ({
       oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config
         ?.isRadiologyEditTemplateEnable
     ) {
-      return "Edit Template";
+      return "Edit Radiology Template";
     }
     return null;
   }
