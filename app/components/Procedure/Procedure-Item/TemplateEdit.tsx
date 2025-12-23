@@ -22,7 +22,7 @@ export default function TemplateEdit({
           <div>
             <div className="p-2">
               <Suspense fallback={"Loading..."}>
-                <ClientSideCustomEditor key={nanoid()} data={templateContent} setData={setTemplateContent} />
+                <ClientSideCustomEditor data={templateContent} setData={setTemplateContent} />
               </Suspense>
             </div>
           </div>
