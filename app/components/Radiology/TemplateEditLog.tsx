@@ -32,7 +32,7 @@ function TemplateEditLog({
   setRadiologyData,
   setReversedReportNotes,
   disableSaveButton,
-  setDisableSaveButton
+  setDisableSaveButton,
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -47,8 +47,8 @@ function TemplateEditLog({
   const [loading, setLoading] = useState(false);
   const [logo, setLogo] = useState("");
 
-  const [templateModal, setTemplateModal] = useState(false);
-  const [viewTemplateModal, setViewTemplateModal] = useState(false);
+  const [templateModal, setTemplateModal] = useState<boolean>(false);
+  const [viewTemplateModal, setViewTemplateModal] = useState<boolean>(false);
   const [templateInfo, setTemplateInfo] = useState("");
 
   const [showDocumentDiv, setShowDocumentDiv] = useState(false);
@@ -126,10 +126,10 @@ function TemplateEditLog({
 
   const editPreview = (notes) => {
     setTemplateModal(true);
-    setLoading(true);
+    // setLoading(true);
     setTemplateInfo(notes);
-    setDisableSaveButton(()=>false);
-    setLoading(false);
+    setDisableSaveButton(false);
+    // setLoading(false);
   };
 
   const viewNotes = (notes) => {
@@ -249,25 +249,18 @@ function TemplateEditLog({
                       </td>
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {notes?.updatedAt ?
+                        {notes?.updatedAt ? (
                           <div className="flex space-x-2">
-                       
-                          <div>
-                          {dateNew(notes?.updatedAt)}
+                            <div>{dateNew(notes?.updatedAt)}</div>
+                            <div>
+                              {moment(new Date(notes?.updatedAt * 1000))
+                                .utc(true)
+                                .format("hh:mm:ss A")}
+                            </div>
                           </div>
-                          <div>
-                            {moment(
-                              new Date(
-                                notes?.updatedAt * 1000
-                              )
-                            )
-                              .utc(true)
-                              .format("hh:mm:ss A")}
-                          </div>
-                        </div>
-                      
-                        : "Not Available"}
-                       
+                        ) : (
+                          "Not Available"
+                        )}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <div className=" p-2 w-72 h-28 border border-gray-200 overflow-y-scroll">
@@ -368,7 +361,7 @@ function TemplateEditLog({
         setReversedReportNotes={setReversedReportNotes}
         disableSaveButton={disableSaveButton}
         setDisableSaveButton={setDisableSaveButton}
-      ></TemplatesModal>
+      />
 
       <ViewTemplateNotes
         open={viewTemplateModal}

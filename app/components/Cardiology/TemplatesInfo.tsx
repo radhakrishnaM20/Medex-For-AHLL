@@ -74,7 +74,6 @@ function TemplatesInfo({
   const editTemplatePreview = () => {
     setLoading(true);
     setTemplateModal(true);
-
     setLoading(false);
   };
 

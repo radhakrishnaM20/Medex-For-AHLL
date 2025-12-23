@@ -1,16 +1,16 @@
-//@ts-nocheck
-import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
-import { Dialog, Transition } from "@headlessui/react";
+import { useEffect, useRef, useState } from "react";
+import { Modal, Select } from "antd";
 import TemplateEdit from "./TemplateEdit";
 import moment from "moment";
-import cardiologyService from "../../services/cardiology.service";
 import { toast } from "react-toastify";
+
+import { CardiologyStatus } from "../../../schemaFiles/cardiologySchema";
 import procedureService from "../../../services/procedures.service";
-import Loader from "./Loader";
+import ordersService from "../../../services/orders.service";
 import { useAppSelector } from "../../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../../constants";
-import ordersService from "../../../services/orders.service";
-import { CardiologyStatus } from "../../../schemaFiles/cardiologySchema";
+
+import "antd/dist/antd.css";
 
 const TemplatesPreviewModal = ({
   open,
@@ -38,7 +38,7 @@ const TemplatesPreviewModal = ({
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [templateContent, setTemplateContent] = useState();
   const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
-  const [selectedTemplate, setSelectedTemplate] = useState({});
+  const [selectedTemplate, setSelectedTemplate] = useState<any>({});
   // const [disableSaveButton, setDisableSaveButton] = useState(false);
 
   const userPreferences: any = useAppSelector(
@@ -94,7 +94,7 @@ const TemplatesPreviewModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
-  function ShortenedText({ text, maxLength }) {
+  function ShortenedText({ text, maxLength }: any) {
     const [showFullText, setShowFullText] = useState(false);
 
     const toggleText = () => {
@@ -124,7 +124,7 @@ const TemplatesPreviewModal = ({
     let tempReportNotes = [];
 
     if (apiBody?.reportNotes?.length > 0) {
-      apiBody?.reportNotes?.forEach((notes) => {
+      apiBody?.reportNotes?.forEach((notes: any) => {
         tempReportNotes.push(notes);
       });
     }
@@ -236,134 +236,181 @@ const TemplatesPreviewModal = ({
   const selectTemplatedHandler = async (e: any) => {
     let selectedTemplate: any[] = [];
     selectedTemplate = templatesListbyDep.filter(
-      (template: any) => template?.templateId === e.target.value
+      (template: any) => template?.templateId === e
     );
     setTemplateContent(selectedTemplate?.[0]?.templateContent);
     setSelectedTemplate(selectedTemplate?.[0]);
   };
 
   return (
-    <Transition.Root show={open} as={Fragment}>
-      <Dialog
-        as="div"
-        className="relative z-10"
-        initialFocus={cancelButtonRef}
-        onClose={setOpen}
-      >
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
-          <div className="fixed inset-0 bg-secondary-500 bg-opacity-75 transition-opacity" />
-        </Transition.Child>
-
-        <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex items-end sm:items-center justify-center max-w-full text-center sm:p-0">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              enterTo="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-              <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-                <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="button"
-                    className="rounded text-lg text-bold"
-                    onClick={() => setOpen(false)}
-                  >
-                    X
-                  </button>
-                </div>
-
-                <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
-                  <div className="">
-                    <div className=" p-4 text-center ">
-                      <h4>Procedure Notes</h4>
-                      <div className="mb-8 flex justify-between">
-                        <div className="pl-2">
-                          <select
-                            name=""
-                            id=""
-                            className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                            onChange={(e) => selectTemplatedHandler(e)}
-                          >
-                            <option value="Select Template" hidden>
-                              Select Template
-                            </option>
-                            {templatesListbyDep?.map((list: any) => (
-                              <option
-                                key={list?.templateId}
-                                value={list?.templateId}
-                              >
-                                {list?.templateName}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          {
-                            disableSaveButton === false ? (
-                              <button
-                                onClick={saveTemplateHandler}
-                                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                SAVE
-                              </button>
-                            ) : null
-                          }
-
-                        </div>
-                      </div>
-
-                      {loading ? (
-                        <div className="mb-8 ml-4">
-                          <Loader />
-                        </div>
-                      ) : null}
-
-                      {/* CK Edit Component */}
-
-                      <TemplateEdit
-                        templateContent={templateContent}
-                        setTemplateContent={setTemplateContent}
-                      />
-                      {cardiologyData?.status ===
-                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
-                        <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
-                          <p className="text-center font-extrabold text-decoration-line: underline mb-2">
-                            Old Report
-                          </p>
-                          <ShortenedText
-                            className="text-left"
-                            text={
-                              cardiologyData?.reportNotes?.[
-                                cardiologyData?.reportNotes?.length - 1
-                              ]?.notes
-                            }
-                          />
-                          {/* <p>{cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.notes}</p> */}
-                          {/* {console.log("cardiology hey", cardiologyData)} */}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </Dialog.Panel>
-            </Transition.Child>
+     <Modal
+      open={open}
+      onCancel={() => setOpen(false)}
+      okText="Save"
+      onOk={() => saveTemplateHandler()}
+      okButtonProps={{ className: "rounded-md", disabled: disableSaveButton }}
+      cancelButtonProps={{ className: "rounded-md" }}
+      title="Procedure Notes"
+      width="60%"
+      bodyStyle={{
+        overflow: "visible",
+      }}
+    >
+      <div style={{ maxHeight: "450px", overflowY: "auto" }}>
+        <Select
+          placeholder="Select Template for Test"
+          className="w-60 mb-2"
+          onChange={(e) => selectTemplatedHandler(e)}
+          options={templatesListbyDep.map((item: any) => ({
+            label: item.templateName,
+            value: item.templateId,
+          }))}
+        />
+        <TemplateEdit
+          templateContent={templateContent}
+          setTemplateContent={setTemplateContent}
+        />
+        {cardiologyData?.status ===
+        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+          <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
+            <p className="text-center font-extrabold text-decoration-line: underline mb-2">
+              Old Report
+            </p>
+            <ShortenedText
+              className="text-left"
+              text={
+                cardiologyData?.reportNotes?.[
+                  cardiologyData?.reportNotes?.length - 1
+                ]?.notes
+              }
+            />
+            {/* <p>{radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.notes}</p> */}
+            {/* {console.log("radiology hey", radiologyData)} */}
           </div>
-        </div>
-      </Dialog>
-    </Transition.Root>
+        ) : null}
+      </div>
+    </Modal>
+    // <Transition.Root show={open} as={Fragment}>
+    //   <Dialog
+    //     as="div"
+    //     className="relative z-10"
+    //     initialFocus={cancelButtonRef}
+    //     onClose={setOpen}
+    //   >
+    //     <Transition.Child
+    //       as={Fragment}
+    //       enter="ease-out duration-300"
+    //       enterFrom="opacity-0"
+    //       enterTo="opacity-100"
+    //       leave="ease-in duration-200"
+    //       leaveFrom="opacity-100"
+    //       leaveTo="opacity-0"
+    //     >
+    //       <div className="fixed inset-0 bg-secondary-500 bg-opacity-75 transition-opacity" />
+    //     </Transition.Child>
+
+    //     <div className="fixed inset-0 overflow-y-auto">
+    //       <div className="flex items-end sm:items-center justify-center max-w-full text-center sm:p-0">
+    //         <Transition.Child
+    //           as={Fragment}
+    //           enter="ease-out duration-300"
+    //           enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+    //           enterTo="opacity-100 translate-y-0 sm:scale-100"
+    //           leave="ease-in duration-200"
+    //           leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+    //           leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+    //         >
+    //           <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
+    //             <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+    //               <button
+    //                 type="button"
+    //                 className="rounded text-lg text-bold"
+    //                 onClick={() => setOpen(false)}
+    //               >
+    //                 X
+    //               </button>
+    //             </div>
+
+    //             <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
+    //               <div className="">
+    //                 <div className=" p-4 text-center ">
+    //                   <h4>Procedure Notes</h4>
+    //                   <div className="mb-8 flex justify-between">
+    //                     <div className="pl-2">
+    //                       <select
+    //                         name=""
+    //                         id=""
+    //                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+    //                         onChange={(e) => selectTemplatedHandler(e)}
+    //                       >
+    //                         <option value="Select Template" hidden>
+    //                           Select Template
+    //                         </option>
+    //                         {templatesListbyDep?.map((list: any) => (
+    //                           <option
+    //                             key={list?.templateId}
+    //                             value={list?.templateId}
+    //                           >
+    //                             {list?.templateName}
+    //                           </option>
+    //                         ))}
+    //                       </select>
+    //                     </div>
+
+    //                     <div>
+    //                       {
+    //                         disableSaveButton === false ? (
+    //                           <button
+    //                             onClick={saveTemplateHandler}
+    //                             className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+    //                           >
+    //                             SAVE
+    //                           </button>
+    //                         ) : null
+    //                       }
+
+    //                     </div>
+    //                   </div>
+
+    //                   {loading ? (
+    //                     <div className="mb-8 ml-4">
+    //                       <Loader />
+    //                     </div>
+    //                   ) : null}
+
+    //                   {/* CK Edit Component */}
+
+    //                   <TemplateEdit
+    //                     templateContent={templateContent}
+    //                     setTemplateContent={setTemplateContent}
+    //                   />
+    //                   {cardiologyData?.status ===
+    //                     CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+    //                     <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
+    //                       <p className="text-center font-extrabold text-decoration-line: underline mb-2">
+    //                         Old Report
+    //                       </p>
+    //                       <ShortenedText
+    //                         className="text-left"
+    //                         text={
+    //                           cardiologyData?.reportNotes?.[
+    //                             cardiologyData?.reportNotes?.length - 1
+    //                           ]?.notes
+    //                         }
+    //                       />
+    //                       {/* <p>{cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.notes}</p> */}
+    //                       {/* {console.log("cardiology hey", cardiologyData)} */}
+    //                     </div>
+    //                   ) : null}
+    //                 </div>
+    //               </div>
+    //             </div>
+    //           </Dialog.Panel>
+    //         </Transition.Child>
+    //       </div>
+    //     </div>
+    //   </Dialog>
+    // </Transition.Root>
   );
 };
 
