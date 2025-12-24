@@ -7,7 +7,7 @@ import { MedexOrderStatus, MedexOrderType, ahllServiceTypes } from "../../models
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 import referralService from "../../services/referrals.service";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
-import { dobInEpochToAge } from "../../utilities/commons";
+import { dobInEpochToAge, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { optionHandler } from "./ReUsableFunctions";
 import iamService from "../../services/iam.service";
@@ -20,6 +20,7 @@ import { RootState } from "../../redux/store";
 import Loader from "./Loader";
 
 import "antd/dist/antd.css";
+import moment from "moment";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -449,9 +450,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                    <div class="content">
                       <div>
                          <div class="grid-container ; p1">
-                            <div class="grid-item">Date</div>
-                            <div class="grid-item1">:&nbsp${dd + "/" + mm + "/" + yyyy
-      }</div>
+                            <div class="grid-item">Bill Date</div>
+                            <div class="grid-item1">:&nbsp${formatUnixToDDMMYYYYWithTime(ApiData?.billDateInfo?.billCreatedAt)}</div>
                             <div class="grid-item">Department</div>
                             <div class="grid-item1">:&nbsp${selectedDoctors?.departmentName === undefined ||
         selectedDoctors?.departmentName === null
@@ -495,13 +495,17 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             <div class="grid-item1">Consulation Timing</div>
                             <div class="grid-item1">:&nbsp${appointmentSlotTime
         ? appointmentSlotTime
-        : `${new Date().getHours() % 12 || 12
-        }:${new Date()
-          .getMinutes()
-          .toString()
-          .padStart(2, "0")} ${new Date().getHours() >= 12 ? "PM" : "AM"
-        }`
-      }</div>                         </div>
+        : formatUnixToTime(ApiData?.billDateInfo?.billCreatedAt)
+      // `${new Date().getHours() % 12 || 12
+      // }:${new Date()
+      //   .getMinutes()
+      //   .toString()
+      //   .padStart(2, "0")} ${new Date().getHours() >= 12 ? "PM" : "AM"
+      // }`
+      }</div>  
+      <div class="grid-item1">Print Date & Timing</div>
+      <div class="grid-item1">:&nbsp${formatUnixToDDMMYYYYWithTime(moment().unix())}</div> 
+      </div>
                       </div>
                    </div>
                 </td>
