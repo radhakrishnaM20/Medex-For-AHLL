@@ -825,7 +825,7 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.packageCategory ===
         Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
-        debugger;
+       // debugger;
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.reduce(
           (acc: any, items: any) => {
             return Number(acc) + Number(items?.netValue);
