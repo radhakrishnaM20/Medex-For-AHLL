@@ -112,7 +112,7 @@ function radilogyDashboard() {
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-      debugger;
+     // debugger;
       let objIsPacs = userPreferences?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED   

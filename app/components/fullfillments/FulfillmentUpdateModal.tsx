@@ -58,7 +58,7 @@ const UpdateFulfillmentModal = (props: any) => {
   }, [fulfillmentInfo]);
 
   async function handleSubmit(values: any) {
-    debugger;
+   // debugger;
     try {
       let checkLimit: any = fulfillmentInfo.statusLog.filter(
         (item: any) => item.status === "fulfilled"
@@ -82,7 +82,7 @@ const UpdateFulfillmentModal = (props: any) => {
               fulfillmentInfo?.fulfillmentId,
               payload
             );
-          debugger;
+         // debugger;
           if (result) {
             message.success(`Fulfillment updated successfully.`, 2);
             setOpen(false);
