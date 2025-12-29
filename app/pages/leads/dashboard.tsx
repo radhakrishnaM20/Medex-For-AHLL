@@ -78,20 +78,6 @@ export default function createLeads() {
     );
   }
 
-  // const renderSelectedTab = () => {
-  //   const selectedTab = tabs.find((t: any) => t.current);
-  //   switch (selectedTab?.name) {
-  //     case TabNames.LEADS:
-  //       return <LeadsDashboard />;
-  //     case TabNames.CAP_DASHBOARD:
-  //       return <CapDashboard />;
-  //     case TabNames.BOOK_DASHBOARD:
-  //       return <AppointmentDashboard />;
-  //     case TabNames.PHARMACY_LEADS:
-  //       return <PharmacyLeads />;
-  //   }
-  // };
-
   const renderActiveTab = useCallback(() => {
     switch (activeTab) {
       case TabNames.LEADS:

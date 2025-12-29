@@ -261,6 +261,9 @@ class CONFIG {
         auditLogs: {
           getAuditLogs: "audit-logs"
         },
+        careConsole: {
+          getToken: "care-console/token",
+        },
         fulfillments: {
           listFulfillments: "fulfillments/list",
           fulfillmentUpdate: "fulfillments",
@@ -271,7 +274,6 @@ class CONFIG {
           addDoctorToFulfillment: "fulfillments",
           reportsWithHeader: "webhook/fulfillments/report/itdose/blob/upload",
           reportsPrint: "webhook/fulfillments/report/print"
-
         },
         leads: {
           createLead: 'leads/create',
@@ -640,7 +642,6 @@ class CONFIG {
       },
     };
   }
-
 }
 
 const configService = new CONFIG();
