@@ -13,10 +13,10 @@ import PharmacyLeads from "../../components/Leads/PharmacyLeads";
 
 
 enum TabNames {
-  LEADS = "Leads",
-  CAP_DASHBOARD = "CAP Appointments",
-  BOOK_DASHBOARD = "BOOK Appointments",
-  PHARMACY_LEADS = 'Pharmacy Leads',
+  LEADS = "Care Console Service Leads",
+  CAP_DASHBOARD = "CAP-Service Type Leads",
+  BOOK_DASHBOARD = "Consultation Leads",
+  PHARMACY_LEADS = 'Care Console Pharmacy Leads',
 }
 
 export default function createLeads() {

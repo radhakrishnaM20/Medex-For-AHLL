@@ -456,7 +456,7 @@ function LeadsDashboard() {
 
   return (
     <>
-      <div className="m-2 p-2 bg-white shadow-md rounded-md">
+      <div className="bg-white shadow-md">
         <DataTable
           title={leadHeader}
           footer={footer}

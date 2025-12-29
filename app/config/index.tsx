@@ -263,6 +263,7 @@ class CONFIG {
         },
         careConsole: {
           getToken: "care-console/token",
+          updateFacility: "care-console/update-facility"
         },
         fulfillments: {
           listFulfillments: "fulfillments/list",
