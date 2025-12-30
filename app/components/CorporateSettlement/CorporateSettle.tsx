@@ -168,6 +168,7 @@ const paginationReducerFn = (state: any, action: any) => {
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 const { TextArea } = Input;
+
 const CorporateSettle = (props: any) => {
   const { prefInfo } = props;
   const [form] = Form.useForm();
@@ -843,8 +844,8 @@ const CorporateSettle = (props: any) => {
   const consumedAmount = useMemo(() => {
     let sum = 0;
     tableData.forEach((row) => {
-      if (selectedRows.includes(row.orderBillId)) {
-        sum += settleValues[`${row.orderBillId}_settleAmt`];
+      if (selectedRows?.includes(row?.orderBillId)) {
+        sum += settleValues[`${row?.orderBillId}_settleAmt`];
       }
     });
     return sum || 0;

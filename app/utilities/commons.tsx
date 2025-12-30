@@ -289,6 +289,24 @@ export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
   }
   return "--";
 }
+export function formatUnixToTime(unixTimestamp: number) {
+  if (unixTimestamp) {
+    const date = new Date(unixTimestamp * 1000); // seconds → milliseconds
+
+    const options: Intl.DateTimeFormatOptions = {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata"
+    };
+
+    return date.toLocaleTimeString("en-IN", options);
+  }
+
+  return "--";
+
+}
 
 export function formatUnixToDDMMYYYY(unixTimestamp: any) {
   const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
@@ -545,8 +563,8 @@ export async function convertIntoOrderObj(
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-            ? DiscountStatus.pending
-            : DiscountStatus.canProceed,
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -568,8 +586,8 @@ export async function convertIntoOrderObj(
           discountStatus: activeDiscount.discountStatus
             ? activeDiscount.discountStatus
             : activeDiscount.isApprovalRequired
-            ? DiscountStatus.pending
-            : DiscountStatus.canProceed,
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
           isApprovalRequired: activeDiscount.isApprovalRequired,
           isDocumentsRequired: false,
           planId: activeDiscount.planId,
@@ -592,8 +610,8 @@ export async function convertIntoOrderObj(
         discountStatus: activeDiscount.discountStatus
           ? activeDiscount.discountStatus
           : activeDiscount.isApprovalRequired
-          ? DiscountStatus.pending
-          : DiscountStatus.canProceed,
+            ? DiscountStatus.pending
+            : DiscountStatus.canProceed,
         isApprovalRequired: activeDiscount.isApprovalRequired,
         isDocumentsRequired: false,
         planId: activeDiscount.planId,
@@ -869,9 +887,8 @@ export const getAgeFromEpoch = (dob: any) => {
         yearAge--;
       }
     }
-    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-      monthAge == -1 ? 11 : monthAge
-    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
     return age;
   }
 };
