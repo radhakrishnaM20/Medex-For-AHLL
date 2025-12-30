@@ -31,13 +31,9 @@ if (typeof window !== 'undefined') {
     // const router = useRouter();
     let token: any;
     token = localStorage.getItem('exchangeToken');
-    if (headers.client_id === process.env.NEXT_PUBLIC_EMR_APP_CLIENT_ID) {
-      debugger
-    } else {
-      // unable to update authorization header in request. Hence using below solution
-      if (!('Authorization' in headers)) {
-        request.headers = { ...request.headers, Authorization: `Bearer ${token}` }
-      }
+    // unable to update authorization header in request. Hence using below solution
+    if (!('Authorization' in headers)) {
+      request.headers = { ...request.headers, Authorization: `Bearer ${token}` }
     }
     return request;
   }, function (error) {
