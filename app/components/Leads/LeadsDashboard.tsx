@@ -1,16 +1,18 @@
-import { useEffect, useState, useReducer, useMemo } from "react";
+import { useEffect, useState, useReducer } from "react";
 import {
   Badge,
   Button,
+  Checkbox,
   DatePicker,
   Descriptions,
+  Form,
+  message,
   Modal,
   Pagination,
   PaginationProps,
   Select,
   TableProps,
   Tooltip,
-  Tree,
 } from "antd";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { SearchIcon, XIcon } from "@heroicons/react/outline";
@@ -24,6 +26,8 @@ import leadsService from "../../services/lead.service";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import useDebounce from "../../hooks/useDebounce";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -74,6 +78,7 @@ const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 function LeadsDashboard() {
+  const [form] = Form.useForm();
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
@@ -84,6 +89,7 @@ function LeadsDashboard() {
   const [loading, setLoading] = useState<boolean>(true);
   const [viewLead, setViewLead] = useState<any>(null);
   const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [rateCards, setRateCards] = useState<any[]>([]);
   const [filterState, filterDispatch] = useReducer(
     FilterModeForDataReducer,
     filters
@@ -238,7 +244,13 @@ function LeadsDashboard() {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getLeadsScopes() {
-    // const result: any = await
+    const prefInfo: any = getScopes.find(
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.RATE_CARDS
+    );
+    const rateCardsList: any = prefInfo?.preferenceInfo?.rateCards.map(
+      (item: any) => ({ label: item.rateCardName, value: item.rateCardId })
+    );
+    setRateCards(rateCardsList);
   }
 
   function searchFilter(): void {
@@ -437,22 +449,67 @@ function LeadsDashboard() {
     );
   }
 
-  const buildTreeData = (lineItems: any[] = []) => {
-    return lineItems.map((pkg: any) => ({
-      title: pkg.itemName,
-      key: pkg.itemId,
-      selectable: true, // prevent selecting package itself
-      // children: pkg.inclusions.map((test: any) => ({
-      //   title: test.itemName,
-      //   key: test.itemId,
-      //   isLeaf: true,
-      // })),
-    }));
-  };
+  async function submitForm(values: any) {
+    let checkSomeTrue = viewLead.lineItems.some((item: any) => values[`${item.itemId}_isCheck`]);
+    if (checkSomeTrue) {
 
-  const treeData = useMemo(() => {
-    return buildTreeData(viewLead?.lineItems || []);
-  }, [viewLead?.lineItems]);
+    } else {
+      message.error(`Select at least one line item to proceed.`);
+      return;
+    }
+  }
+
+  const FormRateCardRow = ({ item, rateCards }: any) => {
+    const form = Form.useFormInstance();
+
+    // Watch checkbox value
+    const isChecked = Form.useWatch(`${item.itemId}_isCheck`, form);
+
+    return (
+      <div className="grid grid-cols-2 gap-4">
+        {/* Checkbox */}
+        <Form.Item name={`${item.itemId}_isCheck`} valuePropName="checked">
+          <Checkbox>{item.itemName}</Checkbox>
+        </Form.Item>
+
+        {/* Rate Card Select */}
+        <Form.Item
+          name={`${item.itemId}_ratecard`}
+          dependencies={[`${item.itemId}_isCheck`]}
+          rules={[
+            {
+              required: isChecked,
+              message: "Rate Card is required",
+            },
+            {
+              async validator(_, value) {
+                if (!isChecked) return Promise.resolve();
+                if (value) {
+                  const check: any = await ratecardService.rateCardSkuByText({
+                    searchText: item.itemName,
+                  });
+  
+                  if (check?.data?.skus) {
+                    return Promise.resolve();
+                  }
+  
+                  return Promise.reject(new Error("Item not found in Rate card"));
+                }
+                return Promise.resolve();
+              },
+            },
+          ]}
+        >
+          <Select
+            placeholder="Select Rate Card"
+            options={rateCards}
+            disabled={!isChecked}
+            allowClear
+          />
+        </Form.Item>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -469,12 +526,26 @@ function LeadsDashboard() {
         />
         <Modal
           title={"Lead Info"}
+          destroyOnClose
           width={"60%"}
           open={showModal}
-          okText={viewLead?.appointmentType === "retail" ? "Create Retail Order": "Create Corporate Order"}
-          okButtonProps={{ className: "rounded-md bg-green-600 border-green-600 font-semibold", disabled: checkedKeys.length === 0 }}
-          cancelButtonProps={{ className: "rounded-md bg-white border-gray-300 text-gray-900 font-semibold" }}
-          onCancel={() => {setShowModal(false); setCheckedKeys([])}}
+          onOk={() => form.submit()}
+          okText={
+            viewLead?.appointmentType === "retail"
+              ? "Create Retail Order"
+              : "Create Corporate Order"
+          }
+          okButtonProps={{
+            className: "rounded-md bg-green-600 border-green-600 font-semibold",
+          }}
+          cancelButtonProps={{
+            className:
+              "rounded-md bg-white border-gray-300 text-gray-900 font-semibold",
+          }}
+          onCancel={() => {
+            setShowModal(false);
+            form.resetFields();
+          }}
         >
           <div className="flex flex-col gap-4">
             <Descriptions bordered>
@@ -495,13 +566,19 @@ function LeadsDashboard() {
                 {viewLead?.doctorInfo?.speciality || "--"}
               </Descriptions.Item>
             </Descriptions>
-            <Tree
-              checkable
-              treeData={treeData}
-              checkedKeys={checkedKeys}
-              onCheck={(keys) => setCheckedKeys(keys)}
-              defaultExpandAll
-            />
+            <div className="font-semibold">LineItems:</div>
+            <div className="pb-2">
+
+            </div>
+            <Form form={form} layout="vertical" onFinish={submitForm}>
+              {viewLead?.lineItems?.map((item: any) => (
+                <FormRateCardRow
+                  key={item.itemId}
+                  item={item}
+                  rateCards={rateCards}
+                />
+              ))}
+            </Form>
           </div>
         </Modal>
       </div>
