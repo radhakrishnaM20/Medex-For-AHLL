@@ -485,7 +485,7 @@ function LeadsDashboard() {
       } else {
         let orderPayload: any = {
           ...ordersSchema,
-          // orderType: viewLead.
+          orderType: viewLead.appointmentType,
           customerInfo: {
             medexUID: checkUserInfo?.medexUID || "",
             appUserId: checkUserInfo?.appUserId,
