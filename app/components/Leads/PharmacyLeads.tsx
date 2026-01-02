@@ -226,15 +226,15 @@ const PharmacyLeads = () => {
         />
         <Select
           allowClear
-          placeholder="Select Status"
+          placeholder="Select Lead Status"
           value={filters.status}
+          style={{ width: "180px" }}
           onChange={(e: any) =>
             setFilters((prev: any) => ({
               ...prev,
               status: e === undefined ? null : e,
             }))
           }
-          className="w-40"
         >
           {statusOptions.map((item: any) => (
             <Select.Option key={item.label} value={item.value}>
@@ -277,8 +277,7 @@ const PharmacyLeads = () => {
   }
 
   return (
-    <div className="bg-background">
-      <div className="bg-white m-4 rounded-md shodow-md p-2">
+    <div className="">
         <DataTableComponent
           rowKey={"id"}
           scrollY={500}
@@ -288,10 +287,7 @@ const PharmacyLeads = () => {
           loading={loading}
           columns={columns}
           dataSource={tableData}
-          styles={{ height: "calc(100vh - 156px)" }}
-          className="rounded-md h-inherit"
         />
-      </div>
     </div>
   );
 };

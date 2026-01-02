@@ -16,6 +16,7 @@ import {
 } from "antd";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { SearchIcon, XIcon } from "@heroicons/react/outline";
+import { NextRouter, useRouter } from "next/router";
 import moment from "moment";
 
 import {
@@ -28,6 +29,9 @@ import { RootState } from "../../redux/store";
 import useDebounce from "../../hooks/useDebounce";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+import usersService from "../../services/users.service";
+import { ordersSchema } from "../../schemaFiles/orders";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -79,8 +83,10 @@ const { Option } = Select;
 
 function LeadsDashboard() {
   const [form] = Form.useForm();
+  const router: NextRouter = useRouter();
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
+  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [showModal, setShowModal] = useState<boolean>(false);
   const [checkedKeys, setCheckedKeys] = useState<any>([]);
@@ -450,9 +456,56 @@ function LeadsDashboard() {
   }
 
   async function submitForm(values: any) {
-    let checkSomeTrue = viewLead.lineItems.some((item: any) => values[`${item.itemId}_isCheck`]);
+    let checkSomeTrue = viewLead.lineItems.some(
+      (item: any) => values[`${item.itemId}_isCheck`]
+    );
     if (checkSomeTrue) {
-
+      let checkUserInfo: any = await usersService.getUserByUHID(
+        viewLead.customerInfo?.UHID
+      );
+      if (!checkUserInfo) {
+        message.error(
+          `Patient Details not Found in One Hub. Register Patient Details.`
+        );
+        router.push(
+          `/Registrations/registrationDashboard?prismUHID=${viewLead.customerInfo?.UHID}`
+        );
+        return;
+      } else {
+        debugger;
+        let orderPayload: any = {
+          ...ordersSchema,
+          customerInfo: {
+            medexUID: checkUserInfo?.medexUID || "",
+            appUserId: checkUserInfo?.appUserId,
+            appUserDisplayId: checkUserInfo?.appUserDisplayId,
+            fullName: checkUserInfo?.appUserInfo?.fullName,
+            dobInEpoch: checkUserInfo?.appUserInfo?.dobInEpoch,
+            gender: checkUserInfo?.appUserInfo?.gender,
+            email: checkUserInfo?.appUserInfo?.email,
+            phone: checkUserInfo?.appUserInfo?.mobileNumber,
+            address:
+              checkUserInfo?.appUserInfo?.temporaryAddress?.address ||
+              checkUserInfo?.appUserInfo?.permanentAddress?.address ||
+              "",
+            reg_Date: checkUserInfo?.metaInfo?.createdAt,
+            appUserInfo: {
+              ...checkUserInfo?.appUserInfo,
+            },
+          },
+          status: MedexOrderStatus.NEW,
+          facilityInfo: {
+            facilityId: decodedTokenInfo?.facility?.facilityId,
+            facilityName: decodedTokenInfo?.facility?.facilityName,
+            facilityCode: decodedTokenInfo?.facility?.facilityCode,
+            facilityDisplayId: decodedTokenInfo?.facility?.facilityDisplayId,
+            facilityType: decodedTokenInfo?.facility?.facilityType,
+          },
+          lineItems: [
+            
+          ]
+        };
+      }
     } else {
       message.error(`Select at least one line item to proceed.`);
       return;
@@ -487,13 +540,16 @@ function LeadsDashboard() {
                 if (value) {
                   const check: any = await ratecardService.rateCardSkuByText({
                     searchText: item.itemName,
+                    ratecardIds: value,
                   });
-  
+
                   if (check?.data?.skus) {
                     return Promise.resolve();
                   }
-  
-                  return Promise.reject(new Error("Item not found in Rate card"));
+
+                  return Promise.reject(
+                    new Error("Item not found in Rate card")
+                  );
                 }
                 return Promise.resolve();
               },
@@ -567,9 +623,7 @@ function LeadsDashboard() {
               </Descriptions.Item>
             </Descriptions>
             <div className="font-semibold">LineItems:</div>
-            <div className="pb-2">
-
-            </div>
+            <div className="pb-2"></div>
             <Form form={form} layout="vertical" onFinish={submitForm}>
               {viewLead?.lineItems?.map((item: any) => (
                 <FormRateCardRow
