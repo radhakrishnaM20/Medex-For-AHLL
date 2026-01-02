@@ -738,7 +738,7 @@ const LineItemsComponent = memo(() => {
       } else {
         setRoundOff({ isEnabled: false, value: 0 });
       }
-      activeOrder.lineItems.forEach((item: any) => {
+      activeOrder?.lineItems?.forEach((item: any) => {
         let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
         valsList[key] = {
           discountType: "percentage",
