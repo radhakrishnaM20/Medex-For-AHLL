@@ -32,6 +32,8 @@ import ratecardService from "../../services/ratecards.service";
 import usersService from "../../services/users.service";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { MedexOrderStatus } from "../../models/MedexOrder";
+import StatusBadge from "../../common/Status/StatusBadge";
+import ordersService from "../../services/orders.service";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -145,6 +147,14 @@ function LeadsDashboard() {
       },
     },
     {
+      key: "appointmentType",
+      title: "Apoointment Type",
+      dataIndex: "appointmentType",
+      render(value, record, index) {
+        return <div className="w-40"><StatusBadge status={value} /></div>;
+      },
+    },
+    {
       key: "leadDate",
       title: "Lead Date and Time",
       dataIndex: "leadDate",
@@ -220,6 +230,7 @@ function LeadsDashboard() {
         leadId: item?.leadId,
         visitId: item?.visitId,
         customerName: item.customerInfo?.name || "--",
+        appointmentType: item?.appointmentType || "--",
         patientUHID: item.customerInfo.UHID || "--",
         leadDoctor: item?.doctorInfo?.doctorName || "--",
         leadSource: item?.leadType || "--",
@@ -472,9 +483,9 @@ function LeadsDashboard() {
         );
         return;
       } else {
-        debugger;
         let orderPayload: any = {
           ...ordersSchema,
+          // orderType: viewLead.
           customerInfo: {
             medexUID: checkUserInfo?.medexUID || "",
             appUserId: checkUserInfo?.appUserId,
@@ -493,7 +504,7 @@ function LeadsDashboard() {
               ...checkUserInfo?.appUserInfo,
             },
           },
-          status: MedexOrderStatus.NEW,
+          status: MedexOrderStatus.OPEN,
           facilityInfo: {
             facilityId: decodedTokenInfo?.facility?.facilityId,
             facilityName: decodedTokenInfo?.facility?.facilityName,
@@ -501,10 +512,11 @@ function LeadsDashboard() {
             facilityDisplayId: decodedTokenInfo?.facility?.facilityDisplayId,
             facilityType: decodedTokenInfo?.facility?.facilityType,
           },
-          lineItems: [
-            
-          ]
+          lineItems: [],
         };
+        // const result: any = await ordersService.createOrdersData(orderPayload);
+        // await leadsService.convertLead({ orderId: result.orderId }, viewLead.leadId);
+
       }
     } else {
       message.error(`Select at least one line item to proceed.`);
@@ -513,19 +525,14 @@ function LeadsDashboard() {
   }
 
   const FormRateCardRow = ({ item, rateCards }: any) => {
-    const form = Form.useFormInstance();
-
-    // Watch checkbox value
+    // Watch isCheck
     const isChecked = Form.useWatch(`${item.itemId}_isCheck`, form);
 
     return (
-      <div className="grid grid-cols-2 gap-4">
-        {/* Checkbox */}
+      <div className="grid grid-cols-2 gap-2">
         <Form.Item name={`${item.itemId}_isCheck`} valuePropName="checked">
           <Checkbox>{item.itemName}</Checkbox>
         </Form.Item>
-
-        {/* Rate Card Select */}
         <Form.Item
           name={`${item.itemId}_ratecard`}
           dependencies={[`${item.itemId}_isCheck`]}
@@ -583,7 +590,7 @@ function LeadsDashboard() {
         <Modal
           title={"Lead Info"}
           destroyOnClose
-          width={"60%"}
+          width={"70%"}
           open={showModal}
           onOk={() => form.submit()}
           okText={
@@ -603,12 +610,12 @@ function LeadsDashboard() {
             form.resetFields();
           }}
         >
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <Descriptions bordered>
-              <Descriptions.Item label={"Customer Name"}>
+              <Descriptions.Item label={"Patient Name"}>
                 {viewLead?.customerInfo?.name || "--"}
               </Descriptions.Item>
-              <Descriptions.Item label={"Customer UHID"}>
+              <Descriptions.Item label={"Patient UHID"}>
                 {viewLead?.customerInfo?.UHID || "--"}
               </Descriptions.Item>
               <Descriptions.Item label={"Age | Gender"}>
@@ -623,7 +630,6 @@ function LeadsDashboard() {
               </Descriptions.Item>
             </Descriptions>
             <div className="font-semibold">LineItems:</div>
-            <div className="pb-2"></div>
             <Form form={form} layout="vertical" onFinish={submitForm}>
               {viewLead?.lineItems?.map((item: any) => (
                 <FormRateCardRow
