@@ -150,7 +150,7 @@ export default function MedexUid() {
     medexUID: null,
     uhId: null,
     fullName: null,
-    mobileNumber:null,
+    mobileNumber: null,
     appUserId: null
   });
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
@@ -265,7 +265,7 @@ export default function MedexUid() {
         LName,
         name
       ),
-      mobileNumber:Mnumber,
+      mobileNumber: Mnumber,
       appUserId: AppUserId
     };
     setPrimaryUser((prev: any) => ({ ...prev, ...primaryFamily }));
@@ -303,7 +303,7 @@ export default function MedexUid() {
         LName,
         name
       ),
-      mobileNumber:Mnumber,
+      mobileNumber: Mnumber,
       AppUserId: AppUserId
     };
     setPrimaryUser(primaryFamily);
@@ -390,16 +390,16 @@ export default function MedexUid() {
       }
       return;
     }
-
+    debugger;
     let flowName = e.value;
-    let employerInfo: any = null;
+    let employerInfo: any = {};
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
     medexUser?.employerInfo?.employerId !== null ||
       medexUser?.employerInfo?.employerId !== undefined ||
       medexUser?.employerInfo?.employerId !== ""
-      ? (employerInfo = medexUser?.employerInfo)
+      ? employerInfo = medexUser?.employerInfo
       : null;
 
     let selectedItemData: any
