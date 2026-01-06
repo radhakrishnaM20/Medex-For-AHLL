@@ -34,6 +34,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
+import { LeadStatus } from "../../models/Lead";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -41,7 +42,9 @@ const filters: any = {
 };
 const selectOptions = [
   { label: "Created", value: "CREATED", color: "#22c55e" },
-  { label: "Converted", value: "CONVERTED", color: "#3b82f6" },
+  { label: "Converted", value: "CONVERTED", color: "oklch(79.5% 0.184 86.047)" },
+  { label: "Completed", value: "COMPLETED", color: "#3b82f6" },
+  { label: "Cancelled", value: "CANCELLED", color: "oklch(63.7% 0.237 25.331)" },
 ];
 
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -83,7 +86,8 @@ const paginationReducerFn = (state: any, action: any) => {
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
-function LeadsDashboard() {
+function LeadsDashboard(props: any) {
+  const { prefInfo } = props;
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
   // state variables
@@ -91,7 +95,6 @@ function LeadsDashboard() {
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [checkedKeys, setCheckedKeys] = useState<any>([]);
   const [rawLeads, setRawLeads] = useState<any[]>([]);
   const [leadsList, setLeadsList] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -107,7 +110,7 @@ function LeadsDashboard() {
     paginationData
   );
   const [showButtons, setShowButtons] = useState<any>({
-    view: false,
+    convert: false,
     print: false,
   });
 
@@ -123,7 +126,7 @@ function LeadsDashboard() {
     },
     {
       key: "customerName",
-      title: "Customer Name",
+      title: "Patient Name",
       dataIndex: "customerName",
       fixed: "left",
       render(value, record, index) {
@@ -148,7 +151,7 @@ function LeadsDashboard() {
     },
     {
       key: "appointmentType",
-      title: "Apoointment Type",
+      title: "Appointment Type",
       dataIndex: "appointmentType",
       render(value, record, index) {
         return <div className="w-40"><StatusBadge status={value} /></div>;
@@ -170,22 +173,9 @@ function LeadsDashboard() {
       dataIndex: "status",
       fixed: "right",
       render(value, record, index) {
-        if (value === "CREATED") {
-          return (
-            <Badge
-              text={"Created"}
-              color="green"
-              className="bg-green-50 border-green-500 rounded-md px-2 border-2"
-            />
-          );
-        }
         return (
-          <Badge
-            text={"Converted"}
-            color="blue"
-            className="bg-blue-50 border-blue-500 rounded-md px-2 border-2"
-          />
-        );
+          <StatusBadge status={value} />
+        )
       },
     },
     {
@@ -194,20 +184,23 @@ function LeadsDashboard() {
       dataIndex: "leadId",
       fixed: "right",
       render(value, record, index) {
-        function showLeadInfo() {
-          setShowModal(true);
-          const leadInfo = rawLeads.find((item: any) => item.leadId === value);
-          setViewLead(leadInfo);
-        }
+        if (record.status === LeadStatus.CREATED) {
+          function showLeadInfo() {
+            setShowModal(true);
+            const leadInfo = rawLeads.find((item: any) => item.leadId === value);
+            setViewLead(leadInfo);
+          }
 
-        return (
-          <Button
-            onClick={() => showLeadInfo()}
-            className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
-          >
-            View
-          </Button>
-        );
+          return (
+            <Button
+              onClick={() => showLeadInfo()}
+              disabled={!showButtons.convert}
+              className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
+            >
+              Convert
+            </Button>
+          );
+        }
       },
     },
   ];
@@ -221,7 +214,7 @@ function LeadsDashboard() {
       limit: paginationState.pageSize,
       page: paginationState.currentPage,
     });
-  }, []);
+  }, [prefInfo]);
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any, index: number) => {
@@ -261,10 +254,11 @@ function LeadsDashboard() {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getLeadsScopes() {
-    const prefInfo: any = getScopes.find(
+    const accessPrefInfo: any = getScopes.find(
       (item: any) => item.preferenceType === PREFERENCE_TYPES.RATE_CARDS
     );
-    const rateCardsList: any = prefInfo?.preferenceInfo?.rateCards.map(
+    setShowButtons((prev: any) => ({ ...prev, convert: prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false }));
+    const rateCardsList: any = accessPrefInfo?.preferenceInfo?.rateCards.map(
       (item: any) => ({ label: item.rateCardName, value: item.rateCardId })
     );
     setRateCards(rateCardsList);

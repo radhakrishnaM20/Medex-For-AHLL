@@ -565,5 +565,6 @@ export function truncateToDecimals(value: number, decimals: number) {
 export enum LeadsStatus {
   CREATED = "CREATED",
   CONVERTED="CONVERTED",
+  COMPLETED="COMPLETED",
   CANCELLED = "cancelled"
 }

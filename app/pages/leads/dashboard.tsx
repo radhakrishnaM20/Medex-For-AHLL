@@ -1,16 +1,17 @@
-import LeadsDashboard from "../../components/Leads/LeadsDashboard";
-
 import { useCallback, useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import { Card, Segmented } from "antd";
-import "antd/dist/antd.css";
+
+import AppointmentDashboard from "../../components/Appointments/appointmentDashBoard";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import LeadsDashboard from "../../components/Leads/LeadsDashboard";
+import PharmacyLeads from "../../components/Leads/PharmacyLeads";
+import CapDashboard from "../../components/Leads/CapDashboard";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
-import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import CapDashboard from "../../components/Leads/CapDashboard";
-import AppointmentDashboard from "../../components/Appointments/appointmentDashBoard";
-import { useRouter } from "next/router";
-import PharmacyLeads from "../../components/Leads/PharmacyLeads";
+import { RootState } from "../../redux/store";
 
+import "antd/dist/antd.css";
 
 enum TabNames {
   LEADS = "Care Console Service Leads",
@@ -19,8 +20,8 @@ enum TabNames {
   PHARMACY_LEADS = 'Care Console Pharmacy Leads',
 }
 
-export default function createLeads() {
-  const [tabs, setTabs] = useState([
+export default function CreateLeadsPage() {
+  const [tabs, setTabs] = useState<any>([
     { name: TabNames.LEADS, href: "#", current: true },
     { name: TabNames.PHARMACY_LEADS, href: "#", current: false },
     { name: TabNames.CAP_DASHBOARD, href: "#", current: false },
@@ -34,12 +35,9 @@ export default function createLeads() {
     { key: 4, label: TabNames.BOOK_DASHBOARD, value: TabNames.BOOK_DASHBOARD },
   ];
   const [activeTab, setActiveTab] = useState<TabNames>(TabNames.LEADS);
-
-  const router = useRouter();
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+  const router: NextRouter = useRouter();
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
 
   useEffect(() => {
     if (userPreferences) {
@@ -56,8 +54,9 @@ export default function createLeads() {
         })
       );
     }
-  }, [router?.query?.bookAppointment])
-  const getAhllAppScopes = async () => {
+  }, [router?.query?.bookAppointment]);
+
+  const getAhllAppScopes = () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
         (AllScopes: any) =>
@@ -66,24 +65,13 @@ export default function createLeads() {
       setOneHubUserPreferences(preferneces);
     }
   };
-  function classNames(...classes: any) {
-    return classes.filter(Boolean).join(" ");
-  }
-  function onTabSelected(tab: any) {
-    setTabs(
-      tabs.map((t: any) => {
-        t.current = t.name === tab.name;
-        return t;
-      })
-    );
-  }
 
   const renderActiveTab = useCallback(() => {
     switch (activeTab) {
       case TabNames.LEADS:
-        return <LeadsDashboard />;
+        return <LeadsDashboard prefInfo={oneHubUserPreferences} />;
       case TabNames.PHARMACY_LEADS:
-        return <PharmacyLeads />;
+        return <PharmacyLeads prefInfo={oneHubUserPreferences} />;
       case TabNames.CAP_DASHBOARD:
         return <CapDashboard />;
       case TabNames.BOOK_DASHBOARD:
@@ -91,7 +79,7 @@ export default function createLeads() {
       default:
         return <NotAuthorized />;
     }
-  }, [activeTab]);
+  }, [activeTab, oneHubUserPreferences]);
 
   return (
     <>

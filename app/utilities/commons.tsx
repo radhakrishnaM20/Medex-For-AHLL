@@ -270,7 +270,6 @@ export function formatDate(date: Date): string {
 }
 
 export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
-  debugger;
   if (unixTimestamp) {
     const date = new Date(unixTimestamp.toString().length === 10
     ? unixTimestamp * 1000

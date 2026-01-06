@@ -23,10 +23,14 @@ const StatusBadge = (props: {status: Status}) => {
             return <Badge text="Processed" color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
           case MedexFulfillmentStatus.CREATED:
             return <Badge text={"Created"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
-            case LeadsStatus.CREATED:
-              return <Badge text={props.status} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
-              case LeadsStatus.CONVERTED:
-                return <Badge text={props.status} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />
+          case LeadsStatus.CREATED:
+            return <Badge text={props.status} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
+          case LeadsStatus.CONVERTED:
+            return <Badge text={props.status} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
+          case LeadsStatus.COMPLETED:
+            return <Badge text={props.status} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />;
+          case LeadsStatus.CANCELLED:
+            return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />
           case MedexFulfillmentStatus.INPROGRESS:
             return <Badge text={"In Progress"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />
           case MedexFulfillmentStatus.FULFILLED:

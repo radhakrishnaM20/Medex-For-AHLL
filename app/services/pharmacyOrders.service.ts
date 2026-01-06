@@ -44,7 +44,7 @@ class PharmacyOrdersService {
   // get EMR-leads
   async getEMRLeads(payload: any): Promise<any[]> {
     try {
-      const { limit, skip, orderType, dates, leadId } = payload;
+      const { limit, skip, status, dates, leadId } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
       
@@ -52,7 +52,7 @@ class PharmacyOrdersService {
       if (limit) params.append("limit", limit);
       // if (search) params.append("search", search);
       if (skip) params.append("skip", skip);
-      if (orderType) params.append("orderType", orderType);
+      if (status) params.append("leadStatus", status);
       if (dates) params.append("dates", dates);
       if (leadId) params.append("leadId", leadId);
 
@@ -179,6 +179,17 @@ class PharmacyOrdersService {
       throw new Error(error);
     }
   }
+
+  async convertLeadToOrder(payload: any) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.POST, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.convertToLead}`, data: payload });
+      return result.data;
+    } catch (error: any) {
+      console.error(error.message);
+      throw new Error(error.message);
+    }
+  }
+
 };
 
 
