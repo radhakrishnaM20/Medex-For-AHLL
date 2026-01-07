@@ -536,6 +536,7 @@ class CONFIG {
           updateOrder: "pharmacyorders/update",
           cancelOrder: "pharmacyorders/cancel",
           convertToLead: "pharmacyorders/convert-lead-to-order",
+          updateLead: "pharmacyorders/update-lead-status",
           createCreditBill: "pharmacyorders/create/credit-bill",
           updateCreditBill: "pharmacyorders/update/credit-bill",
           scmItemByItemId: "pharmacyorders/scm-item",
