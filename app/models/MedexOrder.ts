@@ -566,5 +566,5 @@ export enum LeadsStatus {
   CREATED = "CREATED",
   CONVERTED="CONVERTED",
   COMPLETED="COMPLETED",
-  CANCELLED = "cancelled"
+  CANCELLED = "CANCELLED"
 }

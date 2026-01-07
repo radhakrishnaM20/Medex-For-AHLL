@@ -96,7 +96,9 @@ const PharmacyLeads = (props: any) => {
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -109,8 +111,14 @@ const PharmacyLeads = (props: any) => {
     paginationData
   );
   const [tableData, setTableData] = useState<any[]>([]);
-  const [showButtons, setShowButtons] = useState<any>({ convert: false, print: false });
-  const [openModal, setOpenModal] = useState<{ open: boolean, lead: any }>({ open: false, lead: null });
+  const [showButtons, setShowButtons] = useState<any>({
+    convert: false,
+    print: false,
+  });
+  const [openModal, setOpenModal] = useState<{ open: boolean; lead: any }>({
+    open: false,
+    lead: null,
+  });
 
   const columns: TableProps<any>["columns"] = [
     {
@@ -158,7 +166,9 @@ const PharmacyLeads = (props: any) => {
       render(value, record, index) {
         if (record) {
           return (
-            <div>{formatUnixToDDMMYYYYWithTime(record?.metaInfo?.createdAt)}</div>
+            <div>
+              {formatUnixToDDMMYYYYWithTime(record?.metaInfo?.createdAt)}
+            </div>
           );
         }
       },
@@ -182,9 +192,13 @@ const PharmacyLeads = (props: any) => {
       render(value, record, index) {
         if (record.leadStatus === LeadStatus.CREATED) {
           function showLeadInfo() {
-            setOpenModal((prev: any) => ({ ...prev, open: true, lead: record }));
+            setOpenModal((prev: any) => ({
+              ...prev,
+              open: true,
+              lead: record,
+            }));
           }
-  
+
           return (
             <Button
               onClick={() => showLeadInfo()}
@@ -195,9 +209,26 @@ const PharmacyLeads = (props: any) => {
             </Button>
           );
         }
-        if (record.leadStatus === LeadStatus.CONVERTED) {
-          return <Button onClick={() => router.push(`/pharmacy/orders/create?orderId=${record.orderInfo.orderId}`)} title="View Order" type="text" icon={<ArrowCircleRightOutline />}></Button>
+
+        function handleRoute() {
+          if (record.leadStatus === LeadStatus.CONVERTED) {
+            router.push(
+              `/pharmacy/orders/create?orderId=${record.orderInfo.orderId}`
+            );
+          }
+          if (record.leadStatus === LeadStatus.COMPLETED || record.leadStatus === LeadStatus.CANCELLED) {
+            router.push(`/pharmacy/orders/view/${record.orderInfo.orderId}`);
+          }
         }
+
+        return (
+          <Button
+            onClick={() => handleRoute()}
+            title="View Order"
+            type="text"
+            icon={<ArrowCircleRightOutline />}
+          ></Button>
+        );
       },
     },
   ];
@@ -213,7 +244,11 @@ const PharmacyLeads = (props: any) => {
 
   useEffect(() => {
     debouncedFetchProducts({ dates: filterState.dateRange });
-    setShowButtons((prev: any) => ({ ...prev, convert: prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false }));
+    setShowButtons((prev: any) => ({
+      ...prev,
+      convert:
+        prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false,
+    }));
   }, []);
 
   function searchFilter(): void {
@@ -408,7 +443,12 @@ const PharmacyLeads = (props: any) => {
         columns={columns}
         dataSource={tableData}
       />
-      <PharmacyLeadConversion router={router} decodedTokenInfo={decodedTokenInfo} open={openModal} setOpen={setOpenModal} />
+      <PharmacyLeadConversion
+        router={router}
+        decodedTokenInfo={decodedTokenInfo}
+        open={openModal}
+        setOpen={setOpenModal}
+      />
     </>
   );
 };
