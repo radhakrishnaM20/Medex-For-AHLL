@@ -31,7 +31,11 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
 import usersService from "../../services/users.service";
 import { ordersSchema } from "../../schemaFiles/orders";
-import { DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
+import {
+  DiscountType,
+  LineItemStatus,
+  MedexOrderStatus,
+} from "../../models/MedexOrder";
 import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
@@ -86,11 +90,14 @@ const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 function LeadsDashboard(props: any) {
+  const { prefInfo } = props;
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [showModal, setShowModal] = useState<boolean>(false);
   const [checkedKeys, setCheckedKeys] = useState<any>([]);
@@ -131,7 +138,7 @@ function LeadsDashboard(props: any) {
     },
     {
       key: "customerName",
-      title: "Customer Name",
+      title: "Patient Name",
       dataIndex: "customerName",
       fixed: "left",
       render(value, record, index) {
@@ -156,10 +163,14 @@ function LeadsDashboard(props: any) {
     },
     {
       key: "appointmentType",
-      title: "Apoointment Type",
+      title: "Appointment Type",
       dataIndex: "appointmentType",
       render(value, record, index) {
-        return <div className="w-40"><StatusBadge status={value} /></div>;
+        return (
+          <div className="w-40">
+            <StatusBadge status={value} />
+          </div>
+        );
       },
     },
     {
@@ -178,22 +189,7 @@ function LeadsDashboard(props: any) {
       dataIndex: "status",
       fixed: "right",
       render(value, record, index) {
-        if (value === "CREATED") {
-          return (
-            <Badge
-              text={"Created"}
-              color="green"
-              className="bg-green-50 border-green-500 rounded-md px-2 border-2"
-            />
-          );
-        }
-        return (
-          <Badge
-            text={"Converted"}
-            color="blue"
-            className="bg-blue-50 border-blue-500 rounded-md px-2 border-2"
-          />
-        );
+        return <StatusBadge status={value} />;
       },
     },
     {
@@ -211,6 +207,7 @@ function LeadsDashboard(props: any) {
         return (
           <Button
             onClick={() => showLeadInfo()}
+            disabled={!showButtons.convert}
             className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
           >
             View
@@ -269,24 +266,31 @@ function LeadsDashboard(props: any) {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getLeadsScopes() {
-    const prefInfo: any = getScopes.find(
+    const accessPrefInfo: any = getScopes.find(
       (item: any) => item.preferenceType === PREFERENCE_TYPES.RATE_CARDS
     );
-    const rateCardsList: any = prefInfo?.preferenceInfo?.rateCards.map(
+    setShowButtons((prev: any) => ({
+      ...prev,
+      convert:
+        prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false,
+    }));
+    const rateCardsList: any = accessPrefInfo?.preferenceInfo?.rateCards.map(
       (item: any) => ({ label: item.rateCardName, value: item.rateCardId })
     );
 
     const objConsultRateCards: any = getScopes.find(
-      (item: any) => item.preferenceType === PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
+      (item: any) =>
+        item.preferenceType === PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
     );
 
-    const consultRateCardsList: any = objConsultRateCards?.preferenceInfo?.rateCards?.map(
-      (item: any) => ({ label: item?.doctorRateCardName, value: item?.doctorRateCardId })
-    );
+    const consultRateCardsList: any =
+      objConsultRateCards?.preferenceInfo?.rateCards?.map((item: any) => ({
+        label: item?.doctorRateCardName,
+        value: item?.doctorRateCardId,
+      }));
 
     setRateCards(rateCardsList);
-    setConsultationRateCards(consultRateCardsList)
-
+    setConsultationRateCards(consultRateCardsList);
   }
 
   function searchFilter(): void {
@@ -535,21 +539,26 @@ function LeadsDashboard(props: any) {
           lineItems: [],
         };
 
-
         debugger;
         viewLead.lineItems?.forEach(async (objItems: any) => {
           debugger;
           if (values[`${objItems.itemId}_isCheck`]) {
-            orderPayload.lineItems.push({ itemId: objItems?.itemId, ratecardId: values[`${objItems.itemId}_ratecard`] })
+            orderPayload.lineItems.push({
+              itemId: objItems?.itemId,
+              ratecardId: values[`${objItems.itemId}_ratecard`],
+            });
           }
         });
-        console.log(orderPayload, "orderPayloadorderPayloadorderPayloadorderPayload")
+        console.log(
+          orderPayload,
+          "orderPayloadorderPayloadorderPayloadorderPayload"
+        );
         // const result: any = await ordersService.createOrdersData(orderPayload);
         const obj = await leadsService.convertCCLead(orderPayload);
         message.success(`lead is converted successfully...!!! - ${obj}`);
         return;
 
-        //#region 
+        //#region
         // let items: any = {};
         // if (objItems?.itemCategory !== 'doctor_consultation') {
         // items = await ratecardService.getDoctorsFromRatecardByText(
@@ -565,8 +574,6 @@ function LeadsDashboard(props: any) {
         //   debugger;
         //   items = getSkuData?.data?.ratecardSku;
         // }
-
-
 
         // if (items?.sku?.parameters?.length > 0) {
         //   items?.sku?.parameters?.map((params: any) => {
@@ -919,9 +926,16 @@ function LeadsDashboard(props: any) {
                   return Promise.reject(
                     new Error("Item not found in Rate card")
                   );
-                }
-                else if (value && item?.itemCategory === "doctor_consultation") {
-                  const check: any = await ratecardService.getConsultationDetailsByDoctorId(value, loggedInUser?.clientId, item.itemId);
+                } else if (
+                  value &&
+                  item?.itemCategory === "doctor_consultation"
+                ) {
+                  const check: any =
+                    await ratecardService.getConsultationDetailsByDoctorId(
+                      value,
+                      loggedInUser?.clientId,
+                      item.itemId
+                    );
 
                   if (check?.data?.ratecards?.length > 0) {
                     return Promise.resolve();
@@ -935,20 +949,22 @@ function LeadsDashboard(props: any) {
               },
             },
           ]}
-        >{
-            item?.itemCategory !== "doctor_consultation" ? <Select
+        >
+          {item?.itemCategory !== "doctor_consultation" ? (
+            <Select
               placeholder="Select Rate Card"
               options={rateCards}
               disabled={!isChecked}
               allowClear
-            /> : <Select
+            />
+          ) : (
+            <Select
               placeholder="Select Rate Card"
               options={consultationRateCards}
               disabled={!isChecked}
               allowClear
             />
-          }
-
+          )}
         </Form.Item>
       </div>
     );
@@ -973,7 +989,8 @@ function LeadsDashboard(props: any) {
           width={"70%"}
           open={showModal}
           onOk={() => form.submit()}
-          okText={"Create Order"
+          okText={
+            "Create Order"
             // viewLead?.appointmentType === "retail"
             //   ? "Create Retail Order"
             //   : "Create Corporate Order"
