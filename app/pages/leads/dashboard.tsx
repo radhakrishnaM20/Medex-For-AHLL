@@ -37,7 +37,7 @@ export default function CreateLeadsPage() {
   const [activeTab, setActiveTab] = useState<TabNames>(TabNames.LEADS);
   const router: NextRouter = useRouter();
   const userPreferences = useAppSelector((state: RootState) => state.preferences);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>({});
 
   useEffect(() => {
     if (userPreferences) {

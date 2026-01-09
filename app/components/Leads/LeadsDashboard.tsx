@@ -85,7 +85,7 @@ const paginationReducerFn = (state: any, action: any) => {
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
-function LeadsDashboard() {
+function LeadsDashboard(props: any) {
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
   // state variables
