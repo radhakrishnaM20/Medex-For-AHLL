@@ -83,7 +83,7 @@ export default function CreateLeadsPage() {
 
   return (
     <>
-      {oneHubUserPreferences?.preferenceInfo.leads.isEnabled === true ? <>
+      {oneHubUserPreferences?.preferenceInfo?.leads?.isEnabled === true ? <>
         <div className="p-2 flex flex-col gap-2">
           <Segmented
             value={activeTab}
