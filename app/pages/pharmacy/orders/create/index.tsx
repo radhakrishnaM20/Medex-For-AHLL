@@ -5,7 +5,6 @@ import { addActiveOrder, addAgreementsList, addDiscountToOrder, addProductsAvail
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import CreateOrderComponent from "../../../../components/Pharmacy/Create";
-import referralService from "../../../../services/referrals.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
@@ -18,7 +17,6 @@ const CreateOrderPage = () => {
     // state variables
     const dispatch: AppDispatch = useAppDispatch();
     const getScopes = useAppSelector((state: RootState) => state.preferences);
-    const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
     // component variables 
     const pharmacyUsersService = new PharmacyUsersService();
     const pharmacyOrdersService = new PharmacyOrdersService();
@@ -26,15 +24,6 @@ const CreateOrderPage = () => {
     // side-effects
     useEffect(() => {
         (async() => {
-            // let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityId);
-            // if (result && result.length > 0) {
-            //     result = result?.map((item: any) => {
-            //       return { key: item.item_id, label: item.item_name, value: item.item_id }
-            //     })
-            //     dispatch(addProductsAvailableInFacility(result));
-            // }
-            // let referrals: any = await referralService.listReferrals();
-            // dispatch(addReferralDoctorsList([...referrals?.data?.referrals]));
             if (router.query?.orderId) {
                 let orderId: any = router.query?.orderId;
                 let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});
@@ -44,7 +33,6 @@ const CreateOrderPage = () => {
                     findCustomer = customer.find((item: any) => item.appUserId === orderResult.customerInfo.appUserId);
                     dispatch(tagUserToOrder(findCustomer));
                 } else {
-                    // findCustomer = customer[0];
                     dispatch(tagUserToOrder(customer[0]));
                 }
                 if (orderResult?.discountInfo && Object.keys(orderResult?.discountInfo).length > 0) {
@@ -63,7 +51,6 @@ const CreateOrderPage = () => {
                 dispatch(addActiveOrder(orderResult));
                 if (orderResult.status === "new") {
                     let lineItems = [ ...orderResult.lineItems ];
-                    // dispatch(tagUserToOrder(findCustomer));
                     dispatch(addProductsToOrder(lineItems));
                 } else {
                     router.push("/pharmacy/orders");

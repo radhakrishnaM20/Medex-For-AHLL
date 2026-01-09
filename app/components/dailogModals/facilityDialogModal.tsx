@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { NextRouter, useRouter } from "next/router";
 import { Select } from "antd";
 import "antd/dist/antd.css";
+import careConsoleService from "../../services/care-console.service";
 
 class ModalTypes {
   static FACILITY = "facility";
@@ -90,6 +91,8 @@ function FacilityDialogModalComponent({
     }
   };
 
+  const ccRoles: any = ['doctor', 'nurse'];
+
   const saveChanges = async () => {
     // console.log(defaultSelectedOption,selected);
     if (!isChanged()) return toast.info("No change detected");
@@ -99,6 +102,18 @@ function FacilityDialogModalComponent({
       NProgress.start();
       switch (type) {
         case ModalTypes.FACILITY:
+          if (ccRoles.includes(loggedInUser?.decodedTokenInfo?.role)) {
+            await careConsoleService.updateFacilityMapping({
+              userId: loggedInUser?.decodedTokenInfo?.sub,
+              previousFacilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              newFacilityId: selected?.facilityId,
+              effectiveDate: new Date().toISOString(),
+              reason: 'User Relocation',
+              transferredBy: loggedInUser?.decodedTokenInfo?.sub,
+              retainAccess: false,
+              notes: '...'
+            });
+          }
           await localLogin({
             facilityId: selected?.facilityId,
             role: loggedInUser?.decodedTokenInfo?.role,

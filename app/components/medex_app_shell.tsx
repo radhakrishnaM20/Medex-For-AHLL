@@ -73,6 +73,8 @@ import NotAuthorized from "./NotAuthorized/notAuthorized";
 import ordersService from "../services/orders.service";
 import AlertMesseages from "./Billing/AlertMesseages";
 import emrService from "../services/emr.service";
+import careConsoleService from "../services/care-console.service";
+// import CareConsoleIcon from "../public/icons/care-console-logo.webp";
 
 const user = {
   name: "Chelsea Hagon",
@@ -117,7 +119,7 @@ const navigation = [
     value: "pharmacy"
   },
   {
-    name: "Emr Studio",
+    name: "Care Console",
     href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
@@ -517,15 +519,12 @@ function MedeXAppShell({
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
-    const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
-    // console.log(checkResource?.data?.data, "checkResourcecheckResource");
-    if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {
-      window.open(`${href}`);
-    }
-    else {
-      setAlertMessage("This user is not configured at EMR Strapi.Please check it once and try again...!")
+    const getTokenForResource = await careConsoleService.getTokenInfo();
+    if (getTokenForResource.access_token) {
+      window.open(`${href}/auth/callback?token=${getTokenForResource.access_token}`);
+    } else {
+      setAlertMessage("This user is not configured at Care Console. Configure it and try again...!");
       setAlertMessageStatus(true);
-      // window.open(`${process.env.NEXT_PUBLIC_EMR_APP_URI}`);
       return;
     }
   }
@@ -792,7 +791,7 @@ function MedeXAppShell({
                   >
                     <div className="px-2 space-y-1">
                       {sideNavBarFromScopes?.map((item: any, idx: any) => (
-                        item?.name === "Emr Studio" ? (
+                        item?.name === "Care Console" ? (
                           <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
                               item?.current && router?.asPath == "/"

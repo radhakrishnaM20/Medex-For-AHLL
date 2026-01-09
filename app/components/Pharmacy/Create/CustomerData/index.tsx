@@ -59,11 +59,12 @@ import referralService from "../../../../services/referrals.service";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import ordersService from "../../../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
-import CustomerModal from "./CustomerModal";
+import { LeadStatus } from "../../../../models/Lead";
 import ReferralDoctorPopUp from "../ReferralDoctor";
+import InfoPopUp from "../../Cancel/Info-Pop-Up";
+import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
-import InfoPopUp from "../../Cancel/Info-Pop-Up";
 
 const CustomerDataComponent = () => {
   const { Panel } = Collapse;
@@ -712,6 +713,7 @@ const CustomerDataComponent = () => {
         },
         payload.orderId
       );
+      let cancelLead: any = await pharmacyOrdersService.updateLeadStatus(activeOrder.orderId, { status: LeadStatus.CANCELLED });
       if (result) {
         message.success("Order Cancelled Successfully", 2);
         router.push("/pharmacy/orders");

@@ -16,7 +16,7 @@ class Ratecards {
         if (skuSubGroupId) params.append("skuSubGroupId", skuSubGroupId);
         if (searchText) params.append("searchText", searchText);
         if (limit) params.append('limit', limit);
-        if (skip) params.append('skip', skip)
+        if (skip) params.append('skip', skip);
         if (sort) params.append('sort', sort);
         // Build the request URL with query parameters
         const queryString = params.toString() ? `?${params.toString()}` : "";

@@ -2,27 +2,36 @@ import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import _ from "lodash";
 import {
-  Badge,
   Button,
   DatePicker,
   Pagination,
+  PaginationProps,
   Select,
   TableProps,
   Tooltip,
 } from "antd";
-import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+import { SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
-import { formatUnixToDDMMYYYYWithTime, getDirtyValues } from "../../utilities/commons";
+import {
+  formatUnixToDDMMYYYYWithTime,
+  getDirtyValues,
+} from "../../utilities/commons";
 import DataTableComponent from "../../common/DataTable/DataTableComponent";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import PharmacyLeadConversion from "./PharmacyLeadConversion";
+import StatusBadge from "../../common/Status/StatusBadge";
+import { useAppSelector } from "../../redux/hooks";
 import useDebounce from "../../hooks/useDebounce";
+import { LeadStatus } from "../../models/Lead";
+import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
+import { ArrowCircleRightOutline } from "heroicons-react";
 
 type FiltersType = {
-  dateRanges: any[];
-  status: string | null;
+  dateRange: any[];
+  selectType: string | null;
 };
 
 type PaginationData = {
@@ -31,6 +40,21 @@ type PaginationData = {
   totalItems: number;
 };
 
+const selectOptions = [
+  { label: "Created", value: "CREATED", color: "#22c55e" },
+  {
+    label: "Converted",
+    value: "CONVERTED",
+    color: "oklch(79.5% 0.184 86.047)",
+  },
+  { label: "Completed", value: "COMPLETED", color: "#3b82f6" },
+  {
+    label: "Cancelled",
+    value: "CANCELLED",
+    color: "oklch(63.7% 0.237 25.331)",
+  },
+];
+
 const paginationData: PaginationData = {
   currentPage: 1,
   pageSize: 10,
@@ -38,8 +62,19 @@ const paginationData: PaginationData = {
 };
 
 const defaultFilters: FiltersType = {
-  dateRanges: [moment().startOf("day"), moment().endOf("day")],
-  status: null,
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  selectType: null,
+};
+
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
+    default:
+      return { ...state, ...defaultFilters };
+  }
 };
 
 const paginationReducerFn = (state: any, action: any) => {
@@ -55,19 +90,36 @@ const paginationReducerFn = (state: any, action: any) => {
   }
 };
 
-const PharmacyLeads = () => {
+const PharmacyLeads = (props: any) => {
+  const { prefInfo } = props;
+  const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    defaultFilters
+  );
   const [paginationState, paginationDispatch] = useReducer(
     paginationReducerFn,
     paginationData
   );
   const [tableData, setTableData] = useState<any[]>([]);
+  const [showButtons, setShowButtons] = useState<any>({
+    convert: false,
+    print: false,
+  });
+  const [openModal, setOpenModal] = useState<{ open: boolean; lead: any }>({
+    open: false,
+    lead: null,
+  });
+
   const columns: TableProps<any>["columns"] = [
     {
       key: "key",
@@ -79,39 +131,106 @@ const PharmacyLeads = () => {
         return <div>{index + 1}</div>;
       },
     },
-    { key: "customerName", dataIndex: "customerName", title: "Customer Name", width: 180, render(value, record, index) {
-      return <div>{record?.customerInfo?.fullName || "--"}</div>
-    }, },
-    // { key: "patientUHID", dataIndex: "patientUHID", title: "Patient UHID" },
-    { key: "mobileNumber", dataIndex: "mobileNumber", title: "Mobile Number", width: 160, render(value, record, index) {
-      return <div>{record?.customerInfo?.mobileNumber || "--"}</div>
-    }, },
-    { key: "emailId", dataIndex: "emailId", title: "Email Id", width: 140, render(value, record, index) {
-      return <div>{record?.customerInfo?.email || "--"}</div>
-    }, },
-    { key: "leadDoctor", dataIndex: "leadDoctor", title: "Lead Doctor", width: 180, render(value, record, index) {
-      return <div>{record?.doctorInfo?.fullName || "--"}</div>
-    }, },
-    { key: "createdAt", dataIndex: "createdAt", title: "Lead Date Time", width: 220, render(value, record, index) {
-      return<div>{formatUnixToDDMMYYYYWithTime(record?.metaInfo?.createdAt)}</div>
-    }, },
-    { key: "leadStatus", dataIndex: "leadStatus", title: "Status", width:140, render(value, record, index) {
-      if (value === "CREATED") {
-        return <Badge color="blue" text="Created" className="bg-blue-50 border-blue-500 border-2 px-2 rounded-md" />
-      }
-      return <Badge color="green" text="Converted" className="bg-green-50 border-green-500 border-2 px-2 rounded-md" />
-    }, },
-    { key: "", dataIndex: "", title: "Actions", width: 90, fixed: "right", render(value, record, index) {
-      function handleRouting() {
-        if (record.leadStatus === "CREATED") {
-          router.push(`/pharmacy/orders/create?lead=${record.leadId}`);
-        } else {
-          router.push(`/pharmacy/orders/view/${record?.pharmacyOrderInfo?.orderId}`);
+    {
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "Patient Name",
+      width: 180,
+      render(value, record, index) {
+        return <div>{record?.customerInfo?.name || "--"}</div>;
+      },
+    },
+    {
+      key: "patientUHID",
+      dataIndex: "patientUHID",
+      title: "Patient UHID",
+      width: 160,
+      render(value, record, index) {
+        return <div>{record?.customerInfo?.UHID || "--"}</div>;
+      },
+    },
+    {
+      key: "leadDoctor",
+      dataIndex: "leadDoctor",
+      title: "Lead Doctor",
+      width: 180,
+      render(value, record, index) {
+        return <div>{record?.doctorInfo?.doctorName || "--"}</div>;
+      },
+    },
+    {
+      key: "createdAt",
+      dataIndex: "createdAt",
+      title: "Lead Date Time",
+      width: 220,
+      render(value, record, index) {
+        if (record) {
+          return (
+            <div>
+              {formatUnixToDDMMYYYYWithTime(record?.metaInfo?.createdAt)}
+            </div>
+          );
         }
-      };
+      },
+    },
+    {
+      key: "leadStatus",
+      dataIndex: "leadStatus",
+      title: "Status",
+      width: 140,
+      render(value, record, index) {
+        return <StatusBadge status={value} />;
+      },
+    },
+    {
+      key: "",
+      dataIndex: "",
+      title: "Actions",
+      align: "center",
+      width: 90,
+      fixed: "right",
+      render(value, record, index) {
+        if (record.leadStatus === LeadStatus.CREATED) {
+          function showLeadInfo() {
+            setOpenModal((prev: any) => ({
+              ...prev,
+              open: true,
+              lead: record,
+            }));
+          }
 
-      return <Tooltip title="Go To Pharmacy"><Button type="text" onClick={() => handleRouting()} className="flex justify-center items-center" icon={<ArrowCircleRightIcon width={24} height={24} />} /></Tooltip>
-    }, },
+          return (
+            <Button
+              onClick={() => showLeadInfo()}
+              disabled={!showButtons.convert}
+              className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
+            >
+              Convert
+            </Button>
+          );
+        }
+
+        function handleRoute() {
+          if (record.leadStatus === LeadStatus.CONVERTED) {
+            router.push(
+              `/pharmacy/orders/create?orderId=${record.orderInfo.orderId}`
+            );
+          }
+          if (record.leadStatus === LeadStatus.COMPLETED || record.leadStatus === LeadStatus.CANCELLED) {
+            router.push(`/pharmacy/orders/view/${record.orderInfo.orderId}`);
+          }
+        }
+
+        return (
+          <Button
+            onClick={() => handleRoute()}
+            title="View Order"
+            type="text"
+            icon={<ArrowCircleRightOutline />}
+          ></Button>
+        );
+      },
+    },
   ];
 
   async function getLeadsList(payload: any): Promise<void> {
@@ -124,23 +243,27 @@ const PharmacyLeads = () => {
   const debouncedFetchProducts = useDebounce<any>(getLeadsList, 300);
 
   useEffect(() => {
-    setLoading(true);
-    debouncedFetchProducts({ dates: filters.dateRanges });
+    debouncedFetchProducts({ dates: filterState.dateRange });
+    setShowButtons((prev: any) => ({
+      ...prev,
+      convert:
+        prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false,
+    }));
   }, []);
 
   function searchFilter(): void {
-    const { dateRanges, status } = filters;
+    const { dateRange, selectType } = filterState;
     let payload: any = {};
-    if (getDirtyValues(filters, defaultFilters)) {
+    if (getDirtyValues(filterState, defaultFilters)) {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage - 1,
-        dates: dateRanges,
-        orderType: status,
+        dates: dateRange,
+        status: selectType,
       };
     } else {
       payload = {
-        dates: filters.dateRanges,
+        dates: filterState.dateRange,
         limit: paginationState.pageSize,
         skip: paginationState.currentPage - 1,
       };
@@ -150,25 +273,20 @@ const PharmacyLeads = () => {
   }
 
   function clearFilters(): void {
-    setFilters(defaultFilters);
+    filterDispatch({});
     paginationDispatch({});
     setLoading(true);
-    debouncedFetchProducts({ dates: defaultFilters.dateRanges });
+    debouncedFetchProducts({ dates: defaultFilters.dateRange });
   }
 
   function renderHeader() {
-    const statusOptions: any[] = [
-      { key: "1", label: "Created", value: "created", color: "blue" },
-      { key: "2", label: "Converted", value: "converted", color: "green" },
-    ];
-
     return (
       <div className="flex items-center gap-4">
         <RangePicker
           className="rounded-md"
           allowClear={false}
           open={openCalendar}
-          value={filters.dateRanges}
+          value={filterState.dateRange}
           ranges={{
             Today: [
               moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
@@ -187,9 +305,7 @@ const PharmacyLeads = () => {
             ],
           }}
           disabledDate={(current) => current?.isAfter(moment())}
-          onChange={(e: any) =>
-            setFilters((prev: any) => ({ ...prev, dateRanges: e }))
-          }
+          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
           format={"DD/MM/YYYY"}
           onOpenChange={(value: any) => value && setOpenCalendar(true)}
           renderExtraFooter={() => {
@@ -207,16 +323,7 @@ const PharmacyLeads = () => {
                   type="default"
                   size={"small"}
                   className="float-right mt-2 mr-2"
-                  onClick={() => {
-                    setFilters((prev: any) => ({
-                      ...prev,
-                      dateRanges: [
-                        moment().startOf("day"),
-                        moment().endOf("day"),
-                      ],
-                    }));
-                    setOpenCalendar(false);
-                  }}
+                  onClick={() => setOpenCalendar(false)}
                 >
                   Cancel
                 </Button>
@@ -226,20 +333,34 @@ const PharmacyLeads = () => {
         />
         <Select
           allowClear
-          placeholder="Select Status"
-          value={filters.status}
+          placeholder="Select Lead Status"
+          value={filterState.selectType}
+          style={{ width: "180px" }}
           onChange={(e: any) =>
-            setFilters((prev: any) => ({
-              ...prev,
-              status: e === undefined ? null : e,
-            }))
+            filterDispatch({
+              type: "selectType",
+              value: e === undefined ? null : e,
+            })
           }
-          className="w-40"
+          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
         >
-          {statusOptions.map((item: any) => (
-            <Select.Option key={item.label} value={item.value}>
-              <Badge color={item.color} text={item.label} />
-            </Select.Option>
+          {selectOptions.map((item: any) => (
+            <Option
+              label={item.label}
+              value={item.value}
+              key={item.label}
+              className="flex items-center"
+            >
+              <Tooltip title={item.label}>
+                <div className="flex items-center w-max space-x-2">
+                  <span
+                    className={`h-2 w-2 rounded-md`}
+                    style={{ backgroundColor: item.color }}
+                  ></span>
+                  <span>{item.label}</span>
+                </div>
+              </Tooltip>
+            </Option>
           ))}
         </Select>
         <Tooltip title="Search">
@@ -250,13 +371,11 @@ const PharmacyLeads = () => {
             icon={<SearchIcon width={20} height={20} />}
           />
         </Tooltip>
-        {!_.isEqual(filters, defaultFilters) && (
+        {!_.isEqual(filterState, defaultFilters) && (
           <Tooltip title="Reset Filters">
             <Button
               type="text"
-              onClick={() =>
-                clearFilters()
-              }
+              onClick={() => clearFilters()}
               className="flex items-center border-1 border-gray-300 rounded-md justify-center"
               icon={<XIcon width={20} height={20} />}
             />
@@ -266,33 +385,71 @@ const PharmacyLeads = () => {
     );
   }
 
+  function handleChange(page: any, pageSize: any): void {
+    const { dateRange, selectType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, defaultFilters)) {
+      payload = {
+        limit: pageSize,
+        page: page,
+        from: moment(dateRange[0]).startOf("day").unix(),
+        to: moment(dateRange[1]).endOf("day").unix(),
+        status: selectType,
+      };
+    } else {
+      payload = {
+        from: moment(defaultFilters.dateRange[0]).startOf("day").unix(),
+        to: moment(defaultFilters.dateRange[1]).endOf("day").unix(),
+        page: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  }
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
+
   function renderFooter() {
     return (
-      <Pagination
-        className="flex justify-center p-2 bg-gray-200"
-        defaultCurrent={1}
-        defaultPageSize={20}
-      />
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
     );
   }
 
   return (
-    <div className="bg-background">
-      <div className="bg-white m-4 rounded-md shodow-md p-2">
-        <DataTableComponent
-          rowKey={"id"}
-          scrollY={500}
-          emptyText="No Leads Found"
-          title={renderHeader}
-          footer={renderFooter}
-          loading={loading}
-          columns={columns}
-          dataSource={tableData}
-          styles={{ height: "calc(100vh - 156px)" }}
-          className="rounded-md h-inherit"
-        />
-      </div>
-    </div>
+    <>
+      <DataTableComponent
+        rowKey={"leadId"}
+        scrollY={500}
+        emptyText="No Leads Found"
+        title={renderHeader}
+        footer={renderFooter}
+        loading={loading}
+        columns={columns}
+        dataSource={tableData}
+      />
+      <PharmacyLeadConversion
+        router={router}
+        decodedTokenInfo={decodedTokenInfo}
+        open={openModal}
+        setOpen={setOpenModal}
+      />
+    </>
   );
 };
 

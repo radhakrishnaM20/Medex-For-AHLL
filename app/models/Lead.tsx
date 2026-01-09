@@ -2,6 +2,8 @@ export class LeadStatus {
     static DEFAULT = "default";
     static CREATED = "CREATED";
     static CONVERTED = "CONVERTED";
+    static COMPLETED = 'COMPLETED';
+    static CANCELLED = 'CANCELLED';
 }
 
 export class CapStatus {

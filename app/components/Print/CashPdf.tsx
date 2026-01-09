@@ -630,7 +630,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif">
                   {
-                    formatUnixToDDMMYYYYWithTime(payment?.[0]?.paymentDate / 1000)
+                    formatUnixToDDMMYYYYWithTime(payment?.[0]?.paymentDate)
                     // dateNew(payment?.[0]?.paymentDate)
                     //   ? moment
                     //     .unix(payment?.[0]?.paymentDate)
