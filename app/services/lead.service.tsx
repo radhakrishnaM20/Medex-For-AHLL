@@ -42,6 +42,14 @@ class LeadsService {
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.leadsWebhookStatus}/${leadId}`,
         });
     }
+
+    convertCCLead(data: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.leads.convertCCLead}`,
+            data,
+        });
+    }
 }
 const leadsService = new LeadsService();
 export default leadsService;

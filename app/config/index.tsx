@@ -281,7 +281,8 @@ class CONFIG {
           leadsList: "leads/list",
           getLead: "leads/get",
           leadsConvert: "leads",
-          leadsWebhookStatus: "leadsWebhook/updateLeadStatus"
+          leadsWebhookStatus: "leadsWebhook/updateLeadStatus",
+          convertCCLead: "leads/convertcclead"
         },
         orders: {
           createOrder: "orders/create",

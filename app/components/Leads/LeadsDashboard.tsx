@@ -31,10 +31,11 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
 import usersService from "../../services/users.service";
 import { ordersSchema } from "../../schemaFiles/orders";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
 import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
-import { LeadStatus } from "../../models/Lead";
+import iamService from "../../services/iam.service";
+import { Sku_Type } from "../../models/MedexSku";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -42,9 +43,7 @@ const filters: any = {
 };
 const selectOptions = [
   { label: "Created", value: "CREATED", color: "#22c55e" },
-  { label: "Converted", value: "CONVERTED", color: "oklch(79.5% 0.184 86.047)" },
-  { label: "Completed", value: "COMPLETED", color: "#3b82f6" },
-  { label: "Cancelled", value: "CANCELLED", color: "oklch(63.7% 0.237 25.331)" },
+  { label: "Converted", value: "CONVERTED", color: "#3b82f6" },
 ];
 
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -86,8 +85,7 @@ const paginationReducerFn = (state: any, action: any) => {
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
-function LeadsDashboard(props: any) {
-  const { prefInfo } = props;
+function LeadsDashboard() {
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
   // state variables
@@ -95,12 +93,14 @@ function LeadsDashboard(props: any) {
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [showModal, setShowModal] = useState<boolean>(false);
+  const [checkedKeys, setCheckedKeys] = useState<any>([]);
   const [rawLeads, setRawLeads] = useState<any[]>([]);
   const [leadsList, setLeadsList] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [viewLead, setViewLead] = useState<any>(null);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [rateCards, setRateCards] = useState<any[]>([]);
+  const [consultationRateCards, setConsultationRateCards] = useState<any[]>([]);
   const [filterState, filterDispatch] = useReducer(
     FilterModeForDataReducer,
     filters
@@ -109,8 +109,13 @@ function LeadsDashboard(props: any) {
     paginationReducerFn,
     paginationData
   );
+  const loggedInUser = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const [parameters, setParameters] = useState<any>([]);
+  const [attachmentInfo, setAttachementInfo] = useState<any>([]);
   const [showButtons, setShowButtons] = useState<any>({
-    convert: false,
+    view: false,
     print: false,
   });
 
@@ -126,7 +131,7 @@ function LeadsDashboard(props: any) {
     },
     {
       key: "customerName",
-      title: "Patient Name",
+      title: "Customer Name",
       dataIndex: "customerName",
       fixed: "left",
       render(value, record, index) {
@@ -151,7 +156,7 @@ function LeadsDashboard(props: any) {
     },
     {
       key: "appointmentType",
-      title: "Appointment Type",
+      title: "Apoointment Type",
       dataIndex: "appointmentType",
       render(value, record, index) {
         return <div className="w-40"><StatusBadge status={value} /></div>;
@@ -173,9 +178,22 @@ function LeadsDashboard(props: any) {
       dataIndex: "status",
       fixed: "right",
       render(value, record, index) {
+        if (value === "CREATED") {
+          return (
+            <Badge
+              text={"Created"}
+              color="green"
+              className="bg-green-50 border-green-500 rounded-md px-2 border-2"
+            />
+          );
+        }
         return (
-          <StatusBadge status={value} />
-        )
+          <Badge
+            text={"Converted"}
+            color="blue"
+            className="bg-blue-50 border-blue-500 rounded-md px-2 border-2"
+          />
+        );
       },
     },
     {
@@ -184,23 +202,20 @@ function LeadsDashboard(props: any) {
       dataIndex: "leadId",
       fixed: "right",
       render(value, record, index) {
-        if (record.status === LeadStatus.CREATED) {
-          function showLeadInfo() {
-            setShowModal(true);
-            const leadInfo = rawLeads.find((item: any) => item.leadId === value);
-            setViewLead(leadInfo);
-          }
-
-          return (
-            <Button
-              onClick={() => showLeadInfo()}
-              disabled={!showButtons.convert}
-              className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
-            >
-              Convert
-            </Button>
-          );
+        function showLeadInfo() {
+          setShowModal(true);
+          const leadInfo = rawLeads.find((item: any) => item.leadId === value);
+          setViewLead(leadInfo);
         }
+
+        return (
+          <Button
+            onClick={() => showLeadInfo()}
+            className="bg-purple-50 border-purple-500 rounded-md text-purple-500 font-semibold"
+          >
+            View
+          </Button>
+        );
       },
     },
   ];
@@ -214,7 +229,7 @@ function LeadsDashboard(props: any) {
       limit: paginationState.pageSize,
       page: paginationState.currentPage,
     });
-  }, [prefInfo]);
+  }, []);
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any, index: number) => {
@@ -254,14 +269,24 @@ function LeadsDashboard(props: any) {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getLeadsScopes() {
-    const accessPrefInfo: any = getScopes.find(
+    const prefInfo: any = getScopes.find(
       (item: any) => item.preferenceType === PREFERENCE_TYPES.RATE_CARDS
     );
-    setShowButtons((prev: any) => ({ ...prev, convert: prefInfo?.preferenceInfo?.leads?.config?.isConvertLeadEnable || false }));
-    const rateCardsList: any = accessPrefInfo?.preferenceInfo?.rateCards.map(
+    const rateCardsList: any = prefInfo?.preferenceInfo?.rateCards.map(
       (item: any) => ({ label: item.rateCardName, value: item.rateCardId })
     );
+
+    const objConsultRateCards: any = getScopes.find(
+      (item: any) => item.preferenceType === PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
+    );
+
+    const consultRateCardsList: any = objConsultRateCards?.preferenceInfo?.rateCards?.map(
+      (item: any) => ({ label: item?.doctorRateCardName, value: item?.doctorRateCardId })
+    );
+
     setRateCards(rateCardsList);
+    setConsultationRateCards(consultRateCardsList)
+
   }
 
   function searchFilter(): void {
@@ -479,6 +504,7 @@ function LeadsDashboard(props: any) {
       } else {
         let orderPayload: any = {
           ...ordersSchema,
+          appointmentId: viewLead?.leadId,
           orderType: viewLead.appointmentType,
           customerInfo: {
             medexUID: checkUserInfo?.medexUID || "",
@@ -508,9 +534,351 @@ function LeadsDashboard(props: any) {
           },
           lineItems: [],
         };
-        // const result: any = await ordersService.createOrdersData(orderPayload);
-        // await leadsService.convertLead({ orderId: result.orderId }, viewLead.leadId);
 
+
+        debugger;
+        viewLead.lineItems?.forEach(async (objItems: any) => {
+          debugger;
+          if (values[`${objItems.itemId}_isCheck`]) {
+            orderPayload.lineItems.push({ itemId: objItems?.itemId, ratecardId: values[`${objItems.itemId}_ratecard`] })
+          }
+        });
+        console.log(orderPayload, "orderPayloadorderPayloadorderPayloadorderPayload")
+        // const result: any = await ordersService.createOrdersData(orderPayload);
+        const obj = await leadsService.convertCCLead(orderPayload);
+        message.success(`lead is converted successfully...!!! - ${obj}`);
+        return;
+
+        //#region 
+        // let items: any = {};
+        // if (objItems?.itemCategory !== 'doctor_consultation') {
+        // items = await ratecardService.getDoctorsFromRatecardByText(
+        //     values[`${objItems.itemId}_ratecard`],
+        //     "", null, objItems.itemId
+        //   )
+        // } else {
+        //   debugger;
+        // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        //     values[`${objItems.itemId}_ratecard`],
+        //     objItems.itemId
+        //   );
+        //   debugger;
+        //   items = getSkuData?.data?.ratecardSku;
+        // }
+
+
+
+        // if (items?.sku?.parameters?.length > 0) {
+        //   items?.sku?.parameters?.map((params: any) => {
+        //     let objparamsSchema: any = {
+        //       parameterType: params,
+        //       parameterValue: "",
+        //     };
+        //     parameters.push(objparamsSchema);
+        //     objparamsSchema = {
+        //       parameterType: "",
+        //       parameterValue: "",
+        //     };
+        //   });
+        //   setParameters(parameters);
+        // }
+
+        // if (items?.sku?.attachments?.length > 0) {
+        //   items?.sku?.attachments?.map((params: any) => {
+        //     let objAttachsSchema = {
+        //       documentType: params,
+        //       documentUrl: "",
+        //     };
+        //     attachmentInfo.push(objAttachsSchema);
+        //     objAttachsSchema = {
+        //       documentType: "",
+        //       documentUrl: "",
+        //     };
+        //   });
+        //   setAttachementInfo(attachmentInfo);
+        // }
+        // const group: any = {
+        //   groupId: items?.skuGroup?.skuGroupId
+        //     ? items?.skuGroup?.skuGroupId
+        //     : items?.sku?.skuGroup?.skuGroupId,
+        //   groupName: items?.skuGroup?.skuGroupName
+        //     ? items?.skuGroup?.skuGroupName
+        //     : items?.sku?.skuGroup?.skuGroupName
+        //       ? items?.sku?.skuGroup?.skuGroupName
+        //       : "Consultation",
+        //   sacNumber: items?.sku?.sacCode
+        //     ? items?.sku?.sacCode
+        //     : items?.sku?.skuGroup?.sacNumber,
+        // };
+
+        // const subGroup = {
+        //   subGroupId: items?.skuSubGroup?.skuSubGroupId
+        //     ? items?.skuSubGroup?.skuSubGroupId
+        //     : items?.sku?.skuSubGroup?.skuSubGroupId,
+        //   subGroupName: items?.skuSubGroup?.skuSubGroupName
+        //     ? items?.skuSubGroup?.skuSubGroupName
+        //     : items?.sku?.skuSubGroup?.skuSubGroupName
+        //       ? items?.sku?.skuSubGroup?.skuSubGroupName
+        //       : items?.speciality,
+        // };
+
+        // const targetFacilityInfo = items?.targetFacilityInfo?.facilityId
+        //   ? items?.targetFacilityInfo
+        //   : {
+        //     facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        //     facilityName:
+        //       loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        //     facilityDisplayId:
+        //       loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+        //     facilityCode:
+        //       loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
+        //   };
+        // const chargeHeadInfo = {
+        //   chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId
+        //     ? items?.sku?.chargeHeadInfo?.chargeHeadId
+        //     : items?.chargeHeadInfo?.chargeHeadId,
+        //   chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName
+        //     ? items?.sku?.chargeHeadInfo?.chargeHeadName
+        //     : items?.chargeHeadInfo?.chargeHeadName,
+        // };
+        // const careProviderInfo = {
+        //   careProviderId: items?.doctorId,
+        //   careProviderName: items?.doctorName,
+        //   careProviderDisplayId: items?.doctorDisplayId,
+        //   specialityInfo: {
+        //     specialityId: items?.specialityInfo?.specialityId,
+        //     specialityName: items?.specialityInfo?.specialityName
+        //       ? items?.specialityInfo?.specialityName
+        //       : items?.speciality,
+        //   },
+        //   visitType: items?.typeOfVisit,
+        // };
+
+        // let discountApplicableInfo = {
+        //   isDiscountApplicable: items?.sku?.isDiscountApplicable
+        //     ? items?.sku?.isDiscountApplicable
+        //     : items?.isDiscountApplicable
+        //       ? items?.isDiscountApplicable
+        //       : false,
+        //   discountType: DiscountType.PERCENTAGE,
+        //   discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
+        // };
+
+        // let lineItemsSchema: any = {
+        //   rateCardInfo: {
+        //     rateCardId: items?.rateCardId,
+        //     rateCardName: items?.rateCardName,
+        //   },
+
+        //   itemId: items?.skuId
+        //     ? items?.skuId
+        //     : items?.sku?.skuId
+        //       ? items?.sku?.skuId
+        //       : items?.doctorId,
+        //   itemName: items?.skuName
+        //     ? items?.skuName
+        //     : items?.sku?.skuName
+        //       ? items?.sku?.skuName
+        //       : items?.doctorName,
+        //   itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+        //   itemDisplayId: items?.doctorDisplayId
+        //     ? items?.doctorDisplayId
+        //     : items?.skuDisplayId
+        //       ? items?.skuDisplayId
+        //       : items?.sku?.skuDisplayId,
+        //   isIncrementAllowed: items?.isIncrementAllowed
+        //     ? items?.isIncrementAllowed
+        //     : items?.sku?.isIncrementAllowed,
+        //   isDecrementAllowed: items?.isDecrementAllowed
+        //     ? items?.isDecrementAllowed
+        //     : items?.sku?.isDecrementAllowed,
+        //   consumptionItems: items?.sku?.consumptionItems,
+        //   itemDescription: items?.skuDescription
+        //     ? items?.skuDescription
+        //     : items?.sku?.skuDescription,
+        //   itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
+        //   serviceType: items?.sku?.serviceType
+        //     ? items?.sku?.serviceType
+        //     : items?.serviceType,
+        //   chargeHeadInfo: chargeHeadInfo,
+        //   sampleTypeInfo: {
+        //     sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
+        //       ? items?.sku?.sampleTypeInfo?.sampleTypeId
+        //       : items?.sampleTypeInfo?.sampleTypeId,
+        //     sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
+        //       ? items?.sku?.sampleTypeInfo?.sampleTypeName
+        //       : items?.sampleTypeInfo?.sampleTypeName,
+        //   },
+        //   departmentInfo: {
+        //     departmentId: items?.sku?.departmentInfo?.departmentId
+        //       ? items?.sku?.departmentInfo?.departmentId
+        //       : items?.departmentInfo?.departmentId,
+        //     departmentName: items?.sku?.departmentInfo?.departmentName
+        //       ? items?.sku?.departmentInfo?.departmentName
+        //       : items?.departmentInfo?.departmentName,
+        //   },
+        //   contrast: items?.sku?.contrast,
+        //   requiredFilms: items?.sku?.requiredFilms,
+        //   suggestedScmItems: items?.sku?.suggestedScmItems,
+        //   filmsUsed: items?.sku?.filmsUsed,
+        //   isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
+        //   isConsentRequired: items?.sku?.isConsentRequired,
+        //   isCombinedTest: items?.sku?.isCombinedTest,
+        //   careProviderInfo: careProviderInfo,
+        //   status: LineItemStatus.CREATED,
+        //   cancelRequestRaised: false,
+        //   parameters: parameters,
+        //   attachments: attachmentInfo,
+        //   inclusions: items?.sku?.inclusions
+        //     ? items?.sku?.inclusions
+        //     : items?.inclusions
+        //       ? items?.inclusions
+        //       : [],
+
+        //   unitPrice: items?.sku?.skuPrice,
+        //   quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+        //   price:
+        //     items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        //       ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+        //       : items?.sku?.skuPrice
+        //         ? items?.sku?.skuPrice *
+        //         (items?.sku?.quantity ? items?.sku?.quantity : 1)
+        //         : items?.visitCharge * 1
+        //           ? items?.visitCharge * 1
+        //           : items?.skuPrice,
+        //   group: group,
+        //   subGroup: subGroup,
+        //   taxGroupInfo: {
+        //     taxGroupId: items?.sku?.taxGroup?.taxGroupId
+        //       ? items?.sku?.taxGroup?.taxGroupId
+        //       : items?.taxGroup?.taxGroupId,
+        //     taxGroupName: items?.sku?.taxGroup?.taxGroupName
+        //       ? items?.sku?.taxGroup?.taxGroupName
+        //       : items?.taxGroup?.taxGroupName,
+        //   },
+        //   priceAfterDiscount:
+        //     items?.sku?.isDiscountApplicable &&
+        //       items?.sku?.discountPercent
+        //       ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
+        //       (items?.sku?.skuPrice *
+        //         items?.sku?.skuQuantity *
+        //         items?.sku?.discountPercent) /
+        //       100
+        //       : items?.sku?.skuPrice
+        //         ? items?.sku?.skuPrice
+        //         : items?.visitCharge,
+        //   discountInfo: discountApplicableInfo,
+        //   targetFacilityInfo: targetFacilityInfo,
+        //   remarks: "",
+        //   isCancelledAfterPostBill: false,
+        //   taxAmount: 0,
+        //   taxAfterDiscount: 0,
+        //   sponsorshipAmount: 0,
+        //   baseUnitPrice: items?.sku?.skuPrice,
+        //   discountAmount: 0,
+        //   sponsorshipInfo: {
+        //     sponsorship: '',
+        //     // selectedAgreement?.sponsershipPercentage
+        //     //   ? selectedAgreement?.sponsershipPercentage
+        //     //   : selectedAgreement?.sponsorshipPercent,
+        //   },
+        //   packageCategory: items?.sku?.packageCategory,
+        //   isZenApplicable: items?.sku?.isZenApplicable,
+        // };
+
+        // if (lineItemsSchema.isIncrementAllowed === true) {
+        //   lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
+        // }
+        // if (lineItemsSchema.isDecrementAllowed === true) {
+        //   lineItemsSchema.maximumUnitPrice = lineItemsSchema?.unitPrice;
+        // }
+
+        // if (
+        //   items?.sku?.skuType === Sku_Type.PACKAGE ||
+        //   items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE
+        // ) {
+        //   let inclusions: any = [];
+        //   for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
+        //     let objInclusionsSchema: any = {};
+        //     objInclusionsSchema.itemDisplayId =
+        //       items?.sku?.inclusions?.[j]?.skuDisplayId;
+        //     objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
+        //     objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
+        //     objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
+        //     objInclusionsSchema.isCombinedTest =
+        //       items?.sku?.inclusions?.[j]?.isCombinedTest;
+        //     objInclusionsSchema.isConsentRequired =
+        //       items?.sku?.inclusions?.[j]?.isConsentRequired;
+        //     objInclusionsSchema.chargeHeadInfo =
+        //       items?.sku?.inclusions?.[j]?.chargeHeadInfo;
+        //     objInclusionsSchema.itemDescription =
+        //       items?.sku?.inclusions?.[j]?.skuDescription;
+        //     objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
+        //     objInclusionsSchema.status = LineItemStatus.CREATED;
+        //     (objInclusionsSchema.cancelRequestRaised = false),
+        //       (objInclusionsSchema.statusLog = []);
+        //     objInclusionsSchema.unitPrice =
+        //       items?.sku?.inclusions?.[j]?.skuPrice;
+        //     objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]?.quantity
+        //       ? items?.sku?.inclusions?.[j]?.quantity
+        //       : 1;
+        //     (objInclusionsSchema.requiredFilms =
+        //       items?.sku?.inclusions?.[j]?.requiredFilms),
+        //       (objInclusionsSchema.suggestedScmItems =
+        //         items?.sku?.inclusions?.[j]?.suggestedScmItems),
+        //       (objInclusionsSchema.price =
+        //         items?.sku?.inclusions?.[j]?.skuPrice * 1);
+        //     objInclusionsSchema.group = {
+        //       groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        //       groupName: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
+        //     };
+        //     objInclusionsSchema.subGroup = {
+        //       subGroupId:
+        //         items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+        //       subGroupName:
+        //         items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+        //     };
+
+        //     objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
+        //       .taxGroup
+        //       ? items?.sku?.inclusions?.[j].taxGroup
+        //       : "";
+        //     (objInclusionsSchema.serviceType = items?.sku?.inclusions?.[j]
+        //       ?.serviceType
+        //       ? items?.sku?.inclusions?.[j]?.serviceType
+        //       : items?.inclusions?.[j].serviceType),
+        //       (objInclusionsSchema.sampleTypeInfo = {
+        //         sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo
+        //           ?.sampleTypeId
+        //           ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
+        //           : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
+        //         sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo
+        //           ?.sampleTypeName
+        //           ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
+        //           : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
+        //       }),
+        //       (objInclusionsSchema.departmentInfo = {
+        //         departmentId: items?.sku?.inclusions?.[j]?.departmentInfo
+        //           ?.departmentId
+        //           ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
+        //           : items?.inclusions?.[j].departmentInfo?.departmentId,
+        //         departmentName: items?.sku?.inclusions?.[j]?.departmentInfo
+        //           ?.departmentName
+        //           ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
+        //           : items?.inclusions?.[j].departmentInfo?.departmentName,
+        //       }),
+        //       (objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
+        //         .taxGroup
+        //         ? items?.sku?.inclusions?.[j].taxGroup
+        //         : "");
+        //     inclusions.push(objInclusionsSchema);
+        //   }
+
+        //   lineItemsSchema.inclusions = inclusions;
+        // }
+
+        // orderPayload.lineItems.push({ ...lineItemsSchema });
+        //#endregion
       }
     } else {
       message.error(`Select at least one line item to proceed.`);
@@ -518,7 +886,7 @@ function LeadsDashboard(props: any) {
     }
   }
 
-  const FormRateCardRow = ({ item, rateCards }: any) => {
+  const FormRateCardRow = ({ item, rateCards, consultationRateCards }: any) => {
     // Watch isCheck
     const isChecked = Form.useWatch(`${item.itemId}_isCheck`, form);
 
@@ -538,13 +906,13 @@ function LeadsDashboard(props: any) {
             {
               async validator(_, value) {
                 if (!isChecked) return Promise.resolve();
-                if (value) {
+                if (value && item?.itemCategory !== "doctor_consultation") {
                   const check: any = await ratecardService.rateCardSkuByText({
                     searchText: item.itemName,
                     ratecardIds: value,
                   });
 
-                  if (check?.data?.skus) {
+                  if (check?.data?.skus?.length > 0) {
                     return Promise.resolve();
                   }
 
@@ -552,17 +920,35 @@ function LeadsDashboard(props: any) {
                     new Error("Item not found in Rate card")
                   );
                 }
+                else if (value && item?.itemCategory === "doctor_consultation") {
+                  const check: any = await ratecardService.getConsultationDetailsByDoctorId(value, loggedInUser?.clientId, item.itemId);
+
+                  if (check?.data?.ratecards?.length > 0) {
+                    return Promise.resolve();
+                  }
+
+                  return Promise.reject(
+                    new Error("Item not found in Consultation Rate card")
+                  );
+                }
                 return Promise.resolve();
               },
             },
           ]}
-        >
-          <Select
-            placeholder="Select Rate Card"
-            options={rateCards}
-            disabled={!isChecked}
-            allowClear
-          />
+        >{
+            item?.itemCategory !== "doctor_consultation" ? <Select
+              placeholder="Select Rate Card"
+              options={rateCards}
+              disabled={!isChecked}
+              allowClear
+            /> : <Select
+              placeholder="Select Rate Card"
+              options={consultationRateCards}
+              disabled={!isChecked}
+              allowClear
+            />
+          }
+
         </Form.Item>
       </div>
     );
@@ -587,10 +973,10 @@ function LeadsDashboard(props: any) {
           width={"70%"}
           open={showModal}
           onOk={() => form.submit()}
-          okText={
-            viewLead?.appointmentType === "retail"
-              ? "Create Retail Order"
-              : "Create Corporate Order"
+          okText={"Create Order"
+            // viewLead?.appointmentType === "retail"
+            //   ? "Create Retail Order"
+            //   : "Create Corporate Order"
           }
           okButtonProps={{
             className: "rounded-md bg-green-600 border-green-600 font-semibold",
@@ -630,6 +1016,7 @@ function LeadsDashboard(props: any) {
                   key={item.itemId}
                   item={item}
                   rateCards={rateCards}
+                  consultationRateCards={consultationRateCards}
                 />
               ))}
             </Form>
