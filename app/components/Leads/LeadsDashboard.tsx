@@ -200,7 +200,7 @@ function LeadsDashboard(props: any) {
       render(value, record, index) {
         function showLeadInfo() {
           setShowModal(true);
-          const leadInfo = rawLeads.find((item: any) => item.leadId === value);
+          const leadInfo = rawLeads?.find((item: any) => item?.leadId === value);
           setViewLead(leadInfo);
         }
 
