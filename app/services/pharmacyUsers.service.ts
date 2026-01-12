@@ -109,7 +109,7 @@ class PharmacyUsersService {
         }`,
         data: payload,
       });
-      debugger;
+      // debugger;
       if (result.status === 200) {
         return true;
       }

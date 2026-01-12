@@ -7,6 +7,7 @@ import Loader from "../../components/Billing/Loader";
 import appointmentScheduler from "../../services/appointmentScaduler.service";
 import BookAppointmentPopup from "./BookAppointmentPopup";
 import Model from "../Billing/model";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 const CustomerAppointments = ({ appUserDisplayId }: any) => {
     const router = useRouter()
@@ -114,14 +115,14 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                                 {appopintmentData?.bookAppointmentDisplayId ? appopintmentData?.bookAppointmentDisplayId : appopintmentData?.bookAppointmentId ? appopintmentData?.bookAppointmentId : "--"}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
-                                                {moment(appopintmentData?.appointmentDate * 1000).format('DD-MM-YYYY')}
+                                                {moment(appopintmentData?.metaInfo.updatedAt * 1000).format('DD-MM-YYYY')}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                                                {appopintmentData?.appointmentSlot?.time}
+                                                {appopintmentData?.appointmentSlot?.time || "--"}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {
-                                                    moment(appopintmentData?.metaInfo?.updatedAt * 1000).format('DD-MM-YYYY')
+                                                    moment(appopintmentData?.metaInfo?.createdAt * 1000).format('DD-MM-YYYY')
                                                 }
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
@@ -130,7 +131,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                                 }
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                                                {appopintmentData?.appointmentStatus}
+                                                <StatusBadge status={"CREATED"} />
                                             </td>
 
                                             <td className="text-left px-6 py-4 text-sm font-medium text-cyan-500">
@@ -139,7 +140,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                                         className="relative before:z-10 before:absolute before:-left-[1rem] before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/4 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:-left-[1px] after:-top-3 after:h-0 after:w-0 after:-translate-x-1/4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                                         data-tip="Open order"
                                                     >
-                                                        <button onClick={() => openViewPopup(appopintmentData)}
+                                                        {/* <button onClick={() => openViewPopup(appopintmentData)}
                                                             className="text-indigo-600 "
                                                         >
                                                             <svg
@@ -151,7 +152,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                                             >
                                                                 <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                             </svg>
-                                                        </button>
+                                                        </button> */}
                                                     </div>
                                                 </div>
                                             </td>

@@ -539,9 +539,9 @@ function LeadsDashboard(props: any) {
           lineItems: [],
         };
 
-        debugger;
+        // debugger;
         viewLead.lineItems?.forEach(async (objItems: any) => {
-          debugger;
+          // debugger;
           if (values[`${objItems.itemId}_isCheck`]) {
             orderPayload.lineItems.push({
               itemId: objItems?.itemId,
@@ -555,7 +555,16 @@ function LeadsDashboard(props: any) {
         );
         // const result: any = await ordersService.createOrdersData(orderPayload);
         const obj = await leadsService.convertCCLead(orderPayload);
-        message.success(`lead is converted successfully...!!! - ${obj}`);
+        if (obj?.data?.orderId) {
+          message.success(`lead is converted successfully...!!!`);
+          // debugger;
+          router.push({
+            pathname: "../billing/retailBill",
+            query: { orderId: obj?.data?.orderId },
+          });
+        } else {
+          message.warning(`${obj}`);
+        }
         return;
 
         //#region
