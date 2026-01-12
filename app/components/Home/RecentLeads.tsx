@@ -97,8 +97,8 @@ const RecentLeads = () => {
                     <div className="flex items-center space-x-4">
                       <div className="flex-1 items-center min-w-0">
                         <p className="text-sm flex flex-col font-medium text-gray-900 truncate m-0">
-                          {res?.customerInfo?.fullName}
-                          <small className="font-normal">{formatUnixToDDMMYYYYWithTime(res?.preferedTime)}</small>
+                          {res?.customerInfo?.name}
+                          <small className="font-normal">{formatUnixToDDMMYYYYWithTime(res?.leadTime)}</small>
                         </p>
                       </div>
                       {
