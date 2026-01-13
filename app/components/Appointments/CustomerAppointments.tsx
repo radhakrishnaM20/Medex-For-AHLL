@@ -105,7 +105,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200 bg-white">
-                                {appoitmentsList.sort()?.map((appopintmentData: any, idx: any) => (
+                                {appoitmentsList?.sort()?.map((appopintmentData: any, idx: any) => (
                                     <tr key={idx}>
                                         <>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
