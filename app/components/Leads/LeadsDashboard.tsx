@@ -506,6 +506,7 @@ function LeadsDashboard(props: any) {
         );
         return;
       } else {
+        setShowModal(()=>false);
         let orderPayload: any = {
           appointmentId: viewLead?.leadId,
           orderType: viewLead.appointmentType,
