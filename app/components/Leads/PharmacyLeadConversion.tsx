@@ -103,6 +103,9 @@ const PharmacyLeadConversion = (props: any) => {
           values: allValues,
         });
         if (result) {
+          setOpen({ open: false, lead: null });
+          form.resetFields();
+          setAllValues({});
           message.success(`Pharmacy lead converted successfully.`, 2);
           router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
         }
