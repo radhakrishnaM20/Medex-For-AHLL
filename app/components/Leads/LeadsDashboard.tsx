@@ -507,7 +507,6 @@ function LeadsDashboard(props: any) {
         return;
       } else {
         let orderPayload: any = {
-          ...ordersSchema,
           appointmentId: viewLead?.leadId,
           orderType: viewLead.appointmentType,
           customerInfo: {

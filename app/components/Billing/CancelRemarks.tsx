@@ -87,7 +87,7 @@ const CancelRemarksDialogBox = ({
         paymentPreferences[0]?.preferenceInfo?.gateways.filter(
           (item: any) => item.isEnabled
         );
-      let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+      let paymentModesList: any[] = getOrderInfo?.data?.order?.payments?.map(
         (item: any) => {
           return item?.paymentGateway;
         }

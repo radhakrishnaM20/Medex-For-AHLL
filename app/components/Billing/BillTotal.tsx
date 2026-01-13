@@ -1172,7 +1172,7 @@ const BillTotal = ({
 
 
   const getTotalAfterDiscountAmount = () => {
-   // debugger;
+    // debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
       // debugger;
       const total = Number(Number(item?.totalAfterDiscount)) || 0
@@ -1193,10 +1193,10 @@ const BillTotal = ({
   }
 
   const getTotalPaidAmount = () => {
-    localTotalPaidAmount = apiSchemaData?.payments?.reduce((accumulator: any, item: any) => {
+    localTotalPaidAmount = apiSchemaData?.payments?.length > 0 ? apiSchemaData?.payments?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.paymentAmount) || 0;
       return accumulator + total;
-    }, 0);
+    }, 0) : 0;
     // setTotalPaidAmount(() => localTotalPaidAmount / 100);
   }
 
@@ -1635,10 +1635,10 @@ const BillTotal = ({
                   {/* {truncateToFixed(Number(totalBillAmount?totalBillAmount:0), 2)} */}
                   {totalBillAmount >= 0
                     ? isFloat(Number(totalBillAmount))
-                    ? Number(totalBillAmount?.toFixed(2))
-                    : Number(totalBillAmount?.toFixed(2)) + ".00"
+                      ? Number(totalBillAmount?.toFixed(2))
+                      : Number(totalBillAmount?.toFixed(2)) + ".00"
                     : "--"}
-                  
+
                 </div>
               </dd>
             </div>
@@ -1665,8 +1665,8 @@ const BillTotal = ({
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
                     ? isFloat(Number(totalAfterDiscount))
-                    ? Number(totalAfterDiscount?.toFixed(2))
-                    : Number(totalAfterDiscount?.toFixed(2)) + ".00"
+                      ? Number(totalAfterDiscount?.toFixed(2))
+                      : Number(totalAfterDiscount?.toFixed(2)) + ".00"
                     : "--"}
                 </div>
               </dd>
@@ -1716,7 +1716,7 @@ const BillTotal = ({
                   ) : null
                 ) : null}
 
-                {(apiSchemaData.status === MedexOrderStatus.CLOSED||apiSchemaData.status === MedexOrderStatus.PARTIALLY_CANCELLED) &&
+                {(apiSchemaData.status === MedexOrderStatus.CLOSED || apiSchemaData.status === MedexOrderStatus.PARTIALLY_CANCELLED) &&
                   (!apiSchemaData?.postBillDiscount || apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.rejected)
                   && apiSchemaData?.totalPaidAmount > 0
                   ? (
@@ -1754,8 +1754,8 @@ const BillTotal = ({
                   tableItemData?.length === 0 ? "0.00" :
                     Number(totalDueAmount) >= 0
                       ? isFloat(Number(totalDueAmount))
-                      ? Number(totalDueAmount?.toFixed(2))
-                      : Number(totalDueAmount?.toFixed(2)) + ".00"
+                        ? Number(totalDueAmount?.toFixed(2))
+                        : Number(totalDueAmount?.toFixed(2)) + ".00"
                       : totalDueAmount + ".00"
                   // apiSchemaData?.valueTransferInfo?.dueAmount > 0
                   //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
@@ -1821,7 +1821,7 @@ const BillTotal = ({
             {refundOnCancel > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
-                 Total Refunded Amount
+                  Total Refunded Amount
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
@@ -1921,8 +1921,8 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            
-            {Number(apiSchemaData?.valueTransferInfo?.dueAmount)>0 && apiSchemaData?.status===MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING ? (
+
+            {Number(apiSchemaData?.valueTransferInfo?.dueAmount) > 0 && apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">To be Payable Amount</dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
