@@ -140,6 +140,10 @@ export default function CapViewPopup({
   //   fetchData();
   // }, [loggedInUser?.decodedTokenInfo]);
 
+  function isNullOrEmpty(value?: string | null): boolean {
+    return value === null || value === undefined || value.trim() === "";
+  }
+
   const convertToOrder = async (capAppointment: any, customerDetails: any) => {
     setCreateOrderButton(() => true);
     setOpenModal(() => true);
@@ -213,16 +217,16 @@ export default function CapViewPopup({
           return;
         }
 
-        if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined"
-          || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined"
-          || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null
-          || userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined"
-          || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null."
-          || capAppointment?.employerInfo?.employerId === null || capAppointment?.employerInfo?.employerId === undefined || capAppointment?.employerInfo?.employerId === "" || capAppointment?.employerInfo?.employerId === "undefined"
-          || capAppointment?.employerInfo?.employerName === null || capAppointment?.employerInfo?.employerName === undefined || capAppointment?.employerInfo?.employerName === "" || capAppointment?.employerInfo?.employerName === "undefined"
-          || userDetails?.employerInfo?.employerId === null || userDetails?.employerInfo?.employerId === undefined || userDetails?.employerInfo?.employerId === "undefined" || userDetails?.employerInfo?.employerId === ""
-          || userDetails?.employerInfo?.employerName === null || userDetails?.employerInfo?.employerName === undefined || userDetails?.employerInfo?.employerName === "undefined" || userDetails?.employerInfo?.employerName === "" || !userDetails?.employerInfo
-
+        if (isNullOrEmpty(userDetails?.appUserInfo?.temporaryAddress?.address) || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined"
+          || userDetails?.appUserInfo?.gender === "undefined"
+          || isNullOrEmpty(userDetails?.appUserInfo?.gender)
+          || isNullOrEmpty(userDetails?.appUserInfo?.title) || userDetails?.appUserInfo?.title === "undefined"
+          || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null."
+          || isNullOrEmpty(capAppointment?.employerInfo?.employerId)  || capAppointment?.employerInfo?.employerId === "undefined"
+          || isNullOrEmpty(capAppointment?.employerInfo?.employerName) || capAppointment?.employerInfo?.employerName === "undefined"
+          || isNullOrEmpty(userDetails?.employerInfo?.employerId)|| userDetails?.employerInfo?.employerId === "undefined" 
+          || userDetails?.employerInfo?.employerName === "undefined" || isNullOrEmpty(userDetails?.employerInfo?.employerName) || !userDetails?.employerInfo
+          || userDetails?.employerInfo?.employerId !== capAppointment?.employerInfo?.employerId || isNullOrEmpty(capAppointment?.employerInfo?.employeeId)
         ) {
           // alert('hello');
           setAlertMessage('Please update mandatory fields in registration page and try again...!');
@@ -286,13 +290,16 @@ export default function CapViewPopup({
       OrderSchema.visitDisplayId = null;
       OrderSchema.visitId = "";
       OrderSchema.capAppointmentId = capAppointment?.capAppointmentId
+
       //Employer Details
+
       OrderSchema.employerInfo.employeeId =
         capAppointment?.employerInfo?.employeeId;
       OrderSchema.employerInfo.employerId =
         capAppointment?.employerInfo?.employerId;
       OrderSchema.employerInfo.employerName =
         capAppointment?.employerInfo?.employerName;
+
       let billingObject = {
         patientId: OrderSchema.customerInfo?.appUserId,
         patientDetails: [
