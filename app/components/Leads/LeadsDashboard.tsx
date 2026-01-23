@@ -506,7 +506,7 @@ function LeadsDashboard(props: any) {
         );
         return;
       } else {
-        setShowModal(()=>false);
+        setShowModal(false);
         let orderPayload: any = {
           appointmentId: viewLead?.leadId,
           orderType: viewLead.appointmentType,
@@ -997,7 +997,10 @@ function LeadsDashboard(props: any) {
           destroyOnClose
           width={"70%"}
           open={showModal}
-          onOk={() => form.submit()}
+          onOk={() => {
+            form.submit();
+            setShowModal(false);
+          }}
           okText={
             "Create Order"
             // viewLead?.appointmentType === "retail"
