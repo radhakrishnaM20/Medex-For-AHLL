@@ -300,7 +300,7 @@ export default function CorporateWallet(props: any) {
           agreementsState?.selectedEmployer?.settlementType || "pan_india",
         facilities:
           (agreementsState?.selectedEmployer?.settlementType || "pan_india") ===
-          "facility"
+            "facility"
             ? [loggedInUser?.decodedTokenInfo?.facility.facilityId]
             : [],
         totalBalance: (previousItem?.depositBalance || 0) + totalAmount,
@@ -322,7 +322,7 @@ export default function CorporateWallet(props: any) {
         setDepositsList([]);
         setRemarks(null);
         message.success(`Deposit(s) added successfully.`, 2);
-        handleEmployerSelection({value: agreementsState?.selectedEmployer.employerId});
+        handleEmployerSelection({ value: agreementsState?.selectedEmployer.employerId });
       }
     } catch (error: any) {
       console.error(error);
@@ -464,6 +464,7 @@ export default function CorporateWallet(props: any) {
     setDepositsList(list);
   }
 
+
   const depositColumns: TableProps<any>["columns"] = [
     {
       key: "key",
@@ -533,6 +534,16 @@ export default function CorporateWallet(props: any) {
       },
     },
     {
+      key: "ClaimNo",
+      dataIndex: "claimNo",
+      title: "ClaimNo",
+      render(value, record, index) {
+        return (
+          <div className="w-16">{value}</div>
+        );
+      },
+    },
+    {
       key: "paymentDate",
       dataIndex: "paymentDate",
       title: "Payment Date",
@@ -558,27 +569,29 @@ export default function CorporateWallet(props: any) {
       },
     },
   ];
-
-  const submissionAmt = useWatch("submissionAmount", form);
-  const tdsAmt = useWatch("tdsAmount", form);
-  const disallowAmt = useWatch("disallowanceAmount", form);
+  // let settlementAmt = useWatch("settlementAmount", form);
+  // let submissionAmt = useWatch("submissionAmount", form);
+  // let tdsAmt = useWatch("tdsAmount", form);
+  // let disallowAmt = useWatch("disallowanceAmount", form);
   const selectedPaymentMode = useWatch("paymentMode", form);
 
   function addRowToDeposit(values: any) {
+    // debugger;
     const paymentDateUnix = dayjs(values.paymentDate).tz("Asia/Kolkata").startOf('day').unix();
     let payload: any = {
       recordId: nanoid(),
       paymentMethod: values.paymentMode,
       gatewayReferenceNo: values.referenceNo,
-      paymentAmount: values.submissionAmount,
-      tds: values.tdsAmount,
-      disAllowAmt: values.disallowanceAmount,
+      paymentAmount: (values?.settlementAmount || 0) + (values?.tdsAmount || 0) + (values?.disallowanceAmount || 0),
+      tds: values.tdsAmount || 0,
+      disAllowAmt: values.disallowanceAmount || 0,
       paymentDisplayId: "",
       paymentStatus: "captured",
       paymentDate: paymentDateUnix,
       fullName: loggedInUser?.user_metadata?.fullName,
       paymentReceivedBy: loggedInUser?.resourceId,
       paymentGateway: PAYMENT_MODES?.CORPORATE_DEPOSIT,
+      claimNo:values?.claimNo
     };
     switch (values.paymentMode) {
       case "neft":
@@ -618,8 +631,10 @@ export default function CorporateWallet(props: any) {
       paymentMode: null,
       bankName: null,
       referenceNo: null,
+      settlementAmount: null,
       submissionAmount: null,
       tdsAmount: null,
+      claimNo:null,
       disallowanceAmount: null,
       paymentDate: null,
     });
@@ -800,24 +815,24 @@ export default function CorporateWallet(props: any) {
             )}
             {(selectedPaymentMode === "upi" ||
               selectedPaymentMode === "cheque") && (
-              <div key={`bankName`} className="flex flex-col gap-1">
-                <label className="flex items-center gap-1">
-                  {convertString("bankName")}
-                  <span className="text-red-500">*</span>
-                </label>
-                <Form.Item
-                  name={"bankName"}
-                  rules={[{ required: true, message: "Bank Name is required" }]}
-                >
-                  <Select
-                    options={dataList.bankNames}
-                    placeholder={`Select ${convertString("bankName")}`}
-                    className="flex items-center rounded-md"
-                    style={{ height: "32px" }}
-                  />
-                </Form.Item>
-              </div>
-            )}
+                <div key={`bankName`} className="flex flex-col gap-1">
+                  <label className="flex items-center gap-1">
+                    {convertString("bankName")}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Form.Item
+                    name={"bankName"}
+                    rules={[{ required: true, message: "Bank Name is required" }]}
+                  >
+                    <Select
+                      options={dataList.bankNames}
+                      placeholder={`Select ${convertString("bankName")}`}
+                      className="flex items-center rounded-md"
+                      style={{ height: "32px" }}
+                    />
+                  </Form.Item>
+                </div>
+              )}
             {selectedPaymentMode && selectedPaymentMode?.includes("card") && (
               <>
                 <div key={`cardType`} className="flex flex-col gap-1">
@@ -885,83 +900,57 @@ export default function CorporateWallet(props: any) {
               </Form.Item>
             </div>
             <div className="flex flex-col gap-1 w-full">
-              <label htmlFor="submissionAmount" className="text-md font-normal">
-                Submission Amount <span className="text-red-600">*</span>
+              <label htmlFor="settlementAmount" className="text-md font-normal">
+                Settlement Amount <span className="text-red-600">*</span>
               </label>
               <Form.Item
-                name={"submissionAmount"}
-                dependencies={[`tdsAmount`,`disallowanceAmount`]}
+                name={"settlementAmount"}
+                // dependencies={[`tdsAmount`, `disallowanceAmount`]}
                 rules={[
-                  { required: true, message: "Submission Amount is required" },
+                  { required: true, message: "Settlement Amount is required" },
                   {
                     validator(_, value) {
-                      const tds = tdsAmt || 0;
-                      const disallowance = disallowAmt || 0;
-
-                      if (!value || tds + disallowance === value) {
-                        return Promise.resolve();
+                      if (!value) {
+                        return Promise.reject()
                       }
+                      return Promise.resolve();
 
-                      if (tds + disallowance < value) {
-                        return Promise.reject(
-                        new Error(
-                          "TDS + Disallowance must equal Submission Amount"
-                        )
-                      ); 
-                      }
-
-                      return Promise.reject(
-                        new Error(
-                          "TDS + Disallowance exceeds Submission Amount"
-                        )
-                      );
                     },
                   },
                 ]}
               >
                 <InputNumber
                   precision={2}
-                  min={1}
-                  id="submissionAmount"
+                  min={0}
+                  id="settlementAmount"
                   className="w-full rounded-md"
-                  placeholder={"Enter Submission Amount"}
+                  placeholder={"Enter Settlement Amount"}
                 />
               </Form.Item>
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="tdsAmount" className="text-md font-normal">
-                TDS Amount <span className="text-red-600">*</span>
+                TDS Amount 
+                {/* <span className="text-red-600">*</span> */}
               </label>
               <Form.Item
                 name={"tdsAmount"}
-                dependencies={[`submissionAmount`,`disallowanceAmount`]}
+                // dependencies={[`settlementAmount`, `disallowanceAmount`]}
                 rules={[
                   { required: true, message: "TDS Amount is required" },
                   {
                     validator(_, value) {
-                      const submission = submissionAmt || 0;
-                      const disallowance = disallowAmt || 0;
-
-                      if (!value || value + disallowance === submission) {
-                        return Promise.resolve();
+                      if (!value && value < 0) {
+                        return Promise.reject();
                       }
-
-                      if (value + disallowance < submission) {
-                        return Promise.reject(new Error("TDS + Disallowance must equal Submission Amount"))
-                      }
-
-                      return Promise.reject(
-                        new Error(
-                          "TDS + Disallowance exceeds Submission Amount"
-                        )
-                      );
+                      return Promise.resolve();
                     },
                   },
                 ]}
               >
                 <InputNumber
                   precision={2}
-                  min={1}
+                  min={0}
                   id="tdsAmount"
                   className="w-full rounded-md"
                   placeholder={"Enter TDS Amount"}
@@ -973,48 +962,89 @@ export default function CorporateWallet(props: any) {
                 htmlFor="disallowanceAmount"
                 className="text-md font-normal"
               >
-                Disallowance Amount <span className="text-red-600">*</span>
+                Disallowance Amount 
+                {/* <span className="text-red-600">*</span> */}
               </label>
               <Form.Item
                 name={"disallowanceAmount"}
-                dependencies={[`tdsAmount`,`submissionAmount`]}
-                rules={[
-                  {
-                    required: true,
-                    message: "Disallowance Amount is required",
-                  },
-                  {
-                    validator(_, value) {
-                      const submission = submissionAmt || 0;
-                      const tds = tdsAmt || 0;
+              // dependencies={[`tdsAmount`, `settlementAmount`]}
+              // rules={[
+              //   {
+              //     required: true,
+              //     message: "Disallowance Amount is required",
+              //   },
+              //   {
+              //     validator(_, value) {
+              //       const settle = settlementAmt || 0;
+              //       const tds = tdsAmt || 0;
 
-                      if (!value || value + tds === submission) {
-                        return Promise.resolve();
-                      }
+              //       if (!value) {
+              //         return Promise.resolve();
+              //       }
 
-                      if (value + tds < submission) {
-                        return Promise.reject(
-                        new Error(
-                          "TDS + Disallowance must equal Submission Amount"
-                        )
-                      );
-                      }
+              //       if (value + tds < settle) {
+              //         return Promise.reject(
+              //           new Error(
+              //             "TDS + Disallowance must equal Submission Amount"
+              //           )
+              //         );
+              //       }
 
-                      return Promise.reject(
-                        new Error(
-                          "TDS + Disallowance exceeds Submission Amount"
-                        )
-                      );
-                    },
-                  },
-                ]}
+              //       return Promise.reject(
+              //         new Error(
+              //           "TDS + Disallowance exceeds Submission Amount"
+              //         )
+              //       );
+              //     },
+              //   },
+              // ]}
+              >
+                <InputNumber
+                  precision={2}
+                  min={0}
+                  id="disallowanceAmount"
+                  className="w-full rounded-md"
+                  placeholder={"Enter Disallowance Amount"}
+                />
+              </Form.Item>
+            </div>
+            {/* <div className="flex flex-col gap-1 w-full">
+              <label htmlFor="submissionAmount" className="text-md font-normal">
+                Submission Amount
+                
+              </label>
+              <Form.Item
+                name={"submissionAmount"}
+
               >
                 <InputNumber
                   precision={2}
                   min={1}
-                  id="disallowanceAmount"
+                  id="submissionAmount"
                   className="w-full rounded-md"
-                  placeholder={"Enter Disallowance Amount"}
+                  placeholder={"Enter Submission Amount"}
+                  disabled={true}
+                  value={form.getFieldValue('settlementAmount') + form.getFieldValue('tdsAmount') + form.getFieldValue('disallowanceAmount')}
+                />
+              </Form.Item>
+            </div> */}
+
+
+            <div className="flex flex-col gap-1 w-full">
+              <label
+                htmlFor="claim No"
+                className="text-md font-normal"
+              >
+                Claim No 
+              </label>
+              <Form.Item
+                name={"claimNo"}
+
+              >
+                <Input
+                  id="claimNo"
+                  className="w-full rounded-md"
+                  placeholder={"Enter Claim No"}
                 />
               </Form.Item>
             </div>
