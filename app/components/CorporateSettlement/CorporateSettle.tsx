@@ -405,11 +405,16 @@ const CorporateSettle = (props: any) => {
                           new Error("settlement Amount +TDS + DisAllowance exceeds")
                         );
                       }
-                      if (value + disAllowAmt + total < (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)) {
+                      if (value >= total) {
                         return Promise.reject(
-                          new Error("settlement Amount + TDS + Dis..Amt must equal Settle Amt")
+                          new Error("TDS should not be exceeded then settlement Amount")
                         );
                       }
+                      // if (value + disAllowAmt + total < (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)) {
+                      //   return Promise.reject(
+                      //     new Error("settlement Amount + TDS + Dis..Amt must equal Settle Amt")
+                      //   );
+                      // }
                       if (value + disAllowAmt + total > (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)) {
                         return Promise.reject(
                           new Error("settlement Amount + TDS + DisAllowance exceeds")
@@ -465,11 +470,11 @@ const CorporateSettle = (props: any) => {
                           new Error("settlement Amount + TDS + DisAllowance exceeds")
                         );
                       }
-                      if (value + tdsAmount + total < (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)) {
-                        return Promise.reject(
-                          new Error("settlement Amount +  TDS + Dis..Amt must equal Settle Amt")
-                        );
-                      }
+                      // if (value + tdsAmount + total < (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)) {
+                      //   return Promise.reject(
+                      //     new Error("settlement Amount +  TDS + Dis..Amt must equal Settle Amt")
+                      //   );
+                      // }
                       if (value + tdsAmount + total > (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)) {
                         return Promise.reject(
                           new Error("settlement Amount +  TDS + DisAllowance exceeds")
@@ -511,9 +516,9 @@ const CorporateSettle = (props: any) => {
               value={
                 recvalue
                   ? remainBalance > 0
-                    ? remainBalance - (recvalue + tdsvalue + disvalue)
-                    : record.employerToPay - (recvalue + tdsvalue + disvalue)
-                  : remainBalance
+                    ? remainBalance - (recvalue + tdsvalue + disvalue)<0?0:remainBalance - (recvalue + tdsvalue + disvalue)
+                    : record.employerToPay - (recvalue + tdsvalue + disvalue) < 0 ? 0 : record.employerToPay - (recvalue + tdsvalue + disvalue)
+                  : record.employerToPay - (recvalue + tdsvalue + disvalue) < 0 ? 0 : record.employerToPay - (recvalue + tdsvalue + disvalue)
               }
               precision={2}
             />

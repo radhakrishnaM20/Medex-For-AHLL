@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useReducer } from "react";
+import React, { useEffect, useState, useReducer, useMemo } from "react";
 import {
   Button,
   Drawer,
@@ -569,11 +569,17 @@ export default function CorporateWallet(props: any) {
       },
     },
   ];
-  // let settlementAmt = useWatch("settlementAmount", form);
-  // let submissionAmt = useWatch("submissionAmount", form);
-  // let tdsAmt = useWatch("tdsAmount", form);
-  // let disallowAmt = useWatch("disallowanceAmount", form);
+  const settlementAmt = useWatch("settlementAmount", form);
+  const tdsAmt = useWatch("tdsAmount", form);
+  const disallowAmt = useWatch("disallowanceAmount", form);
+
+  let watchFields = useWatch([], form);
   const selectedPaymentMode = useWatch("paymentMode", form);
+
+  useEffect(() => {
+    let result = (watchFields?.settlementAmount || 0) + (watchFields?.tdsAmount || 0) + (watchFields?.disallowanceAmount || 0)
+    form.setFieldValue("submissionAmount", result);
+  }, [watchFields])
 
   function addRowToDeposit(values: any) {
     // debugger;
@@ -591,7 +597,7 @@ export default function CorporateWallet(props: any) {
       fullName: loggedInUser?.user_metadata?.fullName,
       paymentReceivedBy: loggedInUser?.resourceId,
       paymentGateway: PAYMENT_MODES?.CORPORATE_DEPOSIT,
-      claimNo:values?.claimNo
+      claimNo: values?.claimNo
     };
     switch (values.paymentMode) {
       case "neft":
@@ -634,7 +640,7 @@ export default function CorporateWallet(props: any) {
       settlementAmount: null,
       submissionAmount: null,
       tdsAmount: null,
-      claimNo:null,
+      claimNo: null,
       disallowanceAmount: null,
       paymentDate: null,
     });
@@ -930,7 +936,7 @@ export default function CorporateWallet(props: any) {
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="tdsAmount" className="text-md font-normal">
-                TDS Amount 
+                TDS Amount
                 {/* <span className="text-red-600">*</span> */}
               </label>
               <Form.Item
@@ -940,8 +946,15 @@ export default function CorporateWallet(props: any) {
                   { required: true, message: "TDS Amount is required" },
                   {
                     validator(_, value) {
+                      const settleAmt = settlementAmt || 0;
+                      const disallowance = disallowAmt || 0;
                       if (!value && value < 0) {
                         return Promise.reject();
+                      }
+                      if (settleAmt <= value) {
+                        return Promise.reject(
+                          new Error("TDS Amount should not be exceeded Settlement Amount")
+                        );
                       }
                       return Promise.resolve();
                     },
@@ -962,7 +975,7 @@ export default function CorporateWallet(props: any) {
                 htmlFor="disallowanceAmount"
                 className="text-md font-normal"
               >
-                Disallowance Amount 
+                Disallowance Amount
                 {/* <span className="text-red-600">*</span> */}
               </label>
               <Form.Item
@@ -1008,14 +1021,13 @@ export default function CorporateWallet(props: any) {
                 />
               </Form.Item>
             </div>
-            {/* <div className="flex flex-col gap-1 w-full">
+            <div className="flex flex-col gap-1 w-full">
               <label htmlFor="submissionAmount" className="text-md font-normal">
                 Submission Amount
-                
+
               </label>
               <Form.Item
                 name={"submissionAmount"}
-
               >
                 <InputNumber
                   precision={2}
@@ -1024,10 +1036,9 @@ export default function CorporateWallet(props: any) {
                   className="w-full rounded-md"
                   placeholder={"Enter Submission Amount"}
                   disabled={true}
-                  value={form.getFieldValue('settlementAmount') + form.getFieldValue('tdsAmount') + form.getFieldValue('disallowanceAmount')}
                 />
               </Form.Item>
-            </div> */}
+            </div>
 
 
             <div className="flex flex-col gap-1 w-full">
@@ -1035,7 +1046,7 @@ export default function CorporateWallet(props: any) {
                 htmlFor="claim No"
                 className="text-md font-normal"
               >
-                Claim No 
+                Claim No
               </label>
               <Form.Item
                 name={"claimNo"}
@@ -1044,6 +1055,7 @@ export default function CorporateWallet(props: any) {
                 <Input
                   id="claimNo"
                   className="w-full rounded-md"
+                  maxLength={64}
                   placeholder={"Enter Claim No"}
                 />
               </Form.Item>
