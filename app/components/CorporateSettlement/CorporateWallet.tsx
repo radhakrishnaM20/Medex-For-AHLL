@@ -353,11 +353,11 @@ export default function CorporateWallet(props: any) {
     },
     {
       key: "transactionAmount",
-      title: "Transaction Amount",
+      title: "Transaction / Submission Amount",
       dataIndex: "transactionAmount",
       render(value, record, index) {
         return (
-          <div className="w-32">
+          <div className="w-52">
             <Statistic
               prefix={"₹"}
               precision={2}
@@ -370,24 +370,7 @@ export default function CorporateWallet(props: any) {
     },
     {
       key: "paymentInfo",
-      title: "Disallowance Amount",
-      dataIndex: "paymentInfo",
-      render(value, record, index) {
-        return (
-          <div className="w-32">
-            {value ? <Statistic
-              value={value?.[0]?.disAllowAmt || "--"}
-              prefix={"₹"}
-              precision={2}
-              valueStyle={{ fontSize: "14px" }}
-            /> : "--"}
-          </div>
-        );
-      },
-    },
-    {
-      key: "paymentInfo",
-      title: "TDS Amount",
+      title: "TDS",
       dataIndex: "paymentInfo",
       render(value, record, index) {
         return (
@@ -402,6 +385,24 @@ export default function CorporateWallet(props: any) {
         );
       },
     },
+    {
+      key: "paymentInfo",
+      title: "Disallowance",
+      dataIndex: "paymentInfo",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            {value ? <Statistic
+              value={value?.[0]?.disAllowAmt || "--"}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            /> : "--"}
+          </div>
+        );
+      },
+    },
+    
     {
       key: "transactionType",
       title: "Transaction Type",
@@ -471,13 +472,13 @@ export default function CorporateWallet(props: any) {
       dataIndex: "key",
       title: "S.No",
       render(value, record, index) {
-        return <div className="w-4">{index + 1}</div>;
+        return <div className="w-8">{index + 1}</div>;
       },
     },
     {
       key: "paymentMethod",
       dataIndex: "paymentMethod",
-      title: "Pay Mode",
+      title: "Mode",
       render(value, record, index) {
         return <div className="w-16">{value}</div>;
       },
@@ -488,7 +489,24 @@ export default function CorporateWallet(props: any) {
       title: "Submission Amount",
       render(value, record, index) {
         return (
-          <div>
+          <div className="w-20">
+            <Statistic
+              value={value}
+              prefix={"₹"}
+              precision={2}
+              valueStyle={{ fontSize: "14px" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "settlementAmount",
+      dataIndex: "settlementAmount",
+      title: "Settlement Amount",
+      render(value, record, index) {
+        return (
+          <div className="w-20">
             <Statistic
               value={value}
               prefix={"₹"}
@@ -502,7 +520,7 @@ export default function CorporateWallet(props: any) {
     {
       key: "tds",
       dataIndex: "tds",
-      title: "TDS Amount",
+      title: "TDS",
       render(value, record, index) {
         return (
           <div>
@@ -548,7 +566,7 @@ export default function CorporateWallet(props: any) {
       dataIndex: "paymentDate",
       title: "Payment Date",
       render(value, record, index) {
-        return <div>{formatUnixToDDMMYYYY(value)}</div>;
+        return <div className="w-20">{formatUnixToDDMMYYYY(value)}</div>;
       },
     },
     {
@@ -557,7 +575,7 @@ export default function CorporateWallet(props: any) {
       title: "Actions",
       render(value, record, index) {
         return (
-          <div>
+          <div className="w-16">
             <Button
               onClick={() => deleteLineItem(record)}
               className="text-red-500"
@@ -588,6 +606,7 @@ export default function CorporateWallet(props: any) {
       recordId: nanoid(),
       paymentMethod: values.paymentMode,
       gatewayReferenceNo: values.referenceNo,
+      settlementAmount:values?.settlementAmount,
       paymentAmount: (values?.settlementAmount || 0) + (values?.tdsAmount || 0) + (values?.disallowanceAmount || 0),
       tds: values.tdsAmount || 0,
       disAllowAmt: values.disallowanceAmount || 0,

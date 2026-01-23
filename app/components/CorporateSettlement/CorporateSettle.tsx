@@ -364,7 +364,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter Settlement Amount"
             />
           </Form.Item>
@@ -431,7 +431,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter TDS Amount"
             />
           </Form.Item>
@@ -491,7 +491,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter Disallowance Amount"
             />
           </Form.Item>
@@ -535,6 +535,7 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_claimNo`}
+            initialValue={agreementsState?.selectedEmpDepositEnt?.claimNo}
             rules={
               isSelected
                 ? [
@@ -565,6 +566,7 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_settlementDate`}
+            initialValue={dayjs()}
             rules={
               isSelected
                 ? [
@@ -589,6 +591,7 @@ const CorporateSettle = (props: any) => {
             <DatePicker
               format={"DD/MM/YYYY"}
               className="rounded-md w-40"
+              
               disabledDate={disableFutureDates}
             />
           </Form.Item>
@@ -606,7 +609,7 @@ const CorporateSettle = (props: any) => {
             <TextArea
               autoSize={{ minRows: 2, maxRows: 3 }}
               maxLength={200}
-              className="w-60 rounded-md"
+              className="w-52 rounded-md"
               placeholder="Enter Remarks..."
             />
           </Form.Item>
@@ -1075,11 +1078,11 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex items-center justify-between gap-4">
           <Statistic
-            title="Consumed Deposit Amount"
+            title={<span className="text-red-500">Consumed Deposit Amount</span>}
             precision={2}
             value={consumedAmount}
             prefix={"₹"}
-            valueStyle={{ fontSize: "14px" }}
+            valueStyle={{ fontSize: "14px" ,color:"oklch(63.7% 0.237 25.331)" }}
           />
           <div className="flex items-center justify-end gap-4">
             <Tooltip title="Download Format">
@@ -1396,7 +1399,7 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex justify-end">
           <Statistic
-            title="Settlement Amount"
+            title="Settlement Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("settlementAmount")}
@@ -1404,7 +1407,7 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex justify-end">
           <Statistic
-            title="TDS Amount"
+            title="TDS Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("tdsAmt")}
@@ -1412,7 +1415,7 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex justify-end">
           <Statistic
-            title="Disallowance Amount"
+            title="Disallowance Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("disAmt")}
