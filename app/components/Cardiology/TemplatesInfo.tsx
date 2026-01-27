@@ -129,6 +129,11 @@ function TemplatesInfo({
       window.open(result.url, "_blank");
     }
   }
+  async function downloadPACSImage() {
+    if (cardiologyData?.pacsImageUrl) {
+      window.open(cardiologyData?.pacsImageUrl);
+    }
+  }
 
   const getDoctorInfo = async () => {
     let ResourceInfoFromEMRSchema: any;
@@ -572,8 +577,8 @@ function TemplatesInfo({
           const printWindow: any = window.open();
           printWindow.document.write(
             '<iframe src="' +
-              fileReader.result +
-              '" frameborder="0" width="100%" height="100%"></iframe>'
+            fileReader.result +
+            '" frameborder="0" width="100%" height="100%"></iframe>'
           );
           printWindow.document.close();
           printWindow.onload = function () {
@@ -794,9 +799,8 @@ position:absolute;
     <thead>
         <tr>
             <td colspan="2" style="text-align: center;">
-                <img class="page-header" src="${
-                  logo?.preferenceInfo?.headerLogo
-                }" />
+                <img class="page-header" src="${logo?.preferenceInfo?.headerLogo
+    }" />
                 <h1 style="font-size: 20px;">Apollo Clinic</h1>
                 <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
@@ -814,40 +818,35 @@ position:absolute;
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${dobInEpochToAge(
-                  dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                )}</span>
+      dateNew(cardiologyData?.customerInfo?.dobInEpoch)
+    )}</span>
             </td>
         </tr>
         <tr>
             <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
-                <span style="padding-left: 10px;">${
-                  cardiologyData?.customerInfo?.appUserDisplayId
-                }</span>
+                <span style="padding-left: 10px;">${cardiologyData?.customerInfo?.appUserDisplayId
+    }</span>
             </td>
             <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
-                <span>${
-                  cardiologyData?.employerInfo?.employerName || "--"
-                }</span>
+                <span>${cardiologyData?.employerInfo?.employerName || "--"
+    }</span>
             </td>
         </tr>
         <tr>
             <td colspan="2">
                 <div style="padding: 8px;">
                     <p style="padding: 8px; line-height: 2; font-size: 15px;">
-                        I, <b>${
-                          cardiologyData?.customerInfo?.fullName
-                        }</b>, an employee of <b>${
-    cardiologyData?.employerInfo?.employerName
+                        I, <b>${cardiologyData?.customerInfo?.fullName
+    }</b>, an employee of <b>${cardiologyData?.employerInfo?.employerName
       ? cardiologyData?.employerInfo?.employerName
       : "--"
-  }</b> (Company), want to inform you that I am not interested
-                        in getting <b>${
-                          cardiologyData?.testName
-                        }</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
+    }</b> (Company), want to inform you that I am not interested
+                        in getting <b>${cardiologyData?.testName
+    }</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
                 </div>
             </td>
@@ -871,9 +870,8 @@ position:absolute;
     <tfoot>
         <tr>
             <td class="footer" colspan="2">
-                <img class="page-footer" src="${
-                  logo?.preferenceInfo?.footerLogo
-                }" />
+                <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
+    }" />
             </td>
         </tr>
     </tfoot>
@@ -1154,7 +1152,7 @@ position:absolute;
                         onClick={() => editDoctor()}
                         disabled={
                           CardiologyStatus.REPORT_SIGNED_OFF ===
-                            cardiologyData?.status ||
+                          cardiologyData?.status ||
                           cardiologyData?.conductingDoctorInfo
                             ?.conductedById === loggedInUser?.resourceId
                         }
@@ -1199,6 +1197,15 @@ position:absolute;
                         );
                       })}
                     </select>
+                    {cardiologyData?.pacsImageUrl &&
+                      cardiologyData?.pacsImageUrl?.length > 0 && (
+                        <button
+                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          onClick={downloadPACSImage}
+                        >
+                          Download PACS Image
+                        </button>
+                      )}
                   </div>
                 </>
               ) : (
@@ -1210,8 +1217,8 @@ position:absolute;
                       .config.isCardiologyChooseTemplateEnable ? (
                       cardiologyData?.status ===
                         CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                      (apiBody?.reportNotes?.length === 0 &&
-                        cardiologyData?.status ===
+                        (apiBody?.reportNotes?.length === 0 &&
+                          cardiologyData?.status ===
                           CardiologyStatus.PATIENT_ARRIVED) ? (
                         <div className="">
                           {loading ? (
@@ -1273,6 +1280,7 @@ position:absolute;
                         Download Report
                       </button>
                     )}
+
                   {oneHubUserPreferences?.preferenceInfo.cardiologyActions
                     .config.isCardiologyViewRemarksEnable ? (
                     <div className="">
@@ -1381,7 +1389,7 @@ position:absolute;
           cardiologyData={cardiologyData}
           // setApiBody={setApiBody}
           updateCardiologyData={updateCardiologyData}
-          // rejectDiscount={rejectDiscount}
+        // rejectDiscount={rejectDiscount}
         />
         <TechnicianRemarksModal
           open={openTechnicianModal}
