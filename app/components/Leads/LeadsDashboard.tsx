@@ -40,6 +40,7 @@ import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { Sku_Type } from "../../models/MedexSku";
+import { LeadStatus } from "../../models/Lead";
 
 const filters: any = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -197,11 +198,17 @@ function LeadsDashboard(props: any) {
       title: "Actions",
       dataIndex: "leadId",
       fixed: "right",
-      render(value, record, index) {
+      render(value, record, index) {       
         function showLeadInfo() {
-          setShowModal(true);
-          const leadInfo = rawLeads?.find((item: any) => item?.leadId === value);
-          setViewLead(leadInfo);
+          if (record?.status !== LeadStatus?.CREATED) {
+            router.push(
+              `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${record?.orderInfo?.orderId}`
+            );
+          } else {
+            setShowModal(true);
+            const leadInfo = rawLeads?.find((item: any) => item?.leadId === value);
+            setViewLead(leadInfo);
+          }
         }
 
         return (
@@ -241,6 +248,7 @@ function LeadsDashboard(props: any) {
         leadSource: item?.leadType || "--",
         leadDate: item?.leadTime || null,
         status: item?.leadStatus,
+        orderInfo: item?.orderInfo,
       };
       return obj;
     });

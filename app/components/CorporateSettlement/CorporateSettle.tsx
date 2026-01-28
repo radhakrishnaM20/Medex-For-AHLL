@@ -341,22 +341,22 @@ const CorporateSettle = (props: any) => {
             rules={
               isSelected
                 ? [
-                    { required: true, message: "Settle Amt is required" },
-                    {
-                      validator(_, value) {
-                        let alreadyPaidAmt = record?.employerBalanceAmount
-                          ? record?.employerToPay -
-                            (record?.employerBalanceAmount || 0)
-                          : 0;
-                        if (value + alreadyPaidAmt > record.employerToPay) {
-                          return Promise.reject(
-                            new Error("Amount exceeds Total")
-                          );
-                        }
-                        return Promise.resolve();
-                      },
+                  { required: true, message: "Settle Amt is required" },
+                  {
+                    validator(_, value) {
+                      let alreadyPaidAmt = record?.employerBalanceAmount
+                        ? record?.employerToPay -
+                        (record?.employerBalanceAmount || 0)
+                        : 0;
+                      if (value + alreadyPaidAmt > record.employerToPay) {
+                        return Promise.reject(
+                          new Error("Amount exceeds Total")
+                        );
+                      }
+                      return Promise.resolve();
                     },
-                  ]
+                  },
+                ]
                 : []
             }
           >
@@ -364,7 +364,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter Settlement Amount"
             />
           </Form.Item>
@@ -387,38 +387,49 @@ const CorporateSettle = (props: any) => {
             rules={
               isSelected
                 ? [
-                    { required: true, message: "TDS Amt is required" },
-                    {
-                      validator(_, value) {
-                        let total =
-                          settleValues[`${record.orderBillId}_settleAmt`];
-                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
-                        let disAllowAmt =
-                          settleValues[
-                            `${record.orderBillId}_disallowanceAmt`
-                          ] || 0;
-                        if (
-                          value + disAllowAmt >
-                          (alreadyPaidAmt > 0 ? alreadyPaidAmt : total)
-                        ) {
-                          return Promise.reject(
-                            new Error("TDS + DisAllowance exceeds")
-                          );
-                        }
-                        if (value + disAllowAmt < total) {
-                          return Promise.reject(
-                            new Error("TDS + Dis..Amt must equal Settle Amt")
-                          );
-                        }
-                        if (value + disAllowAmt > total) {
-                          return Promise.reject(
-                            new Error("TDS + DisAllowance exceeds")
-                          );
-                        }
-                        return Promise.resolve();
-                      },
+                  { required: true, message: "TDS Amt is required" },
+                  {
+                    validator(_, value) {
+                      let total =
+                        settleValues[`${record.orderBillId}_settleAmt`];
+                      let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                      let disAllowAmt =
+                        settleValues[
+                        `${record.orderBillId}_disallowanceAmt`
+                        ] || 0;
+                      if (
+                        (value + disAllowAmt + total) >
+                        (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)
+                      ) {
+                        return Promise.reject(
+                          new Error("settlement Amount +TDS + DisAllowance exceeds")
+                        );
+                      }
+                      if (value >= total) {
+                        return Promise.reject(
+                          new Error("TDS should not be exceeded then settlement Amount")
+                        );
+                      }
+                      // debugger
+                      if (consumedTdsAmount > renderAmtValue("tdsAmt")) {
+                        return Promise.reject(
+                          new Error("TDS should not be exceeded then Tds Balance")
+                        );
+                      }
+                      // if (value + disAllowAmt + total < (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)) {
+                      //   return Promise.reject(
+                      //     new Error("settlement Amount + TDS + Dis..Amt must equal Settle Amt")
+                      //   );
+                      // }
+                      if (value + disAllowAmt + total > (alreadyPaidAmt > 0 ? alreadyPaidAmt : record?.employerToPay)) {
+                        return Promise.reject(
+                          new Error("settlement Amount + TDS + DisAllowance exceeds")
+                        );
+                      }
+                      return Promise.resolve();
                     },
-                  ]
+                  },
+                ]
                 : []
             }
           >
@@ -426,7 +437,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter TDS Amount"
             />
           </Form.Item>
@@ -449,36 +460,41 @@ const CorporateSettle = (props: any) => {
             rules={
               isSelected
                 ? [
-                    { required: true, message: "TDS Amt is required" },
-                    {
-                      validator(_, value) {
-                        let total =
-                          settleValues[`${record.orderBillId}_settleAmt`];
-                        let alreadyPaidAmt = record.employerBalanceAmount || 0;
-                        let tdsAmount =
-                          settleValues[`${record.orderBillId}_tdsAmt`] || 0;
-                        if (
-                          value + tdsAmount >
-                          (alreadyPaidAmt ? alreadyPaidAmt : total)
-                        ) {
-                          return Promise.reject(
-                            new Error("TDS + DisAllowance exceeds")
-                          );
-                        }
-                        if (value + tdsAmount < total) {
-                          return Promise.reject(
-                            new Error("TDS + Dis..Amt must equal Settle Amt")
-                          );
-                        }
-                        if (value + tdsAmount > total) {
-                          return Promise.reject(
-                            new Error("TDS + DisAllowance exceeds")
-                          );
-                        }
-                        return Promise.resolve();
-                      },
+                  { required: true, message: "disAllowance Amt is required" },
+                  {
+                    validator(_, value) {
+                      let total =
+                        settleValues[`${record.orderBillId}_settleAmt`];
+                      let alreadyPaidAmt = record.employerBalanceAmount || 0;
+                      let tdsAmount =
+                        settleValues[`${record.orderBillId}_tdsAmt`] || 0;
+                      if (
+                        value + tdsAmount + total >
+                        (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)
+                      ) {
+                        return Promise.reject(
+                          new Error("settlement Amount + TDS + DisAllowance exceeds")
+                        );
+                      }
+                      if (consumedDisallowanceAmount > renderAmtValue("disAmt")) {
+                        return Promise.reject(
+                          new Error("Disallowance should not be exceeded then Disallowance Balance")
+                        );
+                      }
+                      // if (value + tdsAmount + total < (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)) {
+                      //   return Promise.reject(
+                      //     new Error("settlement Amount +  TDS + Dis..Amt must equal Settle Amt")
+                      //   );
+                      // }
+                      if (value + tdsAmount + total > (alreadyPaidAmt ? alreadyPaidAmt : record?.employerToPay)) {
+                        return Promise.reject(
+                          new Error("settlement Amount +  TDS + DisAllowance exceeds")
+                        );
+                      }
+                      return Promise.resolve();
                     },
-                  ]
+                  },
+                ]
                 : []
             }
           >
@@ -486,7 +502,7 @@ const CorporateSettle = (props: any) => {
               maxLength={10}
               precision={2}
               min={0}
-              className="rounded-md w-60"
+              className="rounded-md w-32"
               placeholder="Enter Disallowance Amount"
             />
           </Form.Item>
@@ -498,7 +514,10 @@ const CorporateSettle = (props: any) => {
       dataIndex: "balance",
       title: "Remaining Balance",
       render(value, record, index) {
+        debugger;
         let recvalue = settleValues[`${record.orderBillId}_settleAmt`] || 0;
+        let tdsvalue = settleValues[`${record.orderBillId}_tdsAmt`] || 0;
+        let disvalue = settleValues[`${record.orderBillId}_disallowanceAmt`] || 0;
         let remainBalance = record?.employerBalanceAmount || 0;
         return (
           <div className="w-28">
@@ -506,11 +525,9 @@ const CorporateSettle = (props: any) => {
               prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
               value={
-                recvalue
-                  ? remainBalance > 0
-                    ? remainBalance - recvalue
-                    : record.employerToPay - recvalue
-                  : remainBalance
+                remainBalance > 0
+                  ? remainBalance - (recvalue + tdsvalue + disvalue) < 0 ? 0 : remainBalance - (recvalue + tdsvalue + disvalue)
+                  : record.employerToPay - (recvalue + tdsvalue + disvalue) < 0 ? 0 : record.employerToPay - (recvalue + tdsvalue + disvalue)
               }
               precision={2}
             />
@@ -527,15 +544,16 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_claimNo`}
+            initialValue={agreementsState?.selectedEmpDepositEnt?.claimNo}
             rules={
               isSelected
                 ? [
-                    { required: true, message: "Claim No is required" },
-                    {
-                      pattern: /^(?! )(?!.* {2})(?!.* $).+$/,
-                      message: "Claim No is not valid",
-                    },
-                  ]
+                  { required: true, message: "Claim No is required" },
+                  {
+                    pattern: /^(?! )(?!.* {2})(?!.* $).+$/,
+                    message: "Claim No is not valid",
+                  },
+                ]
                 : []
             }
           >
@@ -557,30 +575,32 @@ const CorporateSettle = (props: any) => {
         return (
           <Form.Item
             name={`${record.orderBillId}_settlementDate`}
+            initialValue={dayjs()}
             rules={
               isSelected
                 ? [
-                    { required: true, message: "Settle Date is required" },
-                    {
-                      validator: (_, value) => {
-                        if (!value) return Promise.resolve();
+                  { required: true, message: "Settle Date is required" },
+                  {
+                    validator: (_, value) => {
+                      if (!value) return Promise.resolve();
 
-                        if (value.isAfter(dayjs(), "day")) {
-                          return Promise.reject(
-                            new Error("Future dates not allowed")
-                          );
-                        }
+                      if (value.isAfter(dayjs(), "day")) {
+                        return Promise.reject(
+                          new Error("Future dates not allowed")
+                        );
+                      }
 
-                        return Promise.resolve();
-                      },
+                      return Promise.resolve();
                     },
-                  ]
+                  },
+                ]
                 : []
             }
           >
             <DatePicker
               format={"DD/MM/YYYY"}
               className="rounded-md w-40"
+
               disabledDate={disableFutureDates}
             />
           </Form.Item>
@@ -598,7 +618,7 @@ const CorporateSettle = (props: any) => {
             <TextArea
               autoSize={{ minRows: 2, maxRows: 3 }}
               maxLength={200}
-              className="w-60 rounded-md"
+              className="w-52 rounded-md"
               placeholder="Enter Remarks..."
             />
           </Form.Item>
@@ -744,6 +764,8 @@ const CorporateSettle = (props: any) => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
+    form.resetFields();
+    setSelectedRows([]);
     const { dateRange, inputSearch, selectType, orderType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
@@ -776,6 +798,8 @@ const CorporateSettle = (props: any) => {
       dates: filters.dateRange,
       orderType: "corporate_agreement",
     });
+    setSelectedRows([]);
+    form.resetFields();
   }
 
   function applyAutoAdjust() {
@@ -784,14 +808,16 @@ const CorporateSettle = (props: any) => {
     let remainingDeposit = renderAmtValue("total");
     let remainingTDS = renderAmtValue("tdsAmt");
     let remainingDis = renderAmtValue("disAmt");
+    let remainingSettle = renderAmtValue("settlementAmount");
 
-    const tdsPercent = deposit.tds / deposit.paymentAmount;
-    const disPercent = deposit.disAllowAmt / deposit.paymentAmount;
-
+    const tdsPercent = deposit?.tds / (deposit?.paymentAmount - deposit?.tds - deposit?.disAllowAmt);
+    const disPercent = deposit?.disAllowAmt / (deposit?.paymentAmount - deposit?.tds - deposit?.disAllowAmt);
+    // debugger;
     const updates: any = {};
     const selectedRowKeys: any[] = [];
 
     tableData.forEach((row) => {
+      // debugger;
       let billAmt = row.employerToPay;
       if (row?.employerBalanceAmount) {
         billAmt = row?.employerBalanceAmount;
@@ -805,11 +831,14 @@ const CorporateSettle = (props: any) => {
 
       let tdsAmt = billAmt * tdsPercent;
       let disAmt = billAmt * disPercent;
+      let settleAmt = billAmt - tdsAmt - disAmt;
 
+      if (settleAmt > remainingSettle) settleAmt = remainingSettle;
+      if (disAmt > remainingDis) disAmt = remainingDis;
       if (tdsAmt > remainingTDS) tdsAmt = remainingTDS;
       if (disAmt > remainingDis) disAmt = remainingDis;
 
-      const totalApplied = tdsAmt + disAmt;
+      const totalApplied = settleAmt + tdsAmt + disAmt;
 
       if (totalApplied <= 0 || totalApplied > remainingDeposit) {
         // NOTHING APPLIED → DON'T SELECT THE ROW
@@ -823,11 +852,13 @@ const CorporateSettle = (props: any) => {
       remainingDeposit -= totalApplied;
       remainingTDS -= tdsAmt;
       remainingDis -= disAmt;
+      remainingSettle -= settleAmt;
 
       // Update fields
-      updates[`${row.orderBillId}_settleAmt`] = Number(totalApplied.toFixed(2));
+      updates[`${row.orderBillId}_settleAmt`] = Number(settleAmt.toFixed(2));
       updates[`${row.orderBillId}_tdsAmt`] = Number(tdsAmt.toFixed(2));
       updates[`${row.orderBillId}_disallowanceAmt`] = Number(disAmt.toFixed(2));
+      updates[`${row.orderBillId}_claimNo`] = agreementsState.selectedEmpDepositEnt.claimNo;
 
       // ONLY SELECT IF NON-ZERO APPLIED
       selectedRowKeys.push(row.orderBillId);
@@ -844,8 +875,31 @@ const CorporateSettle = (props: any) => {
   const consumedAmount = useMemo(() => {
     let sum = 0;
     tableData.forEach((row) => {
+      // debugger;
       if (selectedRows?.includes(row?.orderBillId)) {
-        sum += settleValues[`${row?.orderBillId}_settleAmt`];
+        sum += (settleValues[`${row?.orderBillId}_settleAmt`] + settleValues[`${row?.orderBillId}_tdsAmt`] + settleValues[`${row?.orderBillId}_disallowanceAmt`]);
+      }
+    });
+    return sum || 0;
+  }, [settleValues, selectedRows]);
+
+  const consumedTdsAmount = useMemo(() => {
+    let sum = 0;
+    tableData.forEach((row) => {
+      // debugger;
+      if (selectedRows?.includes(row?.orderBillId)) {
+        sum += settleValues[`${row?.orderBillId}_tdsAmt`];
+      }
+    });
+    return sum || 0;
+  }, [settleValues, selectedRows]);
+
+  const consumedDisallowanceAmount = useMemo(() => {
+    let sum = 0;
+    tableData.forEach((row) => {
+      // debugger;
+      if (selectedRows?.includes(row?.orderBillId)) {
+        sum += settleValues[`${row?.orderBillId}_disallowanceAmt`];
       }
     });
     return sum || 0;
@@ -1060,11 +1114,11 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex items-center justify-between gap-4">
           <Statistic
-            title="Consumed Deposit Amount"
+            title={<span className="text-red-500">Consumed Deposit Amount</span>}
             precision={2}
             value={consumedAmount}
             prefix={"₹"}
-            valueStyle={{ fontSize: "14px" }}
+            valueStyle={{ fontSize: "14px", color: "oklch(63.7% 0.237 25.331)" }}
           />
           <div className="flex items-center justify-end gap-4">
             <Tooltip title="Download Format">
@@ -1188,11 +1242,19 @@ const CorporateSettle = (props: any) => {
         message.error(`Amount Exceeds Deposit Balance.`, 2);
         return;
       }
+      if (consumedTdsAmount > renderAmtValue("tdsAmt")) {
+        message.error(`Amount Exceeds Deposit Tds Balance.`, 2);
+        return;
+      }
+      if (consumedDisallowanceAmount > renderAmtValue("disAmt")) {
+        message.error(`Amount Exceeds Deposit Disallowance Balance.`, 2);
+        return;
+      }
       let payload: any = {
         employerId: agreementsState?.selectedEmployer?.employerId,
         agreementId: agreementsState?.selectedAgreement?.agreementId,
         selectedDeposits: [agreementsState?.selectedEmpDepositEnt],
-        settleBills: selectedRows.map((item: any) => {
+        settleBills: selectedRows?.map((item: any) => {
           let obj: any = tableData.find(
             (record: any) => record.orderBillId === item
           );
@@ -1213,9 +1275,9 @@ const CorporateSettle = (props: any) => {
               .unix(),
             balance:
               balanceAmt > 0
-                ? Number(balanceAmt) - Number(values[`${item}_settleAmt`])
+                ? Number(balanceAmt) - Number(values[`${item}_settleAmt`]) - Number(values[`${item}_tdsAmt`]) - Number(values[`${item}_disallowanceAmt`])
                 : Number(obj?.employerToPay) -
-                  Number(values[`${item}_settleAmt`]),
+                Number(values[`${item}_settleAmt`]) - Number(values[`${item}_tdsAmt`]) - Number(values[`${item}_disallowanceAmt`]),
           };
         }),
       };
@@ -1225,6 +1287,8 @@ const CorporateSettle = (props: any) => {
         agreementsDispatch({ type: undefined, value: null });
         setTableData([]);
         setDisableData(true);
+        setSelectedRows([]);
+        form.resetFields();
       }
     } catch (error: any) {
       console.error(error);
@@ -1236,6 +1300,7 @@ const CorporateSettle = (props: any) => {
 
   const renderAmtValue = useCallback(
     (val: any) => {
+      debugger;
       const selectedDepDebitList =
         agreementsState.selectedEmpDepositList?.filter(
           (item: any) =>
@@ -1253,32 +1318,26 @@ const CorporateSettle = (props: any) => {
       switch (val) {
         case "total":
           return creditSum > 0 ? creditSum - debitSum : 0;
+        case "settlementAmount": {
+          const creditSettleAmt =
+            agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]?.settlementAmount || 0;
+
+          return +(creditSettleAmt - (agreementsState.selectedEmpDepositEnt?.consumedSettledAmount || 0)).toFixed(2);
+        }
         case "tdsAmt": {
           const creditTdsAmt =
             agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]?.tds || 0;
 
-          if (!creditSum) return 0;
-
-          // Calculate TDS percentage from credit
-          const tdsPercent = creditTdsAmt / creditSum;
-          // Apply same percentage on debit sum
           return +(
-            (creditSum > 0 ? creditSum - debitSum : 0) * tdsPercent
+            (creditTdsAmt - (agreementsState.selectedEmpDepositEnt?.consumedTdsAmount || 0))
           ).toFixed(2);
         }
         case "disAmt": {
           const creditDisAmt =
             agreementsState.selectedEmpDepositEnt?.paymentInfo?.[0]
               ?.disAllowAmt || 0;
-
-          if (!creditSum) return 0;
-
-          // Calculate Discount percentage from credit
-          const disPercent = creditDisAmt / creditSum;
-
-          // Apply same percentage on debit sum
           return +(
-            (creditSum > 0 ? creditSum - debitSum : 0) * disPercent
+            creditDisAmt - (agreementsState.selectedEmpDepositEnt?.consumedDisAllowanceAmount || 0)
           ).toFixed(2);
         }
         default:
@@ -1327,11 +1386,11 @@ const CorporateSettle = (props: any) => {
             title="Total Deposit Balance"
             precision={2}
             prefix={"₹"}
-            value={agreementsState?.selectedEmpDeposit?.depositBalance || 0}
+            value={(agreementsState?.selectedEmpDeposit?.depositBalance || 0)-(agreementsState?.selectedEmpDeposit?.tdsAmount || 0)-(agreementsState?.selectedEmpDeposit?.disallowanceAmount || 0)}
           />
         </div>
       </div>
-      <div className="grid grid-cols-4 gap-2 w-full mb-2">
+      <div className="grid grid-cols-5 gap-2 w-full mb-2">
         <div className="flex flex-col gap-1">
           <label className="text-md font-semibold" htmlFor="depositHisSel">
             Deposit Transaction
@@ -1362,7 +1421,7 @@ const CorporateSettle = (props: any) => {
                     className="italic"
                     valueStyle={{ fontSize: "14px", fontWeight: "500" }}
                     value={
-                      item?.transactionAmount - (item?.consumedAmount || 0)
+                        (item?.paymentInfo[0]?.settlementAmount || 0) - (item?.consumedSettledAmount || 0)
                     }
                   />
                 </div>
@@ -1372,15 +1431,15 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex justify-end">
           <Statistic
-            title="Disallowance Amount"
+            title="Settlement Balance"
             precision={2}
             prefix={"₹"}
-            value={renderAmtValue("disAmt")}
+            value={renderAmtValue("settlementAmount")}
           />
         </div>
         <div className="flex justify-end">
           <Statistic
-            title="TDS Amount"
+            title="TDS Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("tdsAmt")}
@@ -1388,12 +1447,21 @@ const CorporateSettle = (props: any) => {
         </div>
         <div className="flex justify-end">
           <Statistic
+            title="Disallowance Balance"
+            precision={2}
+            prefix={"₹"}
+            value={renderAmtValue("disAmt")}
+          />
+        </div>
+
+        {/* <div className="flex justify-end">
+          <Statistic
             title="Deposit Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("total")}
           />
-        </div>
+        </div> */}
       </div>
       <Form form={form} layout="vertical" onFinish={submitForm}>
         <DataTable

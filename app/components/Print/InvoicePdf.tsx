@@ -18,7 +18,7 @@ import {
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
-import { calculateAgeByDOB,calculateAgeByBillDate, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
+import { calculateAgeByDOB, calculateAgeByBillDate, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 // import jwtDecode from "jwt-decode";
 
 const Invoicepdf = ({ userSignature, objOrderData,
@@ -330,7 +330,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  const getAgeFromEpoch = (dob: any,billDate:any) => {
+  const getAgeFromEpoch = (dob: any, billDate: any) => {
     let monthAge: any;
 
     var currentDate = new Date(dob);
@@ -563,9 +563,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.8rem]  font-Bahnschrift">
-                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByBillDate(objOrderData?.customerInfo?.appUserInfo?.dobInEpoch,objOrderData?.billDateInfo?.billCreatedAt?objOrderData?.billDateInfo?.billCreatedAt:objOrderData?.closedInfo?.closedAt) :
+                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByBillDate(objOrderData?.customerInfo?.appUserInfo?.dobInEpoch, objOrderData?.billDateInfo?.billCreatedAt ? objOrderData?.billDateInfo?.billCreatedAt : objOrderData?.closedInfo?.closedAt) :
                                 objOrderData?.customerInfo?.dobInEpoch ? getAgeFromEpoch(
-                                  dateNew(objOrderData?.customerInfo?.dobInEpoch),objOrderData?.billDateInfo?.billCreatedAt?objOrderData?.billDateInfo?.billCreatedAt:objOrderData?.closedInfo?.closedAt
+                                  dateNew(objOrderData?.customerInfo?.dobInEpoch), objOrderData?.billDateInfo?.billCreatedAt ? objOrderData?.billDateInfo?.billCreatedAt : objOrderData?.closedInfo?.closedAt
                                 )
                                   : "0"}{" "}
                               /{" "}
@@ -595,12 +595,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.8rem] uppercase break-words w-96 font-Bahnschrift">
-                                {objOrderData?.lineItems?.[0]?.agreementInfo
-                                  ?.aggrementName
-                                  ? objOrderData?.lineItems?.[0]?.agreementInfo
-                                    ?.aggrementName
-                                  : objOrderData?.lineItems?.[0]?.agreementInfo
-                                    ?.agreementName || "--"}
+                                {objOrderData?.agreementInfo?.aggrementName
+                                  ? objOrderData?.agreementInfo?.aggrementName
+                                  : "--"}
                               </div>
                             ) : null}
 
@@ -1532,7 +1529,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                   :
                                 </div>
-                                {(Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)) + (objOrderData?.postBillDiscount?.discountStatus===DiscountStatus?.approved? Number(objOrderData?.postBillDiscount?.refundOnPostBill || 0):0) > 0 ?
+                                {(Number(objOrderData?.totalAmount) - Number(objOrderData?.totalAfterDiscount)) + (objOrderData?.postBillDiscount?.discountStatus === DiscountStatus?.approved ? Number(objOrderData?.postBillDiscount?.refundOnPostBill || 0) : 0) > 0 ?
                                   <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                     :
                                   </div> : null}
