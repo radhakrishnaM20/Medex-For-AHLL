@@ -1386,7 +1386,7 @@ const CorporateSettle = (props: any) => {
             title="Total Deposit Balance"
             precision={2}
             prefix={"₹"}
-            value={agreementsState?.selectedEmpDeposit?.depositBalance || 0}
+            value={(agreementsState?.selectedEmpDeposit?.depositBalance || 0)-(agreementsState?.selectedEmpDeposit?.tdsAmount || 0)-(agreementsState?.selectedEmpDeposit?.disallowanceAmount || 0)}
           />
         </div>
       </div>
@@ -1421,7 +1421,7 @@ const CorporateSettle = (props: any) => {
                     className="italic"
                     valueStyle={{ fontSize: "14px", fontWeight: "500" }}
                     value={
-                      item?.transactionAmount - (item?.consumedAmount || 0)
+                        (item?.paymentInfo[0]?.settlementAmount || 0) - (item?.consumedSettledAmount || 0)
                     }
                   />
                 </div>
@@ -1454,14 +1454,14 @@ const CorporateSettle = (props: any) => {
           />
         </div>
 
-        <div className="flex justify-end">
+        {/* <div className="flex justify-end">
           <Statistic
             title="Deposit Balance"
             precision={2}
             prefix={"₹"}
             value={renderAmtValue("total")}
           />
-        </div>
+        </div> */}
       </div>
       <Form form={form} layout="vertical" onFinish={submitForm}>
         <DataTable
