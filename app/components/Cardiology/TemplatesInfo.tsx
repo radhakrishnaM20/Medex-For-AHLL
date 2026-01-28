@@ -1178,7 +1178,7 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              {isPacs === "true" ? (
+              {(isPacs === "true" || isPacs === true || cardiologyData?.isPacsRequired === true) && cardiologyData?.status === CardiologyStatus?.PENDING ? (
                 <>
                   <div className="">
                     <select

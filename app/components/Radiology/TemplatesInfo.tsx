@@ -103,6 +103,12 @@ function TemplatesInfo({
     }
   }
 
+  async function downloadPACSImage() {
+    if (radiologyData?.pacsImageUrl) {
+      window.open(radiologyData?.pacsImageUrl);
+    }
+  }
+
   useEffect(() => {
     if (radiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
@@ -568,8 +574,8 @@ function TemplatesInfo({
           const printWindow: any = window.open();
           printWindow.document.write(
             '<iframe src="' +
-              fileReader.result +
-              '" frameborder="0" width="100%" height="100%"></iframe>'
+            fileReader.result +
+            '" frameborder="0" width="100%" height="100%"></iframe>'
           );
           printWindow.document.close();
           printWindow.onload = function () {
@@ -779,9 +785,8 @@ position:absolute;
     <thead>
         <tr>
             <td colspan="2" style="text-align: center;">
-                <img class="page-header" src="${
-                  logo?.preferenceInfo?.headerLogo
-                }" />
+                <img class="page-header" src="${logo?.preferenceInfo?.headerLogo
+    }" />
                 <h1 style="margin-top: 10px; font-size: 20px;">Apollo Clinic</h1>
                 <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 0px;">CONSENT FORM</h3>
                 <span class="hr1111"><hr /></span>
@@ -799,40 +804,35 @@ position:absolute;
                 <span style="font-weight: bold; padding-right: 20px;">Age</span>
                 <span style="padding-right: 20px;">:</span>
                 <span>${dobInEpochToAge(
-                  dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                )}</span>
+      dateNew(radiologyData?.customerInfo?.dobInEpoch)
+    )}</span>
             </td>
         </tr>
         <tr>
             <td style="padding:5px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">UHID</span>
                 <span>:</span>
-                <span style="padding-left: 10px;">${
-                  radiologyData?.customerInfo?.appUserDisplayId
-                }</span>
+                <span style="padding-left: 10px;">${radiologyData?.customerInfo?.appUserDisplayId
+    }</span>
             </td>
             <td style="padding: 10px; font-size: 15px; text-align: left;">
                 <span style="font-weight: bold; padding-right: 20px;">Company Name</span>
                 <span>:</span>
-                <span>${
-                  radiologyData?.employerInfo?.employerName || "--"
-                }</span>
+                <span>${radiologyData?.employerInfo?.employerName || "--"
+    }</span>
             </td>
         </tr>
         <tr>
             <td colspan="2">
                 <div>
                     <p style=" line-height: 2; font-size: 15px;">
-                        I, <b>${
-                          radiologyData?.customerInfo?.fullName
-                        }</b>, an employee of <b>${
-    radiologyData?.employerInfo?.employerName
+                        I, <b>${radiologyData?.customerInfo?.fullName
+    }</b>, an employee of <b>${radiologyData?.employerInfo?.employerName
       ? radiologyData?.employerInfo?.employerName
       : "--"
-  }</b> (Company), want to inform you that I am not interested
-                        in getting <b>${
-                          radiologyData?.testName
-                        }</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
+    }</b> (Company), want to inform you that I am not interested
+                        in getting <b>${radiologyData?.testName
+    }</b> tests done, which is a part of my routine health check package. I claim the above statement in my full consciousness.
                     </p>
                 </div>
             </td>
@@ -856,9 +856,8 @@ position:absolute;
     <tfoot>
         <tr>
             <td class="footer" colspan="2">
-                <img class="page-footer" src="${
-                  logo?.preferenceInfo?.footerLogo
-                }" />
+                <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo
+    }" />
             </td>
         </tr>
     </tfoot>
@@ -1155,9 +1154,9 @@ position:absolute;
                         onClick={() => editDoctor()}
                         disabled={
                           RadiologyStatus.REPORT_SIGNED_OFF ===
-                            radiologyData?.status ||
+                          radiologyData?.status ||
                           radiologyData?.conductingDoctorInfo?.conductedById ===
-                            loggedInUser?.resourceId
+                          loggedInUser?.resourceId
                         }
                       >
                         <svg
@@ -1181,8 +1180,8 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              {pacsRequired === "true" &&
-              radiologyData?.status === RadiologyStatus?.PENDING ? (
+              {(pacsRequired === "true" || pacsRequired === true || radiologyData?.isPacsRequired === true) &&
+                radiologyData?.status === RadiologyStatus?.PENDING ? (
                 <>
                   <div className="text-right text-mm font-medium pr-7 text-primary-700">
                     <input
@@ -1209,6 +1208,15 @@ position:absolute;
                       })}
                     </select>
                   </div>
+                  {radiologyData?.pacsImageUrl &&
+                    radiologyData?.pacsImageUrl?.length > 0 && (
+                      <button
+                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        onClick={downloadPACSImage}
+                      >
+                        Download PACS Image
+                      </button>
+                    )}
                 </>
               ) : (
                 <>
@@ -1223,8 +1231,8 @@ position:absolute;
                           .config.isRadiologyChooseTemplateEnable ? (
                           radiologyData?.status ===
                             RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                          (apiBody?.reportNotes?.length === 0 &&
-                            radiologyData?.status ===
+                            (apiBody?.reportNotes?.length === 0 &&
+                              radiologyData?.status ===
                               RadiologyStatus.PATIENT_ARRIVED) ? (
                             <div className="">
                               {loading ? (
@@ -1397,7 +1405,7 @@ position:absolute;
           radiologyData={radiologyData}
           // setApiBody={setApiBody}
           updateRadiologyData={updateRadiologyData}
-          // rejectDiscount={rejectDiscount}
+        // rejectDiscount={rejectDiscount}
         />
         <TechnicianRemarksModal
           open={openTechnicianModal}

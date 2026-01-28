@@ -4,7 +4,7 @@ import style from "../Billing/Billing.module.css";
 import { dateNew } from "../../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
-import { CardiologyStatus,Pacs_Proc_Priority } from "../../../models/MedexOrder";
+import { CardiologyStatus, Pacs_Proc_Priority } from "../../../models/MedexOrder";
 import { dobInEpochToAge } from "../../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../../redux/hooks";
@@ -128,6 +128,11 @@ function TemplatesInfo({
     }
   }
 
+  async function downloadPACSImage() {
+    if (cardiologyData?.pacsImageUrl) {
+      window.open(cardiologyData?.pacsImageUrl);
+    }
+  }
   console.log(oneHubUserPreferences);
   // console.log(
   //   cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
@@ -138,7 +143,7 @@ function TemplatesInfo({
   const getDoctorInfo = async () => {
 
     let ResourceInfoFromEMRSchema: any;
-    if(apiBody?.conductingDoctorInfo?.conductedById){
+    if (apiBody?.conductingDoctorInfo?.conductedById) {
       await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
         if (objDoc?.data?.resource?.length > 0) {
           ResourceInfoFromEMRSchema = {
@@ -1104,7 +1109,7 @@ position:absolute;
       </PatientConsentFormModal>
       <div className="border-b border-gray-200 px-4 py-2">
         <div className="">
-        <div className=" px-2 flex justify-between">
+          <div className=" px-2 flex justify-between">
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
@@ -1118,7 +1123,7 @@ position:absolute;
               </div>
             </div>
           </div>
-         
+
           <div className="flex mt-6 justify-between items-center">
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1 whitespace-normal break-words">
@@ -1187,7 +1192,7 @@ position:absolute;
             </div>
             <div className="flex justify-between items-center gap-2">
               {
-                isPacs === "true" ? <>
+                (isPacs === "true" || isPacs === true || cardiologyData?.isPacsRequired === true) && cardiologyData?.status === CardiologyStatus?.PENDING  ? <>
                   <div className="">
                     <select
                       className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -1211,6 +1216,16 @@ position:absolute;
                         })
                       }
                     </select>
+
+                    {cardiologyData?.pacsImageUrl &&
+                      cardiologyData?.pacsImageUrl?.length > 0 && (
+                        <button
+                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          onClick={downloadPACSImage}
+                        >
+                          Download PACS Image
+                        </button>
+                      )}
                   </div>
                 </> :
                   <>
@@ -1276,14 +1291,14 @@ position:absolute;
                       ) : null}
                     </div>
                     {cardiologyData?.outSourceReportUrl &&
-                    cardiologyData?.outSourceReportUrl?.length > 0 && (
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={downloadReport}
-                      >
-                        Download Report
-                      </button>
-                    )}
+                      cardiologyData?.outSourceReportUrl?.length > 0 && (
+                        <button
+                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          onClick={downloadReport}
+                        >
+                          Download Report
+                        </button>
+                      )}
                     {oneHubUserPreferences?.preferenceInfo.procedureActions.config
                       .isProcedureViewRemarksEnable ? (
                       <div className="">
