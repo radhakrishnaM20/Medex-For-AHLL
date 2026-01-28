@@ -198,8 +198,7 @@ function LeadsDashboard(props: any) {
       title: "Actions",
       dataIndex: "leadId",
       fixed: "right",
-      render(value, record, index) {
-        debugger;
+      render(value, record, index) {       
         function showLeadInfo() {
           if (record?.status !== LeadStatus?.CREATED) {
             router.push(
