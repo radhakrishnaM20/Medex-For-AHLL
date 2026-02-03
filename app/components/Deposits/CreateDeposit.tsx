@@ -342,9 +342,9 @@ export default function CreateDeposit() {
       address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: partialAmount
-      ? Number(partialAmount) * 100
-      : Number(partialAmount) * 100,
+    checkoutAmount: apiSchemaData?.totalAmount
+      ? Number(apiSchemaData?.totalAmount) * 100
+      : Number(apiSchemaData?.totalAmount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: false,
     totalDisocuntAmount: 0,
@@ -380,7 +380,7 @@ export default function CreateDeposit() {
         Number(partialAmount) <=
         Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
-        // debugger;
+        debugger;
         if (
           ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
             tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
@@ -501,6 +501,8 @@ export default function CreateDeposit() {
                         }
                       });
                   } else {
+                    debugger;
+                    let checkout = paymentOrderCreate;
                     checkoutService
                       .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
                         checkout,
