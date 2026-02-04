@@ -34,7 +34,19 @@ const PharmacyLeadConversion = (props: any) => {
         .filter(([key]) => key.startsWith(item.itemId))
         .reduce((sum, [, value]) => sum + (Number(value) || 0), 0);
       return {
-        title: item?.itemName,
+        title: (
+          <div
+            style={{
+              maxWidth: 120,
+              whiteSpace: "normal",
+              wordBreak: "break-word",
+              textAlign: "left",
+              lineHeight: "1.2",
+            }}
+          >
+            {item?.itemName}
+          </div>
+        ),
         description: (
           <div className="flex flex-col">
             <span>Prescribed Qty: {item?.quantity || "--"}</span>
@@ -159,7 +171,12 @@ const PharmacyLeadConversion = (props: any) => {
           </Descriptions.Item>
         </Descriptions>
         <div style={{ overflowX: "auto" }}>
-          <Steps className="w-max" current={current} onChange={(index) => handleCurrent(index)} items={stepsList} />
+          <Steps
+            className="w-max"
+            current={current}
+            onChange={(index) => handleCurrent(index)}
+            items={stepsList}
+          />
         </div>
         <Form
           form={form}
