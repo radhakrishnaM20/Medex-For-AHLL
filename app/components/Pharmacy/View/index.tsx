@@ -464,11 +464,10 @@ const OrderViewComponent = () => {
         );
       if (missedTrans?.length > 0) {
         try {
-          await ordersService.getOrdersWebhookForMissedTransactions(
+          await pharmacyOrdersService.getMissedTransactions(
             orderInfo?.checkoutId,
             orderInfo?.facilityInfo?.facilityId
           );
-
           message.success("Updated Successfully", 2);
         } catch (error: any) {}
         router.reload();

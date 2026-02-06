@@ -837,7 +837,7 @@ const LineItemsComponent = memo(() => {
         );
       if (missedTrans?.length > 0) {
         try {
-          await ordersService.getOrdersWebhookForMissedTransactions(
+          await pharmacyOrdersService.getMissedTransactions(
             activeOrder?.checkoutId,
             activeOrder?.facilityInfo?.facilityId
           );

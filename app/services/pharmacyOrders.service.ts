@@ -281,6 +281,20 @@ class PharmacyOrdersService {
       throw new Error(error.message);
     }
   }
+
+  async getMissedTransactions(checkoutId: any, facilityId: any) {
+    try {
+      await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.#usersConfig.url}/${
+          this.#usersConfig.path.pharmacyOrderWebhook.checkoutWebhook
+        }/${checkoutId}/${facilityId}`,
+      });
+    } catch (error: any) {
+      console.error(error.message);
+      throw new Error(error.message);
+    }
+  }
 }
 
 export default PharmacyOrdersService;
