@@ -695,6 +695,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               </div>
               <div className="flex">
                 <div className=" lg:text-xs  print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
+                  Reference No. :
+                </div>
+                <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
+                  {payment?.[0]?.gatewayReferenceNo}
+                </div>
+              </div>
+              <div className="flex">
+                <div className=" lg:text-xs  print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
                   Payment Mode :
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">

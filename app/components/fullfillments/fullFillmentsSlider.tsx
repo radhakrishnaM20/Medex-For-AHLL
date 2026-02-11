@@ -210,7 +210,8 @@ const statusLogOriginal = selectedTrackingItem?.statusLog || [];
                                                               : ""
                                                           } `}
                                                         >
-                                                          {log?.subStatus}
+                                                          {log?.subStatus}<br/>
+                                                          updated By {log?.userName?log?.userName:'--'}
                                                         </p>
                                                       )}
                                                       {log?.updatedAt && (
