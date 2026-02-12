@@ -36,7 +36,7 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
-  ClipboardListIcon,DocumentDuplicateIcon
+  ClipboardListIcon, DocumentDuplicateIcon
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -119,7 +119,7 @@ const navigation = [
     value: "pharmacy"
   },
   {
-    name: "Care Console",
+    name: process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
     href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
@@ -427,7 +427,7 @@ function MedeXAppShell({
     }
   };
   // console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
-  
+
 
   const list = async () => {
     let filters: any = {};
@@ -791,52 +791,54 @@ function MedeXAppShell({
                   >
                     <div className="px-2 space-y-1">
                       {sideNavBarFromScopes?.map((item: any, idx: any) => (
-                        item?.name === "Care Console" ? (
-                          <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
-                            className={classNames(
-                              item?.current && router?.asPath == "/"
-                                ? "bg-primary-600 text-onPrimary shadow"
-                                : router?.asPath.includes(item?.href)
+                        item?.name === "Care Console" && process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ?
+                          (
+                            <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
+                              className={classNames(
+                                item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
-                              "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                            )}
-                            aria-current={item?.href.includes(router?.asPath) ? "page" : undefined}
-                          > <item.icon
-                              className="mr-4 flex-shrink-0 h-6 w-6"
-                              aria-hidden="true"
-                            />
-                            {item?.name}</a>
+                                  : router?.asPath.includes(item?.href)
+                                    ? "bg-primary-600 text-onPrimary shadow"
+                                    : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
+                                "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                              )}
+                              aria-current={item?.href.includes(router?.asPath) ? "page" : undefined}
+                            > <item.icon
+                                className="mr-4 flex-shrink-0 h-6 w-6"
+                                aria-hidden="true"
+                              />
+                              {item?.name}</a>
 
-                        ) : (<Link key={idx} href={item?.href}>
-                          <a
-                            key={item?.name}
-                            target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
-                            className={classNames(
-                              item?.current && router?.asPath == "/"
-                                ? "bg-primary-600 text-onPrimary shadow"
-                                : router?.asPath.includes(item?.href)
+                          ) :
+                          (<Link key={idx} href={item?.href}>
+                            <a
+                              key={item?.name}
+                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
+                              className={classNames(
+                                item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
-                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                            )}
-                            aria-current={router?.asPath === item?.href ? "page" : undefined}
-                          >
-                            {
-                              (item.name === "Pharmacy" || item.name === "Procedure Dashboard") && router?.asPath.includes(item?.href) ? <item.icon
-                              className="mr-4 flex-shrink-0 h-6 w-6"
-                              aria-hidden="true"
-                              fill="#fff"
-                            /> :
-                            <item.icon
-                              className="mr-4 flex-shrink-0 h-6 w-6"
-                              aria-hidden="true"
-                            />
-                            }
-                            {item?.name}{" "}
-                            {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
-                          </a>
-                        </Link>)
+                                  : router?.asPath.includes(item?.href)
+                                    ? "bg-primary-600 text-onPrimary shadow"
+                                    : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
+                                "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                              )}
+                              aria-current={router?.asPath === item?.href ? "page" : undefined}
+                            >
+                              {
+                                (item.name === "Pharmacy" || item.name === "Procedure Dashboard") && router?.asPath.includes(item?.href) ? <item.icon
+                                  className="mr-4 flex-shrink-0 h-6 w-6"
+                                  aria-hidden="true"
+                                  fill="#fff"
+                                /> :
+                                  <item.icon
+                                    className="mr-4 flex-shrink-0 h-6 w-6"
+                                    aria-hidden="true"
+                                  />
+                              }
+                              {item?.name}{" "}
+                              {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
+                            </a>
+                          </Link>)
                       ))}
                     </div>
                     <div className="mt-2 pt-2">
@@ -854,6 +856,8 @@ function MedeXAppShell({
                             </Link>
                           ))
                           : null}
+
+
                         {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}

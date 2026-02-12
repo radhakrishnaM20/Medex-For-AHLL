@@ -53,7 +53,7 @@ RUN echo NEXT_PUBLIC_SCM_API_URI=https://onehub-scm-demo.azurewebsites.net >> .e
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=0 >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
-
+RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=true >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
