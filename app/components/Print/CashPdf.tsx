@@ -7,7 +7,7 @@ import { saveAs } from "file-saver";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
@@ -84,10 +84,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes()  
+              new Date(dateString).getMinutes()
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes()  
+              new Date(dateString).getMinutes()
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
@@ -114,10 +114,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() 
+              new Date(dateString).getMinutes()
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() 
+              new Date(dateString).getMinutes()
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
@@ -161,7 +161,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() 
+              new Date(dateString).getMinutes()
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
               new Date(dateString).getMinutes()
@@ -191,7 +191,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() 
+              new Date(dateString).getMinutes()
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
               new Date(dateString).getMinutes()
@@ -698,7 +698,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   Reference No. :
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                  {payment?.[0]?.gatewayReferenceNo}
+                  {payment?.[0]?.paymentGateway === PAYMENT_MODES?.CASH ? PAYMENT_MODES?.CASH : payment?.[0]?.gatewayReferenceNo}
                 </div>
               </div>
               <div className="flex">

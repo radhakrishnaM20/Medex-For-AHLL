@@ -905,6 +905,17 @@ const CorporateSettle = (props: any) => {
     return sum || 0;
   }, [settleValues, selectedRows]);
 
+  const consumedSettlementAmount = useMemo(() => {
+    let sum = 0;
+    tableData.forEach((row) => {
+      // debugger;
+      if (selectedRows?.includes(row?.orderBillId)) {
+        sum += settleValues[`${row?.orderBillId}_settleAmt`];
+      }
+    });
+    return sum || 0;
+  }, [settleValues, selectedRows]);
+
   const handleFileUpload = async (file: File) => {
     const reader = new FileReader();
 
@@ -1248,6 +1259,10 @@ const CorporateSettle = (props: any) => {
       }
       if (consumedDisallowanceAmount > renderAmtValue("disAmt")) {
         message.error(`Amount Exceeds Deposit Disallowance Balance.`, 2);
+        return;
+      }
+      if (consumedSettlementAmount > renderAmtValue("settlementAmount")) {
+        message.error(`Amount Exceeds Deposit Settlement Balance.`, 2);
         return;
       }
       let payload: any = {
