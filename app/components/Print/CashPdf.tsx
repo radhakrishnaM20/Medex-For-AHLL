@@ -698,7 +698,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   Reference No. :
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                  {payment?.[0]?.paymentGateway === PAYMENT_MODES?.CASH ? PAYMENT_MODES?.CASH : payment?.[0]?.gatewayReferenceNo}
+                  {payment?.[0]?.paymentGateway === PAYMENT_MODES?.CASH ? PAYMENT_MODES?.CASH : payment?.[0]?.paymentMethod === PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT ? "Deposit" : payment?.[0]?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE ? PAYMENT_MODES?.DEPOSITSERVICE : payment?.[0]?.gatewayReferenceNo}
                 </div>
               </div>
               <div className="flex">
@@ -706,7 +706,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   Payment Mode :
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                  {payment?.[0]?.paymentMethod === "medex_patientDeposit"
+                  {payment?.[0]?.paymentMethod === PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT
                     ? "Deposit"
                     : payment?.[0]?.paymentMethod}
                 </div>
