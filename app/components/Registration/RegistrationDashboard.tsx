@@ -580,8 +580,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             addUser?.appUserInfo.babyOf
           ),
           appUserInfo: schemaPassing?.appUserInfo,
-          employerInfo: schemaEmployerInfo
+          employerInfo: schemaPassing?.employerInfo
         };
+        // debugger;
         let capAppointment =
           await OrdersService.updateCustomerDataByCAPAppointmentId(
             router?.query?.capID,
