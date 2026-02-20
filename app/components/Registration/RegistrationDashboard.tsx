@@ -405,7 +405,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const postApiCallForRegistration = async (schemaPassing: any) => {
     try {
       setOpenModal(() => true);
-
+      // debugger;
       if (router?.query?.userPhoneNumber) {
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -520,7 +520,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // debugger;
       if (router?.query.registrationType === "newBookAppointment") {
         let customerInfo = {
-          appUserDisplayId: addUser?.appUserDisplay||schemaPassing?.appUserDisplayId,
+          appUserDisplayId: addUser?.appUserDisplay || schemaPassing?.appUserDisplayId,
           title: schemaPassing?.appUserInfo?.title,
           babyOf: schemaPassing?.appUserInfo.babyOf,
           firstName: schemaPassing?.appUserInfo?.firstName,
@@ -542,7 +542,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             schemaPassing?.appUserInfo?.lastName,
             schemaPassing?.appUserInfo.babyOf
           ),
-          appUserInfo:schemaPassing?.appUserInfo
+          appUserInfo: schemaPassing?.appUserInfo
         };
         let BookAppointment =
           await appointmentScheduler.updateCustomerDataByBookAppointmentId(
@@ -550,10 +550,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             customerInfo
           );
       }
+
       if (
         router?.query.registrationType?.toLowerCase() === "cap" ||
         router?.query?.registrationType?.toLowerCase() === "capappointment"
       ) {
+        // debugger;
         let customerInfo = {
           appUserDisplayId: addUser?.appUserDisplayId,
           title: addUser?.appUserInfo?.title,
@@ -577,12 +579,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             addUser?.appUserInfo?.lastName,
             addUser?.appUserInfo.babyOf
           ),
-          appUserInfo:schemaPassing?.appUserInfo
+          appUserInfo: schemaPassing?.appUserInfo,
+          employerInfo: schemaEmployerInfo
         };
         let capAppointment =
           await OrdersService.updateCustomerDataByCAPAppointmentId(
             router?.query?.capID,
-            customerInfo
+            customerInfo,
           );
       }
     } catch (error) {
@@ -1348,6 +1351,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
+    // debugger;
     if (schemaEmployerInfo?.employerId) {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
@@ -2094,11 +2098,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         },
         employerInfo: {
           employeeId:
-          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employeeId,
+            tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employeeId,
           employerId:
-          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerId,
+            tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerId,
           employerName:
-          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerName,
+            tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerName,
         },
       };
 
@@ -8957,7 +8961,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
           {isConsentFormRequiredBlock ? (
             <>
-              {schemaData?.appUserInfo?.firstName  ||
+              {schemaData?.appUserInfo?.firstName ||
                 schemaData?.appUserInfo?.title == "Baby." ? (
                 <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
                   <div className="-mb-3">
