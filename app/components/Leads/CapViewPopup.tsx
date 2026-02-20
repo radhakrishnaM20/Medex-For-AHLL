@@ -150,7 +150,7 @@ export default function CapViewPopup({
     setCapID(() => capAppointment?.capAppointmentId);
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
-
+    // debugger;
     // console.log(`OrderSchema-1111`, capAppointment, customerDetails);
     // debugger;
     try {
@@ -222,9 +222,9 @@ export default function CapViewPopup({
           || isNullOrEmpty(userDetails?.appUserInfo?.gender)
           || isNullOrEmpty(userDetails?.appUserInfo?.title) || userDetails?.appUserInfo?.title === "undefined"
           || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null."
-          || isNullOrEmpty(capAppointment?.employerInfo?.employerId)  || capAppointment?.employerInfo?.employerId === "undefined"
+          || isNullOrEmpty(capAppointment?.employerInfo?.employerId) || capAppointment?.employerInfo?.employerId === "undefined"
           || isNullOrEmpty(capAppointment?.employerInfo?.employerName) || capAppointment?.employerInfo?.employerName === "undefined"
-          || isNullOrEmpty(userDetails?.employerInfo?.employerId)|| userDetails?.employerInfo?.employerId === "undefined" 
+          || isNullOrEmpty(userDetails?.employerInfo?.employerId) || userDetails?.employerInfo?.employerId === "undefined"
           || userDetails?.employerInfo?.employerName === "undefined" || isNullOrEmpty(userDetails?.employerInfo?.employerName) || !userDetails?.employerInfo
           || userDetails?.employerInfo?.employerId !== capAppointment?.employerInfo?.employerId || isNullOrEmpty(capAppointment?.employerInfo?.employeeId)
         ) {
