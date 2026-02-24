@@ -597,7 +597,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                               <div className="lg:text-xs print:text-[.8rem] uppercase break-words w-96 font-Bahnschrift">
                                 {objOrderData?.agreementInfo?.aggrementName
                                   ? objOrderData?.agreementInfo?.aggrementName
-                                  : "--"}
+                                  : objOrderData?.agreementInfo?.agreementName ? objOrderData?.agreementInfo?.agreementName : "--"}
                               </div>
                             ) : null}
 
