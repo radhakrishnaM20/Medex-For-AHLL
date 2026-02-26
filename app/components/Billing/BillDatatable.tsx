@@ -261,7 +261,9 @@ const BillDataTable = () => {
       dataIndex: "billDate",
       key: "billDate",
       render: (value: any, record: any, index: number) => (
-        <div className="w-40">{formatDateIST(value)}</div>
+        <div className="w-40">
+          {record?.billDate ? formatDateIST(record?.billDate) : '--'}
+        </div>
       ),
     },
     {
@@ -700,20 +702,20 @@ const BillDataTable = () => {
 
   return (
     <div className="h-max">
-      {orderScopes ? 
-      <DataTable
-        title={headerComponent}
-        footer={footer}
-        id="billingTable"
-        loading={loading}
-        columns={columns}
-        dataSource={tableData}
-        rowKey={"orderId"}
-        scrollY={window.innerHeight - 240}
-        styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit"
-        emptyText="No Orders Found"
-      /> : <NotAuthorized />
+      {orderScopes ?
+        <DataTable
+          title={headerComponent}
+          footer={footer}
+          id="billingTable"
+          loading={loading}
+          columns={columns}
+          dataSource={tableData}
+          rowKey={"orderId"}
+          scrollY={window.innerHeight - 240}
+          styles={{ height: "calc(100vh - 156px)" }}
+          className="rounded-md h-inherit"
+          emptyText="No Orders Found"
+        /> : <NotAuthorized />
       }
       <TrackApprovalsSlider
         show={showApprovalsSlider}
