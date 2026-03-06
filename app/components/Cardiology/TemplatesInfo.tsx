@@ -1197,101 +1197,109 @@ position:absolute;
                         );
                       })}
                     </select>
-                    {cardiologyData?.pacsImageUrl &&
-                      cardiologyData?.pacsImageUrl?.length > 0 && (
-                        <button
-                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={downloadPACSImage}
-                        >
-                          Download PACS Image
-                        </button>
-                      )}
+
                   </div>
                 </>
               ) : (
                 <>
-                  <div>
-                    {/* {cardiologyData} */}
+                  {
+                    cardiologyData?.isPacsRequired === true ? <>
+                      {cardiologyData?.pacsImageUrl &&
+                        cardiologyData?.pacsImageUrl?.length > 0 && (
+                          <button
+                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            onClick={downloadPACSImage}
+                          >
+                            Download PACS Image
+                          </button>
+                        )}
+                    </> :
+                      <>
+                        <div>
 
-                    {oneHubUserPreferences?.preferenceInfo.cardiologyActions
-                      .config.isCardiologyChooseTemplateEnable ? (
-                      cardiologyData?.status ===
-                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                        (apiBody?.reportNotes?.length === 0 &&
-                          cardiologyData?.status ===
-                          CardiologyStatus.PATIENT_ARRIVED) ? (
-                        <div className="">
-                          {loading ? (
-                            <Loader />
-                          ) : (
+
+                          {oneHubUserPreferences?.preferenceInfo.cardiologyActions
+                            .config.isCardiologyChooseTemplateEnable ? (
+                            cardiologyData?.status ===
+                              CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                              (apiBody?.reportNotes?.length === 0 &&
+                                cardiologyData?.status ===
+                                CardiologyStatus.PATIENT_ARRIVED) ? (
+                              <div className="">
+                                {loading ? (
+                                  <Loader />
+                                ) : (
+                                  <button
+                                    className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    onClick={editTemplatePreview}
+                                  >
+                                    Choose Template
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="">
+                                <button
+                                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                                  onClick={editTemplatePreview}
+                                  disabled={true}
+                                >
+                                  Choose Template
+                                </button>
+                              </div>
+                            )
+                          ) : null}
+                        </div>
+
+                        <div>
+                          {oneHubUserPreferences?.preferenceInfo.cardiologyActions
+                            .config.isCardiologyPrintReportEnable ? (
+                            printButton ? (
+                              <div className="">
+                                <button
+                                  className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  onClick={() => printAll()}
+                                >
+                                  Print Report
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="">
+                                <button
+                                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                                  onClick={() => printAll()}
+                                  disabled={true}
+                                >
+                                  Print Report
+                                </button>
+                              </div>
+                            )
+                          ) : null}
+                        </div>
+                        {cardiologyData?.outSourceReportUrl &&
+                          cardiologyData?.outSourceReportUrl?.length > 0 && (
                             <button
                               className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              onClick={editTemplatePreview}
+                              onClick={downloadReport}
                             >
-                              Choose Template
+                              Download Report
                             </button>
                           )}
-                        </div>
-                      ) : (
-                        <div className="">
-                          <button
-                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                            onClick={editTemplatePreview}
-                            disabled={true}
-                          >
-                            Choose Template
-                          </button>
-                        </div>
-                      )
-                    ) : null}
-                  </div>
 
-                  <div>
-                    {oneHubUserPreferences?.preferenceInfo.cardiologyActions
-                      .config.isCardiologyPrintReportEnable ? (
-                      printButton ? (
-                        <div className="">
-                          <button
-                            className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                            onClick={() => printAll()}
-                          >
-                            Print Report
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="">
-                          <button
-                            className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                            onClick={() => printAll()}
-                            disabled={true}
-                          >
-                            Print Report
-                          </button>
-                        </div>
-                      )
-                    ) : null}
-                  </div>
-                  {cardiologyData?.outSourceReportUrl &&
-                    cardiologyData?.outSourceReportUrl?.length > 0 && (
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={downloadReport}
-                      >
-                        Download Report
-                      </button>
-                    )}
+                        {oneHubUserPreferences?.preferenceInfo.cardiologyActions
+                          .config.isCardiologyViewRemarksEnable ? (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              onClick={viewRemarksHandler}
+                            >
+                              View Remarks
+                            </button>
+                          </div>
+                        ) : null}
+                      </>
+                  }
 
-                  {oneHubUserPreferences?.preferenceInfo.cardiologyActions
-                    .config.isCardiologyViewRemarksEnable ? (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={viewRemarksHandler}
-                      >
-                        View Remarks
-                      </button>
-                    </div>
-                  ) : null}
                 </>
               )}
 

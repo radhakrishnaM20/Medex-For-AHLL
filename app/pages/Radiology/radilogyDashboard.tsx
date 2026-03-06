@@ -112,57 +112,63 @@ function radilogyDashboard() {
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
-     // debugger;
+      // debugger;
       let objIsPacs = userPreferences?.find(
         (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED   
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED
       );
       // console.log(objIsPacs, "objIsPacsobjIsPacs");
-      if (
-        objIsPacs === undefined ||
-        objIsPacs === null ||
-        objIsPacs?.preferenceInfo?.isPACSRequired === false ||
-        !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===false ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
-      ) {
-        let preferneces = userPreferences?.find(
-          (AllScopes: any) =>
-            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
-        );
-        setOneHubUserPreferences(preferneces);
-
-        let navPreferences: any =
-          preferneces && preferneces?.preferenceInfo?.radiologyDashBoard
-            ? Object?.keys(
-                preferneces.preferenceInfo.radiologyDashBoard.config
-              ).map((key: any) => ({
-                key: key,
-                value:
-                  preferneces.preferenceInfo.radiologyDashBoard.config[key],
-              }))
-            : [];
-        let objTabs = tabs?.filter((defaultTabs: any) =>
-          navPreferences?.some(
-            (scopes: any) =>
-              scopes?.key === defaultTabs?.value && scopes?.value === true
-          )
-        );
-        setTabs(() => objTabs);
-      } else {
-        setIspacs(() =>
-          objIsPacs?.preferenceInfo?.isPACSRequired === true &&
+      // if (
+      //   objIsPacs === undefined ||
+      //   objIsPacs === null ||
+      //   objIsPacs?.preferenceInfo?.isPACSRequired === false ||
+      //   !objIsPacs?.preferenceInfo?.isPACSRequired ||objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology ===false ||!objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology
+      // ) {
+      setIspacs(() =>
+        objIsPacs?.preferenceInfo?.isPACSRequired === true &&
           objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true
-            ? true
-            : false
-        );
-        let objTabs = tabs?.filter(
-          (defaultTabs: any) =>
-            defaultTabs?.value === "isRadiologyAllTestsEnable" ||
-            defaultTabs?.value === "isRadiologyInProgressEnable" ||
-            defaultTabs?.value === "isRadiologyRejectedReportEnable"
-        );
-        // console.log(objTabs, "objTabs")
-        setTabs(() => objTabs);
-      }
+          ? true
+          : false
+      );
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
+
+      let navPreferences: any =
+        preferneces && preferneces?.preferenceInfo?.radiologyDashBoard
+          ? Object?.keys(
+            preferneces.preferenceInfo.radiologyDashBoard.config
+          ).map((key: any) => ({
+            key: key,
+            value:
+              preferneces.preferenceInfo.radiologyDashBoard.config[key],
+          }))
+          : [];
+      let objTabs = tabs?.filter((defaultTabs: any) =>
+        navPreferences?.some(
+          (scopes: any) =>
+            scopes?.key === defaultTabs?.value && scopes?.value === true
+        )
+      );
+      setTabs(() => objTabs);
+      // } else {
+      //   setIspacs(() =>
+      //     objIsPacs?.preferenceInfo?.isPACSRequired === true &&
+      //     objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true
+      //       ? true
+      //       : false
+      //   );
+      //   let objTabs = tabs?.filter(
+      //     (defaultTabs: any) =>
+      //       defaultTabs?.value === "isRadiologyAllTestsEnable" ||
+      //       defaultTabs?.value === "isRadiologyInProgressEnable" ||
+      //       defaultTabs?.value === "isRadiologyRejectedReportEnable"
+      //   );
+      //   // console.log(objTabs, "objTabs")
+      //   setTabs(() => objTabs);
+      // }
     }
   };
 

@@ -102,7 +102,7 @@ function TemplatesInfo({
       window.open(result.url, "_blank");
     }
   }
-
+  
   async function downloadPACSImage() {
     if (radiologyData?.pacsImageUrl) {
       window.open(radiologyData?.pacsImageUrl);
@@ -1208,20 +1208,22 @@ position:absolute;
                       })}
                     </select>
                   </div>
-                  {radiologyData?.pacsImageUrl &&
-                    radiologyData?.pacsImageUrl?.length > 0 && (
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={downloadPACSImage}
-                      >
-                        Download PACS Image
-                      </button>
-                    )}
+
                 </>
               ) : (
                 <>
                   {radiologyData?.isPacsRequired === true ? (
-                    <></>
+                    <>
+                    {radiologyData?.pacsImageUrl &&
+                      radiologyData?.pacsImageUrl?.length > 0 && (
+                        <button
+                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          onClick={downloadPACSImage}
+                        >
+                          Download PACS Image
+                        </button>
+                      )}
+                    </>
                   ) : (
                     <>
                       <div>
