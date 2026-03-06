@@ -68,25 +68,26 @@ function cardiologyDashboard() {
     if (userPreferences?.length > 0) {
       let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
       // console.log(objIsPacs, "objIsPacsobjIsPacs");
-      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false || !objIsPacs?.preferenceInfo?.isPACSRequired || !objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology || objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === false) {
-        let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-        setOneHubUserPreferences(preferneces)
+      // if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false || !objIsPacs?.preferenceInfo?.isPACSRequired || !objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology || objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === false) {
+      setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
 
-        let navPreferences: any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
-          Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key: any) => ({
-            key: key,
-            value: preferneces.preferenceInfo.cardiologyDashBoard.config[key]
-          })) :
-          [];
-        let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-        setTabs(() => objTabs);
+      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
+        Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key: any) => ({
+          key: key,
+          value: preferneces.preferenceInfo.cardiologyDashBoard.config[key]
+        })) :
+        [];
+      let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
+      setTabs(() => objTabs);
 
-      }
-      else {
-        setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
-        let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isCardiologyAllTestsEnable' || defaultTabs?.value === 'isCardiologyInProgressEnable' || defaultTabs?.value === 'isCardiologyRejectedReportsEnable');
-        setTabs(() => objTabs);
-      }
+      // }
+      // else {
+      //   setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
+      //   let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isCardiologyAllTestsEnable' || defaultTabs?.value === 'isCardiologyInProgressEnable' || defaultTabs?.value === 'isCardiologyRejectedReportsEnable');
+      //   setTabs(() => objTabs);
+      // }
     }
 
   };
