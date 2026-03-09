@@ -63,7 +63,7 @@ RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=franchise_reports >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
 
 RUN npm run-script build
-RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=true >> .env.local
+RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=false >> .env.local
 
 # 3. Production image, copy all the files and run next
 FROM node:16-alpine AS runner
