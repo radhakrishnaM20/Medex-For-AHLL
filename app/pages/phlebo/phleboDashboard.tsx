@@ -24,19 +24,26 @@ const PhleboDashboard = () => {
     { key: 3, label: "Transferred Samples", value: TabNames.TRANSFERRED },
     { key: 4, label: "Cancelled Samples", value: TabNames.CANCELLED },
   ];
-  const [activeTab, setActiveTab] = useState<TabNames>(TabNames.PENDING);
+  const [activeTab, setActiveTab] = useState<TabNames>(null);
   const [departmentsList, setDepartmentsList] = useState<any[]>([]);
+  const [loadingDepartments, setLoadingDepartments] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const result = await phleboservice.getLabDepartments();
-      let list = result?.data?.labDepartments || [];
-      list = list.filter((item: any) => item !== null);
-      list = list.map((item: string) => ({
-        label: item,
-        value: item,
-      }));
-      setDepartmentsList(list);
+      try {
+        setLoadingDepartments(true);
+        const result = await phleboservice.getLabDepartments();
+        let list = result?.data?.labDepartments || [];
+        list = list.filter((item: any) => item !== null);
+        list = list.map((item: string) => ({
+          label: item,
+          value: item,
+        }));
+        setDepartmentsList(list);
+        setActiveTab(TabNames.PENDING)
+      } finally {
+        setLoadingDepartments(false);
+      }
     })();
   }, []);
 
@@ -63,7 +70,8 @@ const PhleboDashboard = () => {
         block
         onChange={(value) => setActiveTab(value as TabNames)}
       />
-      <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
+
+      <Card loading={loadingDepartments} bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
         {renderActiveTab()}
       </Card>
     </div>
