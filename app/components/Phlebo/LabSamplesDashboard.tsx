@@ -174,7 +174,7 @@ const LabSamplesDashboard = (props: any) => {
   const userPreferences = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
   const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
@@ -183,7 +183,6 @@ const LabSamplesDashboard = (props: any) => {
   // side-effects
   useEffect(() => {
     (async () => {
-      setLoading(true);
       debouncedFetchProducts({ dates: filters.dateRange, status: "pending" });
     })();
 
