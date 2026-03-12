@@ -40,8 +40,8 @@ const PhleboDashboard = () => {
           value: item,
         }));
         setDepartmentsList(list);
-        setActiveTab(TabNames.PENDING)
       } finally {
+        setActiveTab(TabNames.PENDING);
         setLoadingDepartments(false);
       }
     })();
