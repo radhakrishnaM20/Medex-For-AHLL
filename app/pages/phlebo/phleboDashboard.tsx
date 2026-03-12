@@ -31,9 +31,10 @@ const PhleboDashboard = () => {
     (async () => {
       const result = await phleboservice.getLabDepartments();
       let list = result?.data?.labDepartments || [];
+      list = list.filter((item: any) => item !== null);
       list = list.map((item: any) => ({
-        label: item.department,
-        value: item.department,
+        label: item,
+        value: item,
       }));
       setDepartmentsList(list);
     })();
