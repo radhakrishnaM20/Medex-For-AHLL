@@ -62,7 +62,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
         let referralData: any = [];
         if (
           ApiData?.referralInfo?.referralType?.toLowerCase() ===
-            "referral doctor" ||
+          "referral doctor" ||
           ApiData?.referralInfo?.referralType?.toLowerCase() === "doctor" ||
           ApiData?.referralInfo?.referralType?.toLowerCase() === "hospitals"
         ) {
@@ -77,11 +77,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           setData(list?.data?.referrals);
         } else if (
           ApiData?.referralInfo?.referralType?.toLowerCase() ===
-            "internal doctor" ||
+          "internal doctor" ||
           ApiData?.referralInfo?.referralType?.toLowerCase() === "internal"
         ) {
           const list: any = await referralService.listDoctors(
-            ApiData?.referralInfo?.referralName
+            ApiData?.facilityInfo?.facilityId, ApiData?.referralInfo?.referralName
           );
           let datavals: any = list?.data?.data;
           let referredVal: any = datavals.find(
@@ -129,10 +129,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       let flagCheck =
         parentType === "orders"
           ? ApiData?.status === MedexOrderStatus.CLOSED ||
-            ApiData?.status === MedexOrderStatus.SELFCREDIT
+          ApiData?.status === MedexOrderStatus.SELFCREDIT
           : ApiData?.depositStatus === DepositStatus.DEPOSITED ||
-            ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED ||
-            ApiData?.depositStatus === DepositStatus.CONVERTED;
+          ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED ||
+          ApiData?.depositStatus === DepositStatus.CONVERTED;
       setChangeReferralDoctor(checkReferralDoctor && flagCheck);
       setAddReferralDoctor(checkAdminReferralDoctor);
       setReferralCopyInfo(ApiData?.referralInfo);
@@ -231,10 +231,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
     if (val && val.length >= 3) {
       if (
         ApiData?.referralInfo?.referralType?.toLowerCase() ===
-          "internal doctor" ||
+        "internal doctor" ||
         ApiData?.referralInfo?.referralType?.toLowerCase() === "internal"
       ) {
-        let result: any = await referralService.listDoctors(val);
+        let result: any = await referralService.listDoctors(ApiData?.facilityInfo?.facilityId, val);
         setData(result?.data?.data || []);
         let referrals: any = result?.data?.data || [];
         if (referrals.length > 0) {
@@ -267,7 +267,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
     // debugger;
     if (
       ApiData?.referralInfo?.referralType?.toLowerCase() ===
-        "internal doctor" ||
+      "internal doctor" ||
       ApiData?.referralInfo?.referralType?.toLowerCase() === "internal"
     ) {
       let referralDoc: any = {};
@@ -373,18 +373,18 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
               disabled={
                 parentType === "orders"
                   ? ((ApiData?.status === MedexOrderStatus.OPEN &&
-                      ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                    ApiData?.orderType !== MedexOrderType.CUSTOM) ||
                     ApiData?.status === MedexOrderStatus.NEW ||
                     ApiData?.status === MedexOrderStatus.PENDING
-                      ? false
-                      : true || disabled) && !changeReferralDoctor
+                    ? false
+                    : true || disabled) && !changeReferralDoctor
                   : (ApiData?.depositStatus === DepositStatus?.CONVERTED ||
-                      ApiData?.depositStatus === DepositStatus?.CANCELLED ||
-                      ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                      ApiData?.depositStatus ===
-                        DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                      ApiData?.depositStatus === DepositStatus?.DEPOSITED) &&
-                    !changeReferralDoctor
+                    ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                    ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                    ApiData?.depositStatus ===
+                    DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                    ApiData?.depositStatus === DepositStatus?.DEPOSITED) &&
+                  !changeReferralDoctor
               }
               id="referralType"
               name="payment"
@@ -405,8 +405,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           </div>
           {loading ? <Loader loading={loading} /> : null}
           {ApiData?.referralInfo?.referralType?.length > 0 &&
-          ApiData?.referralInfo?.referralType !== "Self" &&
-          ApiData?.referralInfo?.referralType !== "Others" ? (
+            ApiData?.referralInfo?.referralType !== "Self" &&
+            ApiData?.referralInfo?.referralType !== "Others" ? (
             <div className="flex flex-col items-start gap-1">
               <label htmlFor="referralDoc" className="text-md font-semibold">
                 Referred By
@@ -421,18 +421,18 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
                 disabled={
                   parentType === "orders"
                     ? ((ApiData?.status === MedexOrderStatus.OPEN &&
-                        ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                      ApiData?.orderType !== MedexOrderType.CUSTOM) ||
                       ApiData?.status === MedexOrderStatus.NEW ||
                       ApiData?.status === MedexOrderStatus.PENDING
-                        ? false
-                        : true || disabled) && !changeReferralDoctor
+                      ? false
+                      : true || disabled) && !changeReferralDoctor
                     : (ApiData?.depositStatus === DepositStatus?.CONVERTED ||
-                        ApiData?.depositStatus === DepositStatus?.CANCELLED ||
-                        ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                        ApiData?.depositStatus ===
-                          DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                        ApiData?.depositStatus === DepositStatus?.DEPOSITED) &&
-                      !changeReferralDoctor
+                      ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                      ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                      ApiData?.depositStatus ===
+                      DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                      ApiData?.depositStatus === DepositStatus?.DEPOSITED) &&
+                    !changeReferralDoctor
                 }
                 onChange={(newValue) => onSelectReferral(newValue)}
                 allowClear={false}
@@ -454,21 +454,21 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
                     disabled={
                       parentType === "orders"
                         ? ((ApiData?.status === MedexOrderStatus.OPEN &&
-                            ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                          ApiData?.orderType !== MedexOrderType.CUSTOM) ||
                           ApiData?.status === MedexOrderStatus.NEW ||
                           ApiData?.status === MedexOrderStatus.PENDING
-                            ? false
-                            : true || disabled) && !changeReferralDoctor
+                          ? false
+                          : true || disabled) && !changeReferralDoctor
                         : (ApiData?.depositStatus ===
-                            DepositStatus?.CONVERTED ||
-                            ApiData?.depositStatus ===
-                              DepositStatus?.CANCELLED ||
-                            ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                            ApiData?.depositStatus ===
-                              DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                            ApiData?.depositStatus ===
-                              DepositStatus?.DEPOSITED) &&
-                          !changeReferralDoctor
+                          DepositStatus?.CONVERTED ||
+                          ApiData?.depositStatus ===
+                          DepositStatus?.CANCELLED ||
+                          ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                          ApiData?.depositStatus ===
+                          DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                          ApiData?.depositStatus ===
+                          DepositStatus?.DEPOSITED) &&
+                        !changeReferralDoctor
                     }
                     id="others"
                     className="w-60 rounded-md"
@@ -497,12 +497,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           {addReferralDoctor &&
             (parentType === "orders"
               ? ApiData?.status === MedexOrderStatus.NEW ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.OPEN ||
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData?.status === MedexOrderStatus.SELFCREDIT
+              ApiData?.status === MedexOrderStatus.CLOSED ||
+              ApiData?.status === MedexOrderStatus.OPEN ||
+              ApiData?.status === MedexOrderStatus.PENDING ||
+              ApiData?.status === MedexOrderStatus.SELFCREDIT
               : ApiData?.depositStatus === DepositStatus.NEW ||
-                ApiData?.depositStatus === DepositStatus.DEPOSITED) && (
+              ApiData?.depositStatus === DepositStatus.DEPOSITED) && (
               <div className="flex flex-col items-start gap-1">
                 <label className="text-md font-semibold" htmlFor="addReferral">
                   &nbsp;

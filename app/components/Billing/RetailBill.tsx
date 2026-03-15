@@ -428,13 +428,13 @@ const RetailBill = () => {
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
           )?.[0]?.preferenceInfo?.isDiscountEnabled
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
 
       }
 
@@ -725,13 +725,13 @@ const RetailBill = () => {
           )?.[0]?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
       }
       else if (queryId) {
 
@@ -990,13 +990,13 @@ const RetailBill = () => {
           )?.[0]?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
       }
 
       getCreditNoteByPatientId();
