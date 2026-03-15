@@ -24,14 +24,14 @@ class ReferralService {
         });
     }
 
-    listDoctors(search?: string) {
+    listDoctors(facilityId:string,search?: string,) {
         if (search) {
             return axios({
                 method: HTTP_METHODS.GET,
                 headers: {
                     "Content-type": "application/json",
                 },
-                url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getAllDoctors}?role=doctor&search=${search}`,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getAllDoctors}?role=doctor&search=${search}&facilityId=${facilityId}`,
             });    
         }
         return axios({
