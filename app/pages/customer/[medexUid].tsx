@@ -491,9 +491,7 @@ export default function MedexUid() {
       }
     }
   };
-  const getAgeFromEpoch = (date: any) => {
-    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  };
+
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
