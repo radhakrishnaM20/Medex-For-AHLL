@@ -308,7 +308,7 @@ const BillActionCenter = ({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
-    if (router?.query?.orderId !== undefined || ApiData?.orderId) {
+    if (apiSchemaData?.status===MedexOrderStatus?.CLOSED || apiSchemaData?.status===MedexOrderStatus?.PARTIALLY_CANCELLED) {
       data();
       creditNoteData();
     }
@@ -588,6 +588,7 @@ const BillActionCenter = ({
   const creditNoteData = () => {
     if ((orderId !== null && orderId !== undefined) || (creditNoteID !== null && creditNoteID !== undefined)) {
       // console.log(orderId, creditNoteID, "orderId,creditNoteID");
+      
       creditNoteService
         .creditnoteByOrderId(
           orderId ? orderId : creditNoteID,
