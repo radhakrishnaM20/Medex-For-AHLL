@@ -273,10 +273,6 @@ const BillTotal = ({
     }
   }, [totalDueAmount]);
 
-  const displayPostDiscountModel = () => {
-    setShowPostDiscountModel(true);
-  };
-
   const PostBillingRefundNoteFun = () => {
     setShowPostBillingDiscountModel(true);
   };
@@ -776,6 +772,12 @@ const BillTotal = ({
       //   localTotalRefundableAmount = Number(tempDueAmount?.toFixed(2));
       // } else
       //   localTotalRefundableAmount = Number(tempDueAmount);
+    }
+    // debugger;
+    if (localTotalDueAmount > 0) {
+      setCheckoutHide(true);
+    } else {
+      setCheckoutHide(false);
     }
     timeoutRef.current = setTimeout(() => {
       setCheckOutButtonDisbale(false);
