@@ -428,13 +428,13 @@ const RetailBill = () => {
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
           )?.[0]?.preferenceInfo?.isDiscountEnabled
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
 
       }
 
@@ -725,13 +725,13 @@ const RetailBill = () => {
           )?.[0]?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
       }
       else if (queryId) {
 
@@ -990,16 +990,18 @@ const RetailBill = () => {
           )?.[0]?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-        setEmailConfiguration(
-          getScopes?.filter(
-            (AllScopes: any) =>
-              AllScopes?.preferenceType ===
-              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-          )?.[0]
-        );
+        // setEmailConfiguration(
+        //   getScopes?.filter(
+        //     (AllScopes: any) =>
+        //       AllScopes?.preferenceType ===
+        //       PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+        //   )?.[0]
+        // );
       }
 
-      getCreditNoteByPatientId();
+      if (apiSchemaData?.lineItems?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCELLED)) {
+        getCreditNoteByPatientId();
+      }
     } catch (error: any) {
       setLoading(false);
     }
@@ -1485,7 +1487,7 @@ const RetailBill = () => {
   //     0))?.toFixed(2)),
   //   apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
 
-  const updateOpenOrder = async() => {
+  const updateOpenOrder = async () => {
     let tempApiSchemaData = { ...apiSchemaData };
     // debugger;
     if (
@@ -1512,7 +1514,7 @@ const RetailBill = () => {
     setApiSchemaData({ ...tempApiSchemaData });
     // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
 
-   await ordersService.createOrdersData(tempApiSchemaData).then((res) => {
+    await ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
@@ -1609,7 +1611,7 @@ const RetailBill = () => {
   //   }
   // };
 
-  const createPaymentOrder = async() => {
+  const createPaymentOrder = async () => {
     // debugger;
     // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
@@ -1665,7 +1667,7 @@ const RetailBill = () => {
 
       setApiSchemaData({ ...apiSchemaData });
 
-     await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
@@ -1752,7 +1754,7 @@ const RetailBill = () => {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
       setApiSchemaData(apiSchemaData);
-     await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         const convertOrder = {
           orderId: orderId,
@@ -1866,7 +1868,7 @@ const RetailBill = () => {
 
       let checkout = paymentOrderCreate;
 
-     await ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
+      await ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
         if (result?.data?.status === "Success") {
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
@@ -1914,7 +1916,7 @@ const RetailBill = () => {
       paymentOrderCreate.checkoutAmount = checkoutAmount;
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
 
-    await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      await ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -2312,7 +2314,7 @@ const RetailBill = () => {
     );
   };
 
-  const saveOrderAsDraft = async() => {
+  const saveOrderAsDraft = async () => {
     apiSchemaData.remarks = remarks;
     const medexOrder = await ordersService
       .getOrderByVisitId(
@@ -2396,7 +2398,7 @@ const RetailBill = () => {
       }
 
 
-     await ordersService.createOrdersData(apiSchemaData).then((res) => {
+      await ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {
           // setOrderId(()=>res?.data?.orderId);
           let tempApiData = { ...apiSchemaData };
@@ -2427,7 +2429,7 @@ const RetailBill = () => {
   };
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
-    setApiSchemaData((objApi:any)=>({...objApi,remarks:e?.target?.value}));
+    setApiSchemaData((objApi: any) => ({ ...objApi, remarks: e?.target?.value }));
   }
   const submitRemarksHandler = async (remarks: any) => {
 

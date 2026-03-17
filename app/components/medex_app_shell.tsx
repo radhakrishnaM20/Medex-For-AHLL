@@ -631,13 +631,14 @@ function MedeXAppShell({
                 </Transition>
               </Menu>
             </div>
-            <SearchCommandPalette
+            {
+              show===true &&<SearchCommandPalette
               show={show}
               setShow={setShow}
               setSearchField={setSearchField}
               setFamilyTag={setFamilyTag}
             />
-
+            }
 
             <div className="min-h-full overflow-hidden">
               <Transition.Root show={sidebarOpen} as={Fragment}>

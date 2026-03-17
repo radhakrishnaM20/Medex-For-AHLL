@@ -360,7 +360,7 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-    if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
+    if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)|| Mnumber?.length < 10) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
@@ -403,7 +403,7 @@ export default function MedexUid() {
       : null;
 
     let selectedItemData: any
-    if (userPreferences?.length > 0) {
+    if (userPreferences?.length > 0 ) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
 
       selectedItemData =
@@ -491,9 +491,7 @@ export default function MedexUid() {
       }
     }
   };
-  const getAgeFromEpoch = (date: any) => {
-    return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  };
+
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -1097,7 +1095,7 @@ export default function MedexUid() {
                     ))
                     : null}
 
-                  <SearchCommandPalette
+                  {show === true && <SearchCommandPalette
                     show={show}
                     setShow={setShow}
                     setSearchField={setSearchField}
@@ -1105,7 +1103,7 @@ export default function MedexUid() {
                     setFamilyTag={setFamilyTag}
                     primaryUser={primaryUser}
                     displayuserDetails={displayuserDetails}
-                  />
+                  />}
 
                 </div>
               </div>

@@ -403,11 +403,11 @@ const ActionsPanel = () => {
   };
   return (
     <div>
-      <SearchCommandPalette
+      {show === true && <SearchCommandPalette
         show={show}
         setShow={setShow}
         setSearchField={setSearchField}
-      />
+      />}
       <section
         aria-labelledby="quick-links-title"
         className="flex flex-col gap-y-8"

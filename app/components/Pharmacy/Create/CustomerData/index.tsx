@@ -574,7 +574,7 @@ const CustomerDataComponent = () => {
   async function fetchOptions(val: any): Promise<any> {
     if (val && val.length >= 3) {
       let result: any = await referralService.listReferrals(val);
-      let resourceDoc: any = await referralService.listDoctors(val);
+      let resourceDoc: any = await referralService.listDoctors(loggedInUser?.facilityInfo?.facilityId, val);
       let docReferrals = convertResourceDocToReferrals(resourceDoc.data.data);
       let referrals: any = result.data.referrals;
       referrals = [...referrals, ...docReferrals];

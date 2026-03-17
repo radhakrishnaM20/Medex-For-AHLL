@@ -453,10 +453,12 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     setTimeout(() => {
+     
       relationMapping();
     }, 1000);
     setUserDataOnClick(() => { });
-  }, []);
+  }, [show]);
+
   useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
@@ -658,7 +660,7 @@ export const SearchCommandPalette = ({
             fullName: primaryUser?.fullName,
             appUserId: primaryUser?.AppUserId,
             family: familyTag,
-            mobileNumber:primaryUser?.mobileNumber
+            mobileNumber: primaryUser?.mobileNumber
           };
           const objfamily = await iamService
             .postFamilyTags({ ...familySchema });
@@ -713,9 +715,9 @@ export const SearchCommandPalette = ({
               appUserDisplayId: primaryUser?.uhId,
               fullName: primaryUser?.fullName,
               family: familyTag,
-              mobileNumber:primaryUser?.mobileNumber,
+              mobileNumber: primaryUser?.mobileNumber,
               appUserId: primaryUser?.AppUserId,
-              
+
             };
 
             const objfamily = await iamService

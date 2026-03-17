@@ -513,10 +513,10 @@ export async function convertIntoOrderObj(
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {
     const doctorInfo: any = await referralService.listReferrals(
-      referredDoctor.label
+    referredDoctor.label
     );
     const resourceDocs: any = await referralService.listDoctors(
-      referredDoctor.label
+      data?.facilityInfo?.facilityId,referredDoctor.label
     );
     let docReferrals = convertResourceDocToReferrals(resourceDocs.data.data);
     let docList = doctorInfo?.data?.referrals || [];

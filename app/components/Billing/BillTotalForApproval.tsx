@@ -10,7 +10,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     const [localRefundedToSponsor, setLocalRefundedToSponsor] = useState(0)
 
     useEffect(() => {
-        getRefunds()
+        if(apiData?.postBillDiscount){
+
+            getRefunds()
+        }
     }, [apiData?.postBillDiscount])
 
     const getRefunds = async () => {
