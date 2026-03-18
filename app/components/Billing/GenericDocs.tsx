@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
-import ordersService from "../../services/orders.service";
-import Loader from "./Loader";
-import { dateNew } from "../../components/Billing/ReUsableFunctions";
-import Model from "../Billing/model";
 import { Button } from "antd";
 import { DownloadOutline } from "heroicons-react";
-import blobService from "../../services/blob.service";
+import { useEffect, useState } from "react";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import configService from "../../config";
+import { useAppSelector } from "../../redux/hooks";
+import blobService from "../../services/blob.service";
+import ordersService from "../../services/orders.service";
+import Model from "../Billing/model";
+import Loader from "./Loader";
 
 const GenericDocs = ({ medexUserId }: any) => {
     const blobUrl: any = configService.blob().url;
@@ -33,8 +33,13 @@ const GenericDocs = ({ medexUserId }: any) => {
         setOpenModal(() => false);
     };
     useEffect(() => {
+        // Fetch when both patientId and facilityId are available.
+        // This avoids calling the API with empty patientId on initial mount and ensures we refetch
+        // when `medexUserId` arrives after the parent loads the customer details.
+        if (!medexUserId) return;
+        if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return;
         Ordersbyid();
-    }, [loggedInUser])
+    }, [medexUserId, loggedInUser?.decodedTokenInfo?.facility?.facilityId])
 
     async function handleDownload(url: string) {
         const blobName = url.split(`${blobUrl}/blob/`);
@@ -46,7 +51,6 @@ const GenericDocs = ({ medexUserId }: any) => {
     //Filtering Empty , Null , undefined and array of array Orders 
     let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs?.genericDocumentsUpload?.length > 0).flatMap((doc: any) => doc?.genericDocumentsUpload?.map((d: any) => { return { orderDisplayId: doc?.orderDisplayId, orderBillId: doc?.orderBillId, orderType: doc?.orderType, uploadedDate: doc?.metaInfo?.updatedAt, ...d } })).filter((obj: any) => obj?.url)
 
-    // console.log(orderDocuments, Orderslist, "orderDocuments")
 
     return (
         <>

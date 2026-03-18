@@ -1164,7 +1164,7 @@ const RetailItemsList = ({
     setCheckOutButtonDisbale(() => false);
   }, [mappedItems?.length]);
 
-  console.log(mappedItems, "mappedItemsmappedItemsmappedItemsmappedItemsmappedItems");
+  // console.log(mappedItems, "mappedItemsmappedItemsmappedItemsmappedItemsmappedItems");
 
   useEffect(() => {
     tableItemData?.map((objItems: any) => {
