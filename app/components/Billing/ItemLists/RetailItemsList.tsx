@@ -147,8 +147,8 @@ const RetailItemsList = ({
       let newTableItemData = tableItemData?.filter((value: any) => {
         if (
           value.itemId !== itemId ||
-          (value.rateCardInfo.rateCardId !== rateCardId &&
-            value.itemId === itemId)
+          (value?.rateCardInfo?.rateCardId !== rateCardId &&
+            value?.itemId === itemId)
         ) {
           return value;
         }
@@ -163,14 +163,14 @@ const RetailItemsList = ({
         tableItemData?.filter((value: any) => {
           if (
             value.itemId === itemId ||
-            (value.rateCardInfo.rateCardId == rateCardId &&
+            (value?.rateCardInfo?.rateCardId == rateCardId &&
               value.itemId === itemId)
           ) {
             if (
               !ApiData?.deletedLineItems?.some(
                 (objitem: any) =>
                   value?.itemId === objitem?.itemId ||
-                  (value?.rateCardInfo.rateCardId ==
+                  (value?.rateCardInfo?.rateCardId ==
                     objitem?.rateCardInfo?.rateCardId &&
                     value?.itemId === objitem?.itemId)
               )
@@ -326,7 +326,7 @@ const RetailItemsList = ({
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
       if (
-        tableItemData[idx].discountInfo.discountType == DiscountType.PERCENTAGE
+        tableItemData[idx]?.discountInfo?.discountType == DiscountType.PERCENTAGE
       ) {
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity -
@@ -337,7 +337,7 @@ const RetailItemsList = ({
         tableItemData[idx].price =
           tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       } else if (
-        tableItemData[idx].discountInfo.discountType == DiscountType.RUPEE
+        tableItemData[idx]?.discountInfo?.discountType == DiscountType.RUPEE
       ) {
         tableItemData[idx].price =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
@@ -383,7 +383,7 @@ const RetailItemsList = ({
     // debugger;
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
-      if (tableData[idx].discountInfo.discountType == DiscountType.PERCENTAGE) {
+      if (tableData[idx]?.discountInfo?.discountType == DiscountType.PERCENTAGE) {
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity -
           (tableData[idx].unitPrice *
@@ -394,7 +394,7 @@ const RetailItemsList = ({
         tableData[idx].price =
           tableData[idx].unitPrice * tableData[idx].quantity;
       } else if (
-        tableItemData[idx].discountInfo.discountType == DiscountType.RUPEE
+        tableItemData[idx]?.discountInfo?.discountType == DiscountType.RUPEE
       ) {
         tableItemData[idx].price =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;

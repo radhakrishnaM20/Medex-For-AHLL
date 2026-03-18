@@ -1315,7 +1315,7 @@ const CorporateSettle = (props: any) => {
 
   const renderAmtValue = useCallback(
     (val: any) => {
-      debugger;
+      // debugger;
       const selectedDepDebitList =
         agreementsState.selectedEmpDepositList?.filter(
           (item: any) =>
