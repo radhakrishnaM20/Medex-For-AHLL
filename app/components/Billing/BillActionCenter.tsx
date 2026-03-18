@@ -1093,7 +1093,7 @@ const BillActionCenter = ({
     const isDiscretionary =
       discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount ||
       discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount;
-
+    // debugger;
     try {
 
       /* ---------- Discretionary Validation ---------- */
@@ -1103,6 +1103,15 @@ const BillActionCenter = ({
 
         if (!authorityApproverForDiscretionary?.email) {
           setAlertMessage("Please select Approver for discount");
+          setAlertMessageStatus(true);
+          setLoading(flase);
+          return;
+        }
+
+        /* ---------- Discount Category ---------- */
+
+        if (isNullOrEmpty(discountInfo?.discCategoryType)) {
+          setAlertMessage("Please Select Discount Category Type");
           setAlertMessageStatus(true);
           setLoading(flase);
           return;
@@ -1128,14 +1137,7 @@ const BillActionCenter = ({
         return;
       }
 
-      /* ---------- Discount Category ---------- */
 
-      if (isNullOrEmpty(discountInfo?.discCategoryType)) {
-        setAlertMessage("Please Select Discount Category Type");
-        setAlertMessageStatus(true);
-        setLoading(flase);
-        return;
-      }
 
       /* ---------- Order Refresh Validation ---------- */
 

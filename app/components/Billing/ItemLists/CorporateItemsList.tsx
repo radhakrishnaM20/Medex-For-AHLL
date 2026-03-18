@@ -706,23 +706,9 @@ const CorporateItemsList = ({
         };
         return updated;
       };
-
-      // Update both states (NO duplication)
       setMappedItems((prev: any) => updateList(prev));
       setTableItemData((prev: any) => updateList(prev));
-      // const newMappedItems = [...mappedItems];
-      // newMappedItems[index] = {
-      //   ...newMappedItems[index],
-      //   capAppointmentPackageId: text?.target?.value
-      // };
-      // setMappedItems(() => newMappedItems);
-
-      // const newTableItemData = [...tableItemData];
-      // newTableItemData[index] = {
-      //   ...newTableItemData[index],
-      //   capAppointmentPackageId: text?.target?.value
-      // };
-      // setTableItemData(() => newTableItemData);
+      
     }
   }
 

@@ -509,7 +509,7 @@ const BillAddItem = ({
       console.log(apiSchemaData, discountInfo, "apiSchemaData?.discountInfo in onItemSelected")
       //  Sponsorship
       applySponsorship(tableItemData);
-      debugger;
+      // debugger;
       // Discount logic (UNCHANGED)
       if (
         apiSchemaData?.discountInfo?.planCategory ===
@@ -520,7 +520,7 @@ const BillAddItem = ({
           tableItemData
         );
       } else if (apiSchemaData?.discountInfo?.planId) {
-        debugger;
+        // debugger;
         await applyDiscountPlan(apiSchemaData?.discountInfo, tableItemData);
       }
 
@@ -1403,7 +1403,7 @@ const BillAddItem = ({
 
   async function applyDiscountPlan(discountPlanInfo: any, lineItems: any) {
     try {
-      debugger;
+      // debugger;
       let tempTableItemData = [...lineItems];
       setTableItemData([...lineItems]);
       if (
@@ -1412,7 +1412,7 @@ const BillAddItem = ({
         DiscountApplyingAs?.DiscretionaryDiscount
       ) {
         for (const lineItem of tempTableItemData) {
-          debugger;
+          // debugger;
           if (lineItem?.discountInfo?.isDiscountApplicable === true) {
             const { discountType, discountValue, discountRule }: any =
               await getDiscounntValue(lineItem, discountPlanInfo);

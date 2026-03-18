@@ -660,7 +660,7 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
-    debugger;
+    // debugger;
     setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {
@@ -682,7 +682,7 @@ function ApplyDiscount({
       item?.planId ? item?.planId : item?.id
     );
     let objtoday = moment().tz('Asia/Kolkata').unix();
-    debugger;
+    // debugger;
     if (Number(planInfo?.data?.discountPlan?.effectiveFrom) <= Number(objtoday) && Number(planInfo?.data?.discountPlan?.effectiveTo) >= Number(objtoday)) {
 
       tempDiscountInfo.isApprovalRequired =
@@ -805,7 +805,7 @@ function ApplyDiscount({
             }
           }
         });
-        debugger;
+        // debugger;
         // console.log(tempApiData, "approvalLog discounts-123");
         setApiSchemaData({ ...tempApiData });
         setTableItemData([...tableItemData]);
