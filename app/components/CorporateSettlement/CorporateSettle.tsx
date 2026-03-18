@@ -514,7 +514,7 @@ const CorporateSettle = (props: any) => {
       dataIndex: "balance",
       title: "Remaining Balance",
       render(value, record, index) {
-        debugger;
+        // debugger;
         let recvalue = settleValues[`${record.orderBillId}_settleAmt`] || 0;
         let tdsvalue = settleValues[`${record.orderBillId}_tdsAmt`] || 0;
         let disvalue = settleValues[`${record.orderBillId}_disallowanceAmt`] || 0;
