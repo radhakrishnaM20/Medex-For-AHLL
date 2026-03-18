@@ -25,6 +25,7 @@ import AskToAddItem from "./AskToAddItem";
 
 import "antd/dist/antd.css";
 import moment from "moment";
+import { ILineItem } from "../../schemaFiles/orders/lineItems-sku-Schema.types";
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -441,15 +442,16 @@ const BillAddItem = ({
 
       items.skuPrice = 0;
 
+      //commented here as we are already fetching the latest SKU details before this function call in addItemToLineitem function
       // Refresh SKU
-      if (items?.sku?.skuId) {
-        const { data } =
-          await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-            items.rateCardId,
-            items.sku.skuId
-          );
-        items.sku = data?.ratecardSku?.sku;
-      }
+      // if (items?.sku?.skuId) {
+      //   const { data } =
+      //     await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+      //       items.rateCardId,
+      //       items.sku.skuId
+      //     );
+      //   items.sku = data?.ratecardSku?.sku;
+      // }
 
       // SCM validation
       if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
@@ -481,13 +483,6 @@ const BillAddItem = ({
 
         let lineItem = await buildLineItem(items, context, selectedAgreement);
 
-        // let lineItem = buildLineItemSchemaFull(
-        //   items,
-        //   parameters,
-        //   attachments,
-        //   discountApplicableInfo
-        // );
-
         // Rate card adjustment
         if (items?.discountInfo) {
           lineItem = applyRateAdjustments(lineItem, items);
@@ -495,24 +490,26 @@ const BillAddItem = ({
         // debugger;
         setConsultationData({});
 
-        setApiSchemaData((prev: any) => ({
-          ...prev,
-          rateCardInfo: {
-            rateCardId: items?.rateCardId,
-            rateCardName: items?.rateCardName,
-          },
-        }));
+        // setApiSchemaData((prev: any) => ({
+        //   ...prev,
+        //   rateCardInfo: {
+        //     rateCardId: items?.rateCardId,
+        //     rateCardName: items?.rateCardName,
+        //   },
+        // }));
 
         lineItem.rateCardInfo = {
           rateCardId: items?.rateCardId,
           rateCardName: items?.rateCardName
         }
+        // setTableItemData(prev => [...prev, lineItem]);
         tableItemData.push({ ...lineItem });
       }
-
+      // debugger;
+      console.log(apiSchemaData, discountInfo, "apiSchemaData?.discountInfo in onItemSelected")
       //  Sponsorship
       applySponsorship(tableItemData);
-
+      debugger;
       // Discount logic (UNCHANGED)
       if (
         apiSchemaData?.discountInfo?.planCategory ===
@@ -522,8 +519,9 @@ const BillAddItem = ({
           apiSchemaData?.discountInfo,
           tableItemData
         );
-      } else if (discountInfo?.planId) {
-        await applyDiscountPlan(discountInfo, tableItemData);
+      } else if (apiSchemaData?.discountInfo?.planId) {
+        debugger;
+        await applyDiscountPlan(apiSchemaData?.discountInfo, tableItemData);
       }
 
       setTableItemData([...tableItemData]);
@@ -576,7 +574,7 @@ const BillAddItem = ({
     const basePrice =
       sku?.skuPrice || items?.visitCharge || items?.skuPrice || 0;
 
-    const objLineItem: any = {
+    const objLineItem: ILineItem = {
       //  Identity
       itemId: items?.skuId || sku?.skuId || items?.doctorId,
       itemName: items?.skuName || sku?.skuName || items?.doctorName,
@@ -665,6 +663,15 @@ const BillAddItem = ({
         )
         : [],
       status: LineItemStatus?.CREATED,
+      isDecrementAllowed:sku?.isDecrementAllowed ?? false,
+      isIncrementAllowed:sku?.isIncrementAllowed ?? false,
+      isCombinedTest:sku?.isCombinedTestAllowed ?? false,
+      isConsentRequired:sku?.isConsentRequired ?? false,
+      isCancelledAfterPostBill: false,
+      isHomeCollectionApplicable: sku?.isHomeCollectionApplicable ?? false,
+      isZenApplicable: sku?.isZenApplicable ?? false,
+      isDiscountEditable: sku?.isDiscountEditable ?? false,
+      packageCategory: sku?.packageCategory || null,
     };
     return objLineItem
   };
@@ -1386,6 +1393,9 @@ const BillAddItem = ({
       apiSchemaData.lineItems = updatedTableItemData;
       setTableItemData([...updatedTableItemData]);
       setApiSchemaData({ ...tempApiData });
+
+      setDiscountInfo({ ...discount });
+
     } catch (error: any) {
       console.error(error);
     }
@@ -1393,6 +1403,7 @@ const BillAddItem = ({
 
   async function applyDiscountPlan(discountPlanInfo: any, lineItems: any) {
     try {
+      debugger;
       let tempTableItemData = [...lineItems];
       setTableItemData([...lineItems]);
       if (
@@ -1401,9 +1412,10 @@ const BillAddItem = ({
         DiscountApplyingAs?.DiscretionaryDiscount
       ) {
         for (const lineItem of tempTableItemData) {
+          debugger;
           if (lineItem?.discountInfo?.isDiscountApplicable === true) {
             const { discountType, discountValue, discountRule }: any =
-              await getDiscounntValue(lineItem, discountInfo);
+              await getDiscounntValue(lineItem, discountPlanInfo);
 
             lineItem.discountInfo.discountType = discountType
               ? discountType
@@ -1487,22 +1499,34 @@ const BillAddItem = ({
             } else {
               tempDiscInfo.discountStatus = DiscountStatus.canProceed;
             }
-            apiSchemaData.discountInfo = tempDiscInfo;
+            // apiSchemaData.discountInfo = tempDiscInfo;
+
+            // setDiscountInfo({ ...tempDiscInfo });
+
             // console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
             setTableItemData([...tempTableItemData]);
-            setApiSchemaData(apiSchemaData);
+            setApiSchemaData((prev: any) => ({
+              ...prev,
+              discountInfo: tempDiscInfo
+            }));
           } else if (priceOfItemLessThanDiscount) {
             message.error(
               `Discount not applicable for items which has less price than discount.`,
               5
             );
-            setDiscountInfo({ ...{} });
+
+            setDiscountInfo({});
+
           }
-          setApiSchemaData({ ...apiSchemaData });
+          // setApiSchemaData({ ...apiSchemaData });
         } else {
+
           setDiscountInfo({});
-          apiSchemaData.discountInfo = {};
-          setApiSchemaData({ ...apiSchemaData });
+
+          setApiSchemaData((prev: any) => ({
+            ...prev,
+            discountInfo: {}
+          }));
           message.error(
             `Disocunt plan is not applicable to any of the items.`,
             5
@@ -1518,6 +1542,7 @@ const BillAddItem = ({
       console.error(error);
     }
   }
+  console.log(apiSchemaData, discountInfo, "apiSchemaDataapiSchemaData");
 
   async function getDiscounntValue(itemData: any, item: any) {
     try {

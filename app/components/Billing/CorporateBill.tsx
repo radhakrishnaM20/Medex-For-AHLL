@@ -63,7 +63,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
     return setTimeout(() => {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
-    }, 500);
+    }, 100);
   },
   ssr: false
 });

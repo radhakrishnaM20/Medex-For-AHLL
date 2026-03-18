@@ -74,7 +74,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
     return setTimeout(() => {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
-    }, 1000);
+    }, 10);
   },
   ssr: false
 });
@@ -201,7 +201,7 @@ const RetailBill = () => {
 
     const timer = setTimeout(() => {
       setShowActionCenter(true);
-    }, 3000);
+    }, 100);
 
     return () => clearTimeout(timer);
   }, []);
@@ -247,7 +247,7 @@ const RetailBill = () => {
           })
         }
         else {
-          setDiscountInfo([])
+          setDiscountInfo({})
         }
 
         amountPaid = Number(medexOrder?.amountPaid);
@@ -665,7 +665,7 @@ const RetailBill = () => {
         // apiSchemaFormat.refundAmount=0;
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
-        setDiscountInfo(() => { });
+        setDiscountInfo({});
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -2612,6 +2612,8 @@ const RetailBill = () => {
                 setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 cleardiscountButtonDisbale={cleardiscountButtonDisbale}
                 serviceWiseDiscount={serviceWiseDiscount}
+                setDiscountInfo={setDiscountInfo}
+                discountInfo={discountInfo}
               />
             </Suspense>
           }
@@ -2682,7 +2684,7 @@ const RetailBill = () => {
             ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
-                apiSchemaData={apiSchemaData?.customerInfo}
+                apiSchemaData={apiSchemaData}
                 setApiSchemaData={setApiSchemaData}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 // onItemSelected={onItemSelected}
