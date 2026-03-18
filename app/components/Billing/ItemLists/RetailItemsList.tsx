@@ -214,10 +214,10 @@ const RetailItemsList = ({
         setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
       }
 
-      else if (discountInfo?.planId) {
-        // console.log("applying line item wise disc")
-        applyDiscountPlan(discountInfo, newTableItemData);
-      }
+      // else if (discountInfo?.planId) {
+      //   // console.log("applying line item wise disc")
+      //   applyDiscountPlan(discountInfo, newTableItemData);
+      // }
 
     } else {
       setAlertMessageStatus(true);

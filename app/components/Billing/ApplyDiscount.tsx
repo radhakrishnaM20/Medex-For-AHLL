@@ -151,13 +151,13 @@ function ApplyDiscount({
 
   useEffect(() => {
     // debugger;
-    setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
+    setSelectedDiscountType(() => selectedDiscountType ? selectedDiscountType : apiSchemaData?.discountInfo?.planCategory);
     setDiscretionaryPercentage(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage));
     if (apiSchemaData?.discountInfo?.approverInfo) {
       setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo);
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
       setIsSelectedDiscretionaryDisocunt(() => true);
-    }
+    } 
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
@@ -192,12 +192,12 @@ function ApplyDiscount({
       discountValue: 0
     };
     clearDiscount(false)
-    setDiscountInfo(() => { });
+    setDiscountInfo({});
     setDiscretionaryPercentage(() => 0)
     setDiscountApprover()
     setDiscretionaryDiscountApprovers(() => []);
     setSelectedItem("")
-    setDiscountInfo({})
+
     setCleardiscountButtonDisbale(() => false);
     setApiSchemaData(() => apiSchemaData)
 
@@ -209,7 +209,7 @@ function ApplyDiscount({
     // debugger;
     apiSchemaData.discountInfo = {};
     setDiscretionaryPercentage(0);
-    setDiscountInfo(() => { });
+    setDiscountInfo({});
     if (Number(apiSchemaData?.totalAfterDiscount) === 0) {
       setOpen(true);
       setAlertMessage("Discount not applicable if there is no due amount ");
@@ -561,7 +561,7 @@ function ApplyDiscount({
     setIsSelectedDiscretionaryDisocunt(() => false);
     apiSchemaData.discountInfo = {};
     setDiscretionaryPercentage(0);
-    setDiscountInfo(() => { });
+    setDiscountInfo({});
     if (clearType === true) {
       setSelectedDiscountType(() => "");
       setDiscCategoryType(() => []);
@@ -660,7 +660,7 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
-    // debugger;
+    debugger;
     setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {
@@ -682,7 +682,7 @@ function ApplyDiscount({
       item?.planId ? item?.planId : item?.id
     );
     let objtoday = moment().tz('Asia/Kolkata').unix();
-
+    debugger;
     if (Number(planInfo?.data?.discountPlan?.effectiveFrom) <= Number(objtoday) && Number(planInfo?.data?.discountPlan?.effectiveTo) >= Number(objtoday)) {
 
       tempDiscountInfo.isApprovalRequired =
@@ -796,7 +796,7 @@ function ApplyDiscount({
 
               if (priceOfItemLessThanDiscount) {
                 setAlertMessageStatusForDisocunt(true);
-                setDiscountInfo({ ...{} });
+                setDiscountInfo({});
                 apiSchemaData.discountInfo = {};
                 setAlertMessageForDisocunt(
                   "Discount not applicable for items which has less price than discount"
@@ -805,13 +805,14 @@ function ApplyDiscount({
             }
           }
         });
+        debugger;
         // console.log(tempApiData, "approvalLog discounts-123");
         setApiSchemaData({ ...tempApiData });
         setTableItemData([...tableItemData]);
       }
       else {
         setSelectedItem("")
-        setDiscountInfo({ ...{} });
+        setDiscountInfo({});
         apiSchemaData.discountInfo = {};
         setApiSchemaData({ ...apiSchemaData })
         setAlertMessage(
@@ -1315,7 +1316,12 @@ function ApplyDiscount({
 
         <div className="col-span-3 flex flex-col">
           <div className="flex flex-row gap-x-4 ml-5">
-
+            {
+              console.log(selectedDiscountType, (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW),
+                apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved, "selectedDiscountType ,(apiSchemaData?.status === MedexOrderStatus.OPEN ||")
+            }
             {selectedDiscountType === DISCOUNT_TYPES.DISCOUNT_PLANS && (apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
               apiSchemaData?.discountInfo?.discountStatus !==
