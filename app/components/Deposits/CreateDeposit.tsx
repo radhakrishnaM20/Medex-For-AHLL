@@ -380,7 +380,7 @@ export default function CreateDeposit() {
         Number(partialAmount) <=
         Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
       ) {
-        debugger;
+        // debugger;
         if (
           ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
             tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&

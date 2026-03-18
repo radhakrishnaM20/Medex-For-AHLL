@@ -277,7 +277,7 @@ const BillAddDoctors = ({
               onChange={(item: any) => {
                 addDoctorDetails(item, getDocsFromSearch);
               }}
-              disabled={discountApprover ? true : false}
+              disabled={discountApprover && Object.keys(discountApprover).length > 0 ? true : false}
             >
               <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                 <Combobox.Input
