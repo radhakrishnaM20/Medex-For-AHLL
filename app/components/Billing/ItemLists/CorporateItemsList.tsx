@@ -690,24 +690,39 @@ const CorporateItemsList = ({
     setTableItemData([...tableItemData]);
     setApiSchemaData(() => ApiData);
   }
-
+  var regex = /^[a-zA-Z0-9 -]*$/;
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
-    var regex = /^[a-zA-Z0-9 -]*$/;
+
     let isValid = regex.test(text?.target?.value);
     if (isValid === true) {
-      const newMappedItems = [...mappedItems];
-      newMappedItems[index] = {
-        ...newMappedItems[index],
-        capAppointmentPackageId: text?.target?.value
-      };
-      setMappedItems(() => newMappedItems);
+      // Common updater
+      const updateList = (list: any[]) => {
+        if (!list?.[index]) return list;
 
-      const newTableItemData = [...tableItemData];
-      newTableItemData[index] = {
-        ...newTableItemData[index],
-        capAppointmentPackageId: text?.target?.value
+        const updated = [...list];
+        updated[index] = {
+          ...updated[index],
+          capAppointmentPackageId: text?.target?.value,
+        };
+        return updated;
       };
-      setTableItemData(() => newTableItemData);
+
+      // Update both states (NO duplication)
+      setMappedItems((prev: any) => updateList(prev));
+      setTableItemData((prev: any) => updateList(prev));
+      // const newMappedItems = [...mappedItems];
+      // newMappedItems[index] = {
+      //   ...newMappedItems[index],
+      //   capAppointmentPackageId: text?.target?.value
+      // };
+      // setMappedItems(() => newMappedItems);
+
+      // const newTableItemData = [...tableItemData];
+      // newTableItemData[index] = {
+      //   ...newTableItemData[index],
+      //   capAppointmentPackageId: text?.target?.value
+      // };
+      // setTableItemData(() => newTableItemData);
     }
   }
 
