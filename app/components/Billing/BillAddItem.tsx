@@ -602,7 +602,7 @@ const BillAddItem = ({
       targetFacilityInfo:
       {
         facilityId: items?.targetFacilityInfo?.facilityId
-          ? items?.targetFacilityInfo
+          ? items?.targetFacilityInfo?.facilityId
           : context?.facilityId,
         facilityName: context?.facilityName
       },
