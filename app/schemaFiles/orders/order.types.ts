@@ -188,3 +188,23 @@ export const updateOrderField = (
 
   return updatedOrder;
 };
+
+export interface OrderState {
+  apiSchemaData: any;
+  tableItemData: any[];
+  selectedAgreement: any;
+  discountInfo: any;
+  mappedItems: any[];
+  consultationData: any;
+  approvals: any[];
+}
+
+export type OrderAction =
+  | { type: 'SET_ORDER_DATA'; payload: Partial<OrderState> }
+  | { type: 'ADD_ITEM'; payload: any }
+  | { type: 'UPDATE_ITEM'; payload: { index: number; data: any } }
+  | { type: 'REMOVE_ITEM'; payload: { itemId: string; rateCardId: string } }
+  | { type: 'APPLY_DISCOUNT'; payload: any }
+  | { type: 'RESET_DISCOUNT' }
+  | { type: 'SYNC_MAPPED_ITEMS'; payload: any[] }
+  | { type: 'SET_APPROVALS'; payload: any[] };
