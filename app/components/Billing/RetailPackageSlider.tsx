@@ -31,8 +31,6 @@ function RetailPackageSlider({
       }
     });
 
-    // console.log(inclusions, tableItemData, "RetailPackageSlider");
-
     let tempTableItemData = [...tableItemData];
 
     tempTableItemData?.map((tableItem: any) => {
@@ -42,6 +40,8 @@ function RetailPackageSlider({
     });
     setTableItemData(tempTableItemData);
   };
+
+  console.log(inclusions,"inclusionsinclusions");
 
   const RetailpackagePrintFun = () => {
     window.open(`/print/retailPrintPackage?orderId=${orderId}&itemName=${inclusions?.itemName}`),
