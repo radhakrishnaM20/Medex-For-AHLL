@@ -604,7 +604,9 @@ const BillAddItem = ({
         facilityId: items?.targetFacilityInfo?.facilityId
           ? items?.targetFacilityInfo?.facilityId
           : context?.facilityId,
-        facilityName: context?.facilityName
+        facilityName: items?.targetFacilityInfo?.facilityName
+          ? items?.targetFacilityInfo?.facilityName
+          : context?.facilityName
       },
 
       careProviderInfo: {
@@ -663,10 +665,10 @@ const BillAddItem = ({
         )
         : [],
       status: LineItemStatus?.CREATED,
-      isDecrementAllowed:sku?.isDecrementAllowed ?? false,
-      isIncrementAllowed:sku?.isIncrementAllowed ?? false,
-      isCombinedTest:sku?.isCombinedTestAllowed ?? false,
-      isConsentRequired:sku?.isConsentRequired ?? false,
+      isDecrementAllowed: sku?.isDecrementAllowed ?? false,
+      isIncrementAllowed: sku?.isIncrementAllowed ?? false,
+      isCombinedTest: sku?.isCombinedTestAllowed ?? false,
+      isConsentRequired: sku?.isConsentRequired ?? false,
       isCancelledAfterPostBill: false,
       isHomeCollectionApplicable: sku?.isHomeCollectionApplicable ?? false,
       isZenApplicable: sku?.isZenApplicable ?? false,
