@@ -477,10 +477,10 @@ const BillAddItem = ({
 
         // Build Line Item (FULL SAFE)
         const context = {
-          facilityId: loggedInUser?.decodedTokenInfo?.facility,
-          facilityName: loggedInUser?.decodedTokenInfo?.facilityName,
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
-
+        // debugger;
         let lineItem = await buildLineItem(items, context, selectedAgreement);
 
         // Rate card adjustment
@@ -573,7 +573,7 @@ const BillAddItem = ({
     // debugger;
     const basePrice =
       sku?.skuPrice || items?.visitCharge || items?.skuPrice || 0;
-
+    // debugger;
     const objLineItem: ILineItem = {
       //  Identity
       itemId: items?.skuId || sku?.skuId || items?.doctorId,
@@ -593,7 +593,7 @@ const BillAddItem = ({
         discountType: DiscountType.PERCENTAGE,
         discount: sku?.discountPercent || 0
       },
-      // 🔹 Nested objects (SAFE MERGE)
+      // Nested objects (SAFE MERGE)
       chargeHeadInfo: {
         ...(sku?.chargeHeadInfo || {}),
         ...(items?.chargeHeadInfo || {}),
@@ -634,19 +634,19 @@ const BillAddItem = ({
         ...(items?.taxGroup || {}),
       },
 
-      // 🔹 Pricing
+      // Pricing
       unitPrice: basePrice,
       price: basePrice,
       baseUnitPrice: basePrice,
       quantity: sku?.itemQuantity || 1,
 
-      // 🔹 Financial defaults
+      // Financial defaults
       discountAmount: 0,
       taxAmount: 0,
       taxAfterDiscount: 0,
       sponsorshipAmount: 0,
 
-      // 🔹 Arrays
+      // Arrays
       parameters:
         sku?.parameters?.map((p: any) => ({
           parameterType: p,
@@ -660,8 +660,10 @@ const BillAddItem = ({
         })) || [],
 
       inclusions: Array.isArray(sku?.inclusions || items?.inclusions)
-        ? (sku?.inclusions || items?.inclusions).map(async (inc: any) =>
-          await mapSkuToLineItem(inc, context)
+        ? await Promise.all(
+          (sku?.inclusions || items?.inclusions).map((inc: any) =>
+            mapSkuToLineItem(inc, context)
+          )
         )
         : [],
       status: LineItemStatus?.CREATED,
