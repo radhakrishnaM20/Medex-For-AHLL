@@ -766,7 +766,7 @@ export const MapTemplates = () => {
   };
   // console.log(skuList, "skuListskuListskuListskuList");
   const selectedTestHandler = async (tests: any) => {
-    setLoading(true);
+    // setLoading(true);
     try {
       setTestId({ testId: tests?.skuId, testName: tests?.skuName });
 
@@ -815,7 +815,7 @@ export const MapTemplates = () => {
         return [...prev, schema];
       });
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
 
     // if (assignedTemplates?.data?.templateAssign?.length > 0) {
