@@ -473,123 +473,85 @@ const DiscountApproval = () => {
   //     apiSchemaData.lineItems = tableItemData;
   //     setApiSchemaData(apiSchemaData);
   //     ordersService.createOrdersData(apiSchemaData).then((res) => {
-  //       paymentOrderCreate.medexOrderId = res?.data?.orderId;
-  //       let paymetOrder = paymentOrderCreate;
-  //       paymetOrder.medexOrderId = res?.data?.orderId;
-  //       ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-  //         if (res?.data?.checkoutId) {
-  //           let razorpayLink = ordersService.connectRazorpaygateway(
-  //             res?.data?.checkoutId,
-  //             apiSchemaData?.customerInfo?.phone,
-  //             apiSchemaData?.customerInfo?.email,
-  //             apiSchemaData?.customerInfo?.appUserId
-  //           );
-  //           router.push(razorpayLink);
-  //         }
-  //       });
-  //     });
-  //   } else {
-  //     ordersService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-  //       if (res?.data?.checkoutId) {
-  //         let razorpayLink = ordersService.connectRazorpaygateway(
-  //           res?.data?.checkoutId,
-  //           apiSchemaData?.customerInfo?.phone,
-  //           apiSchemaData?.customerInfo?.email,
-  //           apiSchemaData?.customerInfo?.appUserId
-  //         );
-  //         router.push(razorpayLink);
+  //       let orderId = res?.data?.orderId;
+  //       paymentOrderCreate.orderRefId = orderId;
+  //       paymentOrderCreate.checkoutAmount = partialAmount
+  //         ? partialAmount * 100
+  //         : apiSchemaData?.totalAfterDiscount * 100;
+  //       if (!apiSchemaData?.checkoutId) {
+  //         checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+  //           if (res?.data?.status === "Success") {
+  //             apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+  //             ordersService.updateCheckoutIdByOrderId(
+  //               orderId,
+  //               apiSchemaData.checkoutId
+  //             )
+  //               .then((res) => {
+  //                 if (res?.data?.status === "Success") {
+  //                   //apiSchemaData.checkoutId = res?.data?.checkoutId;
+  //                   let razorpayLink = checkoutService.connectRazorpaygateway(
+  //                     apiSchemaData?.checkoutId,
+  //                     apiSchemaData?.customerInfo?.phone,
+  //                     apiSchemaData?.customerInfo?.email,
+  //                     apiSchemaData?.customerInfo?.appUserId,
+  //                     apiSchemaData?.customerInfo?.appUserId
+
+  //                   );
+  //                   router.push(razorpayLink);
+  //                 }
+  //               })
+  //               .catch((err) => {
+  //                 // console.log(err);
+  //               });
+  //           }
+  //         });
   //       }
   //     });
+  //   } else {
+  //     if (!apiSchemaData?.checkoutId) {
+  //       checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
+  //         if (res?.data?.status === "Success") {
+  //           apiSchemaData.checkoutId = res?.data?.checkoutId;
+
+  //           ordersService.updateCheckoutIdByOrderId(
+  //             apiSchemaData?.orderId,
+  //             apiSchemaData?.checkoutId
+  //           )
+  //             .then((res) => {
+  //               if (res?.data?.status === "Success") {
+  //                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
+  //                 let razorpayLink = checkoutService.connectRazorpaygateway(
+  //                   apiSchemaData?.checkoutId,
+  //                   apiSchemaData?.customerInfo?.phone,
+  //                   apiSchemaData?.customerInfo?.email,
+  //                   apiSchemaData?.customerInfo?.appUserId,
+  //                   apiSchemaData?.customerInfo?.appUserId
+
+  //                 );
+  //                 router.push(razorpayLink);
+  //               }
+  //             })
+  //             .catch((err) => {
+  //               // console.log(err);
+  //             });
+  //         }
+  //       });
+  //     } else {
+  //       let razorpayLink = checkoutService.connectRazorpaygateway(
+  //         apiSchemaData?.checkoutId,
+  //         apiSchemaData?.customerInfo?.phone,
+  //         apiSchemaData?.customerInfo?.email,
+  //         apiSchemaData?.customerInfo?.appUserId,
+  //         apiSchemaData?.customerInfo?.appUserId
+  //       );
+  //       router.push(razorpayLink);
+  //     }
   //   }
   // };
 
-  const createPaymentOrder = async () => {
-    let openDate = moment(new Date()).unix();
-    if (queryId) {
-      apiSchemaData.openInfo.openedAt = openDate;
-      apiSchemaData.status = MedexOrderStatus.OPEN;
-      apiSchemaData.orderType = MedexOrderType.RETAIL;
-      apiSchemaData.lineItems = tableItemData;
-      setApiSchemaData(apiSchemaData);
-      ordersService.createOrdersData(apiSchemaData).then((res) => {
-        let orderId = res?.data?.orderId;
-        paymentOrderCreate.orderRefId = orderId;
-        paymentOrderCreate.checkoutAmount = partialAmount
-          ? partialAmount * 100
-          : apiSchemaData?.totalAfterDiscount * 100;
-        if (!apiSchemaData?.checkoutId) {
-          checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-            if (res?.data?.status === "Success") {
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-              ordersService.updateCheckoutIdByOrderId(
-                orderId,
-                apiSchemaData.checkoutId
-              )
-                .then((res) => {
-                  if (res?.data?.status === "Success") {
-                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    let razorpayLink = checkoutService.connectRazorpaygateway(
-                      apiSchemaData?.checkoutId,
-                      apiSchemaData?.customerInfo?.phone,
-                      apiSchemaData?.customerInfo?.email,
-                      apiSchemaData?.customerInfo?.appUserId,
-                      apiSchemaData?.customerInfo?.appUserId
-
-                    );
-                    router.push(razorpayLink);
-                  }
-                })
-                .catch((err) => {
-                  // console.log(err);
-                });
-            }
-          });
-        }
-      });
-    } else {
-      if (!apiSchemaData?.checkoutId) {
-        checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
-          if (res?.data?.status === "Success") {
-            apiSchemaData.checkoutId = res?.data?.checkoutId;
-
-            ordersService.updateCheckoutIdByOrderId(
-              apiSchemaData?.orderId,
-              apiSchemaData?.checkoutId
-            )
-              .then((res) => {
-                if (res?.data?.status === "Success") {
-                  //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                  let razorpayLink = checkoutService.connectRazorpaygateway(
-                    apiSchemaData?.checkoutId,
-                    apiSchemaData?.customerInfo?.phone,
-                    apiSchemaData?.customerInfo?.email,
-                    apiSchemaData?.customerInfo?.appUserId,
-                    apiSchemaData?.customerInfo?.appUserId
-
-                  );
-                  router.push(razorpayLink);
-                }
-              })
-              .catch((err) => {
-                // console.log(err);
-              });
-          }
-        });
-      } else {
-        let razorpayLink = checkoutService.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
-      }
-    }
-  };
-
   //=====================================update order ===================
+  
   const updateOrderDetails = () => {
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
       apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -617,11 +579,11 @@ const DiscountApproval = () => {
       router.push("./openBill");
     }
 
-    if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-      createPaymentOrder();
-      setTitleDatavalue("Updated Successfully");
-      setOpen(true);
-    }
+    // if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
+    //   createPaymentOrder();
+    //   setTitleDatavalue("Updated Successfully");
+    //   setOpen(true);
+    // }
   };
 
   const updateHandler = async () => {
@@ -649,45 +611,20 @@ const DiscountApproval = () => {
   };
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
-    /*
-    if (apiSchemaData.status == "cancelled" && cancelReason == "") {
-      alert("Please say the reason for cancel");
-      return;
-    }
-
-    if (tableItemData !== null && tableItemData.length === 0) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (tableItemData === null) {
-      alert("Please add Service(s) against the order ...!");
-      return;
-    }
-    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = "open";
-    }
-
-    if (apiSchemaData.status === "open") {
-      if (router?.query?.visitId) {
-        CreateOrdersData();
-      } else {
-        updateOpenOrder();
-      }
-    }
-    */
     updateHandler();
   };
 
-  const partialPayHandler = async () => {
-    if (!tableItemData.length) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please add services against the order ...!");
-    } else {
-      setLoading(true);
+  // const partialPayHandler = async () => {
+  //   if (!tableItemData.length) {
+  //     setAlertMessageStatus(true);
+  //     setAlertMessage("Please add services against the order ...!");
+  //   } else {
+  //     setLoading(true);
 
-      createPaymentOrder();
-    }
-  };
+  //     createPaymentOrder();
+  //   }
+  // };
+
   const partialAmountChange = async (e: any) => {
     if (e.target.value > apiSchemaData?.customerToPay) {
       setAlertMessageStatus(true);
@@ -733,7 +670,6 @@ const DiscountApproval = () => {
     let allSkuData = []
 
     tempTableItemData?.map(async (items: any) => {
-      // alert(`${JSON.stringify(items)}`);
       if (items?.rateCardInfo?.rateCardId !== '' && items?.rateCardInfo?.rateCardId !== null && items?.rateCardInfo?.rateCardId !== undefined) {
         await iamService.getSkuDetailsFromSkuIdAndRateCardId(items?.rateCardInfo?.rateCardId, items?.itemId).then((res) => allSkuData.push(res?.data?.ratecardSku))
         setAllSkuDataBySkuId(allSkuData)
@@ -792,10 +728,6 @@ const DiscountApproval = () => {
   };
 
   const approveDiscount = () => {
-    // if(apiSchemaData.status===MedexOrderStatus.OPEN ){
-    // apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
-    // setApiSchemaData(apiSchemaData);
-    // updateHandler();
     setButtonDisable(() => true);
     ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.APPROVED).then((res) => {
       if (res?.data?.approvalLog === "Action already taken") {
@@ -807,21 +739,8 @@ const DiscountApproval = () => {
           pathname: "../cancellation/cancellationDashboard",
         });
       }
-
     })
-
-
   };
-  // }
-  // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
-  //   apiSchemaData.specialDiscountInfo.discountStatus = DiscountStatus.approved;
-  //   setApiSchemaData(apiSchemaData);
-  //   updateHandler();
-  //   Router.push({
-  //     pathname: "../billing/pendingDiscountOrders",
-  //   });
-  // }
-
 
   const rejectDiscount = async () => {
 
@@ -842,165 +761,6 @@ const DiscountApproval = () => {
       }
 
     })
-  };
-
-  const onItemSelected = async (items: any) => {
-    items.skuPrice = 0;
-    let compareId: any;
-    if (items?.itemInfo?.itemName === "Consultation") {
-      setOpenConsultation(true);
-      setConsultationData(items);
-      return;
-    }
-    let indx = 0;
-    let itemStatus: boolean = false;
-    tableItemData
-      ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
-        if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          res?.rateCardId === items?.rateCardId &&
-          apiSchemaData?.orderType === MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.itemInfo?.itemId &&
-          apiSchemaData?.orderType !== MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        } else if (
-          res?.itemId === items?.skuId &&
-          apiSchemaData?.orderType === MedexOrderType.CUSTOM
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-        }
-      })
-      : null;
-
-    if (!itemStatus) {
-      const group: any = {
-        groupId: items?.skuGroup?.skuGroupId
-          ? items?.skuGroup?.skuGroupId
-          : items?.itemInfo?.group?.groupId,
-        groupName: items?.skuGroup?.skuGroupName
-          ? items?.skuGroup?.skuGroupName
-          : items?.itemInfo?.group?.groupName
-            ? items?.itemInfo?.group?.groupName
-            : "Consultation",
-      };
-
-      const subGroup = {
-        subGroupId: items?.skuSubGroup?.skuSubGroupId
-          ? items?.skuSubGroup?.skuSubGroupId
-          : items?.itemInfo?.subGroup?.subGroupId,
-        subGroupName: items?.skuSubGroup?.skuSubGroupName
-          ? items?.skuSubGroup?.skuSubGroupName
-          : items?.itemInfo?.subGroup?.subGroupName
-            ? items?.itemInfo?.subGroup?.subGroupName
-            : items?.specialityInfo?.specialityName,
-      };
-
-      const discountInfo = {
-        isDiscountApplicable:
-          items?.itemInfo?.discountInfo?.isDiscountApplicable,
-        discountType: items?.itemInfo?.discountInfo?.discountType,
-        maxDiscountCap: items?.itemInfo?.discountInfo?.maxDiscountCap,
-      };
-
-      const targetFacilityInfo = {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-      };
-
-      let lineItem = {
-        rateCardId: items?.rateCardId ? items?.rateCardId : items?.planId,
-        rateCardName: items?.rateCardName
-          ? items?.rateCardName
-          : items?.planName,
-        itemId: items?.skuId ? items?.skuId : items?.itemInfo?.itemId,
-        itemName: items?.skuName
-          ? items?.skuName
-          : items?.itemInfo?.itemName
-            ? items?.itemInfo?.itemName
-            : items?.doctorInfo?.doctorName,
-        itemCode: items?.skuCode ? items?.skuCode : items?.itemInfo?.itemCode,
-        itemDescription: items?.skuDescription
-          ? items?.skuDescription
-          : items?.itemInfo?.itemDescription,
-        itemType: items?.skuType ? items?.skuType : items?.itemInfo?.itemType,
-        inclusions: items?.inclusions ? items?.inclusions : [],
-        unitPrice:
-          // items?.skuPrice === 0 || items?.skuPrice
-          //   ? items?.skuPrice
-          //   : items?.itemInfo?.itemPrice,
-          items?.itemInfo?.itemPrice ||
-            (items?.visitCharge &&
-              apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-            ? items?.itemInfo?.itemPrice
-              ? items?.itemInfo?.itemPrice
-              : items?.visitCharge
-            : items?.skuPrice,
-        quantity: items?.skuQuantity ? items?.itemInfo?.itemQuantity : 1,
-        price:
-          items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-            : items?.itemInfo?.itemPrice
-              ? items?.itemInfo?.itemPrice *
-              (items?.itemInfo?.quantity ? items?.itemInfo?.quantity : 1)
-              : items?.visitCharge * 1,
-        taxInfo: items?.itemInfo?.taxGroup?.taxGroupId
-          ? items?.itemInfo?.taxGroup?.taxGroupId
-          : items?.taxGroup?.taxGroupId,
-        group: group,
-        subGroup: subGroup,
-        discountInfo: discountInfo,
-        targetFacilityInfo: targetFacilityInfo,
-        remarks: "",
-        isCancelled: false,
-      };
-
-      //   itemId: items?.skuId,
-      //   itemName: items?.skuName,
-      //   itemCode: items?.skuCode,
-      //   itemDescription: items?.skuDescription,
-      //   itemType: items?.skuType,
-      //   inclusions: items?.inclusions ? items?.inclusions : [],
-      //   status: "", // will be added in fulfillments
-      //   statusLog: [], // will be added in fulfillments
-      //   unitPrice: items?.skuPrice,
-      //   quantity: items?.skuQuantity
-      //     ? items?.skuQuantity
-      //     : 1,
-      //   price:
-      //     items?.skuPrice *
-      //     (items?.quantity ? items?.quantity : 1),
-      //   group: {
-      //     groupId: items?.skuGroup?.skuGroupId,
-      //     groupName: items?.skuGroup?.skuGroupName,
-      //   },
-      //   subGroup: {
-      //     subGroupId: items?.skuSubGroup?.skuSubGroupId,
-      //     subGroupName: items?.skuSubGroup?.skuSubGroupName,
-      //   },
-      //   remarks: "string",
-      // };
-
-      apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
-      apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
-      setApiSchemaData(apiSchemaData);
-      tableItemData.push(lineItem);
-    }
-    setTableItemData([...tableItemData]);
-    return tableItemData;
   };
 
   const applyDiscountForDiscretionaryDiscount = async (discount, lineItems) => {
@@ -1142,7 +902,7 @@ const DiscountApproval = () => {
             updateHandler={updateHandler}
             partialAmountChange={partialAmountChange}
             canceRefund={canceRefund}
-            partialPayHandler={partialPayHandler}
+            // partialPayHandler={partialPayHandler}
             hidecancel={hidecancel}
             setHideCancel={setHideCancel}
             setApiSchemaData={setApiSchemaData}
