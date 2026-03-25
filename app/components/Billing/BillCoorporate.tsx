@@ -782,7 +782,7 @@ const BillInfo = ({
     }
   }
 
-  console.log(apiData);
+  // console.log(apiData, "apidata-agreement details");
 
   return (
     <>
@@ -799,7 +799,8 @@ const BillInfo = ({
                   apiData.status === MedexOrderStatus.OPEN) &&
                   (apiData?.discountInfo?.discountStatus !==
                     DiscountStatus?.approved ||
-                    apiData?.discountInfo?.discountStatus === "") ?
+                    apiData?.discountInfo?.discountStatus === "" ||
+                    !apiData?.discountInfo?.discountStatus) ?
                   <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
               }
 

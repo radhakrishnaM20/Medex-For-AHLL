@@ -546,7 +546,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   async function handleDoctorChange(val: any): Promise<any[]> {
     if (val && val.length >= 3) {
-      let result: any = await referralService.listDoctors(val);
+      let result: any = await referralService.listDoctors(loggedInUser?.decodedTokenInfo?.facility?.facilityId, val);
+      // debugger;
       let referrals: any = result?.data?.data || [];
       if (referrals.length > 0) {
         referrals = referrals.map((item: any) => {
