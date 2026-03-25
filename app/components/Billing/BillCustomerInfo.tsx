@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Descriptions, Tooltip } from "antd";
 
-import { dobInEpochToAge, calculateAgeByDOB } from "../../utilities/commons";
+import { dobInEpochToAge, calculateAgeByDOB, calculateAge } from "../../utilities/commons";
 
 import "antd/dist/antd.css";
 
@@ -132,9 +132,12 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           className="text-gray-700 font-semibold"
           label="Age/ Gender"
         >
-          {customerDetails?.customerInfo?.dobInEpoch
+          {
+            calculateAge(customerDetails?.customerInfo?.appUserInfo?.ageDay, customerDetails?.customerInfo?.appUserInfo?.ageMonth, customerDetails?.customerInfo?.appUserInfo?.ageYear)
+          }
+          {/* {customerDetails?.customerInfo?.dobInEpoch
             ? calculateAgeByDOB(customerDetails?.customerInfo?.dobInEpoch)
-            : dobInEpochToAge(customerDetails?.customerInfo?.dob)}
+            : dobInEpochToAge(customerDetails?.customerInfo?.dob)} */}
           /&nbsp;
           {customerDetails?.customerInfo?.gender}
         </Descriptions.Item>

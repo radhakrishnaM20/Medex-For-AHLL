@@ -1263,7 +1263,7 @@ import loyaltyPointsService from '../../services/loyaltyPoints.service';
 import ordersService from "../../services/orders.service";
 import skuservice from "../../services/sku.service";
 import usersService from "../../services/users.service";
-import { calculateAgeByDOB } from "../../utilities/commons";
+import { calculateAge, calculateAgeByDOB } from "../../utilities/commons";
 import Openorders from "../registration/Openorders";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -2022,7 +2022,7 @@ export default function MedexUid() {
                     Age | Gender
                   </dt>
                   <dd className="mt-1 text-sm text-onSurface capitalize">
-                    {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)} | {Gender}
+                    {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)} | {Gender}
                   </dd>
                 </div>
               </div>
@@ -2380,7 +2380,7 @@ const CustomerDetailsTab = React.memo(function CustomerDetailsTab({
                 Gender & Age
               </dt>
               <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                {Gender} | {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)}
+                {Gender} | {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)}
               </dd>
             </div>
             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -2496,12 +2496,12 @@ const CustomerDetailsTab = React.memo(function CustomerDetailsTab({
       ) : null}
 
       {medexUser?.deactivatedInfo?.deactivatedAt ||
-      !patientActionButtons ||
-      !patientActionButtons?.find(
-        (button: any) =>
-          button?.key === patientActionButtonTypes?.customer_feedback &&
-          button?.value === true
-      ) ? null : (
+        !patientActionButtons ||
+        !patientActionButtons?.find(
+          (button: any) =>
+            button?.key === patientActionButtonTypes?.customer_feedback &&
+            button?.value === true
+        ) ? null : (
         <div className="py-2 ml-2 flex">
           <button
             onClick={(e) => feedbackSliderHandler(e)}
