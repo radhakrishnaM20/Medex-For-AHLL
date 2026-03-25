@@ -1500,7 +1500,7 @@ export default function MedexUid() {
   };
 
   // useCallback: stable reference for SearchCommandPalette to avoid unnecessary child re-renders
-  const SearchModalViewHandler = useCallback(() => {
+  const SearchModalViewHandler = () => {
     setShow(true);
     setFamilyTag(true);
     const primaryFamily = {
@@ -1519,7 +1519,8 @@ export default function MedexUid() {
     };
     setPrimaryUser(primaryFamily);
     // setSearchField((prev) => !prev); // Not used
-  }, [medexUID, AppUserDisplayId, PTitle, FullName, FName, MName, LName, name, Mnumber, AppUserId]);
+  }
+  // , [medexUID, AppUserDisplayId, PTitle, FullName, FName, MName, LName, name, Mnumber, AppUserId]);
 
   // Ref to hold latest displayuserDetails so effect can call it without listing it in deps (avoids double-fetch when medexUser updates)
   const displayuserDetailsRef = useRef<() => Promise<void>>(null);
@@ -1581,7 +1582,7 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   // useCallback: stable handler for billing/place-order buttons to avoid unnecessary re-renders of button list
-  const Placeorder = useCallback(async (e: any) => {
+  const Placeorder = async (e: any) => {
     if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber) || Mnumber?.length < 10) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
@@ -1712,7 +1713,8 @@ export default function MedexUid() {
         });
       }
     }
-  }, [Address, Gender, PTitle, Mnumber, AppUserDisplayId, medexUser, userPreferences, registrationInfo, name, loggedInUser, medexUID, router]);
+  } 
+  // [Address, Gender, PTitle, Mnumber, AppUserDisplayId, medexUser, userPreferences, registrationInfo, name, loggedInUser, medexUID, router]);
   // Not used
   // const getAgeFromEpoch = (date: any) => {
   //   return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
@@ -1722,11 +1724,11 @@ export default function MedexUid() {
   }
 
   // useCallback + immutable tabs: update current tab by returning new objects instead of mutating
-  const onTabSelected = useCallback((tab: any) => {
+  const onTabSelected = (tab: any) => {
     setTabs((prev: any) =>
       prev.map((t: any) => ({ ...t, current: t.name === tab.name }))
     );
-  }, []);
+  };
 
   const getScopesFromPreference = async (preferneces: any) => {
     let actionButtons = [{ name: "retail", value: "isRetailBillingEnable" },
