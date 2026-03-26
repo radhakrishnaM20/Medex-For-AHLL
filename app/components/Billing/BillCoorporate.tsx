@@ -782,7 +782,7 @@ const BillInfo = ({
     }
   }
 
-  // console.log(apiData, "apidata-agreement details");
+  console.log(apiData, "apidata-agreement details");
 
   return (
     <>

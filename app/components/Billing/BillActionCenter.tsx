@@ -308,9 +308,11 @@ const BillActionCenter = ({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
-    if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
-      data();
+    if (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.CANCELLED) {
+      // debugger;
       creditNoteData();
+      data();
+      
     }
     // getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
@@ -574,13 +576,12 @@ const BillActionCenter = ({
   const creditNoteData = () => {
     if ((orderId !== null && orderId !== undefined) || (creditNoteID !== null && creditNoteID !== undefined)) {
       // console.log(orderId, creditNoteID, "orderId,creditNoteID");
-
-      creditNoteService
-        .creditnoteByOrderId(
-          orderId ? orderId : creditNoteID,
-          // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          authToken
-        )
+      // debugger;
+      creditNoteService.creditnoteByOrderId(
+        orderId ? orderId : creditNoteID,
+        // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
         .then((response) => {
           setCreditNote([...response?.data?.CreditNote]);
         });

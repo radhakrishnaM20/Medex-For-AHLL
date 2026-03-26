@@ -356,7 +356,7 @@
 // }
 
 import dynamic from "next/dynamic";
-import React, { memo, useCallback, useState } from "react";
+import React, { memo, useState } from "react";
 import { MedexOrderStatus, medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
@@ -406,11 +406,11 @@ function RegenerateBill() {
     const [newInvoicePrintURL, setNewInvoicePrintURL] = useState<any>();
     const [printNewInvoiceButton, setPrintNewInvoiceButton] = useState(false);
 
-    const filterByOrderBillId = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const filterByOrderBillId = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSelectedFilterElement(e.target.value);
-    }, []);
+    }
 
-    const onSubmitButtonClick = useCallback(async () => {
+    const onSubmitButtonClick = async () => {
         setLoading(true);
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement);
         if (orderBillId?.data?.order === null) {
@@ -439,9 +439,9 @@ function RegenerateBill() {
             setOpen(true);
             setTableEnabled(false);
         }
-    }, [selectedFilterElement]);
+    }
 
-    const onGenerateNewInvoiceButton = useCallback(async () => {
+    const onGenerateNewInvoiceButton = async () => {
         const selectedOrder = filterOrderBillId?.[0];
         const medexUID = selectedOrder?.customerInfo?.medexUID;
 
@@ -465,9 +465,9 @@ function RegenerateBill() {
                 setPrintNewInvoiceButton(false);
             }
         }
-    }, [filterOrderBillId, getOrderIdFromFilteredOrder]);
+    }
 
-    const handleNewInvoicePrintDownload = useCallback(() => {
+    const handleNewInvoicePrintDownload = () => {
         if (newInvoicePrintURL) {
             const printWindow: any = window.open(newInvoicePrintURL, "_blank");
             printWindow.onload = function () {
@@ -481,7 +481,7 @@ function RegenerateBill() {
             setAlertMessage("Invoice details URL not found...!");
             setOpen(true);
         }
-    }, [newInvoicePrintURL]);
+    };
 
     return (
         <div className="-mt-16 h-screen">
