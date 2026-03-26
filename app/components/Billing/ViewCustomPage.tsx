@@ -287,9 +287,9 @@ const ViewCustomPage = () => {
             ?.registrationFeeStatus === "PENDING_PAYMENT"
         ) {
           let lineItemsSchema = {
-            aggrementInfo: {
-              aggrementId: "",
-              aggrementName: "",
+            agreementInfo: {
+              agreementId: "",
+              agreementName: "",
             },
             cancelRequestRaised: "",
             cancellationInfo: {

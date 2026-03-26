@@ -275,8 +275,8 @@ const BillInfo = ({
     };
 
     const agreementInfo = {
-      aggrementId: apiData?.agreementInfo?.agreementId,
-      aggrementName: apiData?.agreementInfo?.agreementName,
+      agreementId: apiData?.agreementInfo?.agreementId,
+      agreementName: apiData?.agreementInfo?.agreementName,
     };
 
     const quantity = pkg?.quantity || 1;
