@@ -369,7 +369,7 @@ function Cardiology() {
     (state: any) => state.preferences
   );
 
-  const getAhllAppScopes = useCallback(() => {
+  const getAhllAppScopes = () => {
     const cardiologyPreferences = userPreferences?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
@@ -382,7 +382,7 @@ function Cardiology() {
       );
       setLogo(LogoPref);
     }
-  }, [userPreferences]);
+  };
 
   useEffect(() => {
     if (userPreferences) {
@@ -392,7 +392,7 @@ function Cardiology() {
 
   const apiBody = CardiologyReportSchema;
 
-  const getDoctorInfo = useCallback(async () => {
+  const getDoctorInfo = async () => {
     let ResourceInfoFromEMRSchema: any;
     await iamService
       .getSignature(apiBody?.conductingDoctorInfo?.conductedById)
@@ -406,9 +406,9 @@ function Cardiology() {
         }
         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
       });
-  }, [apiBody?.conductingDoctorInfo?.conductedById]);
+  };
 
-  const getDiagnosisItems = useCallback(
+  const getDiagnosisItems =
     async (reportId: any) => {
       const filters: any = {};
       filters["reportId"] = reportId;
@@ -475,16 +475,15 @@ function Cardiology() {
       } else {
         setHideScmTestInfo(false);
       }
-    },
-    [loggedInUser?.resourceId]
-  );
+    }
+  
 
   useEffect(() => {
     getDiagnosisItems(router?.query?.reportId);
     if (apiBody?.conductingDoctorInfo?.conductedById) {
       getDoctorInfo();
     }
-  }, [router?.query?.reportId, loggedInUser, getDiagnosisItems, getDoctorInfo]);
+  }, [router?.query?.reportId, loggedInUser]);
 
   const updateCardiologyData = useCallback(
     async (e: any) => {
