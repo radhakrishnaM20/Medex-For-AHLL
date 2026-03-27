@@ -458,9 +458,9 @@ const RetailBill = () => {
             ?.registrationFeeStatus === "PENDING_PAYMENT"
         ) {
           let lineItemsSchema = {
-            aggrementInfo: {
-              aggrementId: "",
-              aggrementName: "",
+            agreementInfo: {
+              agreementId: "",
+              agreementName: "",
             },
             cancelRequestRaised: "",
             cancellationInfo: {
@@ -754,9 +754,9 @@ const RetailBill = () => {
           tableItemData.length === 0
         ) {
           let lineItemsSchema = {
-            aggrementInfo: {
-              aggrementId: "",
-              aggrementName: "",
+            agreementInfo: {
+              agreementId: "",
+              agreementName: "",
             },
             cancelRequestRaised: "",
             cancellationInfo: {

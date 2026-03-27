@@ -2511,8 +2511,8 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.8rem] uppercase break-words w-96 font-Bahnschrift">
-                                {objOrderData?.agreementInfo?.aggrementName
-                                  ? objOrderData?.agreementInfo?.aggrementName
+                                {objOrderData?.agreementInfo?.agreementName
+                                  ? objOrderData?.agreementInfo?.agreementName
                                   : objOrderData?.agreementInfo?.agreementName ? objOrderData?.agreementInfo?.agreementName : "--"}
                               </div>
                             ) : null}

@@ -31,9 +31,9 @@ export const lineItemsSchema ={
     rateCardId: "",
     rateCardName: "",
   },
-  aggrementInfo: {
-    aggrementId: "",
-    aggrementName: "",
+  agreementInfo: {
+    agreementId: "",
+    agreementName: "",
   },
   itemId: "",
   itemName: "",

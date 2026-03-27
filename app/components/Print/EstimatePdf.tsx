@@ -475,9 +475,9 @@ const EstimatePdf = ({
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                                 {" "}
                                 {estimateData?.lineItems?.[0]?.agreementInfo
-                                  ?.aggrementName
+                                  ?.agreementName
                                   ? estimateData?.lineItems?.[0]?.agreementInfo
-                                    ?.aggrementName
+                                    ?.agreementName
                                   : "--"}
                               </div>
                             ) : null}

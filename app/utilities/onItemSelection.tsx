@@ -144,8 +144,8 @@ export const onItemSelectionHadler = async (objItem: any, objTableItemData: any,
     };
 
     let agreementInfo = {
-      aggrementId: apiSchemaData?.agreementInfo?.agreementId,
-      aggrementName: apiSchemaData?.agreementInfo?.agreementName,
+      agreementId: apiSchemaData?.agreementInfo?.agreementId,
+      agreementName: apiSchemaData?.agreementInfo?.agreementName,
     };
 
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;

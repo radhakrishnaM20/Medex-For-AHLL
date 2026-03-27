@@ -365,8 +365,8 @@ export default function CapViewPopup({
           let totalAmount = 0;
           let customerToPay = 0;
           let agreementInfo = {
-            aggrementId: OrderSchema?.agreementInfo?.agreementId,
-            aggrementName: OrderSchema?.agreementInfo?.agreementName,
+            agreementId: OrderSchema?.agreementInfo?.agreementId,
+            agreementName: OrderSchema?.agreementInfo?.agreementName,
           };
 
           let inclusions: any = [];

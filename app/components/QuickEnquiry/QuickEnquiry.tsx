@@ -1013,8 +1013,8 @@ function QuickEnquiry() {
         }
 
         let agreementInfo = {
-            aggrementId: apiSchemaData?.agreementInfo.agreementId,
-            aggrementName: apiSchemaData?.agreementInfo.agreementName,
+            agreementId: apiSchemaData?.agreementInfo.agreementId,
+            agreementName: apiSchemaData?.agreementInfo.agreementName,
         };
 
 

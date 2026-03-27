@@ -102,9 +102,9 @@ export const cancellationInfo = {
 }
 
 export const lineItemsSchema = {
-  aggrementInfo:{
-    aggrementId:"",
-    aggrementName:""
+  agreementInfo:{
+    agreementId:"",
+    agreementName:""
   },
   itemId: "",
   itemDisplayId: "",
