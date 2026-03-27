@@ -973,17 +973,40 @@ export const formatAge = (days: any, months: any, years: any) => {
   }
 };
 
-export const calculateAgeByBillDate = (dobEpoch: number, billDate: number) => {
-  // debugger;
-  if (dobEpoch == null || isNaN(dobEpoch)) {
-    return; // Guard clause for invalid input
+ 
+/** Coerce API timestamps to Unix seconds for Luxon (handles null, strings, ms epochs). */
+function normalizeToUnixSeconds(input: unknown): number | null {
+  if (input == null || input === "") return null;
+  if (typeof input === "number") {
+    if (!Number.isFinite(input)) return null;
+    return input > 1e12 ? Math.floor(input / 1000) : Math.floor(input);
   }
-
-  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
-  const today = DateTime.fromSeconds(billDate, { zone: "utc" }).startOf("day");
-
+  if (typeof input === "string") {
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    if (!Number.isNaN(num)) {
+      return num > 1e12 ? Math.floor(num / 1000) : Math.floor(num);
+    }
+    const dt = DateTime.fromISO(trimmed, { zone: "utc" });
+    if (dt.isValid) return Math.floor(dt.toSeconds());
+    return null;
+  }
+  return null;
+}
+ 
+export const calculateAgeByBillDate = (dobEpoch: unknown, billDate: unknown) => {
+  const dobSec = normalizeToUnixSeconds(dobEpoch);
+  const billSec = normalizeToUnixSeconds(billDate);
+  if (dobSec == null || billSec == null) {
+    return;
+  }
+ 
+  const dob = DateTime.fromSeconds(dobSec, { zone: "utc" }).startOf("day");
+  const today = DateTime.fromSeconds(billSec, { zone: "utc" }).startOf("day");
+ 
   const diff = today.diff(dob, ["years", "months", "days"]).toObject();
-
+ 
   const ageParts = [];
   if (diff.years) {
     ageParts.push(`${Math.floor(diff.years)}Yrs`);
@@ -994,9 +1017,35 @@ export const calculateAgeByBillDate = (dobEpoch: number, billDate: number) => {
   if (diff.days) {
     ageParts.push(`${Math.floor(diff.days)}Days`);
   }
-
+ 
   return ageParts.join(" ");
 };
+ 
+
+// export const calculateAgeByBillDate = (dobEpoch: number, billDate: number) => {
+//   // debugger;
+//   if (dobEpoch == null || isNaN(dobEpoch)) {
+//     return; // Guard clause for invalid input
+//   }
+
+//   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
+//   const today = DateTime.fromSeconds(billDate, { zone: "utc" }).startOf("day");
+
+//   const diff = today.diff(dob, ["years", "months", "days"]).toObject();
+
+//   const ageParts = [];
+//   if (diff.years) {
+//     ageParts.push(`${Math.floor(diff.years)}Yrs`);
+//   }
+//   if (diff.months) {
+//     ageParts.push(`${Math.floor(diff.months)}Mths`);
+//   }
+//   if (diff.days) {
+//     ageParts.push(`${Math.floor(diff.days)}Days`);
+//   }
+
+//   return ageParts.join(" ");
+// };
 
 export function parseExcelDate(value: any): moment.Moment | null {
   if (!value) return null;
