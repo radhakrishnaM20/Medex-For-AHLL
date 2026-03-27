@@ -1060,12 +1060,12 @@ const BillActionCenter = ({
 
       const result: any = await ordersService.createOrdersData(ApiData);
 
-      if (!router?.query?.orderId) {
+      if (!ApiData?.orderId) {
 
         router.replace({
           pathname: "/billing/retailBill",
           query: {
-            orderId: result?.data?.orderId || apiSchemaData?.orderId,
+            orderId: result?.data?.orderId || ApiData?.orderId,
           },
         }).then(() => window.location.reload());
 
