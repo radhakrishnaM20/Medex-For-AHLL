@@ -312,7 +312,7 @@ const BillActionCenter = ({
       // debugger;
       creditNoteData();
       data();
-      
+
     }
     // getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
@@ -902,13 +902,37 @@ const BillActionCenter = ({
         },
       });
     };
+    debugger;
+    if (ApiData?.orderId) {
 
-    if (router?.query?.visitId) {
+      const medexOrder = await ordersService.getOrderByOrderId(
+        router?.query?.orderId || ApiData?.orderId,
+        facilityId
+      );
+      debugger;
+      setApiSchemaData((schemaData: any) => ({
+        ...schemaData,
+        visitId: medexOrder?.data?.order?.visitId,
+        checkoutId: medexOrder?.data?.order?.checkoutId,
+      }));
+
+      if (
+        medexOrder?.data?.order &&
+        medexOrder?.data?.order?.metaInfo?.updatedAt !==
+        ApiData?.metaInfo?.updatedAt
+      ) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true);
+        navigateToBill(medexOrder?.data?.order);
+        return;
+      }
+    }
+    else if (ApiData?.visitId) {
 
       const medexVisit = await ordersService.getOrderByVisitId(
-        router?.query?.visitId || apiSchemaData?.visitId,
+        router?.query?.visitId || ApiData?.visitId,
         facilityId,
-        apiSchemaData?.orderDisplayId
+        ApiData?.orderDisplayId
       );
 
       setApiSchemaData((schemaData: any) => ({
@@ -920,36 +944,11 @@ const BillActionCenter = ({
       if (
         medexVisit?.data?.order &&
         medexVisit?.data?.order?.metaInfo?.updatedAt !==
-        apiSchemaData?.metaInfo?.updatedAt
+        ApiData?.metaInfo?.updatedAt
       ) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true);
         navigateToBill(medexVisit?.data?.order);
-        return;
-      }
-    }
-
-    if (router?.query?.orderId) {
-
-      const medexOrder = await ordersService.getOrderByOrderId(
-        router?.query?.orderId || apiSchemaData?.orderId,
-        facilityId
-      );
-
-      setApiSchemaData((schemaData: any) => ({
-        ...schemaData,
-        visitId: medexOrder?.data?.order?.visitId,
-        checkoutId: medexOrder?.data?.order?.checkoutId,
-      }));
-
-      if (
-        medexOrder?.data?.order &&
-        medexOrder?.data?.order?.metaInfo?.updatedAt !==
-        apiSchemaData?.metaInfo?.updatedAt
-      ) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true);
-        navigateToBill(medexOrder?.data?.order);
         return;
       }
     }
@@ -1492,7 +1491,7 @@ const BillActionCenter = ({
       setAlertMessage("Please make payment before proceeding....!");
       setLoading(false);
       setDisableCreateOrder(false);
-      setCheckOutButtonDisbale(false);
+      (false);
       return;
     }
     ApiData.remarks = remarks;

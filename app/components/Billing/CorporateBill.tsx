@@ -200,237 +200,238 @@ const CorporateBill = () => {
   // console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    let schema = { ...apiSchemaFormat };
-    let amountPaid = 0;
-
-    setTableItemData([]);
-    setMappedItems([]);
-    setSelectedAgreement({});
-    schema.supportedDocuments = [];
-    schema.lineItems = [];
-    schema.payments = [];
-
-    const facilityId =
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-
-    const billingPreference = getScopes?.find(
-      (s) => s.preferenceType === PREFERENCE_TYPES?.BILLING
-    );
-
-    const approvalPreference = getScopes?.find(
-      (s) =>
-        s.preferenceType ===
-        PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
-    );
-
-    /* ---------------------------------
-       ORDER FETCH FLOW
-    ----------------------------------*/
-
-    if (router?.query?.orderId) {
-      setShown(true);
-
-      const medexOrder = (
-        await ordersService.getOrderByOrderId(objOrderId, facilityId)
-      )?.data?.order;
-
-      if (!medexOrder) return;
-
-      amountPaid = Number(medexOrder.amountPaid);
-
-      localStorage.setItem("orderId", objOrderId);
-      paymentOrderCreate.medexOrderId = objOrderId;
-
-      const {
-        customerInfo,
-        referralInfo,
-        rateCardInfo,
-        discountInfo,
-        lineItems,
-        payments,
-        supportedDocuments,
-      } = medexOrder;
-
-      schema = {
-        ...schema,
-        ...medexOrder,
-        totalAmount: Number(truncateToFixed(Number(medexOrder?.totalAmount), 2)),
-        employerToPay: Number(truncateToFixed(Number(medexOrder?.employerToPay), 2)),
-        customerToPay: Number(truncateToFixed(Number(medexOrder?.customerToPay), 2)),
-        amountPaid: Number(truncateToFixed(amountPaid, 2)),
-        dueAmount: Number(truncateToFixed(Number(medexOrder?.dueAmount), 2)),
-        totalAfterDiscount: Number(
-          truncateToFixed(Number(medexOrder?.totalAfterDiscount), 2)
-        ),
-        customerInfo: { ...customerInfo },
-        referralInfo: { ...referralInfo },
-        rateCardInfo: { ...rateCardInfo },
-        lineItems: [...(lineItems || [])],
-        payments: [...(payments || [])],
-        supportedDocuments: [...(supportedDocuments || [])],
-      };
-
-      setTableItemData(lineItems || []);
-      setSelectedAgreement({ ...medexOrder?.agreementInfo });
-
-      setBillInstructions(
-        medexOrder?.agreementInfo?.instructionsForBilling || []
-      );
-
-      setRemarks(medexOrder?.remarks);
-
-      if (
-        medexOrder?.discountInfo?.approverInfo &&
-        medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected
-      ) {
-        setDiscountApprover(medexOrder?.discountInfo?.approverInfo);
-      }
-
-      setDiscountInfo(medexOrder?.discountInfo);
-
-      setServiceWiseDiscount((prev) => ({
-        ...prev,
-        serviceWiseType: discountInfo?.planCategory,
-        discountMode: discountInfo?.discountInfo?.discountType,
-      }));
-
-      setDiscretionaryDiscountable(
-        discountInfo?.discountInfo?.discountValue
-      );
-
-      if (
-        schema?.status !== MedexOrderStatus.NEW &&
-        schema?.status !== MedexOrderStatus.OPEN &&
-        schema?.status !== MedexOrderStatus.PENDING
-      ) {
-        setTimeout(() => {
-          orderData(router?.query?.orderId);
-        }, 1000);
-      }
-    }
-
-    /* ---------------------------------
-       VISIT FLOW
-    ----------------------------------*/
-
-    if (queryId) {
-      const visitResponse = await ordersService.getPDetailsByVisit(
-        queryId,
-        facilityId
-      );
-
-      const visit = visitResponse?.data?.ahllVisit;
-
-      schema = {
-        ...schema,
-        visitId: queryId,
-        visitDisplayId: visit?.visitDisplayId,
-        orderType: visit?.orderType,
-        employerInfo: visit?.employerInfo,
-        status: "New Visit",
-        lineItems: [],
-        totalAmount: 0,
-        employerToPay: 0,
-        customerToPay: 0,
-        amountPaid: 0,
-        payments: [],
-        supportedDocuments: [],
-      };
-
-      const patient = visit?.patientDetails?.[0];
-
-      if (patient) {
-        schema.customerInfo = {
-          medexUID: patient?.medexUID,
-          appUserId: patient?.appUserId,
-          appUserDisplayId: patient?.appUserDisplayId,
-          fullName: patient?.patientName,
-          phone: patient?.mobileNo,
-          email: patient?.emailId,
-          dobInEpoch: patient?.dobInEpoch,
-          gender: patient?.gender,
-          address: patient?.address,
-          appUserInfo: patient?.appUserInfo,
-          reg_Date: patient?.reg_Date,
-        };
-      }
+    try {
+      let schema = { ...apiSchemaFormat };
+      let amountPaid = 0;
 
       setTableItemData([]);
+      setMappedItems([]);
       setSelectedAgreement({});
-    }
+      schema.supportedDocuments = [];
+      schema.lineItems = [];
+      schema.payments = [];
 
-    /* ---------------------------------
-       LEAD FLOW
-    ----------------------------------*/
+      const facilityId =
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
-    if (router?.query?.leadId) {
-      const lead = (await leadsService.getlead(router?.query?.leadId))
-        ?.data?.lead;
-
-      const user = await usersService.getMedexUser(
-        lead?.customerInfo?.medexUID
+      const billingPreference = getScopes?.find(
+        (s) => s.preferenceType === PREFERENCE_TYPES?.BILLING
       );
 
-      const medexUser = user?.data;
+      const approvalPreference = getScopes?.find(
+        (s) =>
+          s.preferenceType ===
+          PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+      );
 
-      schema.customerInfo = {
-        medexUID: lead?.customerInfo?.medexUID,
-        appUserId: lead?.customerInfo?.appUserId,
-        appUserDisplayId: lead?.customerInfo?.appUserDisplayId,
-        fullName: lead?.customerInfo?.fullName,
-        phone: medexUser?.appUserInfo?.mobileNumber,
-        email: lead?.customerInfo?.email,
-        dobInEpoch: lead?.customerInfo?.dobInEpoch,
-        gender: lead?.customerInfo?.gender,
-        address: lead?.customerInfo?.address,
-        appUserInfo: medexUser?.appUserInfo,
-      };
+      /* ---------------------------------
+         ORDER FETCH FLOW
+      ----------------------------------*/
+      debugger;
+      if (router?.query?.orderId) {
+        setShown(true);
 
-      schema.employerInfo = medexUser?.data?.employerInfo;
+        const medexOrder = (
+          await ordersService.getOrderByOrderId(objOrderId, facilityId)
+        )?.data?.order;
 
-      schema.status = MedexOrderStatus.NEW;
-      schema.orderType = MedexOrderType.RETAIL;
-      schema.lineItems = [];
+        if (!medexOrder) return;
 
-      setTableItemData([]);
-      setDiscountInfo({});
+        amountPaid = Number(medexOrder.amountPaid);
+
+        localStorage.setItem("orderId", objOrderId);
+        paymentOrderCreate.medexOrderId = objOrderId;
+
+        const {
+          customerInfo,
+          referralInfo,
+          rateCardInfo,
+          discountInfo,
+          lineItems,
+          payments,
+          supportedDocuments,
+        } = medexOrder;
+
+        schema = {
+          ...schema,
+          ...medexOrder,
+          totalAmount: Number(truncateToFixed(Number(medexOrder?.totalAmount), 2)),
+          employerToPay: Number(truncateToFixed(Number(medexOrder?.employerToPay), 2)),
+          customerToPay: Number(truncateToFixed(Number(medexOrder?.customerToPay), 2)),
+          amountPaid: Number(truncateToFixed(amountPaid, 2)),
+          dueAmount: Number(truncateToFixed(Number(medexOrder?.dueAmount), 2)),
+          totalAfterDiscount: Number(
+            truncateToFixed(Number(medexOrder?.totalAfterDiscount), 2)
+          ),
+          customerInfo: { ...customerInfo },
+          referralInfo: { ...referralInfo },
+          rateCardInfo: { ...rateCardInfo },
+          lineItems: [...(lineItems || [])],
+          payments: [...(payments || [])],
+          supportedDocuments: [...(supportedDocuments || [])],
+          metaInfo: medexOrder?.metaInfo
+        };
+
+        setTableItemData(lineItems || []);
+        setSelectedAgreement({ ...medexOrder?.agreementInfo });
+
+        setBillInstructions(
+          medexOrder?.agreementInfo?.instructionsForBilling || []
+        );
+
+        setRemarks(medexOrder?.remarks);
+
+        if (
+          medexOrder?.discountInfo?.approverInfo &&
+          medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected
+        ) {
+          setDiscountApprover(medexOrder?.discountInfo?.approverInfo);
+        }
+
+        setDiscountInfo(medexOrder?.discountInfo);
+
+        setServiceWiseDiscount((prev) => ({
+          ...prev,
+          serviceWiseType: discountInfo?.planCategory,
+          discountMode: discountInfo?.discountInfo?.discountType,
+        }));
+
+        setDiscretionaryDiscountable(
+          discountInfo?.discountInfo?.discountValue
+        );
+
+        if (
+          schema?.status !== MedexOrderStatus.NEW &&
+          schema?.status !== MedexOrderStatus.OPEN &&
+          schema?.status !== MedexOrderStatus.PENDING
+        ) {
+          setTimeout(() => {
+            orderData(router?.query?.orderId);
+          }, 1000);
+        }
+      }
+
+      /* ---------------------------------
+         VISIT FLOW
+      ----------------------------------*/
+
+      if (queryId) {
+        const visitResponse = await ordersService.getPDetailsByVisit(
+          queryId,
+          facilityId
+        );
+
+        const visit = visitResponse?.data?.ahllVisit;
+
+        schema = {
+          ...schema,
+          visitId: queryId,
+          visitDisplayId: visit?.visitDisplayId,
+          orderType: visit?.orderType,
+          employerInfo: visit?.employerInfo,
+          status: "New Visit",
+          lineItems: [],
+          totalAmount: 0,
+          employerToPay: 0,
+          customerToPay: 0,
+          amountPaid: 0,
+          payments: [],
+          supportedDocuments: [],
+        };
+
+        const patient = visit?.patientDetails?.[0];
+
+        if (patient) {
+          schema.customerInfo = {
+            medexUID: patient?.medexUID,
+            appUserId: patient?.appUserId,
+            appUserDisplayId: patient?.appUserDisplayId,
+            fullName: patient?.patientName,
+            phone: patient?.mobileNo,
+            email: patient?.emailId,
+            dobInEpoch: patient?.dobInEpoch,
+            gender: patient?.gender,
+            address: patient?.address,
+            appUserInfo: patient?.appUserInfo,
+            reg_Date: patient?.reg_Date,
+          };
+        }
+
+        setTableItemData([]);
+        setSelectedAgreement({});
+      }
+
+      /* ---------------------------------
+         LEAD FLOW
+      ----------------------------------*/
+
+      if (router?.query?.leadId) {
+        const lead = (await leadsService.getlead(router?.query?.leadId))
+          ?.data?.lead;
+
+        const user = await usersService.getMedexUser(
+          lead?.customerInfo?.medexUID
+        );
+
+        const medexUser = user?.data;
+
+        schema.customerInfo = {
+          medexUID: lead?.customerInfo?.medexUID,
+          appUserId: lead?.customerInfo?.appUserId,
+          appUserDisplayId: lead?.customerInfo?.appUserDisplayId,
+          fullName: lead?.customerInfo?.fullName,
+          phone: medexUser?.appUserInfo?.mobileNumber,
+          email: lead?.customerInfo?.email,
+          dobInEpoch: lead?.customerInfo?.dobInEpoch,
+          gender: lead?.customerInfo?.gender,
+          address: lead?.customerInfo?.address,
+          appUserInfo: medexUser?.appUserInfo,
+        };
+
+        schema.employerInfo = medexUser?.data?.employerInfo;
+
+        schema.status = MedexOrderStatus.NEW;
+        schema.orderType = MedexOrderType.RETAIL;
+        schema.lineItems = [];
+
+        setTableItemData([]);
+        setDiscountInfo({});
+      }
+
+      /* ---------------------------------
+         COMMON SETTINGS
+      ----------------------------------*/
+
+      setApiSchemaData(schema);
+
+      setGetDiscountStatus(
+        billingPreference?.preferenceInfo?.isDiscountEnabled
+      );
+
+      setEmailConfiguration(approvalPreference);
+
+      const oneHubPref = getScopes?.find(
+        (s) =>
+          s.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+
+      setOneHubUserPreferences(oneHubPref);
+
+      if (
+        schema?.lineItems?.some(
+          (item) => item?.status === LineItemStatus?.CANCELLED
+        )
+      ) {
+        getCreditNoteByPatientId();
+      }
+    } catch (error) {
+      console.error("getData error:", error);
+    } finally {
+      setLoading(false);
     }
-
-    /* ---------------------------------
-       COMMON SETTINGS
-    ----------------------------------*/
-
-    setApiSchemaData(schema);
-
-    setGetDiscountStatus(
-      billingPreference?.preferenceInfo?.isDiscountEnabled
-    );
-
-    setEmailConfiguration(approvalPreference);
-
-    const oneHubPref = getScopes?.find(
-      (s) =>
-        s.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
-    );
-
-    setOneHubUserPreferences(oneHubPref);
-
-    if (
-      schema?.lineItems?.some(
-        (item) => item?.status === LineItemStatus?.CANCELLED
-      )
-    ) {
-      getCreditNoteByPatientId();
-    }
-  } catch (error) {
-    console.error("getData error:", error);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   // console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
   // console.log(apiSchemaData, "api schema data first");
@@ -835,90 +836,90 @@ const CorporateBill = () => {
   };
 
   const updateHandler = async () => {
-  const visitId = router?.query?.visitId || apiSchemaData?.visitId;
-  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const visitId = router?.query?.visitId || apiSchemaData?.visitId;
+    const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
-  const medexOrder = await ordersService.getOrderByVisitId(
-    visitId,
-    facilityId,
-    apiSchemaData?.orderDisplayId
-  );
-
-  const order = medexOrder?.data?.order;
-
-  setApiSchemaData((schemaData: any) => ({
-    ...schemaData,
-    visitId: order?.visitId,
-    checkoutId: order?.checkoutId,
-  }));
-
-  /* ---------------- ORDER MODIFICATION CHECK ---------------- */
-
-  if (
-    order &&
-    order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt
-  ) {
-    setTitleDatavalue("Please Refresh Page");
-    setOpen(true);
-
-    router.push({
-      pathname: "/billing/corporatebill",
-      query: {
-        orderId: order?.orderId || apiSchemaData?.orderId,
-      },
-    });
-
-    return;
-  }
-
-  /* ---------------- CANCEL VALIDATION ---------------- */
-
-  if (
-    apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
-    !cancelReason
-  ) {
-    setAlertMessageStatus(true);
-    setAlertMessage("Please say the reason for cancel");
-    return;
-  }
-
-  /* ---------------- LINE ITEMS VALIDATION ---------------- */
-
-  if (!tableItemData?.length) {
-    setAlertMessageStatus(true);
-    setAlertMessage("Please add Service(s) against the order ...!");
-    return;
-  }
-
-  /* ---------------- DOCUMENT VALIDATION ---------------- */
-
-  const billInstructionsRequired =
-    billInstructions?.filter(
-      (instruction: any) => instruction?.isDocumentRequired
-    ) || [];
-
-  if (
-    billInstructionsRequired.length &&
-    apiSchemaData?.supportedDocuments?.length
-  ) {
-    const uploadedDocs = billInstructionsRequired.filter((instruction) =>
-      apiSchemaData.supportedDocuments.some(
-        (doc: any) =>
-          doc?.documentFor === instruction?.title && doc?.url
-      )
+    const medexOrder = await ordersService.getOrderByVisitId(
+      visitId,
+      facilityId,
+      apiSchemaData?.orderDisplayId
     );
 
-    if (!uploadedDocs.length) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please upload the supported documents....!");
+    const order = medexOrder?.data?.order;
+
+    setApiSchemaData((schemaData: any) => ({
+      ...schemaData,
+      visitId: order?.visitId,
+      checkoutId: order?.checkoutId,
+    }));
+
+    /* ---------------- ORDER MODIFICATION CHECK ---------------- */
+
+    if (
+      order &&
+      order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt
+    ) {
+      setTitleDatavalue("Please Refresh Page");
+      setOpen(true);
+
+      router.push({
+        pathname: "/billing/corporatebill",
+        query: {
+          orderId: order?.orderId || apiSchemaData?.orderId,
+        },
+      });
+
       return;
     }
-  }
 
-  /* ---------------- UPDATE ORDER ---------------- */
+    /* ---------------- CANCEL VALIDATION ---------------- */
 
-  updateOrderDetails();
-};
+    if (
+      apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
+      !cancelReason
+    ) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please say the reason for cancel");
+      return;
+    }
+
+    /* ---------------- LINE ITEMS VALIDATION ---------------- */
+
+    if (!tableItemData?.length) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please add Service(s) against the order ...!");
+      return;
+    }
+
+    /* ---------------- DOCUMENT VALIDATION ---------------- */
+
+    const billInstructionsRequired =
+      billInstructions?.filter(
+        (instruction: any) => instruction?.isDocumentRequired
+      ) || [];
+
+    if (
+      billInstructionsRequired.length &&
+      apiSchemaData?.supportedDocuments?.length
+    ) {
+      const uploadedDocs = billInstructionsRequired.filter((instruction) =>
+        apiSchemaData.supportedDocuments.some(
+          (doc: any) =>
+            doc?.documentFor === instruction?.title && doc?.url
+        )
+      );
+
+      if (!uploadedDocs.length) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        return;
+      }
+    }
+
+    /* ---------------- UPDATE ORDER ---------------- */
+
+    updateOrderDetails();
+  };
 
   const EstimateHandler = () => {
     estimateRoutingStatus = true;
