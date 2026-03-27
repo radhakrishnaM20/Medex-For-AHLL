@@ -2361,15 +2361,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      // console.log(schemaData, "schemaData.appUserInfo.title");
-      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith(
-        "."
-      )
-        ? schemaData?.appUserInfo?.title
-        : schemaData?.appUserInfo?.title === undefined ||
-          schemaData?.appUserInfo?.title === null
-          ? schemaData?.appUserInfo?.title + "."
-          : schemaData?.appUserInfo?.title;
+
+      const title = schemaData?.appUserInfo?.title;
+      
+      if (schemaData?.appUserInfo && title != null) {
+        schemaData.appUserInfo.title = title.endsWith(".")
+          ? title
+          : `${title}.`;
+      }
+     
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (

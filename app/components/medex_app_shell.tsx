@@ -632,12 +632,12 @@ function MedeXAppShell({
               </Menu>
             </div>
             {
-              show===true &&<SearchCommandPalette
-              show={show}
-              setShow={setShow}
-              setSearchField={setSearchField}
-              setFamilyTag={setFamilyTag}
-            />
+              <SearchCommandPalette
+                show={show}
+                setShow={setShow}
+                setSearchField={setSearchField}
+                setFamilyTag={setFamilyTag}
+              />
             }
 
             <div className="min-h-full overflow-hidden">

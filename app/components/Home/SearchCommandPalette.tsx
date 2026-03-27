@@ -2,7 +2,7 @@
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
-import { Fragment, useEffect, useState, useCallback } from "react";
+import { Fragment, useEffect, useState, useCallback,useRef } from "react";
 import { Router, useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
@@ -393,6 +393,17 @@ export const SearchCommandPalette = ({
     }
 
   };
+
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+      console.log(selectedUhid,noUserDialog,"noUserDta....!!!");
+    };
+  }, []);
+
+
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
@@ -400,13 +411,16 @@ export const SearchCommandPalette = ({
     const medexUser = await usersService.getUserByUHID(uhid);
     // console.log(medexUser, "medexUsermedexUser")
     // debugger;
+    if (!isMounted.current) return; // 🚨 safety check
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
+        return;
       } else {
         // debugger;
         setSelectedUhid(uhid);
         setNoUserDialog(true);
+        return;
       }
     } else if (medexUser) {
       setFamilyMemberdata((prev) => ({ ...prev, ...medexUser }));
@@ -424,10 +438,10 @@ export const SearchCommandPalette = ({
     }
     setShow(false);
   };
-  const clearLocalStorage = useCallback(() => {
+  const clearLocalStorage = () => {
     localStorage.removeItem("userPhoneNumber");
     localStorage.removeItem("userUhid");
-  }, []);
+  };
 
   const close = () => {
     setSearchedValue("")
@@ -453,7 +467,7 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     setTimeout(() => {
-     
+
       relationMapping();
     }, 1000);
     setUserDataOnClick(() => { });
@@ -1316,7 +1330,7 @@ export const SearchCommandPalette = ({
         </Dialog>
       </Transition.Root>
       <Transition.Root show={noUserDialog} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={setNoUserDialog}>
+        <Dialog as="div" className="relative z-10" onClose={()=>setNoUserDialog(false)}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"

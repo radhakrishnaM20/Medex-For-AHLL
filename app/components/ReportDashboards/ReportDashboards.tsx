@@ -1576,7 +1576,7 @@ const ReportDashboards = (tableId: any) => {
           (record: any) =>
             cancelledBillZRecords.push(record.creditFor === "cancel")
         );
-
+        debugger;
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundedInfo === null ||
@@ -1590,7 +1590,7 @@ const ReportDashboards = (tableId: any) => {
         );
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
-            objItems?.refundInfo === null ||
+            !objItems?.orderType &&
             objItems?.paymentInfo?.filter((objPays: any) =>
               objItems?.refundInfo?.some(
                 (objRefs: any) =>
@@ -1941,7 +1941,7 @@ const ReportDashboards = (tableId: any) => {
         if (myTransactions === true) {
           reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
         }
-
+        debugger;
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           selectedReport?.data?.reportTemplate?.reportTemplateName,
@@ -1976,7 +1976,7 @@ const ReportDashboards = (tableId: any) => {
         );
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
-            objItems?.refundInfo === null ||
+            !objItems?.orderType &&
             objItems?.paymentInfo?.filter((objPays: any) =>
               objItems?.refundInfo?.some(
                 (objRefs: any) =>

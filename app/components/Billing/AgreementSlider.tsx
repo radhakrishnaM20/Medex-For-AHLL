@@ -13,6 +13,8 @@ export default function AgreementSlider({
 }: any) {
   const { Text } = Typography;
   
+  console.log(agreementData,"agreementDataagreementData");
+
   return (
     <Drawer
       width={520}
