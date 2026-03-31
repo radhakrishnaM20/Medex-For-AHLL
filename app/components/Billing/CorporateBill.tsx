@@ -271,7 +271,8 @@ const CorporateBill = () => {
           lineItems: [...(lineItems || [])],
           payments: [...(payments || [])],
           supportedDocuments: [...(supportedDocuments || [])],
-          metaInfo: medexOrder?.metaInfo
+          metaInfo: medexOrder?.metaInfo,
+          facilityInfo: medexOrder?.facilityInfo||loggedInUser?.decodedTokenInfo?.facility,
         };
 
         setTableItemData(lineItems || []);
@@ -331,7 +332,7 @@ const CorporateBill = () => {
           visitDisplayId: visit?.visitDisplayId,
           orderType: visit?.orderType,
           employerInfo: visit?.employerInfo,
-          status: "New Visit",
+          status: MedexOrderStatus?.NEW,
           lineItems: [],
           totalAmount: 0,
           employerToPay: 0,
@@ -339,6 +340,18 @@ const CorporateBill = () => {
           amountPaid: 0,
           payments: [],
           supportedDocuments: [],
+          referralInfo: {
+            referralId: "",
+            referralType: "",
+            referralTypeId: "",
+            referralName: "",
+            clientId: "",
+            contactInfo: {
+              phoneNumber: "",
+              email: "",
+              address: null,
+            },
+          },
         };
 
         const patient = visit?.patientDetails?.[0];

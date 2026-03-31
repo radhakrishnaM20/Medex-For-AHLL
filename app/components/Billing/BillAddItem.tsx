@@ -697,7 +697,7 @@ const BillAddItem = ({
   ) {
     let lineItem = await mapSkuToLineItem(items, context);
 
-    // 🔹 Apply Rate Card Adjustment
+    //  Apply Rate Card Adjustment
     agreement?.rateCards?.forEach((rate: any) => {
       if (rate?.rateCardId !== items?.rateCardId) return;
 
