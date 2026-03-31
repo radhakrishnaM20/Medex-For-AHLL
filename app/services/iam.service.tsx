@@ -245,5 +245,6 @@ class IAM {
     })
   }
 }
+
 const iamService = new IAM();
 export default iamService;

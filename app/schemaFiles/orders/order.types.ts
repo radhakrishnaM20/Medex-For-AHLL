@@ -4,6 +4,8 @@ import { DiscountConfig } from "./discount.types";
 import { EmployerInfo } from "./employer.types";
 import { AgreementInfo } from "./agreement.types";
 import { InvoiceInfo } from "./invoice.types";
+import { PREFERENCE_TYPES } from "../../constants";
+import skuservice from "../../services/sku.service";
 
 export interface OrderSchema {
   orderId: string | null;
@@ -79,11 +81,11 @@ export interface OrderSchema {
 
   depositId: string | null;
   orderCategory: string | null;
-  billDateInfo:{
+  billDateInfo: {
     billCreatedAt: number | null;
     billCreatedBy: string | null;
-  },
-  postBillDiscount:DiscountConfig
+  };
+  postBillDiscount: DiscountConfig;
 }
 
 export interface FacilityInfo {
@@ -140,18 +142,14 @@ export interface ValueTransferInfo {
   rejectInfo: RejectInfo;
 }
 
- // for example to call below function in another component, you can do like this
+// for example to call below function in another component, you can do like this
 //setOrderData(prev =>
 //   updateOrderField(prev, "status", "CLOSED")
 //  updateOrderField(prev, "lineItems.1.price", 250)
 //  updateOrderField(prev, "customerInfo.phone", "9999999999")
 // );
 
-export const updateOrderField = (
-  order: any,
-  path: string,
-  value: any
-) => {
+export const updateOrderField = (order: any, path: string, value: any) => {
   const keys = path.split(".");
   const updatedOrder = { ...order };
 
@@ -200,11 +198,27 @@ export interface OrderState {
 }
 
 export type OrderAction =
-  | { type: 'SET_ORDER_DATA'; payload: Partial<OrderState> }
-  | { type: 'ADD_ITEM'; payload: any }
-  | { type: 'UPDATE_ITEM'; payload: { index: number; data: any } }
-  | { type: 'REMOVE_ITEM'; payload: { itemId: string; rateCardId: string } }
-  | { type: 'APPLY_DISCOUNT'; payload: any }
-  | { type: 'RESET_DISCOUNT' }
-  | { type: 'SYNC_MAPPED_ITEMS'; payload: any[] }
-  | { type: 'SET_APPROVALS'; payload: any[] };
+  | { type: "SET_ORDER_DATA"; payload: Partial<OrderState> }
+  | { type: "ADD_ITEM"; payload: any }
+  | { type: "UPDATE_ITEM"; payload: { index: number; data: any } }
+  | { type: "REMOVE_ITEM"; payload: { itemId: string; rateCardId: string } }
+  | { type: "APPLY_DISCOUNT"; payload: any }
+  | { type: "RESET_DISCOUNT" }
+  | { type: "SYNC_MAPPED_ITEMS"; payload: any[] }
+  | { type: "SET_APPROVALS"; payload: any[] };
+
+export const getRegistrationFeeItem = async (getScopes: any) => {
+  if (!getScopes?.length) return null;
+  debugger;
+  const scope = getScopes.find(
+    (s: any) => s?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE,
+  );
+
+  const skuDisplayId = scope?.preferenceInfo?.skuDisplayId;
+
+  if (!skuDisplayId) return null;
+  debugger;
+  const objSku = await skuservice.getRegistrationFeeInfo(skuDisplayId);
+  debugger;
+  return objSku;
+};

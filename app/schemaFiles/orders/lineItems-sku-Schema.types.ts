@@ -90,6 +90,7 @@ export interface ILineItem {
 export interface ISku {
   skuId: string;
   skuName: string;
+  skuDescription: string;
   skuCode?: string;
   skuDisplayId?: string;
   skuType: string;

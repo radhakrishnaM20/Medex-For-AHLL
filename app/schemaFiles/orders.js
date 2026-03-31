@@ -479,3 +479,4 @@ export const bookOrdersSchema = {
   invoiceBlobUrl: "",
   taxAfterDiscount: 0,
 };
+

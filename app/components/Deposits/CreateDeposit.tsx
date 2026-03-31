@@ -257,7 +257,7 @@ export default function CreateDeposit() {
             res?.data?.depositData?.availableAmount;
           depositSchemaFormat.visitDisplayId =
             res?.data?.depositData?.visitDisplayId;
-          depositSchemaFormat.checkoutId = null;
+          depositSchemaFormat.checkoutId = res?.data?.depositData?.checkoutId;
           depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
@@ -353,209 +353,381 @@ export default function CreateDeposit() {
   // console.log(partialAmount, "partialAmount");
 
   const createPaymentOrder = async () => {
+    const { referralInfo, totalAmount, paidAmount } = apiSchemaData;
+
+    // =============================
+    //  Referral Validation
+    // =============================
     if (
-      apiSchemaData?.referralInfo?.referralTypeId !== "Self" &&
-      apiSchemaData?.referralInfo?.referralTypeId !== ""
+      referralInfo?.referralTypeId !== "Self" &&
+      referralInfo?.referralTypeId !== "" &&
+      !referralInfo?.referralName
     ) {
-      if (
-        apiSchemaData?.referralInfo?.referralName?.length === 0 ||
-        apiSchemaData?.referralInfo?.referralName === null
-      ) {
-        setAlertMessage("Please Enter Referral Name");
-        setOpen(true);
-        setLoading(false);
-        return;
-      }
+      setAlertMessage("Please Enter Referral Name");
+      setOpen(true);
+      setLoading(false);
+      return;
     }
 
-    if (partialAmount > 0) {
-      let totalAmount = apiSchemaData?.totalAmount
-        ? Number(apiSchemaData?.totalAmount?.toFixed(2))
-        : 0;
-      let paidAmount = apiSchemaData?.paidAmount
-        ? Number(apiSchemaData?.paidAmount)
-        : 0;
-      if (
-        Number(partialAmount) > 0 &&
-        Number(partialAmount) <=
-        Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
-      ) {
-        // debugger;
-        if (
-          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
-            tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
-            tableItemData?.[0]?.isFullAmountApplicable === true &&
-            Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
-            Number(tableItemData?.[0]?.quantity) ===
-            Number(partialAmount) + Number(paidAmount)) ||
-          tableItemData?.[0]?.itemType === "item" ||
-          tableItemData?.[0]?.itemType === "sku" ||
-          tableItemData?.[0]?.itemType === "service" ||
-          tableItemData?.[0]?.itemType === "custom" ||
-          tableItemData?.[0]?.itemType === "consultation" ||
-          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
-            tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
-            tableItemData?.[0]?.isFullAmountApplicable !== true)
-        ) {
-          if (
-            tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE &&
-            Number(tableItemData?.[0]?.netValue) *
-            Number(tableItemData?.[0]?.quantity) >
-            Number(partialAmount) + Number(paidAmount)
-          ) {
-            // debugger;
-            setAlertMessage(
-              `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(paidAmount)
-              }`
-            );
-            setOpen(true);
-            setOpenModal(() => false);
-          } else {
-            setLoading(true);
-            setOpenModal(() => true);
-            if (visitId) {
-              setDisableCheckoutBtn(true);
-              apiSchemaData.skus = tableItemData;
-              depositservice.createDeposit(apiSchemaData).then((res) => {
-                // let depositId = res?.data?.depositId;
-                paymentOrderCreate.orderRefId = res?.data?.depositId;
-                //apiSchemaData.depositId = res?.data?.depositId;
-                paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
-                paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
-                paymentOrderCreate.checkoutAmount = partialAmount
-                  ? partialAmount * 100
-                  : 0;
-                checkoutService
-                  .paymentCheckoutCreate(paymentOrderCreate)
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
-                      apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                      let razorpayLink = checkoutService.connectRazorpaygateway(
-                        res?.data?.checkoutId,
-                        apiSchemaData?.customerInfo?.phone,
-                        apiSchemaData?.customerInfo?.email,
-                        apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId,
-                        "",
-                        res?.data?.checkoutId
-                      );
-                      router.push(razorpayLink);
-                    }
-                  });
-                return;
-              });
-            } else if (depositId) {
-              // debugger;
-              if (
-                depositId &&
-                partialAmount >
-                Number(
-                  (
-                    apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
-                  )?.toFixed(2)
-                )
-              ) {
-                // debugger;
-                setAlertMessage(
-                  `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
-                  Number(apiSchemaData?.paidAmount)
-                  }`
-                );
-                setOpen(true);
-                setOpenModal(() => false);
-                return;
-              } else {
-                setDisableCheckoutBtn(true);
-                apiSchemaData.skus = tableItemData;
-                depositservice.createDeposit(apiSchemaData).then((res) => {
-                  if (!apiSchemaData?.checkoutId) {
-                    checkoutService
-                      .paymentCheckoutCreate(paymentOrderCreate)
-                      .then(async (res) => {
-                        if (res?.data?.status === "Success") {
-                          apiSchemaData.checkoutId = res?.data?.checkoutId;
-                          // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-                          await depositservice
-                            .updateCheckoutIdByDepositId(
-                              apiSchemaData?.depositId,
-                              apiSchemaData?.checkoutId
-                            )
-                            .then((result) => {
-                              if (result?.data?.status === "Success") {
-                                apiSchemaData.checkoutId =
-                                  res?.data?.deposit?.checkoutId;
-                                let razorpayLink =
-                                  checkoutService.connectRazorpaygateway(
-                                    res?.data?.checkoutId,
-                                    apiSchemaData?.customerInfo?.phone,
-                                    apiSchemaData?.customerInfo?.email,
-                                    apiSchemaData?.customerInfo?.appUserId,
-                                    apiSchemaData?.customerInfo?.appUserId,
-                                    "",
-                                    res?.data?.checkoutId
-                                  );
-                                router.push(razorpayLink);
-                              }
-                            });
-                        }
-                      });
-                  } else {
-                    // debugger;
-                    let checkout = paymentOrderCreate;
-                    checkoutService
-                      .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
-                        checkout,
-                      })
-                      .then((res) => {
-                        if (res?.data?.status === "Success") {
-                          // debugger
-                          //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                          let razorpayLink =
-                            checkoutService.connectRazorpaygateway(
-                              apiSchemaData?.checkoutId,
-                              apiSchemaData?.customerInfo?.phone,
-                              apiSchemaData?.customerInfo?.email,
-                              apiSchemaData?.customerInfo?.appUserId,
-                              apiSchemaData?.customerInfo?.appUserId,
-                              "",
-                              res?.data?.data?.transactionKey
-                            );
-                          router.push(razorpayLink);
-                        }
-                      });
-                  }
-                });
-              }
-            }
-            // setLoading(false);
-            // setOpenModal(() => false);
-          }
-        } else {
-          // debugger;
-          setAlertMessage(
-            `You cannot deposit less than  ${(
-              Number(totalAmount) - Number(paidAmount)
-            )?.toFixed(2)} `
-          );
-          setOpenModal(() => false);
-          setOpen(true);
-        }
-      } else {
-        setAlertMessage(
-          `You cannot deposit more than   ${(
-            Number(totalAmount) - Number(paidAmount)
-          )?.toFixed(2)}`
-        );
-        setOpenModal(() => false);
-        setOpen(true);
-      }
-    } else {
+    if (!partialAmount || partialAmount <= 0) {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
-      setOpenModal(() => false);
+      setOpenModal(false);
+      return;
+    }
+
+    const total = Number(totalAmount?.toFixed(2)) || 0;
+    const paid = Number(paidAmount) || 0;
+    const remaining = Number((total - paid).toFixed(2));
+
+    // =============================
+    //  Amount Validation
+    // =============================
+    if (partialAmount > remaining) {
+      setAlertMessage(`You cannot deposit more than ${remaining}`);
+      setOpen(true);
+      setOpenModal(false);
+      return;
+    }
+
+    const firstItem = tableItemData?.[0];
+
+    const isValidItem =
+      firstItem?.itemType === "item" ||
+      firstItem?.itemType === "sku" ||
+      firstItem?.itemType === "service" ||
+      firstItem?.itemType === "custom" ||
+      firstItem?.itemType === "consultation" ||
+      (
+        [Sku_Type?.PACKAGE, Sku_Type?.PROHEALTH_PACKAGE].includes(firstItem?.itemType) &&
+        firstItem?.isFullAmountApplicable !== true
+      ) ||
+      (
+        [Sku_Type?.PACKAGE, Sku_Type?.PROHEALTH_PACKAGE].includes(firstItem?.itemType) &&
+        firstItem?.isFullAmountApplicable === true &&
+        Number(firstItem?.netValue?.toFixed(2)) * Number(firstItem?.quantity) ===
+        partialAmount + paid
+      );
+
+    if (!isValidItem) {
+      setAlertMessage(`You cannot deposit less than ${remaining}`);
+      setOpen(true);
+      setOpenModal(false);
+      return;
+    }
+
+    // =============================
+    //  Multi Visit Check
+    // =============================
+    if (
+      firstItem?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE &&
+      Number(firstItem?.netValue) * Number(firstItem?.quantity) >
+      partialAmount + paid
+    ) {
+      setAlertMessage(`You cannot deposit less than ${remaining}`);
+      setOpen(true);
+      setOpenModal(false);
+      return;
+    }
+
+    // =============================
+    //  Common Setup
+    // =============================
+    setLoading(true);
+    setOpenModal(true);
+    setDisableCheckoutBtn(true);
+
+    apiSchemaData.skus = tableItemData;
+
+    const createCheckoutAndRedirect = async (checkoutId: string) => {
+      debugger;
+      const razorpayLink = checkoutService.connectRazorpaygateway(
+        checkoutId,
+        apiSchemaData?.customerInfo?.phone,
+        apiSchemaData?.customerInfo?.email,
+        apiSchemaData?.customerInfo?.appUserId,
+        apiSchemaData?.customerInfo?.appUserId,
+        "",
+        checkoutId
+      );
+      router.push(razorpayLink);
+    };
+
+    const createCheckout = async (refId: string) => {
+      paymentOrderCreate.orderRefId = refId;
+      paymentOrderCreate.checkoutAmount = partialAmount * 100;
+
+      const res = await checkoutService.paymentCheckoutCreate(paymentOrderCreate);
+
+      if (res?.data?.status === "Success") {
+        const checkoutId = res?.data?.checkoutId || res?.data?.order?.checkoutId;
+        apiSchemaData.checkoutId = checkoutId;
+        await depositservice.updateCheckoutIdByDepositId(
+          refId,
+          checkoutId
+        );
+        await createCheckoutAndRedirect(checkoutId);
+      }
+    };
+
+    // =============================
+    //  VISIT FLOW
+    // =============================
+    if (visitId) {
+      const res = await depositservice.createDeposit(apiSchemaData);
+      const depositId = res?.data?.depositId;
+
+      paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${depositId}`;
+      paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${depositId}`;
+
+      await createCheckout(depositId);
+      return;
+    }
+
+    // =============================
+    //  EXISTING DEPOSIT FLOW
+    // =============================
+    if (depositId) {
+      if (partialAmount > remaining) {
+        setAlertMessage(`You cannot deposit less than ${remaining}`);
+        setOpen(true);
+        setOpenModal(false);
+        return;
+      }
+
+      const res = await depositservice.createDeposit(apiSchemaData);
+      debugger;
+      if (!apiSchemaData?.checkoutId) {
+        const checkoutRes = await checkoutService.paymentCheckoutCreate(paymentOrderCreate);
+
+        if (checkoutRes?.data?.status === "Success") {
+          const checkoutId = checkoutRes?.data?.checkoutId;
+          apiSchemaData.checkoutId = checkoutId;
+
+          await depositservice.updateCheckoutIdByDepositId(
+            apiSchemaData?.depositId,
+            checkoutId
+          );
+
+          await createCheckoutAndRedirect(checkoutId);
+        }
+      } else {
+        await checkoutService.updateCheckOutByCheckoutId(apiSchemaData.checkoutId, {
+          checkout: paymentOrderCreate,
+        });
+
+        await createCheckoutAndRedirect(apiSchemaData.checkoutId);
+      }
     }
   };
+
+
+  // below code commented for code optimization and to avoid multiple api calls on create deposit click, now checkout is created only once and updated if there are any changes in amount or items, earlier it was creating checkout on every click of create deposit button
+  // const createPaymentOrder = async () => {
+  //   if (
+  //     apiSchemaData?.referralInfo?.referralTypeId !== "Self" &&
+  //     apiSchemaData?.referralInfo?.referralTypeId !== ""
+  //   ) {
+  //     if (
+  //       apiSchemaData?.referralInfo?.referralName?.length === 0 ||
+  //       apiSchemaData?.referralInfo?.referralName === null
+  //     ) {
+  //       setAlertMessage("Please Enter Referral Name");
+  //       setOpen(true);
+  //       setLoading(false);
+  //       return;
+  //     }
+  //   }
+
+  //   if (partialAmount > 0) {
+  //     let totalAmount = apiSchemaData?.totalAmount
+  //       ? Number(apiSchemaData?.totalAmount?.toFixed(2))
+  //       : 0;
+  //     let paidAmount = apiSchemaData?.paidAmount
+  //       ? Number(apiSchemaData?.paidAmount)
+  //       : 0;
+  //     if (
+  //       Number(partialAmount) > 0 &&
+  //       Number(partialAmount) <=
+  //       Number((Number(totalAmount) - Number(paidAmount))?.toFixed(2))
+  //     ) {
+  //       // debugger;
+  //       if (
+  //         ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
+  //           tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
+  //           tableItemData?.[0]?.isFullAmountApplicable === true &&
+  //           Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
+  //           Number(tableItemData?.[0]?.quantity) ===
+  //           Number(partialAmount) + Number(paidAmount)) ||
+  //         tableItemData?.[0]?.itemType === "item" ||
+  //         tableItemData?.[0]?.itemType === "sku" ||
+  //         tableItemData?.[0]?.itemType === "service" ||
+  //         tableItemData?.[0]?.itemType === "custom" ||
+  //         tableItemData?.[0]?.itemType === "consultation" ||
+  //         ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||
+  //           tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
+  //           tableItemData?.[0]?.isFullAmountApplicable !== true)
+  //       ) {
+  //         if (
+  //           tableItemData?.[0]?.packageCategory ===
+  //           Sku_Category?.MULTI_VISIT_PACKAGE &&
+  //           Number(tableItemData?.[0]?.netValue) *
+  //           Number(tableItemData?.[0]?.quantity) >
+  //           Number(partialAmount) + Number(paidAmount)
+  //         ) {
+  //           // debugger;
+  //           setAlertMessage(
+  //             `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(paidAmount)
+  //             }`
+  //           );
+  //           setOpen(true);
+  //           setOpenModal(() => false);
+  //         } else {
+  //           setLoading(true);
+  //           setOpenModal(() => true);
+  //           if (visitId) {
+  //             setDisableCheckoutBtn(true);
+  //             apiSchemaData.skus = tableItemData;
+  //             depositservice.createDeposit(apiSchemaData).then((res) => {
+  //               // let depositId = res?.data?.depositId;
+  //               paymentOrderCreate.orderRefId = res?.data?.depositId;
+  //               //apiSchemaData.depositId = res?.data?.depositId;
+  //               paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
+  //               paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
+  //               paymentOrderCreate.checkoutAmount = partialAmount
+  //                 ? partialAmount * 100
+  //                 : 0;
+  //               checkoutService
+  //                 .paymentCheckoutCreate(paymentOrderCreate)
+  //                 .then((res) => {
+  //                   if (res?.data?.status === "Success") {
+  //                     apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+  //                     let razorpayLink = checkoutService.connectRazorpaygateway(
+  //                       res?.data?.checkoutId,
+  //                       apiSchemaData?.customerInfo?.phone,
+  //                       apiSchemaData?.customerInfo?.email,
+  //                       apiSchemaData?.customerInfo?.appUserId,
+  //                       apiSchemaData?.customerInfo?.appUserId,
+  //                       "",
+  //                       res?.data?.checkoutId
+  //                     );
+  //                     router.push(razorpayLink);
+  //                   }
+  //                 });
+  //               return;
+  //             });
+  //           } else if (depositId) {
+  //             // debugger;
+  //             if (
+  //               depositId &&
+  //               partialAmount >
+  //               Number(
+  //                 (
+  //                   apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
+  //                 )?.toFixed(2)
+  //               )
+  //             ) {
+  //               // debugger;
+  //               setAlertMessage(
+  //                 `You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) -
+  //                 Number(apiSchemaData?.paidAmount)
+  //                 }`
+  //               );
+  //               setOpen(true);
+  //               setOpenModal(() => false);
+  //               return;
+  //             } else {
+  //               setDisableCheckoutBtn(true);
+  //               apiSchemaData.skus = tableItemData;
+  //               depositservice.createDeposit(apiSchemaData).then((res) => {
+  //                 if (!apiSchemaData?.checkoutId) {
+  //                   checkoutService
+  //                     .paymentCheckoutCreate(paymentOrderCreate)
+  //                     .then(async (res) => {
+  //                       if (res?.data?.status === "Success") {
+  //                         apiSchemaData.checkoutId = res?.data?.checkoutId;
+  //                         // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
+  //                         await depositservice
+  //                           .updateCheckoutIdByDepositId(
+  //                             apiSchemaData?.depositId,
+  //                             apiSchemaData?.checkoutId
+  //                           )
+  //                           .then((result) => {
+  //                             if (result?.data?.status === "Success") {
+  //                               apiSchemaData.checkoutId =
+  //                                 res?.data?.deposit?.checkoutId;
+  //                               let razorpayLink =
+  //                                 checkoutService.connectRazorpaygateway(
+  //                                   res?.data?.checkoutId,
+  //                                   apiSchemaData?.customerInfo?.phone,
+  //                                   apiSchemaData?.customerInfo?.email,
+  //                                   apiSchemaData?.customerInfo?.appUserId,
+  //                                   apiSchemaData?.customerInfo?.appUserId,
+  //                                   "",
+  //                                   res?.data?.checkoutId
+  //                                 );
+  //                               router.push(razorpayLink);
+  //                             }
+  //                           });
+  //                       }
+  //                     });
+  //                 } else {
+  //                   // debugger;
+  //                   let checkout = paymentOrderCreate;
+  //                   checkoutService
+  //                     .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+  //                       checkout,
+  //                     })
+  //                     .then((res) => {
+  //                       if (res?.data?.status === "Success") {
+  //                         // debugger
+  //                         //apiSchemaData.checkoutId = res?.data?.checkoutId;
+  //                         let razorpayLink =
+  //                           checkoutService.connectRazorpaygateway(
+  //                             apiSchemaData?.checkoutId,
+  //                             apiSchemaData?.customerInfo?.phone,
+  //                             apiSchemaData?.customerInfo?.email,
+  //                             apiSchemaData?.customerInfo?.appUserId,
+  //                             apiSchemaData?.customerInfo?.appUserId,
+  //                             "",
+  //                             res?.data?.data?.transactionKey
+  //                           );
+  //                         router.push(razorpayLink);
+  //                       }
+  //                     });
+  //                 }
+  //               });
+  //             }
+  //           }
+  //           // setLoading(false);
+  //           // setOpenModal(() => false);
+  //         }
+  //       } else {
+  //         // debugger;
+  //         setAlertMessage(
+  //           `You cannot deposit less than  ${(
+  //             Number(totalAmount) - Number(paidAmount)
+  //           )?.toFixed(2)} `
+  //         );
+  //         setOpenModal(() => false);
+  //         setOpen(true);
+  //       }
+  //     } else {
+  //       setAlertMessage(
+  //         `You cannot deposit more than   ${(
+  //           Number(totalAmount) - Number(paidAmount)
+  //         )?.toFixed(2)}`
+  //       );
+  //       setOpenModal(() => false);
+  //       setOpen(true);
+  //     }
+  //   } else {
+  //     setAlertMessage("Please enter Deposit amount");
+  //     setOpen(true);
+  //     setOpenModal(() => false);
+  //   }
+  // };
+
   const checkBoxDisable = async () => {
     var inputElems = document.getElementsByTagName("input"),
       count = 0;
@@ -827,7 +999,7 @@ export default function CreateDeposit() {
         tableItemData?.[0]?.packageCategory ===
         Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
-       // debugger;
+        // debugger;
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.reduce(
           (acc: any, items: any) => {
             return Number(acc) + Number(items?.netValue);
