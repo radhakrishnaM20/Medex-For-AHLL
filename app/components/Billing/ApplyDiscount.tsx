@@ -157,7 +157,7 @@ function ApplyDiscount({
       setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo);
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
       setIsSelectedDiscretionaryDisocunt(() => true);
-    } 
+    }
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
@@ -480,7 +480,7 @@ function ApplyDiscount({
           obj.applicableToId === itemData?.itemId
       )
       ?.sort((a, b) => b?.priority - a?.priority);
-
+// debugger;
     if (discObject?.length === 0 || !discObject) {
       return {
         discountType: DiscountType.PERCENTAGE,
@@ -489,6 +489,7 @@ function ApplyDiscount({
     }
     if (discObject?.length > 0) {
       for (let j = 0; j < discObject?.length; j++) {
+        // debugger;
         if (
           discObject?.[j]?.applicableType ===
           DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
@@ -703,13 +704,13 @@ function ApplyDiscount({
       tempApiData.discountInfo = tempDiscountInfo;
 
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
-
+      // debugger;
       for (const lineItem of tableItemData) {
 
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
           const { discountType, discountValue, discountRule } =
             await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
-
+// debugger;
           lineItem.discountInfo.discountType = discountType
             ? discountType
             : DiscountType?.PERCENTAGE;

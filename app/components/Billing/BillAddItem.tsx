@@ -25,7 +25,7 @@ import AskToAddItem from "./AskToAddItem";
 
 import "antd/dist/antd.css";
 import moment from "moment";
-import { ILineItem } from "../../schemaFiles/orders/lineItems-sku-Schema.types";
+import { ILineItem, ISku } from "../../schemaFiles/orders/lineItems-sku-Schema.types";
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -569,6 +569,7 @@ const BillAddItem = ({
     items: any,
     context: any
   ) {
+    // debugger;
     const sku: ISku = items?.sku || {};
     // debugger;
     const basePrice =
@@ -576,6 +577,7 @@ const BillAddItem = ({
     // debugger;
     const objLineItem: ILineItem = {
       //  Identity
+
       itemId: items?.skuId || sku?.skuId || items?.doctorId,
       itemName: items?.skuName || sku?.skuName || items?.doctorName,
       itemCode: items?.skuCode || sku?.skuCode,
@@ -633,7 +635,15 @@ const BillAddItem = ({
         ...(sku?.taxGroup || {}),
         ...(items?.taxGroup || {}),
       },
-
+      group: {
+        groupId: sku?.skuGroup?.skuGroupId || items?.skuGroup?.skuGroupId,
+        groupName: sku?.skuGroup?.skuGroupName || items?.skuGroup?.skuGroupName,
+      },
+      subGroup: {
+        subGroupIdgroupId: sku?.skuSubGroup?.skuSubGroupId || items?.skuSubGroup?.skuSubGroupId,
+        subGroupName: sku?.skuSubGroup?.skuSubGroupName || items?.skuSubGroup?.skuSubGroupName,
+        sacNumber: sku?.skuSubGroup?.sacNumber || items?.skuSubGroup?.sacNumber
+      },
       // Pricing
       unitPrice: basePrice,
       price: basePrice,

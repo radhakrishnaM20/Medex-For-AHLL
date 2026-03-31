@@ -902,14 +902,14 @@ const BillActionCenter = ({
         },
       });
     };
-    debugger;
+    // debugger;
     if (ApiData?.orderId) {
 
       const medexOrder = await ordersService.getOrderByOrderId(
         router?.query?.orderId || ApiData?.orderId,
         facilityId
       );
-      debugger;
+      // debugger;
       setApiSchemaData((schemaData: any) => ({
         ...schemaData,
         visitId: medexOrder?.data?.order?.visitId,
@@ -1984,7 +1984,7 @@ const BillActionCenter = ({
     }
     ApiData.remarks = remarks;
     setOpenModal(() => true);
-    if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
+    if (ApiData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
       return;
     }
