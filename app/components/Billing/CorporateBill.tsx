@@ -1653,7 +1653,7 @@ const CorporateBill = () => {
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
-          {apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ? (
+          {apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ? (
             <div className="flex gap-4 items-center">
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-1 items-start">
