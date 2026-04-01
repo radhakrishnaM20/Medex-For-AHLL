@@ -131,7 +131,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
-  const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
+  const [employerNameId, setEmployerNameId] = useState({ name: "", id: "", employerDisplayId: "" });
   const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);//
   const [altPhoneNumber, setAltPhoneNumber] = useState("");
   const [isPhoneNumberAvailable, setIsPhoneNumberAvailable] = useState(router?.query?.userPhoneNumber ? true : false);
@@ -317,6 +317,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employeeId: "",
       employerId: employerNameId.id,
       documents: docsUrl,
+      employerDisplayId: employerNameId?.employerDisplayId,
     };
 
     temporaryAddress = {
@@ -2316,6 +2317,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setEmployerNameId({
           name: capAppointmentData?.employerInfo?.employerName,
           id: capAppointmentData?.employerInfo?.employerId,
+          employerDisplayId: capAppointmentData?.employerInfo?.employerDisplayId,
         });
       } else {
         setSelectedSponsor(schemaData?.employerInfo?.employerName);
@@ -2363,13 +2365,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
 
       const title = schemaData?.appUserInfo?.title;
-      
+
       if (schemaData?.appUserInfo && title != null) {
         schemaData.appUserInfo.title = title.endsWith(".")
           ? title
           : `${title}.`;
       }
-     
+
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
@@ -4478,7 +4480,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSponsorsDetails(items);
     setSearchKey(() => items?.employerName);
     setSelectedSponsor(items?.employerName);
-    setEmployerNameId({ name: items?.employerName, id: items?.employerId });
+    setEmployerNameId({ name: items?.employerName, id: items?.employerId, employerDisplayId: items?.emplyerDisplayId });
 
     setemployeeNumberRequired(true);
     const usingFuse = new Fuse(storeSponsorList, {
@@ -4575,6 +4577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           ...objEmployee,
           id: response?.data?.capOrder?.employerInfo?.employerId,
           name: response?.data?.capOrder?.employerInfo?.employerName,
+          employerDisplayId: response?.data?.capOrder?.employerInfo?.employerDisplayId,
         }));
         setSelectedSponsor(
           () => response?.data?.capOrder?.employerInfo?.employerName
