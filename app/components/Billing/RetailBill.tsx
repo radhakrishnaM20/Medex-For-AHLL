@@ -1274,6 +1274,7 @@ const RetailBill = () => {
 
         let objItems = await getRegistrationFeeItem(getScopes);
         if (objItems) {
+          objItems.itemType = Sku_Type?.REGISTRATION;
           objItems.unitPrice = Number(medexOrder?.registrationInfo?.registrationFee);
           objItems.price = Number(medexOrder?.registrationInfo?.registrationFee);
           objItems.totalAfterDiscount = Number(medexOrder?.registrationInfo?.registrationFee);
@@ -1388,6 +1389,7 @@ const RetailBill = () => {
 
           let objItems = await getRegistrationFeeItem(getScopes);
           if (objItems) {
+            objItems.itemType = Sku_Type?.REGISTRATION;
             objItems.unitPrice = Number(medexOrder?.registrationInfo?.registrationFee);
             objItems.price = Number(medexOrder?.registrationInfo?.registrationFee);
             objItems.totalAfterDiscount = Number(medexOrder?.registrationInfo?.registrationFee);
