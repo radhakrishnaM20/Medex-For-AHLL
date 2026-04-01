@@ -8645,7 +8645,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <form
                         onSubmit={(e) => callingEmployerFilter(e, searchKey)}
                       >
-                        {router?.query?.registrationType === "capAppointment" &&
+                        {["CAP", "capAppointment"].includes(router?.query?.registrationType) &&
                           selectedSponsor ? (
                           <input
                             type="text"
