@@ -2330,7 +2330,8 @@ const BillActionCenter = ({
               <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
           }
 
-          {ApiData?.payments ? (
+          {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) ||
+            ApiData?.payments) ? (
             <div>
               {showPrintInvoice ? (
                 <div className="flex flex-col gap-1">
@@ -2709,7 +2710,7 @@ const BillActionCenter = ({
                       ) : null}</>}
 
 
-                    {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
+                    {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) ||
                       ApiData?.payments) ||
                       (ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT &&

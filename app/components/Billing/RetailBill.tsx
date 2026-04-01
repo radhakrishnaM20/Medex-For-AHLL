@@ -1468,7 +1468,7 @@ const RetailBill = () => {
         refundPatientDepositInfo: medexOrder?.refundPatientDepositInfo,
         totalAfterDiscount: medexOrder?.totalAfterDiscount,
         visitDisplayId: medexOrder?.visitDisplayId,
-        facilityInfo: medexOrder?.facilityInfo || loggedInUser?.decodedTokenInfo?.facility
+        facilityInfo: medexOrder?.facilityInfo || loggedInUser?.decodedTokenInfo?.facility,
       });
 
       // Modular mappings
@@ -1516,7 +1516,7 @@ const RetailBill = () => {
       setDiscretionaryDiscountable(
         medexOrder?.discountInfo?.discountInfo?.discountValue
       );
-
+// debugger;
       setApiSchemaData({ ...apiSchemaFormat });
 
       // Preferences
