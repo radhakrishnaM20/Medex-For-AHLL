@@ -1065,7 +1065,7 @@ const RetailBill = () => {
       if (!skuDisplayId) return null;
 
       const objSku = await skuservice.getRegistrationFeeInfo(skuDisplayId);
-      debugger;
+      // debugger;
       // console.log("API Response:", objSku);
       const context = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -1091,7 +1091,7 @@ const RetailBill = () => {
     // debugger;
     const basePrice =
       sku?.skuPrice || items?.visitCharge || items?.skuPrice || 0;
-    debugger;
+    // debugger;
     const objLineItem: ILineItem = {
       //  Identity
 
@@ -1156,11 +1156,12 @@ const RetailBill = () => {
       group: {
         groupId: sku?.skuGroup?.skuGroupId || items?.skuGroup?.skuGroupId,
         groupName: sku?.skuGroup?.skuGroupName || items?.skuGroup?.skuGroupName,
+        sacNumber: sku?.skuGroup?.sacNumber || items?.skuGroup?.sacNumber
       },
       subGroup: {
         subGroupIdgroupId: sku?.skuSubGroup?.skuSubGroupId || items?.skuSubGroup?.skuSubGroupId,
         subGroupName: sku?.skuSubGroup?.skuSubGroupName || items?.skuSubGroup?.skuSubGroupName,
-        sacNumber: sku?.skuSubGroup?.sacNumber || items?.skuSubGroup?.sacNumber
+
       },
       // Pricing
       unitPrice: basePrice,
@@ -1278,13 +1279,26 @@ const RetailBill = () => {
           objItems.totalAfterDiscount = Number(medexOrder?.registrationInfo?.registrationFee);
           objItems.netValue = Number(medexOrder?.registrationInfo?.registrationFee);
           objItems.baseUnitPrice = Number(medexOrder?.registrationInfo?.registrationFee);
-          debugger;
+          objItems.group = {
+            groupId: medexOrder?.skuGroup?.skuGroupId ? medexOrder?.skuGroup?.skuGroupId : objItems?.group?.groupId,
+            groupName: medexOrder?.skuGroup?.skuGroupName ? medexOrder?.skuGroup?.skuGroupName : objItems?.group?.groupName,
+            sacNumber: medexOrder?.skuGroup?.sacNumber ? medexOrder?.skuGroup?.sacNumber : objItems?.group?.sacNumber
+          }
+          objItems.subGroup = {
+            subGroupIdgroupId: medexOrder?.skuSubGroup?.skuSubGroupId ? medexOrder?.skuSubGroup?.skuSubGroupId : objItems?.subGroup?.subGroupIdgroupId,
+            subGroupName: medexOrder?.skuSubGroup?.skuSubGroupName ? medexOrder?.skuSubGroup?.skuSubGroupName : objItems?.subGroup?.subGroupName,
+
+          }
+          objItems.chargeHeadInfo = {
+            chargeHeadId: medexOrder?.chargeHeadInfo?.chargeHeadId ? medexOrder?.chargeHeadInfo?.chargeHeadId : objItems?.chargeHeadInfo?.chargeHeadId,
+            chargeHeadName: medexOrder?.chargeHeadInfo?.chargeHeadName ? medexOrder?.chargeHeadInfo?.chargeHeadName : objItems?.chargeHeadInfo?.chargeHeadName,
+          }
+          // debugger;
           medexOrder.lineItems = [
             ...(medexOrder?.lineItems || []),
             objItems
           ]
         }
-
 
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
@@ -1368,7 +1382,7 @@ const RetailBill = () => {
         const visitRes = await ordersService.getPDetailsByVisit(queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
-        debugger;
+        // debugger;
         medexOrder = visitRes?.data?.ahllVisit;
         if (visitRes?.data?.ahllVisit?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT") {
 
@@ -1382,17 +1396,18 @@ const RetailBill = () => {
             objItems.group = {
               groupId: medexOrder?.skuGroup?.skuGroupId ? medexOrder?.skuGroup?.skuGroupId : objItems?.group?.groupId,
               groupName: medexOrder?.skuGroup?.skuGroupName ? medexOrder?.skuGroup?.skuGroupName : objItems?.group?.groupName,
+              sacNumber: medexOrder?.skuGroup?.sacNumber ? medexOrder?.skuGroup?.sacNumber : objItems?.group?.sacNumber
             }
             objItems.subGroup = {
               subGroupIdgroupId: medexOrder?.skuSubGroup?.skuSubGroupId ? medexOrder?.skuSubGroup?.skuSubGroupId : objItems?.subGroup?.subGroupIdgroupId,
               subGroupName: medexOrder?.skuSubGroup?.skuSubGroupName ? medexOrder?.skuSubGroup?.skuSubGroupName : objItems?.subGroup?.subGroupName,
-              sacNumber: medexOrder?.skuSubGroup?.sacNumber ? medexOrder?.skuSubGroup?.sacNumber : objItems?.subGroup?.sacNumber
+
             }
             objItems.chargeHeadInfo = {
               chargeHeadId: medexOrder?.chargeHeadInfo?.chargeHeadId ? medexOrder?.chargeHeadInfo?.chargeHeadId : objItems?.chargeHeadInfo?.chargeHeadId,
               chargeHeadName: medexOrder?.chargeHeadInfo?.chargeHeadName ? medexOrder?.chargeHeadInfo?.chargeHeadName : objItems?.chargeHeadInfo?.chargeHeadName,
             }
-            debugger;
+            // debugger;
             medexOrder.lineItems = [
               ...(medexOrder?.lineItems || []),
               objItems
@@ -2169,9 +2184,9 @@ const RetailBill = () => {
 
         return Number(truncateToFixed(total, 2)) * 100;
       };
-      debugger;
+      // debugger;
       const redirectToRazorpay = (checkoutId: string, key: string) => {
-        debugger;
+        // debugger;
         const link = checkoutService.connectRazorpaygateway(
           checkoutId,
           apiSchemaData?.customerInfo?.phone,
@@ -2205,7 +2220,7 @@ const RetailBill = () => {
           orderId,
           checkoutId
         );
-        debugger;
+        // debugger;
         const key =
           checkoutRes?.data?.data?.transactionKey ||
           checkoutRes?.data?.data?.checkoutId ||
@@ -2293,7 +2308,7 @@ const RetailBill = () => {
           apiSchemaData.checkoutId,
           { checkout: paymentOrderCreate }
         );
-        debugger;
+        // debugger;
         redirectToRazorpay(
           apiSchemaData.checkoutId,
           objCheckout?.data?.data?.transactionKey

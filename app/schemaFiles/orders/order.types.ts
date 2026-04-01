@@ -209,7 +209,7 @@ export type OrderAction =
 
 export const getRegistrationFeeItem = async (getScopes: any) => {
   if (!getScopes?.length) return null;
-  debugger;
+  // debugger;
   const scope = getScopes.find(
     (s: any) => s?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE,
   );
@@ -217,8 +217,8 @@ export const getRegistrationFeeItem = async (getScopes: any) => {
   const skuDisplayId = scope?.preferenceInfo?.skuDisplayId;
 
   if (!skuDisplayId) return null;
-  debugger;
+  // debugger;
   const objSku = await skuservice.getRegistrationFeeInfo(skuDisplayId);
-  debugger;
+  // debugger;
   return objSku;
 };

@@ -1576,7 +1576,7 @@ const ReportDashboards = (tableId: any) => {
           (record: any) =>
             cancelledBillZRecords.push(record.creditFor === "cancel")
         );
-        debugger;
+        // debugger;
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundedInfo === null ||
@@ -1941,7 +1941,7 @@ const ReportDashboards = (tableId: any) => {
         if (myTransactions === true) {
           reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
         }
-        debugger;
+        // debugger;
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           selectedReport?.data?.reportTemplate?.reportTemplateName,
