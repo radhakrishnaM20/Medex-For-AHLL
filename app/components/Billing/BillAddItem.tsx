@@ -638,11 +638,12 @@ const BillAddItem = ({
       group: {
         groupId: sku?.skuGroup?.skuGroupId || items?.skuGroup?.skuGroupId,
         groupName: sku?.skuGroup?.skuGroupName || items?.skuGroup?.skuGroupName,
+         sacNumber: sku?.skuGroup?.sacNumber || items?.skuGroup?.sacNumber
       },
       subGroup: {
         subGroupIdgroupId: sku?.skuSubGroup?.skuSubGroupId || items?.skuSubGroup?.skuSubGroupId,
         subGroupName: sku?.skuSubGroup?.skuSubGroupName || items?.skuSubGroup?.skuSubGroupName,
-        sacNumber: sku?.skuSubGroup?.sacNumber || items?.skuSubGroup?.sacNumber
+        // sacNumber: sku?.skuSubGroup?.sacNumber || items?.skuSubGroup?.sacNumber
       },
       // Pricing
       unitPrice: basePrice,

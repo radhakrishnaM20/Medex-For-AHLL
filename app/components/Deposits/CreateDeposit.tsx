@@ -440,7 +440,7 @@ export default function CreateDeposit() {
     apiSchemaData.skus = tableItemData;
 
     const createCheckoutAndRedirect = async (checkoutId: string) => {
-      debugger;
+      // debugger;
       const razorpayLink = checkoutService.connectRazorpaygateway(
         checkoutId,
         apiSchemaData?.customerInfo?.phone,
@@ -496,7 +496,7 @@ export default function CreateDeposit() {
       }
 
       const res = await depositservice.createDeposit(apiSchemaData);
-      debugger;
+      // debugger;
       if (!apiSchemaData?.checkoutId) {
         const checkoutRes = await checkoutService.paymentCheckoutCreate(paymentOrderCreate);
 
