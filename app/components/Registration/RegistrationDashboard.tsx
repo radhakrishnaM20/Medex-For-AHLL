@@ -8650,7 +8650,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             onChange={(e: any) =>
                               searchingSponsorFromSearchBar(e)
                             }
-                            disabled
+                            disabled={true}
                             onKeyDown={(e: any) =>
                               onSearchItemKeyDownFunction(e)
                             }

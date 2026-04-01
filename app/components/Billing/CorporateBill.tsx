@@ -1880,7 +1880,7 @@ const CorporateBill = () => {
                   apiSchemaData?.agreementInfo?.sponsorshipPercent,
                   "apiSchemaData?.agreementInfo?.sponsorshipPercent"
                 )}
-                {getDiscountStatus &&
+                {getDiscountStatus && selectedAgreement?.discountPlans?.length > 0 &&
                   tableItemData?.length > 0 &&
                   apiSchemaData?.totalAmount > 0 ? (
                   <ApplyDiscount
