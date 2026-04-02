@@ -552,10 +552,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           );
       }
 
-      if (
-        router?.query.registrationType?.toLowerCase() === "cap" ||
-        router?.query?.registrationType?.toLowerCase() === "capappointment"
-      ) {
+      if (["cap", "capappointment"].includes(router?.query.registrationType?.toLocaleString())) {
         // debugger;
         let customerInfo = {
           appUserDisplayId: addUser?.appUserDisplayId,
@@ -1171,6 +1168,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         employerName: employerNameId.name,
         employeeId: e.EmployeeId,
         employerId: employerNameId.id,
+        employerDisplayId: employerNameId.employerDisplayId,
         employerTpa: e.employerTpa,
         insurance: e.insurance,
         planStarted: e.planStarted,
@@ -1188,6 +1186,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         employeeId: e.EmployeeId,
         employerId: employerNameId.id,
         documents: docsUrl,
+        employerDisplayId: employerNameId.employerDisplayId,
         employerTpa: e.employerTpa,
         insurance: e.insurance,
         planStarted: e.planStarted,
@@ -8754,7 +8753,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </InfiniteScroll>
                         </div>
                       ) : null}
-                      {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
+                      {(schemaData?.deactivatedInfo?.deactivatedAt || ["CAP", "capAppointment"].includes(router?.query?.registrationType)) ? null : (
                         <button
                           className=" text-xs underline"
                           onClick={clearData}
