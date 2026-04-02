@@ -495,25 +495,17 @@ const filters: DashboardFilters = {
   department: null,
 };
 
-type FilterAction =
-  | { type: "inputSearch"; value: string }
-  | { type: "dateRange"; value: [moment.Moment, moment.Moment] | null }
-  | { type: "department"; value: string | null }
-  | { type: "reset" };
-
 // Typed reducer actions avoid accidental state-shape changes.
-const FilterModeForDataReducer = (state: DashboardFilters, action: FilterAction): DashboardFilters => {
+const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":
       return { ...state, inputSearch: action.value };
     case "dateRange":
-      return { ...state, dateRange: action.value || filters.dateRange };
+      return { ...state, dateRange: action.value };
     case "department":
       return { ...state, department: action.value };
-    case "reset":
-      return { ...filters };
     default:
-      return state;
+      return { ...state, ...filters };
   }
 };
 
@@ -782,17 +774,33 @@ const LabSamplesDashboard = (props: LabSamplesDashboardProps) => {
           className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
         >
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor="rangePicker"
-              className="text-xs text-semibold text-gray-900"
-            >
-              Filter by Date
-            </label>
+            <label htmlFor="rangePicker" className="text-xs text-semibold text-gray-900">Filter by Date</label>
             <RangePicker
               id="rangePicker"
               className="rounded-md hover:border-green-200 w-60"
               disabledDate={disableFutureDates}
-              ranges={dateRanges}
+              ranges={{
+                Today: [
+                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "Last Week": [
+                  moment()
+                    .subtract(6, "days")
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "This Month": [
+                  moment()
+                    .startOf("month")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("month")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+              }}
+              allowClear
               format={"DD/MM/YYYY"}
               placeholder={["Start Date", "End Date"]}
               open={datePanel}
@@ -800,7 +808,7 @@ const LabSamplesDashboard = (props: LabSamplesDashboardProps) => {
               onChange={(e: any) =>
                 filterDispatch({ type: "dateRange", value: e })
               }
-              onOpenChange={() => setDatePanel(true)}
+              onOpenChange={(e: any) => setDatePanel(true)}
               renderExtraFooter={() => {
                 return (
                   <>

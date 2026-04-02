@@ -497,25 +497,16 @@ const filters: DashboardFilters = {
   department: null,
 };
 
-type FilterAction =
-  | { type: "inputSearch"; value: string }
-  | { type: "dateRange"; value: [moment.Moment, moment.Moment] | null }
-  | { type: "department"; value: string | null }
-  | { type: "reset" };
-
-// Typed reducer actions avoid accidental state-shape changes.
-const FilterModeForDataReducer = (state: DashboardFilters, action: FilterAction): DashboardFilters => {
+const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":
       return { ...state, inputSearch: action.value };
     case "dateRange":
-      return { ...state, dateRange: action.value || filters.dateRange };
+      return { ...state, dateRange: action.value };
     case "department":
       return { ...state, department: action.value };
-    case "reset":
-      return { ...filters };
     default:
-      return state;
+      return { ...state, ...filters };
   }
 };
 

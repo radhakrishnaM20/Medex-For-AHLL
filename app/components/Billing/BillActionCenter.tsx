@@ -2330,7 +2330,7 @@ const BillActionCenter = ({
               <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
           }
 
-          {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) ||
+          {([MedexOrderStatus?.CLOSED, MedexOrderStatus?.PARTIALLY_CANCELLED, MedexOrderStatus?.PENDING, MedexOrderStatus?.SELFCREDIT].includes(ApiData?.status) ||
             ApiData?.payments) ? (
             <div>
               {showPrintInvoice ? (
@@ -2392,11 +2392,8 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo?.billing?.billingPage
                       ?.config?.isSaveAsDraftEnable ? (
-                      (ApiData?.status === MedexOrderStatus?.NEW ||
-                        ApiData?.status === MedexOrderStatus?.OPEN) &&
-                        (ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT ||
-                          ApiData?.orderType === MedexOrderType?.RETAIL) &&
+                      ([MedexOrderStatus?.NEW, MedexOrderStatus?.OPEN].includes(ApiData?.status)) &&
+                        ([MedexOrderType?.CORPORATE_AGREEMENT, MedexOrderType?.RETAIL].includes(ApiData?.orderType)) &&
                         discountAdmin !== true &&
                         checkOutButtonDisbale === false ? (
 
@@ -2453,10 +2450,9 @@ const BillActionCenter = ({
                       <div>
                         {
                           ApiData?.discountInfo?.discountStatus ===
-                            DiscountStatus?.pending ? null : (ApiData?.status ===
-                              MedexOrderStatus?.NEW ||
-                              ApiData?.status === MedexOrderStatus?.OPEN ||
-                              ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
+                            DiscountStatus?.pending ? null : 
+                            ([MedexOrderStatus?.NEW, MedexOrderStatus?.OPEN, MedexOrderStatus?.PENDING, MedexOrderStatus?.SELFCREDIT].includes(ApiData?.status))
+                               &&
                               !discountAdmin &&
                               !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
