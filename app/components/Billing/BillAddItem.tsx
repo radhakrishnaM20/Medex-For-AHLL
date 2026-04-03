@@ -220,106 +220,106 @@ const BillAddItem = ({
     return <div key={"empty"}>No Items Found</div>;
   }
 
-  // async function addItemToLineitem(value: any) {
-  //   try {
-  //     // console.log(value, "addItemToLineitem");
-  //     // debugger;
-  //     const parts = value?.value?.split("~") ?? [];
-  //     const skuInfo: any = searchItemsList.find(
-  //       (item: any) =>
-  //         item?.sku?.skuId === parts[0] && item?.rateCardId === parts[1]
-  //     );
-  //     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-  //       skuInfo?.rateCardId,
-  //       skuInfo?.sku?.skuId
-  //     );
-  //     // debugger;
-  //     if (
-  //       skuInfo?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE &&
-  //       process.env.NEXT_PUBLIC_IS_PROHEALTH_ENABLED === "0"
-  //     ) {
-  //       message.error(
-  //         `Pro Health Package Service is not configured. Please try it once again...!`,
-  //         5
-  //       );
-  //       return;
-  //     }
-  //     if (
-  //       (getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PACKAGE ||
-  //         getSkuData?.data?.ratecardSku?.sku?.skuType ===
-  //           Sku_Type?.PROHEALTH_PACKAGE) &&
-  //       getSkuData?.data?.ratecardSku?.sku?.inclusions?.length === 0
-  //     ) {
-  //       message.error(
-  //         `Inclusions are not added in packages. Please try it once again...!`,
-  //         5
-  //       );
-  //       return;
-  //     }
-  //     const skuSchema = {
-  //       targetFacilityInfo: getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
-  //       clientId: getSkuData?.data?.ratecardSku?.clientId,
-  //       clientName: getSkuData?.data?.ratecardSku?.clientName,
-  //       effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
-  //       effectiveTo: getSkuData?.data?.ratecardSku?.effectiveTo,
-  //       isActive: getSkuData?.data?.ratecardSku?.isActive,
-  //       rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
-  //       rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
-  //       sku: getSkuData?.data?.ratecardSku?.sku,
-  //     };
-  //     let skuItem = getSkuData?.data?.ratecardSku?.sku;
-  //     let abortIfSameService = false;
-  //     let tempTableData: any = tableItemData;
-  //     let checkForSameService = true;
-
-  //     if (tableItemData?.length) {
-  //       tableItemData?.filter((res: any) => {
-  //         if (
-  //           res?.itemId === skuItem?.skuId &&
-  //           res?.rateCardInfo?.rateCardId === skuSchema?.rateCardId
-  //         ) {
-  //           setQuantity(res);
-  //           addQuantity();
-  //           abortIfSameService = true;
-  //           checkForSameService = false;
-  //         }
-  //       });
-  //     }
-  //     if (tempTableData?.length && checkForSameService) {
-  //       const matchingItem = tempTableData.find((item: any) => {
-  //         if (
-  //           skuItem.skuType !== Sku_Type?.PACKAGE &&
-  //           item?.inclusions?.some((inc: any) => inc.itemId === skuItem?.skuId)
-  //         ) {
-  //           setAlertMessage(
-  //             `${skuItem.skuName} is already present in an added package`
-  //           );
-  //           return true;
-  //         } else if (
-  //           skuItem.skuType === Sku_Type?.PACKAGE &&
-  //           skuItem?.inclusions?.some((inc: any) => inc.skuId === item?.itemId)
-  //         ) {
-  //           setAlertMessage(
-  //             `${item?.itemName} from the package is already present in the table`
-  //           );
-  //           return true;
-  //         }
-  //         return false;
-  //       });
-
-  //       if (matchingItem) {
-  //         abortIfSameService = true;
-  //         sameServiceAdded(skuSchema);
-  //         return;
-  //       }
-  //     }
-  //     onItemSelected(skuSchema);
-  //   } catch (error: any) {
-  //     console.error(error);
-  //   }
-  // }
-
   async function addItemToLineitem(value: any) {
+    try {
+      // console.log(value, "addItemToLineitem");
+      // debugger;
+      const parts = value?.value?.split("~") ?? [];
+      const skuInfo: any = searchItemsList.find(
+        (item: any) =>
+          item?.sku?.skuId === parts[0] && item?.rateCardId === parts[1]
+      );
+      const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        skuInfo?.rateCardId,
+        skuInfo?.sku?.skuId
+      );
+      // debugger;
+      if (
+        skuInfo?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE &&
+        process.env.NEXT_PUBLIC_IS_PROHEALTH_ENABLED === "0"
+      ) {
+        message.error(
+          `Pro Health Package Service is not configured. Please try it once again...!`,
+          5
+        );
+        return;
+      }
+      if (
+        (getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PACKAGE ||
+          getSkuData?.data?.ratecardSku?.sku?.skuType ===
+            Sku_Type?.PROHEALTH_PACKAGE) &&
+        getSkuData?.data?.ratecardSku?.sku?.inclusions?.length === 0
+      ) {
+        message.error(
+          `Inclusions are not added in packages. Please try it once again...!`,
+          5
+        );
+        return;
+      }
+      const skuSchema = {
+        targetFacilityInfo: getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
+        clientId: getSkuData?.data?.ratecardSku?.clientId,
+        clientName: getSkuData?.data?.ratecardSku?.clientName,
+        effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
+        effectiveTo: getSkuData?.data?.ratecardSku?.effectiveTo,
+        isActive: getSkuData?.data?.ratecardSku?.isActive,
+        rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
+        rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
+        sku: getSkuData?.data?.ratecardSku?.sku,
+      };
+      let skuItem = getSkuData?.data?.ratecardSku?.sku;
+      let abortIfSameService = false;
+      let tempTableData: any = tableItemData;
+      let checkForSameService = true;
+
+      if (tableItemData?.length) {
+        tableItemData?.filter((res: any) => {
+          if (
+            res?.itemId === skuItem?.skuId &&
+            res?.rateCardInfo?.rateCardId === skuSchema?.rateCardId
+          ) {
+            setQuantity(res);
+            addQuantity();
+            abortIfSameService = true;
+            checkForSameService = false;
+          }
+        });
+      }
+      if (tempTableData?.length && checkForSameService) {
+        const matchingItem = tempTableData.find((item: any) => {
+          if (
+            skuItem.skuType !== Sku_Type?.PACKAGE &&
+            item?.inclusions?.some((inc: any) => inc.itemId === skuItem?.skuId)
+          ) {
+            setAlertMessage(
+              `${skuItem.skuName} is already present in an added package`
+            );
+            return true;
+          } else if (
+            skuItem.skuType === Sku_Type?.PACKAGE &&
+            skuItem?.inclusions?.some((inc: any) => inc.skuId === item?.itemId)
+          ) {
+            setAlertMessage(
+              `${item?.itemName} from the package is already present in the table`
+            );
+            return true;
+          }
+          return false;
+        });
+
+        if (matchingItem) {
+          abortIfSameService = true;
+          sameServiceAdded(skuSchema);
+          return;
+        }
+      }
+      onItemSelected(skuSchema);
+    } catch (error: any) {
+      console.error(error);
+    }
+  }
+
+  async function addItemToLineitemNew(value: any) {
     try {
       const [skuId, rateCardId] = value?.value?.split("~") ?? [];
 
@@ -421,17 +421,12 @@ const BillAddItem = ({
     });
   }
 
-  // const sameServiceAdded = (skuSchema: any) => {
-  //   setAlertMessageStatus(true);
-  //   setSkuSchema(skuSchema);
-  // };
-
   const sameServiceAdded = (skuSchema: any) => {
     setAlertMessageStatus(true);
     setSkuSchema(skuSchema);
   };
 
-  async function onItemSelected(items: any) {
+  async function onItemSelectedNew(items: any) {
     try {
       // debugger;
       // Service validation
@@ -798,520 +793,522 @@ const BillAddItem = ({
       selectedAgreement?.sponsorshipPercent &&
       apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
     ) {
+      debugger;
       tableData.forEach((item: any) => {
+        debugger;
         const total = item.unitPrice * item.quantity;
         const percent = Number(selectedAgreement?.sponsorshipPercent);
 
         item.totalAfterDiscount = ((100 - percent) * total) / 100;
         item.priceAfterDiscount = item.totalAfterDiscount;
         item.discountAmount = total - item.totalAfterDiscount;
-        item.sponsorshipAmount = total * percent;
+        item.sponsorshipAmount = (total * percent)/100;
       });
     }
   }
 
-  // async function onItemSelected(items: any) {
-  //   try {
-  //     let serviceValidate = false;
-  //     if (
-  //       items?.sku?.skuType === Sku_Type?.PACKAGE ||
-  //       items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE
-  //     ) {
-  //       if (
-  //         items?.sku?.inclusions?.some(
-  //           (objItems: any) =>
-  //             objItems?.skuType === Sku_Type?.CONSULTATION &&
-  //             (!objItems?.serviceType ||
-  //               objItems?.serviceType === "" ||
-  //               objItems?.serviceType === undefined ||
-  //               objItems?.serviceType === null)
-  //         )
-  //       ) {
-  //         serviceValidate = true;
-  //       }
-  //     } else if (
-  //       items?.skuType === Sku_Type?.CONSULTATION &&
-  //       (!items?.serviceType ||
-  //         items?.serviceType === "" ||
-  //         items?.serviceType === undefined ||
-  //         items?.serviceType === null)
-  //     ) {
-  //       serviceValidate = true;
-  //     }
-  //     if (serviceValidate === true) {
-  //       message.error(`Please configure the service type to consultation`, 5);
-  //       return;
-  //     }
-  //     //#region
-  //     items.skuPrice = 0;
-  //     let getSkuData: any;
-  //     if (items?.sku?.skuId !== null && items?.sku?.skuId !== undefined) {
-  //       getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-  //         items.rateCardId,
-  //         items?.sku?.skuId
-  //       );
-  //       items.sku = getSkuData?.data?.ratecardSku?.sku;
-  //     }
-  //     let itemStatus: boolean = false;
-  //     let compareId: any;
+  async function onItemSelected(items: any) {
+    try {
+      let serviceValidate = false;
+      if (
+        items?.sku?.skuType === Sku_Type?.PACKAGE ||
+        items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE
+      ) {
+        if (
+          items?.sku?.inclusions?.some(
+            (objItems: any) =>
+              objItems?.skuType === Sku_Type?.CONSULTATION &&
+              (!objItems?.serviceType ||
+                objItems?.serviceType === "" ||
+                objItems?.serviceType === undefined ||
+                objItems?.serviceType === null)
+          )
+        ) {
+          serviceValidate = true;
+        }
+      } else if (
+        items?.skuType === Sku_Type?.CONSULTATION &&
+        (!items?.serviceType ||
+          items?.serviceType === "" ||
+          items?.serviceType === undefined ||
+          items?.serviceType === null)
+      ) {
+        serviceValidate = true;
+      }
+      if (serviceValidate === true) {
+        message.error(`Please configure the service type to consultation`, 5);
+        return;
+      }
+      //#region
+      items.skuPrice = 0;
+      let getSkuData: any;
+      if (items?.sku?.skuId !== null && items?.sku?.skuId !== undefined) {
+        getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+          items.rateCardId,
+          items?.sku?.skuId
+        );
+        items.sku = getSkuData?.data?.ratecardSku?.sku;
+      }
+      let itemStatus: boolean = false;
+      let compareId: any;
 
-  //     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
-  //       let filters: any = {};
-  //       filters["location_id"] =
-  //         loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-  //       let scm_item_ids: any = [];
-  //       items?.sku?.consumptionItems.map((scm: any) => {
-  //         scm_item_ids.push(scm.item_variant_id);
-  //       });
-  //       if (scm_item_ids?.length > 0)
-  //         filters["item_variant_id"] = scm_item_ids.toString();
-  //       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId;
+      if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
+        let filters: any = {};
+        filters["location_id"] =
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        let scm_item_ids: any = [];
+        items?.sku?.consumptionItems.map((scm: any) => {
+          scm_item_ids.push(scm.item_variant_id);
+        });
+        if (scm_item_ids?.length > 0)
+          filters["item_variant_id"] = scm_item_ids.toString();
+        filters["departmentId"] = items?.sku?.departmentInfo?.departmentId;
 
-  //       try {
-  //         await scmService.availableQuantity(filters);
-  //       } catch (error) {
-  //         console.log(error);
-  //       }
-  //     }
+        try {
+          await scmService.availableQuantity(filters);
+        } catch (error) {
+          console.log(error);
+        }
+      }
 
-  //     let discountApplicableInfo = {
-  //       isDiscountApplicable: items?.sku?.isDiscountApplicable
-  //         ? items?.sku?.isDiscountApplicable
-  //         : items?.isDiscountApplicable
-  //           ? items?.isDiscountApplicable
-  //           : false,
-  //       discountType: DiscountType.PERCENTAGE,
-  //       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
-  //     };
+      let discountApplicableInfo = {
+        isDiscountApplicable: items?.sku?.isDiscountApplicable
+          ? items?.sku?.isDiscountApplicable
+          : items?.isDiscountApplicable
+            ? items?.isDiscountApplicable
+            : false,
+        discountType: DiscountType.PERCENTAGE,
+        discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
+      };
 
-  //     itemsFromRateCard?.map((objItems: any) => {
-  //       if (
-  //         objItems.sku?.skuId === items?.sku?.skuId &&
-  //         objItems?.rateCardId === items?.rateCardId
-  //       ) {
-  //         // debugger;
-  //         objItems.sku.discountPercent = items?.sku?.discountPercent
-  //           ? items?.sku?.discountPercent
-  //           : 0;
-  //         return;
-  //       }
-  //     });
-  //     setItemsFromRateCard(() => itemsFromRateCard);
+      itemsFromRateCard?.map((objItems: any) => {
+        if (
+          objItems.sku?.skuId === items?.sku?.skuId &&
+          objItems?.rateCardId === items?.rateCardId
+        ) {
+          // debugger;
+          objItems.sku.discountPercent = items?.sku?.discountPercent
+            ? items?.sku?.discountPercent
+            : 0;
+          return;
+        }
+      });
+      setItemsFromRateCard(() => itemsFromRateCard);
 
-  //     itemStatus = tableItemData?.some(
-  //       (obj: any) =>
-  //         obj?.itemId === items?.sku?.skuId &&
-  //         obj?.rateCardInfo?.rateCardId === items?.rateCardId
-  //     );
+      itemStatus = tableItemData?.some(
+        (obj: any) =>
+          obj?.itemId === items?.sku?.skuId &&
+          obj?.rateCardInfo?.rateCardId === items?.rateCardId
+      );
 
-  //     if (!itemStatus) {
-  //       if (items?.sku?.parameters?.length > 0) {
-  //         items?.sku?.parameters?.map((params: any) => {
-  //           let objparamsSchema: any = {
-  //             parameterType: params,
-  //             parameterValue: "",
-  //           };
-  //           parameters.push(objparamsSchema);
-  //           objparamsSchema = {
-  //             parameterType: "",
-  //             parameterValue: "",
-  //           };
-  //         });
-  //         setParameters(parameters);
-  //       }
+      if (!itemStatus) {
+        if (items?.sku?.parameters?.length > 0) {
+          items?.sku?.parameters?.map((params: any) => {
+            let objparamsSchema: any = {
+              parameterType: params,
+              parameterValue: "",
+            };
+            parameters.push(objparamsSchema);
+            objparamsSchema = {
+              parameterType: "",
+              parameterValue: "",
+            };
+          });
+          setParameters(parameters);
+        }
 
-  //       if (items?.sku?.attachments?.length > 0) {
-  //         items?.sku?.attachments?.map((params: any) => {
-  //           let objAttachsSchema = {
-  //             documentType: params,
-  //             documentUrl: "",
-  //           };
-  //           attachmentInfo.push(objAttachsSchema);
-  //           objAttachsSchema = {
-  //             documentType: "",
-  //             documentUrl: "",
-  //           };
-  //         });
-  //         setAttachementInfo(attachmentInfo);
-  //       }
-  //       const group: any = {
-  //         groupId: items?.skuGroup?.skuGroupId
-  //           ? items?.skuGroup?.skuGroupId
-  //           : items?.sku?.skuGroup?.skuGroupId,
-  //         groupName: items?.skuGroup?.skuGroupName
-  //           ? items?.skuGroup?.skuGroupName
-  //           : items?.sku?.skuGroup?.skuGroupName
-  //             ? items?.sku?.skuGroup?.skuGroupName
-  //             : "Consultation",
-  //         sacNumber: items?.sku?.sacCode
-  //           ? items?.sku?.sacCode
-  //           : items?.sku?.skuGroup?.sacNumber,
-  //       };
+        if (items?.sku?.attachments?.length > 0) {
+          items?.sku?.attachments?.map((params: any) => {
+            let objAttachsSchema = {
+              documentType: params,
+              documentUrl: "",
+            };
+            attachmentInfo.push(objAttachsSchema);
+            objAttachsSchema = {
+              documentType: "",
+              documentUrl: "",
+            };
+          });
+          setAttachementInfo(attachmentInfo);
+        }
+        const group: any = {
+          groupId: items?.skuGroup?.skuGroupId
+            ? items?.skuGroup?.skuGroupId
+            : items?.sku?.skuGroup?.skuGroupId,
+          groupName: items?.skuGroup?.skuGroupName
+            ? items?.skuGroup?.skuGroupName
+            : items?.sku?.skuGroup?.skuGroupName
+              ? items?.sku?.skuGroup?.skuGroupName
+              : "Consultation",
+          sacNumber: items?.sku?.sacCode
+            ? items?.sku?.sacCode
+            : items?.sku?.skuGroup?.sacNumber,
+        };
 
-  //       const subGroup = {
-  //         subGroupId: items?.skuSubGroup?.skuSubGroupId
-  //           ? items?.skuSubGroup?.skuSubGroupId
-  //           : items?.sku?.skuSubGroup?.skuSubGroupId,
-  //         subGroupName: items?.skuSubGroup?.skuSubGroupName
-  //           ? items?.skuSubGroup?.skuSubGroupName
-  //           : items?.sku?.skuSubGroup?.skuSubGroupName
-  //             ? items?.sku?.skuSubGroup?.skuSubGroupName
-  //             : items?.speciality,
-  //       };
+        const subGroup = {
+          subGroupId: items?.skuSubGroup?.skuSubGroupId
+            ? items?.skuSubGroup?.skuSubGroupId
+            : items?.sku?.skuSubGroup?.skuSubGroupId,
+          subGroupName: items?.skuSubGroup?.skuSubGroupName
+            ? items?.skuSubGroup?.skuSubGroupName
+            : items?.sku?.skuSubGroup?.skuSubGroupName
+              ? items?.sku?.skuSubGroup?.skuSubGroupName
+              : items?.speciality,
+        };
 
-  //       if (!apiSchemaData?.discountInfo?.planId) {
-  //       }
-  //       const targetFacilityInfo = items?.targetFacilityInfo?.facilityId
-  //         ? items?.targetFacilityInfo
-  //         : {
-  //           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //           facilityName:
-  //             loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-  //           facilityDisplayId:
-  //             loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
-  //           facilityCode:
-  //             loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
-  //         };
-  //       const chargeHeadInfo = {
-  //         chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId
-  //           ? items?.sku?.chargeHeadInfo?.chargeHeadId
-  //           : items?.chargeHeadInfo?.chargeHeadId,
-  //         chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName
-  //           ? items?.sku?.chargeHeadInfo?.chargeHeadName
-  //           : items?.chargeHeadInfo?.chargeHeadName,
-  //       };
-  //       const careProviderInfo = {
-  //         careProviderId: items?.doctorId,
-  //         careProviderName: items?.doctorName,
-  //         careProviderDisplayId: items?.doctorDisplayId,
-  //         specialityInfo: {
-  //           specialityId: items?.specialityInfo?.specialityId,
-  //           specialityName: items?.specialityInfo?.specialityName
-  //             ? items?.specialityInfo?.specialityName
-  //             : items?.speciality,
-  //         },
-  //         visitType: items?.typeOfVisit,
-  //       };
+        if (!apiSchemaData?.discountInfo?.planId) {
+        }
+        const targetFacilityInfo = items?.targetFacilityInfo?.facilityId
+          ? items?.targetFacilityInfo
+          : {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityDisplayId:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+            facilityCode:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
+          };
+        const chargeHeadInfo = {
+          chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId
+            ? items?.sku?.chargeHeadInfo?.chargeHeadId
+            : items?.chargeHeadInfo?.chargeHeadId,
+          chargeHeadName: items?.sku?.chargeHeadInfo?.chargeHeadName
+            ? items?.sku?.chargeHeadInfo?.chargeHeadName
+            : items?.chargeHeadInfo?.chargeHeadName,
+        };
+        const careProviderInfo = {
+          careProviderId: items?.doctorId,
+          careProviderName: items?.doctorName,
+          careProviderDisplayId: items?.doctorDisplayId,
+          specialityInfo: {
+            specialityId: items?.specialityInfo?.specialityId,
+            specialityName: items?.specialityInfo?.specialityName
+              ? items?.specialityInfo?.specialityName
+              : items?.speciality,
+          },
+          visitType: items?.typeOfVisit,
+        };
 
-  //       let lineItemsSchema: any = {
-  //         rateCardInfo: {
-  //           rateCardId: items?.rateCardId,
-  //           rateCardName: items?.rateCardName,
-  //         },
+        let lineItemsSchema: any = {
+          rateCardInfo: {
+            rateCardId: items?.rateCardId,
+            rateCardName: items?.rateCardName,
+          },
 
-  //         itemId: items?.skuId
-  //           ? items?.skuId
-  //           : items?.sku?.skuId
-  //             ? items?.sku?.skuId
-  //             : items?.doctorId,
-  //         itemName: items?.skuName
-  //           ? items?.skuName
-  //           : items?.sku?.skuName
-  //             ? items?.sku?.skuName
-  //             : items?.doctorName,
-  //         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
-  //         itemDisplayId: items?.doctorDisplayId
-  //           ? items?.doctorDisplayId
-  //           : items?.skuDisplayId
-  //             ? items?.skuDisplayId
-  //             : items?.sku?.skuDisplayId,
-  //         isIncrementAllowed: items?.isIncrementAllowed
-  //           ? items?.isIncrementAllowed
-  //           : items?.sku?.isIncrementAllowed,
-  //         isDecrementAllowed: items?.isDecrementAllowed
-  //           ? items?.isDecrementAllowed
-  //           : items?.sku?.isDecrementAllowed,
-  //         consumptionItems: items?.sku?.consumptionItems,
-  //         itemDescription: items?.skuDescription
-  //           ? items?.skuDescription
-  //           : items?.sku?.skuDescription,
-  //         itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
-  //         serviceType: items?.sku?.serviceType
-  //           ? items?.sku?.serviceType
-  //           : items?.serviceType,
-  //         chargeHeadInfo: chargeHeadInfo,
-  //         sampleTypeInfo: {
-  //           sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
-  //             ? items?.sku?.sampleTypeInfo?.sampleTypeId
-  //             : items?.sampleTypeInfo?.sampleTypeId,
-  //           sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
-  //             ? items?.sku?.sampleTypeInfo?.sampleTypeName
-  //             : items?.sampleTypeInfo?.sampleTypeName,
-  //         },
-  //         departmentInfo: {
-  //           departmentId: items?.sku?.departmentInfo?.departmentId
-  //             ? items?.sku?.departmentInfo?.departmentId
-  //             : items?.departmentInfo?.departmentId,
-  //           departmentName: items?.sku?.departmentInfo?.departmentName
-  //             ? items?.sku?.departmentInfo?.departmentName
-  //             : items?.departmentInfo?.departmentName,
-  //         },
-  //         contrast: items?.sku?.contrast,
-  //         requiredFilms: items?.sku?.requiredFilms,
-  //         suggestedScmItems: items?.sku?.suggestedScmItems,
-  //         filmsUsed: items?.sku?.filmsUsed,
-  //         isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
-  //         isConsentRequired: items?.sku?.isConsentRequired,
-  //         isCombinedTest: items?.sku?.isCombinedTest,
-  //         careProviderInfo: careProviderInfo,
-  //         status: LineItemStatus.CREATED,
-  //         cancelRequestRaised: false,
-  //         parameters: parameters,
-  //         attachments: attachmentInfo,
-  //         inclusions: items?.sku?.inclusions
-  //           ? items?.sku?.inclusions
-  //           : items?.inclusions
-  //             ? items?.inclusions
-  //             : [],
+          itemId: items?.skuId
+            ? items?.skuId
+            : items?.sku?.skuId
+              ? items?.sku?.skuId
+              : items?.doctorId,
+          itemName: items?.skuName
+            ? items?.skuName
+            : items?.sku?.skuName
+              ? items?.sku?.skuName
+              : items?.doctorName,
+          itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+          itemDisplayId: items?.doctorDisplayId
+            ? items?.doctorDisplayId
+            : items?.skuDisplayId
+              ? items?.skuDisplayId
+              : items?.sku?.skuDisplayId,
+          isIncrementAllowed: items?.isIncrementAllowed
+            ? items?.isIncrementAllowed
+            : items?.sku?.isIncrementAllowed,
+          isDecrementAllowed: items?.isDecrementAllowed
+            ? items?.isDecrementAllowed
+            : items?.sku?.isDecrementAllowed,
+          consumptionItems: items?.sku?.consumptionItems,
+          itemDescription: items?.skuDescription
+            ? items?.skuDescription
+            : items?.sku?.skuDescription,
+          itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
+          serviceType: items?.sku?.serviceType
+            ? items?.sku?.serviceType
+            : items?.serviceType,
+          chargeHeadInfo: chargeHeadInfo,
+          sampleTypeInfo: {
+            sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
+              ? items?.sku?.sampleTypeInfo?.sampleTypeId
+              : items?.sampleTypeInfo?.sampleTypeId,
+            sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
+              ? items?.sku?.sampleTypeInfo?.sampleTypeName
+              : items?.sampleTypeInfo?.sampleTypeName,
+          },
+          departmentInfo: {
+            departmentId: items?.sku?.departmentInfo?.departmentId
+              ? items?.sku?.departmentInfo?.departmentId
+              : items?.departmentInfo?.departmentId,
+            departmentName: items?.sku?.departmentInfo?.departmentName
+              ? items?.sku?.departmentInfo?.departmentName
+              : items?.departmentInfo?.departmentName,
+          },
+          contrast: items?.sku?.contrast,
+          requiredFilms: items?.sku?.requiredFilms,
+          suggestedScmItems: items?.sku?.suggestedScmItems,
+          filmsUsed: items?.sku?.filmsUsed,
+          isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
+          isConsentRequired: items?.sku?.isConsentRequired,
+          isCombinedTest: items?.sku?.isCombinedTest,
+          careProviderInfo: careProviderInfo,
+          status: LineItemStatus.CREATED,
+          cancelRequestRaised: false,
+          parameters: parameters,
+          attachments: attachmentInfo,
+          inclusions: items?.sku?.inclusions
+            ? items?.sku?.inclusions
+            : items?.inclusions
+              ? items?.inclusions
+              : [],
 
-  //         unitPrice:
-  //           items?.sku?.skuPrice ||
-  //             (items?.newVisitTariff &&
-  //               apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-  //               items?.visitCharge &&
-  //               apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-  //             ? items?.sku?.skuPrice
-  //               ? items?.sku?.skuPrice
-  //               : items?.visitCharge
-  //             : items?.skuPrice,
-  //         quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
-  //         price:
-  //           items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-  //             ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-  //             : items?.sku?.skuPrice
-  //               ? items?.sku?.skuPrice *
-  //               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-  //               : items?.visitCharge * 1
-  //                 ? items?.visitCharge * 1
-  //                 : items?.skuPrice,
-  //         group: group,
-  //         subGroup: subGroup,
-  //         taxGroupInfo: {
-  //           taxGroupId: items?.sku?.taxGroup?.taxGroupId
-  //             ? items?.sku?.taxGroup?.taxGroupId
-  //             : items?.taxGroup?.taxGroupId,
-  //           taxGroupName: items?.sku?.taxGroup?.taxGroupName
-  //             ? items?.sku?.taxGroup?.taxGroupName
-  //             : items?.taxGroup?.taxGroupName,
-  //         },
-  //         priceAfterDiscount:
-  //           items?.sku?.isDiscountApplicable &&
-  //             items?.sku?.discountPercent &&
-  //             !apiSchemaData?.discountInfo?.planId
-  //             ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
-  //             (items?.sku?.skuPrice *
-  //               items?.sku?.skuQuantity *
-  //               items?.sku?.discountPercent) /
-  //             100
-  //             : items?.sku?.skuPrice
-  //               ? items?.sku?.skuPrice
-  //               : items?.visitCharge,
-  //         discountInfo: discountApplicableInfo,
-  //         targetFacilityInfo: targetFacilityInfo,
-  //         remarks: "",
-  //         isCancelledAfterPostBill: false,
-  //         taxAmount: 0,
-  //         taxAfterDiscount: 0,
-  //         sponsorshipAmount: 0,
-  //         baseUnitPrice:
-  //           items?.sku?.skuPrice ||
-  //             (items?.newVisitTariff &&
-  //               apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-  //               items?.visitCharge &&
-  //               apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-  //             ? items?.sku?.skuPrice
-  //               ? items?.sku?.skuPrice
-  //               : items?.visitCharge
-  //             : items?.skuPrice,
-  //         discountAmount: 0,
-  //         sponsorshipInfo: {
-  //           sponsorship: selectedAgreement?.sponsershipPercentage
-  //             ? selectedAgreement?.sponsershipPercentage
-  //             : selectedAgreement?.sponsorshipPercent,
-  //         },
-  //         packageCategory: items?.sku?.packageCategory,
-  //         isZenApplicable: items?.sku?.isZenApplicable,
-  //       };
+          unitPrice:
+            items?.sku?.skuPrice ||
+              (items?.newVisitTariff &&
+                apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+                items?.visitCharge &&
+                apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+              ? items?.sku?.skuPrice
+                ? items?.sku?.skuPrice
+                : items?.visitCharge
+              : items?.skuPrice,
+          quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+          price:
+            items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+              ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+              : items?.sku?.skuPrice
+                ? items?.sku?.skuPrice *
+                (items?.sku?.quantity ? items?.sku?.quantity : 1)
+                : items?.visitCharge * 1
+                  ? items?.visitCharge * 1
+                  : items?.skuPrice,
+          group: group,
+          subGroup: subGroup,
+          taxGroupInfo: {
+            taxGroupId: items?.sku?.taxGroup?.taxGroupId
+              ? items?.sku?.taxGroup?.taxGroupId
+              : items?.taxGroup?.taxGroupId,
+            taxGroupName: items?.sku?.taxGroup?.taxGroupName
+              ? items?.sku?.taxGroup?.taxGroupName
+              : items?.taxGroup?.taxGroupName,
+          },
+          priceAfterDiscount:
+            items?.sku?.isDiscountApplicable &&
+              items?.sku?.discountPercent &&
+              !apiSchemaData?.discountInfo?.planId
+              ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
+              (items?.sku?.skuPrice *
+                items?.sku?.skuQuantity *
+                items?.sku?.discountPercent) /
+              100
+              : items?.sku?.skuPrice
+                ? items?.sku?.skuPrice
+                : items?.visitCharge,
+          discountInfo: discountApplicableInfo,
+          targetFacilityInfo: targetFacilityInfo,
+          remarks: "",
+          isCancelledAfterPostBill: false,
+          taxAmount: 0,
+          taxAfterDiscount: 0,
+          sponsorshipAmount: 0,
+          baseUnitPrice:
+            items?.sku?.skuPrice ||
+              (items?.newVisitTariff &&
+                apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+                items?.visitCharge &&
+                apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+              ? items?.sku?.skuPrice
+                ? items?.sku?.skuPrice
+                : items?.visitCharge
+              : items?.skuPrice,
+          discountAmount: 0,
+          sponsorshipInfo: {
+            sponsorship: selectedAgreement?.sponsershipPercentage
+              ? selectedAgreement?.sponsershipPercentage
+              : selectedAgreement?.sponsorshipPercent,
+          },
+          packageCategory: items?.sku?.packageCategory,
+          isZenApplicable: items?.sku?.isZenApplicable,
+        };
 
-  //       if (lineItemsSchema.isIncrementAllowed === true) {
-  //         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
-  //       }
-  //       if (lineItemsSchema.isDecrementAllowed === true) {
-  //         lineItemsSchema.maximumUnitPrice = lineItemsSchema?.unitPrice;
-  //       }
-  //       if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION) {
-  //         lineItemsSchema.itemType = consultationData?.sku?.skuType;
-  //         lineItemsSchema.itemId = consultationData?.sku?.skuId;
-  //         lineItemsSchema.itemName = consultationData?.sku?.skuName;
-  //       }
+        if (lineItemsSchema.isIncrementAllowed === true) {
+          lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
+        }
+        if (lineItemsSchema.isDecrementAllowed === true) {
+          lineItemsSchema.maximumUnitPrice = lineItemsSchema?.unitPrice;
+        }
+        if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION) {
+          lineItemsSchema.itemType = consultationData?.sku?.skuType;
+          lineItemsSchema.itemId = consultationData?.sku?.skuId;
+          lineItemsSchema.itemName = consultationData?.sku?.skuName;
+        }
 
-  //       selectedAgreement?.rateCards?.map((objRates: any) => {
-  //         if (
-  //           objRates?.rateCardId === items?.rateCardId &&
-  //           objRates?.appliedType === "increment"
-  //         ) {
-  //           lineItemsSchema.price =
-  //             Number(lineItemsSchema?.price) +
-  //             (Number(objRates?.appliedValue) / 100) *
-  //             Number(lineItemsSchema?.price);
-  //           lineItemsSchema.unitPrice =
-  //             Number(lineItemsSchema?.unitPrice) +
-  //             (Number(objRates?.appliedValue) / 100) *
-  //             Number(lineItemsSchema?.unitPrice);
-  //         } else if (
-  //           objRates?.rateCardId === items?.rateCardId &&
-  //           objRates?.appliedType === "decrement"
-  //         ) {
-  //           lineItemsSchema.price =
-  //             Number(lineItemsSchema?.price) -
-  //             (Number(objRates?.appliedValue) / 100) *
-  //             Number(lineItemsSchema?.price);
-  //           lineItemsSchema.unitPrice =
-  //             Number(lineItemsSchema?.unitPrice) -
-  //             (Number(objRates?.appliedValue) / 100) *
-  //             Number(lineItemsSchema?.unitPrice);
-  //         }
-  //       });
+        selectedAgreement?.rateCards?.map((objRates: any) => {
+          if (
+            objRates?.rateCardId === items?.rateCardId &&
+            objRates?.appliedType === "increment"
+          ) {
+            lineItemsSchema.price =
+              Number(lineItemsSchema?.price) +
+              (Number(objRates?.appliedValue) / 100) *
+              Number(lineItemsSchema?.price);
+            lineItemsSchema.unitPrice =
+              Number(lineItemsSchema?.unitPrice) +
+              (Number(objRates?.appliedValue) / 100) *
+              Number(lineItemsSchema?.unitPrice);
+          } else if (
+            objRates?.rateCardId === items?.rateCardId &&
+            objRates?.appliedType === "decrement"
+          ) {
+            lineItemsSchema.price =
+              Number(lineItemsSchema?.price) -
+              (Number(objRates?.appliedValue) / 100) *
+              Number(lineItemsSchema?.price);
+            lineItemsSchema.unitPrice =
+              Number(lineItemsSchema?.unitPrice) -
+              (Number(objRates?.appliedValue) / 100) *
+              Number(lineItemsSchema?.unitPrice);
+          }
+        });
 
-  //       if (
-  //         items?.sku?.skuType === Sku_Type.PACKAGE ||
-  //         items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE
-  //       ) {
-  //         let inclusions: any = [];
-  //         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
-  //           let objInclusionsSchema: any = {};
-  //           objInclusionsSchema.itemDisplayId =
-  //             items?.sku?.inclusions?.[j]?.skuDisplayId;
-  //           objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
-  //           objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
-  //           objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
-  //           objInclusionsSchema.isCombinedTest =
-  //             items?.sku?.inclusions?.[j]?.isCombinedTest;
-  //           objInclusionsSchema.isConsentRequired =
-  //             items?.sku?.inclusions?.[j]?.isConsentRequired;
-  //           objInclusionsSchema.chargeHeadInfo =
-  //             items?.sku?.inclusions?.[j]?.chargeHeadInfo;
-  //           objInclusionsSchema.itemDescription =
-  //             items?.sku?.inclusions?.[j]?.skuDescription;
-  //           objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
-  //           objInclusionsSchema.status = LineItemStatus.CREATED;
-  //           (objInclusionsSchema.cancelRequestRaised = false),
-  //             (objInclusionsSchema.statusLog = []);
-  //           objInclusionsSchema.unitPrice =
-  //             items?.sku?.inclusions?.[j]?.skuPrice;
-  //           objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]?.quantity
-  //             ? items?.sku?.inclusions?.[j]?.quantity
-  //             : 1;
-  //           (objInclusionsSchema.requiredFilms =
-  //             items?.sku?.inclusions?.[j]?.requiredFilms),
-  //             (objInclusionsSchema.suggestedScmItems =
-  //               items?.sku?.inclusions?.[j]?.suggestedScmItems),
-  //             (objInclusionsSchema.price =
-  //               items?.sku?.inclusions?.[j]?.skuPrice * 1);
-  //           objInclusionsSchema.group = {
-  //             groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
-  //             groupName: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
-  //           };
-  //           objInclusionsSchema.subGroup = {
-  //             subGroupId:
-  //               items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
-  //             subGroupName:
-  //               items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
-  //           };
+        if (
+          items?.sku?.skuType === Sku_Type.PACKAGE ||
+          items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE
+        ) {
+          let inclusions: any = [];
+          for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
+            let objInclusionsSchema: any = {};
+            objInclusionsSchema.itemDisplayId =
+              items?.sku?.inclusions?.[j]?.skuDisplayId;
+            objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
+            objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
+            objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
+            objInclusionsSchema.isCombinedTest =
+              items?.sku?.inclusions?.[j]?.isCombinedTest;
+            objInclusionsSchema.isConsentRequired =
+              items?.sku?.inclusions?.[j]?.isConsentRequired;
+            objInclusionsSchema.chargeHeadInfo =
+              items?.sku?.inclusions?.[j]?.chargeHeadInfo;
+            objInclusionsSchema.itemDescription =
+              items?.sku?.inclusions?.[j]?.skuDescription;
+            objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
+            objInclusionsSchema.status = LineItemStatus.CREATED;
+            (objInclusionsSchema.cancelRequestRaised = false),
+              (objInclusionsSchema.statusLog = []);
+            objInclusionsSchema.unitPrice =
+              items?.sku?.inclusions?.[j]?.skuPrice;
+            objInclusionsSchema.quantity = items?.sku?.inclusions?.[j]?.quantity
+              ? items?.sku?.inclusions?.[j]?.quantity
+              : 1;
+            (objInclusionsSchema.requiredFilms =
+              items?.sku?.inclusions?.[j]?.requiredFilms),
+              (objInclusionsSchema.suggestedScmItems =
+                items?.sku?.inclusions?.[j]?.suggestedScmItems),
+              (objInclusionsSchema.price =
+                items?.sku?.inclusions?.[j]?.skuPrice * 1);
+            objInclusionsSchema.group = {
+              groupId: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
+              groupName: items?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
+            };
+            objInclusionsSchema.subGroup = {
+              subGroupId:
+                items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+              subGroupName:
+                items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+            };
 
-  //           objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
-  //             .taxGroup
-  //             ? items?.sku?.inclusions?.[j].taxGroup
-  //             : "";
-  //           (objInclusionsSchema.serviceType = items?.sku?.inclusions?.[j]
-  //             ?.serviceType
-  //             ? items?.sku?.inclusions?.[j]?.serviceType
-  //             : items?.inclusions?.[j].serviceType),
-  //             (objInclusionsSchema.sampleTypeInfo = {
-  //               sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo
-  //                 ?.sampleTypeId
-  //                 ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
-  //                 : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
-  //               sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo
-  //                 ?.sampleTypeName
-  //                 ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
-  //                 : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
-  //             }),
-  //             (objInclusionsSchema.departmentInfo = {
-  //               departmentId: items?.sku?.inclusions?.[j]?.departmentInfo
-  //                 ?.departmentId
-  //                 ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
-  //                 : items?.inclusions?.[j].departmentInfo?.departmentId,
-  //               departmentName: items?.sku?.inclusions?.[j]?.departmentInfo
-  //                 ?.departmentName
-  //                 ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
-  //                 : items?.inclusions?.[j].departmentInfo?.departmentName,
-  //             }),
-  //             (objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
-  //               .taxGroup
-  //               ? items?.sku?.inclusions?.[j].taxGroup
-  //               : "");
-  //           inclusions.push(objInclusionsSchema);
-  //         }
+            objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
+              .taxGroup
+              ? items?.sku?.inclusions?.[j].taxGroup
+              : "";
+            (objInclusionsSchema.serviceType = items?.sku?.inclusions?.[j]
+              ?.serviceType
+              ? items?.sku?.inclusions?.[j]?.serviceType
+              : items?.inclusions?.[j].serviceType),
+              (objInclusionsSchema.sampleTypeInfo = {
+                sampleTypeId: items?.sku?.inclusions?.[j]?.sampleTypeInfo
+                  ?.sampleTypeId
+                  ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId
+                  : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeId,
+                sampleTypeName: items?.sku?.inclusions?.[j]?.sampleTypeInfo
+                  ?.sampleTypeName
+                  ? items?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName
+                  : items?.inclusions?.[j].sampleTypeInfo?.sampleTypeName,
+              }),
+              (objInclusionsSchema.departmentInfo = {
+                departmentId: items?.sku?.inclusions?.[j]?.departmentInfo
+                  ?.departmentId
+                  ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentId
+                  : items?.inclusions?.[j].departmentInfo?.departmentId,
+                departmentName: items?.sku?.inclusions?.[j]?.departmentInfo
+                  ?.departmentName
+                  ? items?.sku?.inclusions?.[j]?.departmentInfo?.departmentName
+                  : items?.inclusions?.[j].departmentInfo?.departmentName,
+              }),
+              (objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
+                .taxGroup
+                ? items?.sku?.inclusions?.[j].taxGroup
+                : "");
+            inclusions.push(objInclusionsSchema);
+          }
 
-  //         lineItemsSchema.inclusions = inclusions;
-  //       }
+          lineItemsSchema.inclusions = inclusions;
+        }
 
-  //       setConsultationData({});
+        setConsultationData({});
 
-  //       let rateCardInfo = {
-  //         rateCardName: items?.rateCardName,
-  //         rateCardId: items?.rateCardId,
-  //       };
+        let rateCardInfo = {
+          rateCardName: items?.rateCardName,
+          rateCardId: items?.rateCardId,
+        };
 
-  //       setApiSchemaData((apiSchemaData: any) => ({
-  //         ...apiSchemaData,
-  //         rateCardInfo: rateCardInfo,
-  //       }));
-  //       tableItemData.push({ ...lineItemsSchema });
-  //     }
+        setApiSchemaData((apiSchemaData: any) => ({
+          ...apiSchemaData,
+          rateCardInfo: rateCardInfo,
+        }));
+        tableItemData.push({ ...lineItemsSchema });
+      }
 
-  //     if (
-  //       selectedAgreement?.sponsorshipPercent &&
-  //       apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-  //     ) {
-  //       tableItemData?.map((objLineItems: any) => {
-  //         objLineItems.totalAfterDiscount =
-  //           ((100 - Number(selectedAgreement?.sponsorshipPercent)) *
-  //             (objLineItems?.unitPrice * objLineItems?.quantity)) /
-  //           100;
-  //         objLineItems.priceAfterDiscount =
-  //           ((100 - Number(selectedAgreement?.sponsorshipPercent)) *
-  //             (objLineItems?.unitPrice * objLineItems?.quantity)) /
-  //           100;
-  //         objLineItems.discountAmount =
-  //           Number(objLineItems?.unitPrice * objLineItems?.quantity) -
-  //           Number(objLineItems.totalAfterDiscount);
-  //         objLineItems.sponsorshipAmount =
-  //           Number(objLineItems?.unitPrice * objLineItems?.quantity) *
-  //           Number(selectedAgreement?.sponsorshipPercent);
-  //       });
-  //     }
+      if (
+        selectedAgreement?.sponsorshipPercent &&
+        apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
+      ) {
+        tableItemData?.map((objLineItems: any) => {
+          objLineItems.totalAfterDiscount =
+            ((100 - Number(selectedAgreement?.sponsorshipPercent)) *
+              (objLineItems?.unitPrice * objLineItems?.quantity)) /
+            100;
+          objLineItems.priceAfterDiscount =
+            ((100 - Number(selectedAgreement?.sponsorshipPercent)) *
+              (objLineItems?.unitPrice * objLineItems?.quantity)) /
+            100;
+          objLineItems.discountAmount =
+            Number(objLineItems?.unitPrice * objLineItems?.quantity) -
+            Number(objLineItems.totalAfterDiscount);
+          objLineItems.sponsorshipAmount =
+            Number(objLineItems?.unitPrice * objLineItems?.quantity) *
+            Number(selectedAgreement?.sponsorshipPercent);
+        });
+      }
 
-  //     if (
-  //       apiSchemaData?.discountInfo?.planCategory ===
-  //       DiscountApplyingAs.DiscretionaryDiscount
-  //     ) {
-  //       applyDiscountForDiscretionaryDiscount(
-  //         apiSchemaData?.discountInfo,
-  //         tableItemData
-  //       );
-  //     } else if (discountInfo?.planId) {
-  //       applyDiscountPlan(discountInfo, tableItemData);
-  //     }
-  //     //#endregion
+      if (
+        apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount
+      ) {
+        applyDiscountForDiscretionaryDiscount(
+          apiSchemaData?.discountInfo,
+          tableItemData
+        );
+      } else if (discountInfo?.planId) {
+        applyDiscountPlan(discountInfo, tableItemData);
+      }
+      //#endregion
 
-  //     setTableItemData([...tableItemData]);
-  //     return tableItemData;
-  //   } catch (error: any) {
-  //     console.error(error);
-  //   }
-  // }
+      setTableItemData([...tableItemData]);
+      return tableItemData;
+    } catch (error: any) {
+      console.error(error);
+    }
+  }
 
   async function applyDiscountForDiscretionaryDiscount(
     discount: any,
