@@ -481,7 +481,7 @@ export const SearchCommandPalette = ({
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
-    setUserDataOnClick(() => { });
+    // setUserDataOnClick(() => { });
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
@@ -1370,6 +1370,7 @@ export const SearchCommandPalette = ({
                       </div>
                     </div>
                   </div>
+                  {/* {console.log(userDataOnClick, "userDataOnClick")} */}
                   <div className="mt-5 sm:mt-6">
                     {oneHubUserPreferences?.preferenceInfo.customerDashboard
                       .config.isRegisterNewPatientEnable ? (
@@ -1383,8 +1384,8 @@ export const SearchCommandPalette = ({
                             localStorage.setItem("UserUhid", userDataOnClick?.uhid, selectedUhid);
                             let newURL: any;
                             registrationType === "capAppointment" ?
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
                             //   pathname: "/Registrations/registrationDashboard",
@@ -1469,8 +1470,8 @@ export const SearchCommandPalette = ({
                               setNoUserFound(false);
                               let newURL: any;
                               registrationType === "capAppointment" ?
-                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
-                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
                           >
