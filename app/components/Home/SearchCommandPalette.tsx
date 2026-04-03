@@ -1370,7 +1370,7 @@ export const SearchCommandPalette = ({
                       </div>
                     </div>
                   </div>
-                  {console.log(userDataOnClick, "userDataOnClick")}
+                  {/* {console.log(userDataOnClick, "userDataOnClick")} */}
                   <div className="mt-5 sm:mt-6">
                     {oneHubUserPreferences?.preferenceInfo.customerDashboard
                       .config.isRegisterNewPatientEnable ? (
