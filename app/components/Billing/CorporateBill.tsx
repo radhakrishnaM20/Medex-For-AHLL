@@ -1875,12 +1875,12 @@ const CorporateBill = () => {
                 />
               </div>
               <>
-                {console.log(
+                {console.log(selectedAgreement,
                   selectedAgreement?.sponsorshipPercent,
                   apiSchemaData?.agreementInfo?.sponsorshipPercent,
                   "apiSchemaData?.agreementInfo?.sponsorshipPercent"
                 )}
-                {getDiscountStatus && selectedAgreement?.discountPlans?.length > 0 &&
+                {getDiscountStatus && selectedAgreement?.discountPlans?.length > 0|| selectedAgreement?.isdiscretionaryDiscount===true &&
                   tableItemData?.length > 0 &&
                   apiSchemaData?.totalAmount > 0 ? (
                   <ApplyDiscount
