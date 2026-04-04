@@ -551,8 +551,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             customerInfo
           );
       }
-
-      if (["cap", "capappointment"].includes(router?.query.registrationType?.toLocaleString())) {
+      // debugger;
+      if (["cap", "capappointment"].includes(
+        router?.query?.registrationType?.toLowerCase()
+      )) {
         // debugger;
         let customerInfo = {
           appUserDisplayId: addUser?.appUserDisplayId,

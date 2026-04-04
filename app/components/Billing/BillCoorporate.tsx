@@ -126,7 +126,7 @@ const BillInfo = ({
     const agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent:agreement?.sponsershipPercentage,
+      sponsorshipPercent: sponsorshipPercent || agreement?.sponsershipPercentage,
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
