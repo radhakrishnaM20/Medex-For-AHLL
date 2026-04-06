@@ -296,11 +296,6 @@ const BillActionCenter = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  // console.log(
-  //   loggedInUser,
-  //   tableItemData,
-  //   `loggedInUserloggedInUserloggedInUserloggedInUser`
-  // );
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -308,13 +303,11 @@ const BillActionCenter = ({
 
   getScopes = useAppSelector((state: any) => state?.preferences);
   useEffect(() => {
-    if (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.CANCELLED) {
+    if ( [MedexOrderStatus?.CLOSED,MedexOrderStatus?.PARTIALLY_CANCELLED,MedexOrderStatus?.CANCELLED].includes(ApiData?.status)) {
       // debugger;
       creditNoteData();
       data();
-
     }
-    // getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
 
 
@@ -326,20 +319,6 @@ const BillActionCenter = ({
     }
 
   }, [checkOutButtonDisbale])
-
-  // const getCancellationDateFun = async () => {
-  //   if (getScopes?.length > 0) {
-  //     const scopesFromPreference = getScopes?.filter(
-  //       (AllScopes: any) =>
-  //         AllScopes?.preferenceType ===
-  //         PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
-  //     );
-
-  //     setCancellationDays(
-  //       scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
-  //     );
-  //   }
-  // };
 
   const cancelbillHandler = async () => {
     const medexOrder = await ordersService
@@ -370,7 +349,6 @@ const BillActionCenter = ({
         }
       }
 
-
       let tempTableItemData = tableItemData?.map((item: any) => {
         if (
           item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
@@ -383,16 +361,6 @@ const BillActionCenter = ({
 
       MedexOrderStatus.HIDDEN = true;
 
-      // const unixTimestamp = invoiceApiData?.createdAt;
-      // const date = new Date(unixTimestamp * 1000);
-      // const dt = date.getDate();
-
-      // let todayDate = new Date().getDate();
-      // if (todayDate - dt > cancellationDays) {
-      //   setAlertMessage("Can not cancel this bill");
-      //   setAlertMessageStatus(true);
-      //   return;
-      // }
       setHideCancel(true);
       // setPrintInvoice(false);
     }
