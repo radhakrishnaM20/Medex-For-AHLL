@@ -1447,7 +1447,7 @@ const RetailBill = () => {
         amountPaid,
         invoiceInfo: medexOrder?.invoiceInfo,
         visitId: medexOrder?.visitId,
-        payments: medexOrder?.payments,
+        payments: medexOrder?.payments || [],
         supportedDocuments: medexOrder?.supportedDocuments,
         orderType: medexOrder?.orderType,
         remarks: medexOrder?.remarks,
@@ -1516,7 +1516,7 @@ const RetailBill = () => {
       setDiscretionaryDiscountable(
         medexOrder?.discountInfo?.discountInfo?.discountValue
       );
-// debugger;
+      // debugger;
       setApiSchemaData({ ...apiSchemaFormat });
 
       // Preferences

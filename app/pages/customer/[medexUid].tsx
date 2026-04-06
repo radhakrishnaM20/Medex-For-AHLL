@@ -2382,7 +2382,8 @@ const CustomerDetailsTab = React.memo(function CustomerDetailsTab({
                 Gender & Age
               </dt>
               <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                {Gender} | {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)}
+                {Gender} | {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)}
+                {/* {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)} */}
               </dd>
             </div>
             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">

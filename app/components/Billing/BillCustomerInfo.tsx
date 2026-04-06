@@ -132,13 +132,13 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           className="text-gray-700 font-semibold"
           label="Age/ Gender"
         >
-          {
+          {/* {
             calculateAge(customerDetails?.customerInfo?.appUserInfo?.ageDay, customerDetails?.customerInfo?.appUserInfo?.ageMonth, customerDetails?.customerInfo?.appUserInfo?.ageYear)
-          }
-          {/* {customerDetails?.customerInfo?.dobInEpoch
+          } */}
+          {customerDetails?.customerInfo?.dobInEpoch
             ? calculateAgeByDOB(customerDetails?.customerInfo?.dobInEpoch)
-            : dobInEpochToAge(customerDetails?.customerInfo?.dob)} */}
-          /&nbsp;
+            : dobInEpochToAge(customerDetails?.customerInfo?.dob)}
+          {/* /&nbsp; */}
           {customerDetails?.customerInfo?.gender}
         </Descriptions.Item>
         <Descriptions.Item
