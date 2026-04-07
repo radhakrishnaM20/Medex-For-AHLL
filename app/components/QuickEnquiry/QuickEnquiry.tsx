@@ -1501,6 +1501,7 @@ function QuickEnquiry() {
                         setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                         setDiscountApprover={setDiscountApprover}
                         discountApprover={discountApprover}
+                        setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&
