@@ -86,21 +86,29 @@ function QuickEnquiry() {
     apiSchemaFormat.customerInfo.gender = null;
     apiSchemaFormat.customerInfo.address = null;
     apiSchemaFormat.customerInfo.appUserInfo = null;
-    apiSchemaFormat.prescribedInfo.doctorId = "";
-    apiSchemaFormat.prescribedInfo.doctorName = "";
+    apiSchemaFormat.prescribedInfo={
+        doctorId: "",
+        doctorName: "",
+    };
     apiSchemaFormat.discountInfo = {};
-    apiSchemaFormat.rateCardInfo.rateCardId = "";
-    apiSchemaFormat.rateCardInfo.rateCardName = "";
+    apiSchemaFormat.rateCardInfo={
+        rateCardId: "",
+        rateCardName: ""
+    };
 
-    apiSchemaFormat.referralInfo.referralId = "";
-    apiSchemaFormat.referralInfo.referralType = "";
-    apiSchemaFormat.referralInfo.referralName = "";
-    apiSchemaFormat.referralInfo.clientId = "";
-    apiSchemaFormat.referralInfo.referralTypeId = "";
-    apiSchemaFormat.referralInfo.contactInfo.address = "";
-    apiSchemaFormat.referralInfo.contactInfo.email = "";
-    apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
-
+    apiSchemaFormat.referralInfo={
+        referralId: "",
+        referralType: "",
+        referralName: "",
+        clientId: "",
+        referralTypeId: "",
+        contactInfo: {
+            address: "",
+            email:"",
+            phoneNumber: 0
+        }
+    };
+    
     apiSchemaFormat.genericDocumentsUpload = [];
     apiSchemaFormat.employerInfo = null;
     let refundInfoSchema: any = {
@@ -144,10 +152,12 @@ function QuickEnquiry() {
         awarenessSourceName: "",
         awarenessSourceId: "",
     };
-    apiSchemaFormat.cancelInfo.cancelledAt = "";
-    apiSchemaFormat.cancelInfo.cancelledBy = "";
-    apiSchemaFormat.cancelInfo.cancelReason = "";
-    apiSchemaFormat.cancelInfo.description = "";
+    apiSchemaFormat.cancelInfo={
+        cancelledAt: "",
+        cancelledBy: "",
+        cancelReason: "",
+        description: ""
+    };
     apiSchemaFormat.checkoutId = null;
     apiSchemaFormat.payments = [];
     apiSchemaFormat.supportedDocuments = [];
@@ -1491,6 +1501,7 @@ function QuickEnquiry() {
                         setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                         setDiscountApprover={setDiscountApprover}
                         discountApprover={discountApprover}
+                        setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&
