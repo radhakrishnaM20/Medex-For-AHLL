@@ -383,7 +383,8 @@ export default function CreateDeposit() {
     // =============================
     //  Amount Validation
     // =============================
-    if (partialAmount > remaining) {
+    // debugger;
+    if (Number(partialAmount) > remaining) {
       setAlertMessage(`You cannot deposit more than ${remaining}`);
       setOpen(true);
       setOpenModal(false);
@@ -391,7 +392,7 @@ export default function CreateDeposit() {
     }
 
     const firstItem = tableItemData?.[0];
-
+    // debugger;
     const isValidItem =
       firstItem?.itemType === "item" ||
       firstItem?.itemType === "sku" ||
@@ -406,9 +407,9 @@ export default function CreateDeposit() {
         [Sku_Type?.PACKAGE, Sku_Type?.PROHEALTH_PACKAGE].includes(firstItem?.itemType) &&
         firstItem?.isFullAmountApplicable === true &&
         Number(firstItem?.netValue?.toFixed(2)) * Number(firstItem?.quantity) ===
-        partialAmount + paid
+        Number(partialAmount) + paid
       );
-
+    // debugger;
     if (!isValidItem) {
       setAlertMessage(`You cannot deposit less than ${remaining}`);
       setOpen(true);
@@ -483,12 +484,12 @@ export default function CreateDeposit() {
       await createCheckout(depositId);
       return;
     }
-
+    // debugger;
     // =============================
     //  EXISTING DEPOSIT FLOW
     // =============================
     if (depositId) {
-      if (partialAmount > remaining) {
+      if (Number(partialAmount) > remaining) {
         setAlertMessage(`You cannot deposit less than ${remaining}`);
         setOpen(true);
         setOpenModal(false);
