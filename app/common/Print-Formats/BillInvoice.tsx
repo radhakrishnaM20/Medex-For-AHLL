@@ -523,7 +523,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
-            "* Note : Goods once sold will not be returned. Ta",
+            "* Note : Goods once sold will not be returned.",
             marginX,
             noteY
           );
