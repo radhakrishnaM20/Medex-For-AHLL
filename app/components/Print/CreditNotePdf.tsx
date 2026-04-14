@@ -365,32 +365,33 @@ const CreditNotePdf = ({
           return roundToTwo(price).toFixed(2);
         }
         case "tax": {
-          let price = Number(item.mrp) * returnItem.refundQuantity;
-          if (item.discountInfo.discount > 0) {
-            if (item.discountInfo.discountType === "PERCENTAGE") {
-              let discountedTotal =
-                Number(item.batchInfo.packMrp) *
-                item.quantity *
-                ((100 - item.discountInfo.discount) / 100);
-              return (
-                (discountedTotal * item.batchInfo.gstPer) /
-                (item.batchInfo.gstPer + 100)
-              ).toFixed(2);
-            } else {
-              let discountedTotal =
-                Number(item.batchInfo.packMrp) * item.quantity -
-                item.discountInfo.discount;
-              return (
-                (discountedTotal * item.batchInfo.gstPer) /
-                (item.batchInfo.gstPer + 100)
-              );
-            }
-          } else {
-            return (
-              (price * item.batchInfo.gstPer) /
-              (item.batchInfo.gstPer + 100)
-            ).toFixed(2);
-          }
+          // let price = Number(item.mrp) * returnItem.refundQuantity;
+          // if (item.discountInfo.discount > 0) {
+          //   if (item.discountInfo.discountType === "PERCENTAGE") {
+          //     let discountedTotal =
+          //       Number(item.batchInfo.packMrp) *
+          //       item.quantity *
+          //       ((100 - item.discountInfo.discount) / 100);
+          //     return (
+          //       (discountedTotal * item.batchInfo.gstPer) /
+          //       (item.batchInfo.gstPer + 100)
+          //     ).toFixed(2);
+          //   } else {
+          //     let discountedTotal =
+          //       Number(item.batchInfo.packMrp) * item.quantity -
+          //       item.discountInfo.discount;
+          //     return (
+          //       (discountedTotal * item.batchInfo.gstPer) /
+          //       (item.batchInfo.gstPer + 100)
+          //     );
+          //   }
+          // } else {
+          //   return (
+          //     (price * item.batchInfo.gstPer) /
+          //     (item.batchInfo.gstPer + 100)
+          //   ).toFixed(2);
+          // }
+          return returnItem.taxAfterDiscount
         }
         case "discount": {
           let price = roundToTwo(Number(item.mrp) * returnItem.refundQuantity);
@@ -398,7 +399,7 @@ const CreditNotePdf = ({
             if (item.discountInfo.discountType === "PERCENTAGE") {
               return (price * (item.discountInfo.discount / 100)).toFixed(2);
             } else {
-              return item.discountInfo.discount;
+              return Number(price - returnItem.refundAmount).toFixed(2);
             }
           } else {
             return "0.00";
@@ -441,7 +442,7 @@ const CreditNotePdf = ({
           ((totalAmount - item.discountInfo.discount) *
             Number(item.batchInfo.gstPer)) /
           (Number(item.batchInfo.gstPer) + 100)
-        );
+        ).toFixed(2);
       }
     } else {
       return taxPercent.toFixed(2);
