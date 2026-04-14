@@ -523,7 +523,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
-            "* Note : Goods once sold will not be returned.",
+            "* Note : Goods once sold will not be returned. Ta",
             marginX,
             noteY
           );
@@ -810,7 +810,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
             "Disc Amt",
             "GST %",
             "TaxAmt",
-            "Net Value",
+            "Net Value (Incl. Tax)",
           ],
         ],
         

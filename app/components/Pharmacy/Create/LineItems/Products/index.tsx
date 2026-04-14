@@ -739,9 +739,9 @@ const ProductData = (props: ProductDataPropType) => {
     discountInfo?: { discount: number; discountType: string }
   ) => {
     const totalPrice = unitPrice * quantity;
-    const taxAmount = totalPrice * (gstPer / 100);
-    const cgstTaxAmount = totalPrice * (cgst / 100);
-    const sgstTaxAmount = totalPrice * (sgst / 100);
+    const taxAmount = (totalPrice * gstPer) / (gstPer + 100);
+    const cgstTaxAmount = (totalPrice * cgst) / (cgst + 100);
+    const sgstTaxAmount = (totalPrice * sgst) / (sgst + 100);
 
     const totalBeforeDiscount = unitPrice * quantity;
     let priceAfterDiscount = unitPrice * quantity;
