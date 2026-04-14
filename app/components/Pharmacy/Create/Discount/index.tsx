@@ -38,10 +38,10 @@ const ApplyDiscountOnOrder = (props: any) => {
   const dispatch: AppDispatch = useAppDispatch();
   const getScopes = useAppSelector((state: RootState) => state?.preferences);
   const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
+    (state: RootState) => state.loggedInUserInfo,
   );
   const { activeDiscount, activeOrder } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
+    (state: RootState) => state.pharmacyOrders,
   );
   // component variables
   const [discountType, setDiscountType] = useState<any>({
@@ -73,7 +73,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
-            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS,
         );
         let discountPlans: any[] =
           scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
@@ -83,7 +83,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         discountPlans = _.intersectionBy(
           allPharmacyPlans,
           discountPlans,
-          "planId"
+          "planId",
         );
         discountPlans = discountPlans.map((item: any) => {
           return { label: item.planName, value: item.planId };
@@ -105,7 +105,10 @@ const ApplyDiscountOnOrder = (props: any) => {
       if (!activeDiscount.planType) {
         discountDispatch({ type: "subDiscountType", value: "bill_wise" });
       } else {
-        discountDispatch({ type: "subDiscountType", value: activeDiscount?.planType });
+        discountDispatch({
+          type: "subDiscountType",
+          value: activeDiscount?.planType,
+        });
       }
       discountDispatch({
         type: "approval",
@@ -157,7 +160,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     }
     if (e.length > 2) {
       let filter = allPlans.filter((item: any) =>
-        item.label.toLowerCase().includes(e.toLowerCase())
+        item.label.toLowerCase().includes(e.toLowerCase()),
       );
       return [...filter];
     }
@@ -166,7 +169,7 @@ const ApplyDiscountOnOrder = (props: any) => {
 
   async function getDiscountPlanData(data: any): Promise<any> {
     const planInfo: any = await iamService.getDiscountPlanInfo(
-      data?.value ? data?.value : data?.id
+      data?.value ? data?.value : data?.id,
     );
     let count: number = 0;
     lineItems.forEach((item: any) => {
@@ -179,7 +182,7 @@ const ApplyDiscountOnOrder = (props: any) => {
             return true;
           }
           return false;
-        }
+        },
       );
       count += check.length;
     });
@@ -193,7 +196,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         let planInfo = data.discountRules.find(
           (child: any) =>
             child.applicableType === "PHARMACY" &&
-            child.applicableToId === item.itemCode
+            child.applicableToId === item.itemCode,
         );
         if (planInfo && Object.keys(planInfo)?.length > 0) {
           return {
@@ -221,100 +224,98 @@ const ApplyDiscountOnOrder = (props: any) => {
     items = items.map((item: any) => {
       if (item.discountInfo.isDiscountApplicable) {
         if (item.discountInfo.discountType === "PERCENTAGE") {
+          let discountTotal = Number(item.batchInfo.packMrp) * item.quantity;
+          let afterDiscountTotal =
+            discountTotal * ((100 - item.discountInfo.discount) / 100);
           return {
             ...item,
             taxAfterDiscount: roundToTwo(
-              ((Number(item.batchInfo.packMrp) *
-                item.quantity *
-                Number(item.batchInfo.gstPer)) /
-                100) *
-                ((100 - item.discountInfo.discount) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100),
             ),
             taxAmounts: [
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  ((Number(item.batchInfo.packMrp) *
-                    item.quantity *
-                    Number(item.batchInfo.cgst)) /
-                    100) *
-                    ((100 - item.discountInfo.discount) / 100)
+                  (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  ((Number(item.batchInfo.packMrp) *
-                    item.quantity *
-                    Number(item.batchInfo.sgst)) /
-                    100) *
-                    ((100 - item.discountInfo.discount) / 100)
+                  (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              ((Number(item.batchInfo.packMrp) *
-                item.quantity *
-                Number(item.batchInfo.cgst)) /
-                100) *
-                ((100 - item.discountInfo.discount) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             sgstAfterDiscount: roundToTwo(
-              ((Number(item.batchInfo.packMrp) *
-                item.quantity *
-                Number(item.batchInfo.sgst)) /
-                100) *
-                ((100 - item.discountInfo.discount) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             totalAfterDiscount: roundToTwo(
               Number(item.batchInfo.packMrp) *
                 item.quantity *
-                ((100 - item.discountInfo.discount) / 100)
+                ((100 - item.discountInfo.discount) / 100),
             ),
             priceAfterDiscount: roundToTwo(
               Number(item.batchInfo.packMrp) *
                 item.quantity *
-                ((100 - item.discountInfo.discount) / 100)
+                ((100 - item.discountInfo.discount) / 100),
             ),
           };
         } else {
+          let totalAmount = Number(item.batchInfo.packMrp) * item.quantity;
+          let afterDiscountTotal = totalAmount - item.discountInfo.discount;
           return {
             ...item,
             priceAfterDiscount: roundToTwo(
-              Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount
+              Number(item.batchInfo.packMrp) * item.quantity -
+                item.discountInfo.discount,
             ),
             taxAfterDiscount: roundToTwo(
-              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
-                (Number(item.batchInfo.gstPer) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100),
             ),
             taxAmounts: [
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  (Number(item.batchInfo.packMrp) * item.quantity -
-                    item.discountInfo.discount) *
-                    (Number(item.batchInfo.cgst) / 100)
+                  (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  (Number(item.batchInfo.packMrp) * item.quantity -
-                    item.discountInfo.discount) *
-                    (Number(item.batchInfo.sgst) / 100)
+                  (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
-                (Number(item.batchInfo.cgst) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             sgstAfterDiscount: roundToTwo(
-              (Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount) *
-                (Number(item.batchInfo.sgst) / 100)
+              (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             totalAfterDiscount: roundToTwo(
-              Number(item.batchInfo.packMrp) * item.quantity - item.discountInfo.discount
+              Number(item.batchInfo.packMrp) * item.quantity -
+                item.discountInfo.discount,
             ),
           };
         }
@@ -325,7 +326,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     if (items.some((item: any) => item.priceAfterDiscount < 0)) {
       message.error(
         "Discount not applicable for items which has less price than discount",
-        2
+        2,
       );
       discountDispatch({ type: "activePlan", value: null });
       dispatch(addDiscountToOrder({}));
@@ -337,7 +338,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           discountStatus: data.isApprovalRequired
             ? DiscountStatus.pending
             : DiscountStatus.approved,
-        })
+        }),
       );
       dispatch(addProductsToOrder(items));
     }
@@ -348,14 +349,14 @@ const ApplyDiscountOnOrder = (props: any) => {
     const getApproverList: any = await iamService.getApprovalAuthorityList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL,
-      parseFloat(data)
+      parseFloat(data),
     );
 
     let tempApproverListWithCount = getApproverList?.data?.list;
     if (!tempApproverListWithCount?.length) {
       message.error(
         "No approver for added discount, please add another discount",
-        2
+        2,
       );
       discountDispatch({
         type: "discretionaryApprovers",
@@ -371,7 +372,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         ) {
           const getCount = await ordersService.isApproverAllowedToApprove(
             tempApproverListWithCount[i]?.hierarchyList[j]?.email,
-            tempApproverListWithCount[i]?.hierarchyList[j]?.count
+            tempApproverListWithCount[i]?.hierarchyList[j]?.count,
           );
 
           tempApproverListWithCount[i].hierarchyList[j].countsUsed =
@@ -417,6 +418,7 @@ const ApplyDiscountOnOrder = (props: any) => {
   function handleClear() {
     let items: any = [...lineItems];
     items = items.map((item: any) => {
+      let totalAmount = Number(item.batchInfo.packMrp) * item.quantity;
       return {
         ...item,
         discountInfo: {
@@ -426,27 +428,36 @@ const ApplyDiscountOnOrder = (props: any) => {
           discountRule: [],
         },
         taxAfterDiscount: roundToTwo(
-          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100
+          (totalAmount * Number(item.batchInfo.gstPer)) /
+            (Number(item.batchInfo.gstPer) + 100),
         ),
         taxAmounts: [
           {
             type: "CGST",
             amount: roundToTwo(
-              (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100
+              (totalAmount * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
           },
           {
             type: "SGST",
             amount: roundToTwo(
-              (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100
+              (totalAmount * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
           },
         ],
         cgstAfterDiscount: roundToTwo(
-          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100
+          (totalAmount * Number(item.batchInfo.gstPer)) /
+            (Number(item.batchInfo.gstPer) + 100) /
+            2,
         ),
         sgstAfterDiscount: roundToTwo(
-          (item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100
+          (totalAmount * Number(item.batchInfo.gstPer)) /
+            (Number(item.batchInfo.gstPer) + 100) /
+            2,
         ),
         totalAfterDiscount: roundToTwo(item.batchInfo.packMrp * item.quantity),
         priceAfterDiscount: roundToTwo(item.batchInfo.packMrp * item.quantity),
@@ -462,67 +473,91 @@ const ApplyDiscountOnOrder = (props: any) => {
   function handleApproverForDiscretionary(data: any) {
     discountDispatch({ type: "discretionaryApprover", value: data });
     discountDispatch({ type: "approval", value: true });
-    if (discountState.discretionaryDiscount.subDiscountType && discountState.discretionaryDiscount.subDiscountType === 'service_wise') {
+    if (
+      discountState.discretionaryDiscount.subDiscountType &&
+      discountState.discretionaryDiscount.subDiscountType === "service_wise"
+    ) {
       let items = [...lineItems];
       items = items.map((item: any) => {
         const discKey: string = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
         if (discountVals[discKey].value > 0) {
-          let discountVal = discountVals[discKey].discountType === 'percentage' ? discountVals[discKey].value : ((discountVals[discKey].value)/(item.batchInfo.packMrp * item.quantity) * 100)
+          let discountVal =
+            discountVals[discKey].discountType === "percentage"
+              ? discountVals[discKey].value
+              : (discountVals[discKey].value /
+                  (item.batchInfo.packMrp * item.quantity)) *
+                100;
           let discountInfo = {
             isDiscountApplicable: true,
-            discountType: discountVals[discKey].discountType === 'percentage' ? DiscountType.PERCENTAGE : DiscountType.RUPEE,
+            discountType:
+              discountVals[discKey].discountType === "percentage"
+                ? DiscountType.PERCENTAGE
+                : DiscountType.RUPEE,
             discountValue: discountVals[discKey].value,
             discount: discountVals[discKey].value,
             planId: "DISCRETIONARY_DISCOUNT",
             planName: "Discretionary Discount",
             planType: "service_wise",
-            planCategory:"DISCRETIONARY_DISCOUNT"
+            planCategory: "DISCRETIONARY_DISCOUNT",
           };
+          let totalAmount = Number(item.batchInfo.packMrp) * item.quantity;
+          let discountedTotal =
+            discountVals[discKey].discountType === "percentage"
+              ? totalAmount * ((100 - discountVal) / 100)
+              : totalAmount - discountVals[discKey].value;
           return {
             ...item,
             discountInfo: { ...discountInfo },
             taxAfterDiscount: roundToTwo(
-              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
-                ((100 - discountVal) / 100)
+              (discountedTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100),
             ),
             taxAmounts: [
               {
                 type: "CGST",
                 amount: roundToTwo(
-                  ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) /
-                    100) *
-                    ((100 - discountVal) / 100)
+                  (discountedTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
               {
                 type: "SGST",
                 amount: roundToTwo(
-                  ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) /
-                    100) *
-                    ((100 - discountVal) / 100)
+                  (discountedTotal * Number(item.batchInfo.gstPer)) /
+                    (Number(item.batchInfo.gstPer) + 100) /
+                    2,
                 ),
               },
             ],
             cgstAfterDiscount: roundToTwo(
-              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
-                ((100 - discountVal) / 100)
+              (discountedTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             sgstAfterDiscount: roundToTwo(
-              ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
-                ((100 - discountVal) / 100)
+              (discountedTotal * Number(item.batchInfo.gstPer)) /
+                (Number(item.batchInfo.gstPer) + 100) /
+                2,
             ),
             totalAfterDiscount: roundToTwo(
-              item.batchInfo.packMrp * item.quantity * ((100 - discountVal) / 100)
+              item.batchInfo.packMrp *
+                item.quantity *
+                ((100 - discountVal) / 100),
             ),
             priceAfterDiscount: roundToTwo(
-              item.batchInfo.packMrp * item.quantity * ((100 - discountVal) / 100)
+              item.batchInfo.packMrp *
+                item.quantity *
+                ((100 - discountVal) / 100),
             ),
           };
         }
         return { ...item };
       });
       dispatch(addProductsToOrder(items));
-      let approver = discountState.discretionaryDiscount.approvers.find((item: any) => item.name === data);
+      let approver = discountState.discretionaryDiscount.approvers.find(
+        (item: any) => item.name === data,
+      );
       let tempDiscountInfo = {
         discountInfo: {
           discount: parseFloat(discountState.discretionaryDiscount.percent),
@@ -546,50 +581,59 @@ const ApplyDiscountOnOrder = (props: any) => {
           discountType: DiscountType.PERCENTAGE,
           discount: discountState.discretionaryDiscount.percent,
         };
+        let totalAmount = Number(item.batchInfo.packMrp) * item.quantity;
+        let afterDiscountTotal =
+          totalAmount * ((100 - discountInfo.discount) / 100);
         return {
           ...item,
           discountInfo: { ...discountInfo },
           taxAfterDiscount: roundToTwo(
-            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
-              ((100 - discountInfo.discount) / 100)
+            (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+              (Number(item.batchInfo.gstPer) + 100),
           ),
           taxAmounts: [
             {
               type: "CGST",
               amount: roundToTwo(
-                ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) /
-                  100) *
-                  ((100 - discountInfo.discount) / 100)
+                (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                  (Number(item.batchInfo.gstPer) + 100) /
+                  2,
               ),
             },
             {
               type: "SGST",
               amount: roundToTwo(
-                ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) /
-                  100) *
-                  ((100 - discountInfo.discount) / 100)
+                (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+                  (Number(item.batchInfo.gstPer) + 100) /
+                  2,
               ),
             },
           ],
           cgstAfterDiscount: roundToTwo(
-            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
-              ((100 - discountInfo.discount) / 100)
+            (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+              (Number(item.batchInfo.gstPer) + 100) /
+              2,
           ),
           sgstAfterDiscount: roundToTwo(
-            ((item.batchInfo.packMrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
-              ((100 - discountInfo.discount) / 100)
+            (afterDiscountTotal * Number(item.batchInfo.gstPer)) /
+              (Number(item.batchInfo.gstPer) + 100) /
+              2,
           ),
           totalAfterDiscount: roundToTwo(
-            item.batchInfo.packMrp * item.quantity * ((100 - discountInfo.discount) / 100)
+            item.batchInfo.packMrp *
+              item.quantity *
+              ((100 - discountInfo.discount) / 100),
           ),
           priceAfterDiscount: roundToTwo(
-            item.batchInfo.packMrp * item.quantity * ((100 - discountInfo.discount) / 100)
+            item.batchInfo.packMrp *
+              item.quantity *
+              ((100 - discountInfo.discount) / 100),
           ),
         };
       });
       dispatch(addProductsToOrder(items));
       let approver = discountState.discretionaryDiscount.approvers.find(
-        (item: any) => item.name === data
+        (item: any) => item.name === data,
       );
       let tempDiscountInfo = {
         discountInfo: {
@@ -661,13 +705,13 @@ const ApplyDiscountOnOrder = (props: any) => {
           let key: string = `${lineItem.itemCode}+${lineItem.batchInfo.batchNo}+${lineItem.batchInfo.expiryDate}+${lineItem.batchInfo.unitCost}+${lineItem.batchInfo.mrp}`;
           if (discountVals[key].value === 0) return true;
           return false;
-        }
+        },
       );
 
       if (checkEmptiness) {
         message.error(
           "Enter Discount value greater than 0 to get Approvers.",
-          2
+          2,
         );
       } else {
         let totalDiscount: number = 0;
@@ -683,7 +727,8 @@ const ApplyDiscountOnOrder = (props: any) => {
             }
           }
         });
-        const totalPercentage: number = (totalDiscount / activeOrder.totalAmount) * 100;
+        const totalPercentage: number =
+          (totalDiscount / activeOrder.totalAmount) * 100;
         discountDispatch({
           type: "percent",
           value: totalPercentage,
@@ -692,7 +737,6 @@ const ApplyDiscountOnOrder = (props: any) => {
         if (list.length > 0) {
           message.success("Approvers fetched successfully.", 2);
         }
-
       }
     }
   }
@@ -747,9 +791,9 @@ const ApplyDiscountOnOrder = (props: any) => {
                                 {activeDiscount.discountStatus === "Approved"
                                   ? "Discount Approved"
                                   : activeDiscount.discountStatus ===
-                                    "Discount_Rejected"
-                                  ? "Discount Rejected"
-                                  : "Discount Applied"}
+                                      "Discount_Rejected"
+                                    ? "Discount Rejected"
+                                    : "Discount Applied"}
                               </span>
                             </span>
                           </div>
@@ -760,7 +804,11 @@ const ApplyDiscountOnOrder = (props: any) => {
                           type="text"
                           className="flex items-center justify-center"
                           icon={
-                            <InformationCircleIcon color="#17803D" width={20} height={20} />
+                            <InformationCircleIcon
+                              color="#17803D"
+                              width={20}
+                              height={20}
+                            />
                           }
                         ></Button>
                       </Popover>
@@ -854,9 +902,9 @@ const ApplyDiscountOnOrder = (props: any) => {
                               {activeDiscount.discountStatus === "Approved"
                                 ? "Discount Approved"
                                 : activeDiscount.discountStatus ===
-                                  "Discount_Rejected"
-                                ? "Approval Rejected"
-                                : "Discount Pending"}
+                                    "Discount_Rejected"
+                                  ? "Approval Rejected"
+                                  : "Discount Pending"}
                             </span>
                           </span>
                         </div>
@@ -866,7 +914,13 @@ const ApplyDiscountOnOrder = (props: any) => {
                       <Button
                         type="text"
                         className="flex items-center justify-center"
-                        icon={<InformationCircleIcon color="#17803D" width={20} height={20} />}
+                        icon={
+                          <InformationCircleIcon
+                            color="#17803D"
+                            width={20}
+                            height={20}
+                          />
+                        }
                       ></Button>
                     </Popover>
                   </div>
@@ -985,7 +1039,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                               </div>
                             </div>
                           </Option>
-                        )
+                        ),
                       )}
                     </Select>
                   </div>
@@ -1025,9 +1079,9 @@ const ApplyDiscountOnOrder = (props: any) => {
                               {activeDiscount.discountStatus === "Approved"
                                 ? "Discount Approved"
                                 : activeDiscount.discountStatus ===
-                                  "Discount_Rejected"
-                                ? "Approval Rejected"
-                                : "Discount Pending"}
+                                    "Discount_Rejected"
+                                  ? "Approval Rejected"
+                                  : "Discount Pending"}
                             </span>
                           </span>
                         </div>
@@ -1037,7 +1091,13 @@ const ApplyDiscountOnOrder = (props: any) => {
                       <Button
                         type="text"
                         className="flex items-center justify-center"
-                        icon={<InformationCircleIcon color="#17803D" width={20} height={20} />}
+                        icon={
+                          <InformationCircleIcon
+                            color="#17803D"
+                            width={20}
+                            height={20}
+                          />
+                        }
                       ></Button>
                     </Popover>
                   </div>
@@ -1105,7 +1165,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                               </div>
                             </div>
                           </Option>
-                        )
+                        ),
                       )}
                     </Select>
                   </div>

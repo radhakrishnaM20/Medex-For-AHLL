@@ -25,9 +25,7 @@ import {
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
 
-import {
-  roundToTwo,
-} from "../../../../utilities/commons";
+import { roundToTwo } from "../../../../utilities/commons";
 import InfoPopUp from "../../Cancel/Info-Pop-Up";
 import LineItems from "../LineItems";
 import RupeeIcon from "../../../../public/images/rupee.svg";
@@ -36,9 +34,9 @@ import ordersService from "../../../../services/orders.service";
 import "antd/dist/antd.css";
 
 const OrderDiscountPendingView = () => {
-    const router: NextRouter = useRouter();
+  const router: NextRouter = useRouter();
   const { activeOrder, approvalInfo } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
+    (state: RootState) => state.pharmacyOrders,
   );
   const [orderInfo, setOrderInfo] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(true);
@@ -69,43 +67,44 @@ const OrderDiscountPendingView = () => {
   async function handleApproval(approvalType: string) {
     setHandleDisable(true);
     if (approvalType !== "approve" && rejectInfo.length === 0) {
-        setShowError(true);
-        return;
+      setShowError(true);
+      return;
+    } else {
+      let result: any;
+      if (approvalType === "approve") {
+        result = await ordersService.updateApproval(
+          approvalInfo.approvalHierarchyId,
+          approvalInfo.currentApproverInfo.email,
+          "Approved",
+        );
       } else {
-        let result: any;
-        if (approvalType === "approve") {
-          result = await ordersService.updateApproval(
-            approvalInfo.approvalHierarchyId,
-            approvalInfo.currentApproverInfo.email,
-            "Approved"
-          );
-        } else {
-          result = await ordersService.updateApproval(
-            approvalInfo.approvalHierarchyId,
-            approvalInfo.currentApproverInfo.email,
-            "Rejected",
-            rejectInfo
-          );
-        }
-        if (result) {
-          message.success(
-            `${
-              approvalType === "approve"
-                ? result.data.approvalLog
-                : "Order Rejected Successfully"
-            }`,
-            2
-          );
-          setTimeout(() => {
-            router.push("/cancellation/cancellationDashboard");
-          }, 500);
-        }
+        result = await ordersService.updateApproval(
+          approvalInfo.approvalHierarchyId,
+          approvalInfo.currentApproverInfo.email,
+          "Rejected",
+          rejectInfo,
+        );
       }
+      if (result) {
+        message.success(
+          `${
+            approvalType === "approve"
+              ? result.data.approvalLog
+              : "Order Rejected Successfully"
+          }`,
+          2,
+        );
+        setTimeout(() => {
+          router.push("/cancellation/cancellationDashboard");
+        }, 500);
+      }
+    }
     setHandleDisable(false);
-  };
+  }
 
   useEffect(() => {
     if (activeOrder && Object.keys(activeOrder).length > 0) {
+      setHandleDisable(router.query?.type === "ca" ? true : false);
       setLoading(false);
       setOrderInfo(activeOrder);
     }
@@ -140,11 +139,23 @@ const OrderDiscountPendingView = () => {
 
   function renderBillType(val: any) {
     if (val.includes("sponsor")) {
-      return <Badge className="bg-blue-50 border-2 px-2 rounded-md border-blue-500" color="blue" text="Corporate" />
+      return (
+        <Badge
+          className="bg-blue-50 border-2 px-2 rounded-md border-blue-500"
+          color="blue"
+          text="Corporate"
+        />
+      );
     }
 
-    return <Badge className="bg-green-50 border-2 px-2 rounded-md border-green-500" color="green" text="Retail" />
-  };
+    return (
+      <Badge
+        className="bg-green-50 border-2 px-2 rounded-md border-green-500"
+        color="green"
+        text="Retail"
+      />
+    );
+  }
 
   const referDoctorInfo = () => {
     return (
@@ -221,7 +232,9 @@ const OrderDiscountPendingView = () => {
                 value={rejectInfo}
                 onChange={(e: any) => {
                   setRejectInfo(e.target.value);
-                  setHandleDisable(false);
+                  setHandleDisable(
+                    router.query?.type === "ca" ? true : false && false,
+                  );
                   setShowError(e.target.value.length === 0 ? true : false);
                 }}
                 className={`rounded-md w-60 ${
@@ -235,18 +248,20 @@ const OrderDiscountPendingView = () => {
                 </small>
               )}
             </div>
-            <Dropdown.Button
-              placement="bottomLeft"
-              className="rounded-md w-max"
-              menu={menuProps}
-              disabled={handleDisable}
-              style={{ height: "32px" }}
-              overlayClassName="shadow-md bg-white rounded-md"
-              onClick={() => handleApproval("approve")}
-              overlayStyle={{ width: "128px" }}
-            >
-              Approve
-            </Dropdown.Button>
+            {!handleDisable && (
+              <Dropdown.Button
+                placement="bottomLeft"
+                className="rounded-md w-max"
+                menu={menuProps}
+                disabled={handleDisable}
+                style={{ height: "32px" }}
+                overlayClassName="shadow-md bg-white rounded-md"
+                onClick={() => handleApproval("approve")}
+                overlayStyle={{ width: "128px" }}
+              >
+                Approve
+              </Dropdown.Button>
+            )}
           </div>
         </div>
         <div className="body overflow-auto">
@@ -254,24 +269,32 @@ const OrderDiscountPendingView = () => {
             <div className="text-base mb-2">Customer Info:</div>
             <div className="text-base text-gray-900 flex justify-between bg-white border-1 border-gray-200 shadow-md rounded-md p-2">
               <div className="flex items-end">
-              {loading ? (
-                <Skeleton.Input active />
-              ) : (
-                <Statistic
-                  title={"Customer Name:"}
-                  formatter={(value: any) => value}
-                  value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
-                />
-              )}
-              {loading ? (
-                <Skeleton.Input active />
-              ) : (
-                <Button
-                  type="link"
-                  className=""
-                  onClick={() => router.push(`/customer/${orderInfo.customerInfo.medexUID}`)}
-                >{orderInfo?.customerInfo?.appUserDisplayId ? `(${orderInfo?.customerInfo?.appUserDisplayId})` : ""}</Button>
-              )}
+                {loading ? (
+                  <Skeleton.Input active />
+                ) : (
+                  <Statistic
+                    title={"Customer Name:"}
+                    formatter={(value: any) => value}
+                    value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
+                  />
+                )}
+                {loading ? (
+                  <Skeleton.Input active />
+                ) : (
+                  <Button
+                    type="link"
+                    className=""
+                    onClick={() =>
+                      router.push(
+                        `/customer/${orderInfo.customerInfo.medexUID}`,
+                      )
+                    }
+                  >
+                    {orderInfo?.customerInfo?.appUserDisplayId
+                      ? `(${orderInfo?.customerInfo?.appUserDisplayId})`
+                      : ""}
+                  </Button>
+                )}
               </div>
               {loading ? (
                 <Skeleton.Input active />
@@ -315,20 +338,21 @@ const OrderDiscountPendingView = () => {
                 title={"Discount Name:"}
                 value={`${orderInfo?.discountInfo?.planName}`}
               />
-              { orderInfo?.discountInfo?.discountInfo?.discountType === "RUPEE" ? <Statistic
-                title={"Discount Amount:"}
-                prefix={"₹"}
-                value={`${
-                  orderInfo?.discountInfo?.discountInfo?.discount
-                }`}
-              /> : <Statistic
-                title={"Discount Percentage:"}
-                value={`${
-                  orderInfo?.discountInfo?.discountInfo?.discount
-                }`}
-                precision={2}
-                suffix="%"
-              />}
+              {orderInfo?.discountInfo?.discountInfo?.discountType ===
+              "RUPEE" ? (
+                <Statistic
+                  title={"Discount Amount:"}
+                  prefix={"₹"}
+                  value={`${orderInfo?.discountInfo?.discountInfo?.discount}`}
+                />
+              ) : (
+                <Statistic
+                  title={"Discount Percentage:"}
+                  value={`${orderInfo?.discountInfo?.discountInfo?.discount}`}
+                  precision={2}
+                  suffix="%"
+                />
+              )}
               <div>
                 <Button
                   onClick={() => {
@@ -379,7 +403,9 @@ const OrderDiscountPendingView = () => {
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Discount Amount"
-                    value={(orderInfo?.totalAmount - orderInfo?.totalAfterDiscount).toFixed(2)}
+                    value={(
+                      orderInfo?.totalAmount - orderInfo?.totalAfterDiscount
+                    ).toFixed(2)}
                     precision={2}
                   />
                 )}
@@ -454,8 +480,8 @@ const OrderDiscountPendingView = () => {
                               }
                               return (acc += 0);
                             },
-                            0
-                          )
+                            0,
+                          ),
                         )}
                         precision={2}
                       />

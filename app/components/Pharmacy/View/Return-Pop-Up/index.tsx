@@ -611,47 +611,30 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             totalRefundAmount += amount;
             refundAmount += amount;
           }
-          let cgstAfterDiscount: number = roundToTwo(
-            (amount * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
-          );
-          let sgstAfterDiscount: number = roundToTwo(
-            (amount * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
+          let gstAfterDiscount: number = roundToTwo(
+            (totalRefundAmount * item.batchInfo.gstPer) /
+              (item.batchInfo.gstPer + 100),
           );
           if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
-            let discountedAmount =
-              Number(item.batchInfo.packMrp) *
-              item.quantity *
-              ((100 - item.discountInfo.discount) / 100);
-            cgstAfterDiscount = roundToTwo(
-              (discountedAmount * item.batchInfo.cgst) /
-                (item.batchInfo.cgst + 100),
-            );
-            sgstAfterDiscount = roundToTwo(
-              (discountedAmount * item.batchInfo.sgst) /
-                (item.batchInfo.sgst + 100),
+            gstAfterDiscount = roundToTwo(
+              (totalRefundAmount * item.batchInfo.gstPer) /
+                (item.batchInfo.gstPer + 100),
             );
           } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
-            let discountedTotal =
-              Number(item.batchInfo.packMrp) * item.quantity -
-              item.discountInfo.discount;
-            cgstAfterDiscount = roundToTwo(
-              (discountedTotal * item.batchInfo.cgst) /
-                (item.batchInfo.cgst + 100),
-            );
-            sgstAfterDiscount = roundToTwo(
-              (discountedTotal * item.batchInfo.sgst) /
-                (item.batchInfo.sgst + 100),
+            gstAfterDiscount = roundToTwo(
+              (totalRefundAmount * item.batchInfo.gstPer) /
+                (item.batchInfo.gstPer + 100),
             );
           }
           let returnedQuantityInfo = {
             taxAmounts: [
-              { type: "CGST", amount: cgstAfterDiscount },
-              { type: "SGST", amount: sgstAfterDiscount },
+              { type: "CGST", amount: roundToTwo(gstAfterDiscount / 2) },
+              { type: "SGST", amount: roundToTwo(gstAfterDiscount / 2) },
             ],
             taxAmount: roundToTwo(
               (amount * item.batchInfo.gstPer) / (item.batchInfo.gstPer + 100),
             ),
-            taxAfterDiscount: roundToTwo(cgstAfterDiscount + sgstAfterDiscount),
+            taxAfterDiscount: roundToTwo(gstAfterDiscount),
             refundQuantity: findQtyValue,
             status: MedexOrderStatus.PENDING,
             refundAmount: roundToTwo(refundAmount),
