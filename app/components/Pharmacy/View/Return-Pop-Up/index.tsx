@@ -62,13 +62,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const pharamcyUsersService = new PharmacyUsersService();
   // state variables
   const { selectedLineItems, activeOrder, cancelOrder } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
+    (state: RootState) => state.pharmacyOrders,
   );
   const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
+    (state: RootState) => state.loggedInUserInfo,
   );
   const getScopes: any = useAppSelector(
-    (state: RootState) => state.preferences
+    (state: RootState) => state.preferences,
   );
   // component variables
   const [disableReturn, setDisableReturn] = useState<boolean>(false);
@@ -191,7 +191,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       dataIndex: "mrp",
       key: "mrp",
       render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record?.batchInfo?.packMrp}</div>;
+        return (
+          <div style={{ width: "94px" }}>{record?.batchInfo?.packMrp}</div>
+        );
       },
     },
     {
@@ -212,7 +214,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             {record?.returnedQuantityInfo?.reduce(
               (accm: number, i: any) =>
                 i.status === "approved" ? accm + i.refundQuantity : accm,
-              0
+              0,
             ) || 0}
           </div>
         );
@@ -231,9 +233,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   record?.returnedQuantityInfo?.reduce(
                     (accm: number, i: any) =>
                       i.status === "approved" ? accm + i.refundQuantity : accm,
-                    0
-                  ) || 0
-                )
+                    0,
+                  ) || 0,
+                ),
             )}
           </div>
         );
@@ -248,7 +250,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           return (
             <div className="w-16">
               {record.returnedQuantityInfo.find(
-                (item: any) => item.status === "pending"
+                (item: any) => item.status === "pending",
               )?.refundQuantity || 0}
             </div>
           );
@@ -261,7 +263,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 return item.status !== "rejected"
                   ? accm + item.refundQuantity
                   : accm + 0;
-              }, 0)
+              }, 0),
             );
             if (!newValue && newValue <= 0) {
               setQuantities((prev: any) => ({
@@ -270,8 +272,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               }));
               setError((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]:
-                  true,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
               return;
             } else if (
@@ -297,8 +298,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               }));
               setError((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]:
-                  true,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
               return;
             }
@@ -323,8 +323,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               }));
               setError((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]:
-                  true,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
               return;
             }
@@ -347,8 +346,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                             ? accm + item.refundQuantity
                             : accm + 0;
                         },
-                        0
-                      )
+                        0,
+                      ),
                     );
 
                     if (
@@ -435,12 +434,12 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (activeOrder && Object.keys(activeOrder).length > 0) {
       let paymentPreferences: any[] = getScopes.filter(
         (preferences: any) =>
-          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES,
       );
       let availableModes: any[] =
         paymentPreferences[0]?.preferenceInfo?.gateways.filter(
           (item: any) =>
-            item.isEnabled && item.gatewayName !== "patient_deposit"
+            item.isEnabled && item.gatewayName !== "patient_deposit",
         );
       setPaymentModeOptions(availableModes);
     }
@@ -450,13 +449,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = [...getScopes]?.filter(
         (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS,
       );
       let reasons: any =
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons.map(
           (item: string, index: number) => {
             return { id: index + 1, label: item, value: index + 1 };
-          }
+          },
         );
       setReasonList(reasons);
     }
@@ -503,7 +502,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (disabled && cancelOrder && Object.keys(cancelOrder).length > 0) {
       let cancelledList = [...cancelOrder?.lineItems];
       selectedList = cancelledList.filter(
-        (item: any) => item.status === "cancel_requested"
+        (item: any) => item.status === "cancel_requested",
       );
       updateRefundFields(cancelOrder?.refundInfo, cancelOrder?.cancelInfo);
     }
@@ -528,7 +527,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             line.batchInfo.batchNo === batch &&
             line.batchInfo.expiryDate === expiryDate &&
             line.batchInfo.unitCost === parseFloat(unitCost) &&
-            line.batchInfo.mrp === parseFloat(mrp)
+            line.batchInfo.mrp === parseFloat(mrp),
         );
         let currentBatch = lineItem?.batchInfo;
         let obj = {
@@ -613,34 +612,35 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             refundAmount += amount;
           }
           let cgstAfterDiscount: number = roundToTwo(
-            Number(item?.batchInfo?.packMrp) *
-              findQtyValue *
-              (Number(item.batchInfo.cgst) / 100)
+            (amount * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
           );
           let sgstAfterDiscount: number = roundToTwo(
-            Number(item?.batchInfo?.packMrp) *
-              findQtyValue *
-              (Number(item.batchInfo.sgst) / 100)
+            (amount * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
           );
           if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
+            let discountedAmount =
+              Number(item.batchInfo.packMrp) *
+              item.quantity *
+              ((100 - item.discountInfo.discount) / 100);
             cgstAfterDiscount = roundToTwo(
-              ((Number(item?.batchInfo?.packMrp) * findQtyValue * Number(item.batchInfo.cgst)) /
-                100) *
-                ((100 - item.discountInfo.discount) / 100)
+              (discountedAmount * item.batchInfo.cgst) /
+                (item.batchInfo.cgst + 100),
             );
             sgstAfterDiscount = roundToTwo(
-              ((Number(item?.batchInfo?.packMrp) * findQtyValue * Number(item.batchInfo.sgst)) /
-                100) *
-                ((100 - item.discountInfo.discount) / 100)
+              (discountedAmount * item.batchInfo.sgst) /
+                (item.batchInfo.sgst + 100),
             );
           } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
+            let discountedTotal =
+              Number(item.batchInfo.packMrp) * item.quantity -
+              item.discountInfo.discount;
             cgstAfterDiscount = roundToTwo(
-              (Number(item?.batchInfo?.packMrp) * findQtyValue - item.discountInfo.discount) *
-                (Number(item.batchInfo.cgst) / 100)
+              (discountedTotal * item.batchInfo.cgst) /
+                (item.batchInfo.cgst + 100),
             );
             sgstAfterDiscount = roundToTwo(
-              (Number(item?.batchInfo?.packMrp) * findQtyValue - item.discountInfo.discount) *
-                (Number(item.batchInfo.sgst) / 100)
+              (discountedTotal * item.batchInfo.sgst) /
+                (item.batchInfo.sgst + 100),
             );
           }
           let returnedQuantityInfo = {
@@ -649,10 +649,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               { type: "SGST", amount: sgstAfterDiscount },
             ],
             taxAmount: roundToTwo(
-              (Number(item?.batchInfo?.packMrp) *
-                findQtyValue *
-                Number(item.batchInfo.gstPer)) /
-                100
+              (amount * item.batchInfo.gstPer) / (item.batchInfo.gstPer + 100),
             ),
             taxAfterDiscount: roundToTwo(cgstAfterDiscount + sgstAfterDiscount),
             refundQuantity: findQtyValue,
@@ -676,7 +673,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let payload = convertApprovalHeirarchyObject(
         orderInfo,
         lineitems,
-        values
+        values,
       );
       if (values.refundMode === RefundTypes?.REFUNDABLE) {
         payload.approvalLog.approvalType =
@@ -736,7 +733,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         cancelledRequestedAt: moment().unix(),
         cancelledBy: loggedInUser.resourceId,
         cancelReason: reasonList.find(
-          (item: any) => item.value === values.refundType
+          (item: any) => item.value === values.refundType,
         ).label,
         description: "",
       };
@@ -780,50 +777,50 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               // For items that do not require processing, return them unchanged
               return { ...item };
             }
-          })
+          }),
         );
         let updateOrderObj = {
           dueAmount:
             orderInfo?.dueAmount > totalRefundAmount
               ? roundToTwo(
                   roundToTwo(orderInfo.dueAmount) -
-                    roundToTwo(totalRefundAmount)
+                    roundToTwo(totalRefundAmount),
                 )
               : roundToTwo(
                   roundToTwo(totalRefundAmount) -
-                    roundToTwo(orderInfo.dueAmount)
+                    roundToTwo(orderInfo.dueAmount),
                 ),
           lineItems: [...lineitems],
           refundableAmount:
             orderInfo?.dueAmount > totalRefundAmount
               ? roundToTwo(
                   roundToTwo(orderInfo.dueAmount) -
-                    roundToTwo(totalRefundAmount)
+                    roundToTwo(totalRefundAmount),
                 )
               : roundToTwo(
                   roundToTwo(totalRefundAmount) -
-                    roundToTwo(orderInfo.dueAmount)
+                    roundToTwo(orderInfo.dueAmount),
                 ),
           customerToPay:
             orderInfo?.dueAmount > totalRefundAmount
               ? roundToTwo(
                   roundToTwo(orderInfo.dueAmount) -
-                    roundToTwo(totalRefundAmount)
+                    roundToTwo(totalRefundAmount),
                 )
               : roundToTwo(
                   roundToTwo(totalRefundAmount) -
-                    roundToTwo(orderInfo.dueAmount)
+                    roundToTwo(orderInfo.dueAmount),
                 ),
           status: orderInfo.status,
           refundAmount:
             orderInfo?.dueAmount > totalRefundAmount
               ? roundToTwo(
                   roundToTwo(orderInfo.dueAmount) -
-                    roundToTwo(totalRefundAmount)
+                    roundToTwo(totalRefundAmount),
                 )
               : roundToTwo(
                   roundToTwo(totalRefundAmount) -
-                    roundToTwo(orderInfo.dueAmount)
+                    roundToTwo(orderInfo.dueAmount),
                 ),
           cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
           refundInfo: payload.approvalLog.sourceInfo.refundInfo,
@@ -842,7 +839,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           if (item.returnedQuantityInfo) {
             let totalreturnQty = item.returnedQuantityInfo.reduce(
               (accm: number, child: any) => accm + child.refundQuantity,
-              0
+              0,
             );
             if (totalreturnQty === item.quantity) {
               count++;
@@ -860,7 +857,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         }
         let result: any = await pharamcyOrdersService.updateCreditBillOrder(
           updateOrderObj,
-          orderInfo.orderId
+          orderInfo.orderId,
         );
         if (result) {
           success("Order Returned Successfully");
@@ -873,7 +870,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       } else {
         if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
           payload.approvalLog.sourceInfo.dueAmount = roundToTwo(
-            orderInfo.dueAmount - roundToTwo(totalRefundAmount)
+            orderInfo.dueAmount - roundToTwo(totalRefundAmount),
           );
           payload.approvalLog.sourceInfo.refundableAmount = 0;
           payload.approvalLog.sourceInfo.refundAmount = 0;
@@ -912,11 +909,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 // For items that do not require processing, return them unchanged
                 return { ...item };
               }
-            })
+            }),
           );
           let updateOrderObj = {
             dueAmount: roundToTwo(
-              orderInfo.dueAmount - roundToTwo(totalRefundAmount)
+              orderInfo.dueAmount - roundToTwo(totalRefundAmount),
             ),
             lineItems: [...lineitems],
             refundableAmount: 0,
@@ -935,11 +932,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           };
           let result: any = await pharamcyOrdersService.updateOrder(
             updateOrderObj,
-            orderInfo.orderId
+            orderInfo.orderId,
           );
           let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
             orderInfo.checkoutId,
-            { lineItems: lineitems }
+            { lineItems: lineitems },
           );
 
           if (result) {
@@ -953,10 +950,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         } else {
           payload.approvalLog.sourceInfo.dueAmount = 0;
           payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(
-            roundToTwo(totalRefundAmount) - orderInfo.dueAmount
+            roundToTwo(totalRefundAmount) - orderInfo.dueAmount,
           );
           payload.approvalLog.sourceInfo.refundAmount = roundToTwo(
-            roundToTwo(totalRefundAmount) - orderInfo.dueAmount
+            roundToTwo(totalRefundAmount) - orderInfo.dueAmount,
           );
           if (values.refundMode === RefundTypes?.REFUNDABLE) {
             payload.approvalLog.approvalType =
@@ -1048,8 +1045,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                     // For items that do not require processing, return them unchanged
                     return { ...item };
                   }
-                }
-              )
+                },
+              ),
             );
             payload.approvalLog.sourceInfo = {
               ...payload.approvalLog.sourceInfo,
@@ -1088,7 +1085,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             };
             let result: any = await pharamcyOrdersService.updateOrder(
               payload.approvalLog.sourceInfo,
-              orderInfo.orderId
+              orderInfo.orderId,
             );
             if (payload.approvalLog.sourceInfo.refundAmount > 0) {
               let res: any = await pharamcyOrdersService.cancelOrder({
@@ -1150,7 +1147,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   documentName: doc.documentName,
                   url: doc.url,
                 }
-              : file
+              : file,
           );
         } else {
           // If file doesn't exist, add it to the array
@@ -1167,10 +1164,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   function handleChanges(change: any, all: any) {
     let checkRefundActive = all.find(
-      (item: any) => item.name[0] === "refundMode"
+      (item: any) => item.name[0] === "refundMode",
     );
     let checkPaymentChange = all.find(
-      (item: any) => item.name[0] === "paymentMode"
+      (item: any) => item.name[0] === "paymentMode",
     );
     console.log(selectedPaymentMode);
     if (checkPaymentChange && checkPaymentChange.touched) {
@@ -1247,7 +1244,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                                   ? false
                                   : true,
                               message: `${convertString(
-                                refundItem.label
+                                refundItem.label,
                               )} is required`,
                             },
                           ]}
@@ -1260,7 +1257,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                               disabled
                             }
                             placeholder={`Select ${convertString(
-                              refundItem.label
+                              refundItem.label,
                             )}`}
                             className="flex items-center"
                             style={{ height: "32px" }}
@@ -1275,7 +1272,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                             {
                               required: true,
                               message: `${convertString(
-                                refundItem.label
+                                refundItem.label,
                               )} is required`,
                             },
                           ]}
@@ -1285,7 +1282,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                             disabled={disabled}
                             className="rounded-md"
                             placeholder={`Enter ${convertString(
-                              refundItem.label
+                              refundItem.label,
                             )}`}
                             style={{ height: "32px" }}
                           />
@@ -1372,7 +1369,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                                 {
                                   required: true,
                                   message: `${convertString(
-                                    refundItem.label
+                                    refundItem.label,
                                   )} is required`,
                                 },
                               ]}
@@ -1381,7 +1378,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                                 options={refundItem.options}
                                 disabled={disabled}
                                 placeholder={`Select ${convertString(
-                                  refundItem.label
+                                  refundItem.label,
                                 )}`}
                                 className="flex items-center"
                                 style={{ height: "32px" }}
@@ -1396,7 +1393,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                                 {
                                   required: true,
                                   message: `${convertString(
-                                    refundItem.label
+                                    refundItem.label,
                                   )} is required`,
                                 },
                               ]}
@@ -1406,7 +1403,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                                 disabled={disabled}
                                 className="rounded-md"
                                 placeholder={`Enter ${convertString(
-                                  refundItem.label
+                                  refundItem.label,
                                 )}`}
                                 style={{ height: "32px" }}
                               />
@@ -1501,7 +1498,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                     <InputNumber
                       type="number"
                       placeholder={`Enter last 4 digits of ${convertString(
-                        "cardNo"
+                        "cardNo",
                       )}`}
                       className="flex w-full items-center rounded-md"
                       maxLength={4}

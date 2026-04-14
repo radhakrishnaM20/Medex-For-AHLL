@@ -83,7 +83,7 @@ const CustomerDataComponent = () => {
     agreeementsList,
   }: any = useAppSelector((state: RootState) => state.pharmacyOrders);
   const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
+    (state: RootState) => state.loggedInUserInfo,
   );
   // component variables
   const [openCustomerModal, setOpenCustomerModal] = useState<boolean>(false);
@@ -198,7 +198,7 @@ const CustomerDataComponent = () => {
             tagDoctorToOrder({
               label: activeOrder.referralInfo?.referralName,
               value: activeOrder.referralInfo?.referralDisplayId,
-            })
+            }),
           );
         }
         setSkeleton(!skeletonChange);
@@ -207,7 +207,7 @@ const CustomerDataComponent = () => {
     } else if (lead) {
       let doctor: any = Object.values(referralDoctors).find(
         (item: any) =>
-          item.referralDisplayId === activeOrder.doctorInfo?.registrationId
+          item.referralDisplayId === activeOrder.doctorInfo?.registrationId,
       );
       setSkeleton(false);
     } else {
@@ -228,14 +228,14 @@ const CustomerDataComponent = () => {
         if (changelog) {
           setDisableAgreement(
             activeDiscount.discountStatus === "Approved" ||
-              activeDiscount.discountStatus === "Discount_Pending"
+              activeDiscount.discountStatus === "Discount_Pending",
           );
           setCheckOutBtn(false);
           setDisableUser(true);
         } else {
           setDisableAgreement(
             activeDiscount.discountStatus === "Approved" ||
-              activeDiscount.discountStatus === "Discount_Pending"
+              activeDiscount.discountStatus === "Discount_Pending",
           );
           setCheckOutBtn(true);
           setDisableUser(true);
@@ -259,11 +259,11 @@ const CustomerDataComponent = () => {
     if (getScopes) {
       let pharmacyScopes = getScopes.filter(
         (item: any) =>
-          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS,
       );
       let credtiBillScopes = getScopes.filter(
         (item: any) =>
-          item.preferenceType === PREFERENCE_TYPES.IS_CREDITBILL_REQUIRED
+          item.preferenceType === PREFERENCE_TYPES.IS_CREDITBILL_REQUIRED,
       );
       let creditBillEnabled = credtiBillScopes[0]?.preferenceInfo;
       let ordersEnabled = pharmacyScopes[0]?.preferenceInfo?.pharmacy;
@@ -279,7 +279,7 @@ const CustomerDataComponent = () => {
             ? creditBillEnabled?.isPharmacyCreditRequired
             : false,
           creditLimit: Number(
-            creditBillEnabled ? creditBillEnabled?.pharmacyDueAmountAllowed : 0
+            creditBillEnabled ? creditBillEnabled?.pharmacyDueAmountAllowed : 0,
           ),
         }));
       }
@@ -290,7 +290,7 @@ const CustomerDataComponent = () => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
         customerInfo.appUserInfo.mobileNumber,
-        "Due"
+        "Due",
       );
       if (agreeementsList && agreeementsList.length > 0) {
         setAgreements(
@@ -299,13 +299,13 @@ const CustomerDataComponent = () => {
               label: item.agreementName,
               value: item.agreementDisplayId,
             };
-          })
+          }),
         );
       }
       if (check.length > 0) {
         if (activeOrder && Object.keys(activeOrder).length > 0) {
           check = check.filter(
-            (item: any) => item.orderId !== activeOrder.orderId
+            (item: any) => item.orderId !== activeOrder.orderId,
           );
         }
         setPendingDues(check);
@@ -379,7 +379,7 @@ const CustomerDataComponent = () => {
         totalDiscountAmount: 0,
         totalGSTAmount: products.reduce(
           (acc: any, item: any) => acc + Number(item.taxAmount),
-          0
+          0,
         ),
       };
       if (activeOrder && activeOrder?.orderId?.length > 0) {
@@ -387,7 +387,7 @@ const CustomerDataComponent = () => {
       }
       let resultForOrder: any = await convertIntoOrderObj(
         payload,
-        referredDoctor
+        referredDoctor,
       );
       if (orderType === "discount_approval") {
         resultForOrder.status = DiscountStatus.pending;
@@ -400,13 +400,13 @@ const CustomerDataComponent = () => {
         let amt: any = roundToTwo(
           getTotalCreditAmt.list.reduce(
             (accm: number, item: any) => accm + item.totalAfterDiscount,
-            0
-          )
+            0,
+          ),
         );
         amt += generateTotal();
         if (amt > allowBtns.creditLimit) {
           message.error(
-            "Your Self Credit limit is Reached. Clear the Old bills to continue."
+            "Your Self Credit limit is Reached. Clear the Old bills to continue.",
           );
           return;
         }
@@ -429,7 +429,7 @@ const CustomerDataComponent = () => {
           };
           let updateTime = await pharmacyOrdersService.updateOrder(
             { ...orderPayload },
-            result.orderId
+            result.orderId,
           );
           if (updateTime) {
             payload.orderRefId = result.orderId;
@@ -460,7 +460,7 @@ const CustomerDataComponent = () => {
             if (activeOrder && activeOrder?.checkoutId) {
               response = await checkoutService.updateCheckOutByCheckoutId(
                 activeOrder?.checkoutId,
-                { checkout: payload }
+                { checkout: payload },
               );
               transactionKey = response?.data?.data?.transactionKey;
             } else {
@@ -474,7 +474,7 @@ const CustomerDataComponent = () => {
                     response?.data?.checkoutId ||
                     response?.data?.data?.checkoutId,
                 },
-                result.orderId
+                result.orderId,
               );
               if (updateOrder) {
                 let link: string = checkoutService.connectRazorpaygateway(
@@ -485,7 +485,7 @@ const CustomerDataComponent = () => {
                   customerInfo?.medexUID,
                   customerInfo?.appUserId,
                   "pharmacy",
-                  transactionKey
+                  transactionKey,
                 );
                 router.push(link);
               }
@@ -499,7 +499,7 @@ const CustomerDataComponent = () => {
           });
           let hierarchyData: any = convertApprovalHeirarchyObject(
             resultForOrder,
-            getData.lineItems
+            getData.lineItems,
           );
           hierarchyData.approvalLog.approvalType =
             ApprovalType.PHARMACY_DISCOUNT_APPROVAL;
@@ -510,20 +510,18 @@ const CustomerDataComponent = () => {
               ...activeDiscount.approverInfo,
             };
           }
-          let heirarchy: any = await ordersService.createApprovallog(
-            hierarchyData
-          );
+          let heirarchy: any =
+            await ordersService.createApprovallog(hierarchyData);
           if (
             heirarchy &&
             heirarchy?.data?.approvalHierarchyLog?.message !==
               "no approvals found"
           ) {
-            let result = await pharmacyOrdersService.createOrder(
-              resultForOrder
-            );
+            let result =
+              await pharmacyOrdersService.createOrder(resultForOrder);
             message.success(
               `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-              2000
+              2000,
             );
             if (router.query.orderId) {
               router.reload();
@@ -536,7 +534,7 @@ const CustomerDataComponent = () => {
           } else {
             message.error(
               `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-              2000
+              2000,
             );
           }
           break;
@@ -574,7 +572,10 @@ const CustomerDataComponent = () => {
   async function fetchOptions(val: any): Promise<any> {
     if (val && val.length >= 3) {
       let result: any = await referralService.listReferrals(val);
-      let resourceDoc: any = await referralService.listDoctors(loggedInUser?.facilityInfo?.facilityId, val);
+      let resourceDoc: any = await referralService.listDoctors(
+        loggedInUser?.facilityInfo?.facilityId,
+        val,
+      );
       let docReferrals = convertResourceDocToReferrals(resourceDoc.data.data);
       let referrals: any = result.data.referrals;
       referrals = [...referrals, ...docReferrals];
@@ -593,7 +594,7 @@ const CustomerDataComponent = () => {
   async function fetchAgreements(val: any): Promise<any> {
     if (val && val.length > 2) {
       let filter: any = agreements.filter((item: any) =>
-        item.label.toLowerCase().includes(val.toLowerCase())
+        item.label.toLowerCase().includes(val.toLowerCase()),
       );
       return [...filter];
     }
@@ -606,41 +607,33 @@ const CustomerDataComponent = () => {
       let payload: any = { ...activeOrder };
       payload.status = MedexOrderStatus.CANCELLED;
       payload.lineItems = payload.lineItems.map((item: any) => {
+        let totalPrice = Number(item.batchInfo.packMrp) * item.quantity;
         let cgstAfterDiscount: number = roundToTwo(
-          Number(item.batchInfo.packMrp) *
-            item.quantity *
-            (Number(item.batchInfo.cgst) / 100)
+          (totalPrice * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
         );
         let sgstAfterDiscount: number = roundToTwo(
-          Number(item.batchInfo.packMrp) *
-            item.quantity *
-            (Number(item.batchInfo.sgst) / 100)
+          (totalPrice * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
         );
         if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
+          let discountedTotal =
+            Number(item.batchInfo.packMrp) *
+            item.quantity *
+            ((100 - item.discountInfo.discount) / 100);
           cgstAfterDiscount = roundToTwo(
-            ((Number(item.batchInfo.packMrp) *
-              item.quantity *
-              Number(item.batchInfo.cgst)) /
-              100) *
-              ((100 - item.discountInfo.discount) / 100)
+            (discountedTotal * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
           );
           sgstAfterDiscount = roundToTwo(
-            ((Number(item.batchInfo.packMrp) *
-              item.quantity *
-              Number(item.batchInfo.sgst)) /
-              100) *
-              ((100 - item.discountInfo.discount) / 100)
+            (discountedTotal * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
           );
         } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
+          let discountedTotal =
+            Number(item.batchInfo.packMrp) * item.quantity -
+            item.discountInfo.discount;
           cgstAfterDiscount = roundToTwo(
-            (Number(item.batchInfo.packMrp) * item.quantity -
-              item.discountInfo.discount) *
-              (Number(item.batchInfo.cgst) / 100)
+            (discountedTotal * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
           );
           sgstAfterDiscount = roundToTwo(
-            (Number(item.batchInfo.packMrp) * item.quantity -
-              item.discountInfo.discount) *
-              (Number(item.batchInfo.sgst) / 100)
+            (discountedTotal * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
           );
         }
         return {
@@ -653,13 +646,10 @@ const CustomerDataComponent = () => {
                 { type: "SGST", amount: sgstAfterDiscount },
               ],
               taxAmount: roundToTwo(
-                (Number(item.batchInfo.packMrp) *
-                  item.quantity *
-                  Number(item.batchInfo.gstPer)) /
-                  100
+                (totalPrice * item.batchInfo.gstPer) / (item.batchInfo.gstPer + 100)
               ),
               taxAfterDiscount: roundToTwo(
-                cgstAfterDiscount + sgstAfterDiscount
+                cgstAfterDiscount + sgstAfterDiscount,
               ),
               refundQuantity: item.quantity,
               status: "approved",
@@ -711,9 +701,12 @@ const CustomerDataComponent = () => {
             updatedAt: moment().tz("Asia/Kolkata").unix(),
           },
         },
-        payload.orderId
+        payload.orderId,
       );
-      let cancelLead: any = await pharmacyOrdersService.updateLeadStatus(activeOrder.orderId, { status: LeadStatus.CANCELLED });
+      let cancelLead: any = await pharmacyOrdersService.updateLeadStatus(
+        activeOrder.orderId,
+        { status: LeadStatus.CANCELLED },
+      );
       if (result) {
         message.success("Order Cancelled Successfully", 2);
         router.push("/pharmacy/orders");
@@ -756,7 +749,7 @@ const CustomerDataComponent = () => {
     let orderInfo = { ...activeOrder };
     if (val) {
       let findAgreement = agreeementsList.find(
-        (item: any) => item.agreementDisplayId === val.value
+        (item: any) => item.agreementDisplayId === val.value,
       );
       orderInfo = {
         ...orderInfo,
@@ -805,7 +798,7 @@ const CustomerDataComponent = () => {
   function renderHeader(customerInfo: any) {
     function routeToCustomer() {
       router.push(
-        `/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`
+        `/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`,
       );
     }
     return (
@@ -1106,10 +1099,10 @@ const CustomerDataComponent = () => {
                       <Descriptions.Item label="Gender | Age">
                         {`${customerInfo?.appUserInfo?.gender} | ${
                           calculateAgeByDOB(
-                            customerInfo?.appUserInfo?.dobInEpoch
+                            customerInfo?.appUserInfo?.dobInEpoch,
                           )
                             ? calculateAgeByDOB(
-                                customerInfo?.appUserInfo?.dobInEpoch
+                                customerInfo?.appUserInfo?.dobInEpoch,
                               )
                             : "0"
                         }`}
