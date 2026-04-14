@@ -116,7 +116,7 @@ const columns: TableColumnsType<any> = [
   }, },
   {
     key: "taxAmount",
-    dataIndex: "taxAmount",
+    dataIndex: "taxAfterDiscount",
     title: "Tax Amount",
     render(value, record, index) {
       return (
@@ -214,13 +214,14 @@ const RefColumns: TableColumnsType<any> = [
   }, },
   {
     key: "taxAmount",
-    dataIndex: "taxAmount",
+    dataIndex: "refundQuantity",
     title: "Tax Amount",
     render(value, record, index) {
       return (
         <Statistic
           valueStyle={{ fontSize: "14px" }}
-          value={value}
+          value={record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1]
+        .taxAfterDiscount}
           precision={2}
         />
       );
@@ -321,6 +322,7 @@ const PharmacyCancelProgress = () => {
       setTimeout(() => {
         setOrderInfo(cancelOrder);
         setLoading(false);
+        setDisableBtn(router.query?.type === 'ca' ? true: false);
       }, 300);
     }
   }, [cancelOrder]);
@@ -443,7 +445,7 @@ const PharmacyCancelProgress = () => {
                   </small>
                 )}
               </div>
-              <Dropdown.Button
+              { !disableBtn && <Dropdown.Button
                 placement="bottomLeft"
                 className="rounded-md w-max"
                 menu={menuProps}
@@ -453,7 +455,7 @@ const PharmacyCancelProgress = () => {
                 overlayStyle={{ width: "128px" }}
               >
                 Approve
-              </Dropdown.Button>
+              </Dropdown.Button>}
             </div>
           </div>
           <div className="body overflow-auto">

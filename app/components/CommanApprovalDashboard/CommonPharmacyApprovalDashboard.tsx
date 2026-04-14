@@ -204,11 +204,11 @@ const CommonPharmacyApprovalDashboard = () => {
         function handleRouteChange() {
           if (record.payment === "Discount_Pending") {
             router.push(
-              `/pharmacy/orders/discount/approve?orderId=${record.orderId}`
+              `/pharmacy/orders/discount/approve?type=ca&orderId=${record.orderId}`
             );
           } else {
             router.push(
-              `/pharmacy/orders/cancel/pharmacycancelprogresspage?orderId=${record.orderId}`
+              `/pharmacy/orders/cancel/pharmacycancelprogresspage?type=ca&orderId=${record.orderId}`
             );
           }
         }

@@ -740,8 +740,8 @@ const ProductData = (props: ProductDataPropType) => {
   ) => {
     const totalPrice = unitPrice * quantity;
     const taxAmount = (totalPrice * gstPer) / (gstPer + 100);
-    const cgstTaxAmount = (totalPrice * cgst) / (cgst + 100);
-    const sgstTaxAmount = (totalPrice * sgst) / (sgst + 100);
+    const cgstTaxAmount = taxAmount / 2;
+    const sgstTaxAmount = taxAmount / 2;
 
     const totalBeforeDiscount = unitPrice * quantity;
     let priceAfterDiscount = unitPrice * quantity;

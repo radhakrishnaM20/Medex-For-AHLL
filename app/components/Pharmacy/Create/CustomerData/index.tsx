@@ -608,32 +608,26 @@ const CustomerDataComponent = () => {
       payload.status = MedexOrderStatus.CANCELLED;
       payload.lineItems = payload.lineItems.map((item: any) => {
         let totalPrice = Number(item.batchInfo.packMrp) * item.quantity;
-        let cgstAfterDiscount: number = roundToTwo(
-          (totalPrice * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
-        );
-        let sgstAfterDiscount: number = roundToTwo(
-          (totalPrice * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
+        let gstAfterDiscount: number = roundToTwo(
+          (totalPrice * Number(item.batchInfo.gstPer)) /
+            (Number(item.batchInfo.gstPer) + 100),
         );
         if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
           let discountedTotal =
             Number(item.batchInfo.packMrp) *
             item.quantity *
             ((100 - item.discountInfo.discount) / 100);
-          cgstAfterDiscount = roundToTwo(
-            (discountedTotal * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
-          );
-          sgstAfterDiscount = roundToTwo(
-            (discountedTotal * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
+          gstAfterDiscount = roundToTwo(
+            (discountedTotal * Number(item.batchInfo.gstPer)) /
+              (Number(item.batchInfo.gstPer) + 100),
           );
         } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
           let discountedTotal =
             Number(item.batchInfo.packMrp) * item.quantity -
             item.discountInfo.discount;
-          cgstAfterDiscount = roundToTwo(
-            (discountedTotal * item.batchInfo.cgst) / (item.batchInfo.cgst + 100),
-          );
-          sgstAfterDiscount = roundToTwo(
-            (discountedTotal * item.batchInfo.sgst) / (item.batchInfo.sgst + 100),
+          gstAfterDiscount = roundToTwo(
+            (discountedTotal * Number(item.batchInfo.gstPer)) /
+              (Number(item.batchInfo.gstPer) + 100),
           );
         }
         return {
@@ -642,15 +636,14 @@ const CustomerDataComponent = () => {
           returnedQuantityInfo: [
             {
               taxAmounts: [
-                { type: "CGST", amount: cgstAfterDiscount },
-                { type: "SGST", amount: sgstAfterDiscount },
+                { type: "CGST", amount: roundToTwo(gstAfterDiscount / 2) },
+                { type: "SGST", amount: roundToTwo(gstAfterDiscount / 2) },
               ],
               taxAmount: roundToTwo(
-                (totalPrice * item.batchInfo.gstPer) / (item.batchInfo.gstPer + 100)
+                (totalPrice * Number(item.batchInfo.gstPer)) /
+                  (Number(item.batchInfo.gstPer) + 100),
               ),
-              taxAfterDiscount: roundToTwo(
-                cgstAfterDiscount + sgstAfterDiscount,
-              ),
+              taxAfterDiscount: roundToTwo(gstAfterDiscount),
               refundQuantity: item.quantity,
               status: "approved",
               refundAmount: roundToTwo(item.totalAfterDiscount),
