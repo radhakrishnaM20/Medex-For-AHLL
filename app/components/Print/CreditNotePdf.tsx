@@ -414,7 +414,7 @@ const CreditNotePdf = ({
                 100
               ).toFixed(2);
             } else {
-              return (priceAmt - item.discountInfo.discount).toFixed(2);
+              return (returnItem.refundAmount).toFixed(2);
             }
           } else {
             return (Number(item.mrp) * returnItem.refundQuantity).toFixed(2);
