@@ -40,7 +40,7 @@
     "@tailwindcss/line-clamp": "^0.4.0",
     "antd": "^4.19.1",
     "axios": "^0.25.0",
-    "ckeditor5": "^47.3.0",
+    "ckeditor5": "^48.0.0",
     "date-fns": "^2.29.3",
     "dayjs": "^1.11.7",
     "echarts-for-react": "^3.0.2",
