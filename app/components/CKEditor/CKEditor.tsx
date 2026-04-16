@@ -70,6 +70,7 @@ import useDebounce from "../../hooks/useDebounce";
 
 const LICENSE_KEY = "GPL"; // Or your commercial key.
 
+
 export interface CKEditorProps {
   data?: string;
   setData?: (data: string) => void;
