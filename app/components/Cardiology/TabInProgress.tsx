@@ -29,8 +29,8 @@ function TabInProgress() {
     moment?.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
   });
   // console.log("dateFiltersdateFilters1",dateFilters)
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -51,8 +51,8 @@ function TabInProgress() {
       setSelectedDateRanges(null);
     } else {
       setSelectedDateRanges([
-        moment(dateFilters.from * 1000),
-        moment(dateFilters.to * 1000),
+        moment(dateFilters.from),
+        moment(dateFilters.to),
       ]);
     }
   };
@@ -60,8 +60,8 @@ function TabInProgress() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: moment.unix(dates[0]).unix(), //.add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
-        to: moment.unix(dates[1]).unix(), //.add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
+        from: dates[0].clone().tz('Asia/Kolkata').startOf('day').unix(),
+        to: dates[1].clone().tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -84,7 +84,7 @@ function TabInProgress() {
 
   const [testName, setTestName] = useState("");
   const [departmentFilterBy, setDepartmentFilterBy] = useState("");
-  
+
 
   const [uniqueDepartments, setUniqueDepartments] = useState([]);
   const [uniqueTestName, setUniqueTestName] = useState([]);
@@ -166,11 +166,11 @@ function TabInProgress() {
   };
 
   const clearFilter = () => {
-    setPatientName(()=>"");
-    setLabNumber(()=>"");
-    setDepartmentFilterBy(()=>"");
-    setTestName(()=>"")
-    setCardiologyDataByFilter(()=>[]);
+    setPatientName(() => "");
+    setLabNumber(() => "");
+    setDepartmentFilterBy(() => "");
+    setTestName(() => "")
+    setCardiologyDataByFilter(() => []);
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -189,7 +189,8 @@ function TabInProgress() {
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
+    debugger;
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -209,7 +210,7 @@ function TabInProgress() {
 
     let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
     setUniqueTestName(() => uniqueTestNameList);
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   };
 
   const routeToCardiology = (reportId: any) => {
@@ -249,7 +250,7 @@ function TabInProgress() {
       result = tempOrdersArray;
       // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
     }
-    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+    if ((testName !== "none" && testName !== '') && departmentFilterBy) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
       // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
@@ -354,14 +355,14 @@ function TabInProgress() {
               onChange={(e) => FilterByDepartment(e)}
               className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={departmentFilterBy}
-            > 
+            >
               <option value={"none"}>Select All</option>
-               {uniqueDepartments?.map(department => (
+              {uniqueDepartments?.map(department => (
                 <option key={department} value={department}>
                   {department}
                 </option>
               ))}
-             
+
             </select>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
