@@ -29,7 +29,6 @@ import {
   DiscountType,
   LineItemStatus,
   MedexOrderStatus,
-  RefundTypes,
 } from "../../../../models/MedexOrder";
 import ordersService from "../../../../services/orders.service";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
@@ -439,7 +438,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let availableModes: any[] =
         paymentPreferences[0]?.preferenceInfo?.gateways.filter(
           (item: any) =>
-            item.isEnabled && item.gatewayName !== "patient_deposit",
+            item.isEnabled && item.gatewayName !== "patient_deposit" && item.gatewayName !== "one_apollo",
         );
       setPaymentModeOptions(availableModes);
     }
@@ -467,7 +466,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     form.setFieldValue("documents", refundInfo?.documents);
     setFileList(refundInfo?.documents);
     form.setFieldValue("refundType", cancelInfo?.cancelReason);
-    if (refundInfo.refundMode === RefundTypes?.REFUNDABLE) {
+    if (refundInfo.refundMode === 'Refundable') {
       setShowBankDetails(true);
       form.setFieldValue("paymentMode", refundInfo.paymentMode);
       setSelectedPaymentMode(refundInfo.paymentMode);
@@ -504,6 +503,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       selectedList = cancelledList.filter(
         (item: any) => item.status === "cancel_requested",
       );
+      debugger
       updateRefundFields(cancelOrder?.refundInfo, cancelOrder?.cancelInfo);
     }
     let lineItemList: any[] = [];
@@ -658,7 +658,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         lineitems,
         values,
       );
-      if (values.refundMode === RefundTypes?.REFUNDABLE) {
+      if (values.refundMode === 'Refundable') {
         payload.approvalLog.approvalType =
           ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
         if (values.paymentMode === "neft") {
@@ -938,7 +938,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           payload.approvalLog.sourceInfo.refundAmount = roundToTwo(
             roundToTwo(totalRefundAmount) - orderInfo.dueAmount,
           );
-          if (values.refundMode === RefundTypes?.REFUNDABLE) {
+          if (values.refundMode === 'Refundable') {
             payload.approvalLog.approvalType =
               ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
             if (values.paymentMode === "neft") {
@@ -1159,7 +1159,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (
       checkRefundActive &&
       checkRefundActive.touched &&
-      checkRefundActive.value === RefundTypes?.REFUNDABLE
+      checkRefundActive.value === 'Refundable'
     ) {
       setShowBankDetails(true);
     } else {

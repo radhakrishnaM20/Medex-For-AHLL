@@ -66,7 +66,7 @@ const pharmacyOrdersSlice = createSlice({
             state.activeOrder = { ...action.payload };
         },
         addReferralDoctorsList(state, action: PayloadAction<any>){
-            state.referralDoctors = { ...action.payload };
+            state.referralDoctors = [ ...action.payload ];
         },
         addDiscountToOrder(state, action: PayloadAction<any>) {
             state.activeDiscount = { ...action.payload };
