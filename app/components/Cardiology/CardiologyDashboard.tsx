@@ -22,14 +22,14 @@ import 'moment-timezone';
 import Model from "../Billing/model";
 const { RangePicker } = DatePicker;
 
-function CardiologyDashboard({isPacs}) {
+function CardiologyDashboard({ isPacs }) {
   const DEFAULT_DATE_RANGE: any = [
     moment.tz("Asia/Kolkata").startOf('day'),
     moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
   });
   const [openModal, setOpenModal] = useState(false);
   // console.log("dateFiltersdateFilters", dateFilters)
@@ -58,20 +58,22 @@ function CardiologyDashboard({isPacs}) {
       ]);
     }
   };
+
   const addDateFilter = () => {
-   
     const dates = selectedDateRanges;
-    if (dates && dates?.length === 2) {
+
+    if (dates && dates.length === 2) {
       const dateFilters = {
-        from: moment?.unix(dates?.[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
-        to: moment?.unix(dates?.[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
+        from: dates[0].clone().tz('Asia/Kolkata').startOf('day').unix(),
+        to: dates[1].clone().tz('Asia/Kolkata').endOf('day').unix(),
       };
+
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
+
     setOpenCalendar(false);
-    
   };
 
   const [loading, setLoading] = useState(false);
@@ -90,7 +92,7 @@ function CardiologyDashboard({isPacs}) {
 
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [orderDate, setOrderDate] = useState("");
-  
+
   const [testName, setTestName] = useState("");
   const [departmentFilterBy, setDepartmentFilterBy] = useState("");
   const [uniqueDepartments, setUniqueDepartments] = useState([]);
@@ -140,11 +142,11 @@ function CardiologyDashboard({isPacs}) {
 
 
   const clearFilter = () => {
-    setPatientName(()=>"");
-    setLabNumber(()=>"");
-    setDepartmentFilterBy(()=>"");
-    setTestName(()=>"")
-    setCardiologyDataByFilter(()=>[]);
+    setPatientName(() => "");
+    setLabNumber(() => "");
+    setDepartmentFilterBy(() => "");
+    setTestName(() => "")
+    setCardiologyDataByFilter(() => []);
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -162,7 +164,7 @@ function CardiologyDashboard({isPacs}) {
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -174,14 +176,14 @@ function CardiologyDashboard({isPacs}) {
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
     // console.log(getCollection?.data?.data, "cardiologyData");
-    setCardiologyDataByFilter(()=>getCollection?.data?.data);
+    setCardiologyDataByFilter(() => getCollection?.data?.data);
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
 
     let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
     setUniqueTestName(() => uniqueTestNameList)
     setCardiologyData(getCollection?.data?.data);
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   };
 
 
@@ -198,13 +200,13 @@ function CardiologyDashboard({isPacs}) {
 
 
   const FilterByTestName = (e) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     setTestName(() => e.target.value);
     AllFilters(departmentFilterBy, e.target.value, patientName);
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   }
   const FilterByDepartment = (e) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     setDepartmentFilterBy(() => e.target.value);
     const uniqueTestNames = [];
 
@@ -216,20 +218,20 @@ function CardiologyDashboard({isPacs}) {
 
     setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, testName, patientName);
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   }
-  
+
 
 
   const FilterByCommon = (e) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     AllFilters(departmentFilterBy, testName, SerchValue);
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   }
   const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     let tempOrdersArray = [...cardiologyData]
     let result: any = tempOrdersArray;
     if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
@@ -237,7 +239,7 @@ function CardiologyDashboard({isPacs}) {
       result = tempOrdersArray;
       // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
     }
-    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+    if ((testName !== "none" && testName !== '') && departmentFilterBy) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
       // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
@@ -271,12 +273,12 @@ function CardiologyDashboard({isPacs}) {
     paginate(1);
     setCardiologyDataByFilter(
       () => result);
-      setOpenModal(()=>false);
+    setOpenModal(() => false);
   }
 
   return (
     <div className="p-2 pt-8 bg-background">
-        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       <div className=" p-4 pt-8 bg-surface ">
         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
           Cardiology Dashboard
@@ -334,7 +336,7 @@ function CardiologyDashboard({isPacs}) {
             />
           </div>
 
-         
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By Department
@@ -343,14 +345,14 @@ function CardiologyDashboard({isPacs}) {
               onChange={(e) => FilterByDepartment(e)}
               className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={departmentFilterBy}
-            > 
+            >
               <option value={"none"}>Select All</option>
-               {uniqueDepartments?.map(department => (
+              {uniqueDepartments?.map(department => (
                 <option key={department} value={department}>
                   {department}
                 </option>
               ))}
-             
+
             </select>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">

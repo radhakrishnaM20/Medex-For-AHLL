@@ -60,8 +60,8 @@ function TabPatientArrived() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
-        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
+        from: dates[0].clone().tz('Asia/Kolkata').startOf('day').unix(),
+        to: dates[1].clone().tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
