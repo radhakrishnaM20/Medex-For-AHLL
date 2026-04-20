@@ -581,8 +581,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     try {
-      await compareOrderInfo(activeOrder);
       setDisableReturn(true);
+      await compareOrderInfo(activeOrder);
       form.validateFields();
       let totalRefundAmount: number = 0;
       let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
@@ -1094,6 +1094,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           router.reload();
         }, 500);
       }
+    } finally {
+      setDisableReturn(false);
     }
   }
 
