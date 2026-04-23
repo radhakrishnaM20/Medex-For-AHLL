@@ -2379,6 +2379,7 @@ function LabSampleCollection() {
   const [dateTimeList, setDateTimeList] = useState('');
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [outSourceTestPreferences, setOutSourceTestPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -2405,6 +2406,11 @@ function LabSampleCollection() {
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
     setOneHubUserPreferences(preferneces);
+     const outSourcePreferneces = userPreferences.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.DIAGNOSTICS
+    );
+    setOutSourceTestPreferences(outSourcePreferneces);
     const Logo = userPreferences.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS
@@ -4142,7 +4148,7 @@ position:absolute;
 
                 <div>
                   {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
-                    ?.isOutSourceTest && (
+                    ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired && (
                       <button
                         onClick={outSourceHandler}
                         type="button"
