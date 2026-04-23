@@ -458,7 +458,8 @@ class CONFIG {
           generateBarCodeBySample: "lab-sample-collection/generateBarCodeBySample",
           listSampleDataWithTestAndDept: "lab-sample-collection/listSampleData",
           getLabTestByDepartment: "lab-sample-collection/getLabTestByDepartment",
-          getLabDepartments: "lab-sample-collection/getLabDepartments"
+          getLabDepartments: "lab-sample-collection/getLabDepartments",
+          markOutSourceTests: "lab-sample-collection/markOutSourceTests",
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'

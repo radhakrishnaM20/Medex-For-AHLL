@@ -1045,7 +1045,7 @@
 //   }
 
 //   .grid-container {
-    
+
 //     grid-template-columns: auto auto auto;
 //     max-width:100;
 //   }
@@ -1055,18 +1055,18 @@
 //     text-align: justify;
 //     width:30%;
 // position:absolute;
-  
+
 //   }
 
 //   .grid-item2 {
 //     padding: 1px;
 //     padding-left:3px;
 //   text-align: end;
-  
+
 //   }
 //   .grid-item2-overlay { 
 //   text-align: justify;
-  
+
 //   }
 
 //   #sig-canvas {
@@ -1149,7 +1149,7 @@
 //     bottom:0 !important;
 //   }
 
-  
+
 //   @media screen and (max-height:450px) {
 //     .overlay {
 //       overflow-y: scroll !important;
@@ -1285,7 +1285,7 @@
 // <script>
 //               var today = new Date().toLocaleString("en-US");
 //               document.getElementById("todaysDate").textContent = today;
-  
+
 //               (function () {
 //                   window.requestAnimFrame = (function (callback) {
 //                       return (
@@ -1365,7 +1365,7 @@
 //                       },
 //                       false
 //                   );
-  
+
 //                   function getMousePos(canvasDom, mouseEvent) {
 //                       var rect = canvasDom.getBoundingClientRect();
 //                       return {
@@ -1373,7 +1373,7 @@
 //                           y: mouseEvent.clientY - rect.top,
 //                       };
 //                   }
-  
+
 //                   function getTouchPos(canvasDom, touchEvent) {
 //                       var rect = canvasDom.getBoundingClientRect();
 //                       return {
@@ -1381,7 +1381,7 @@
 //                           y: touchEvent.touches[0].clientY - rect.top,
 //                       };
 //                   }
-  
+
 //                   function renderCanvas() {
 //                       if (drawing) {
 //                           ctx.moveTo(lastPos.x, lastPos.y);
@@ -1421,7 +1421,7 @@
 //                       requestAnimFrame(drawLoop);
 //                       renderCanvas();
 //                   })();
-  
+
 //                   function clearCanvas() {
 //                       canvas.width = canvas.width;
 //                   }
@@ -1459,11 +1459,11 @@
 //                       false
 //                   );
 //               })();
-  
+
 //               function openNav() {
 //                   document.getElementById("myNav").style.height = "100%";
 //               }
-  
+
 //               function closeNav() {
 //                   document.getElementById("myNav").style.height = "0%";
 //               }
@@ -1734,31 +1734,31 @@
 //                 .hidden {
 //                   display: none;
 //               }
-              
+
 //               .barcode-container {
 //                   display: flex;
 //                   align-items: center;
 //                   margin-bottom: 20px; /* Adjust as per your requirement */
 //               }
-              
+
 //               .barcode-wrapper {
 //                   flex: 1;
 //                   display: flex;
 //                   justify-content: center;
 //               }
-              
+
 //               .info-wrapper {
 //                   flex: 2;
 //                   display: flex;
 //                   flex-direction: column;
 //                   justify-content: center;
 //               }
-              
+
 //               .info-row {
 //                   font-size: 13px;
 //                   font-weight: 600;
 //               }
-              
+
 //                 `}
 //       </style>
 //       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -2379,6 +2379,7 @@ function LabSampleCollection() {
   const [dateTimeList, setDateTimeList] = useState('');
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [outSourceTestPreferences, setOutSourceTestPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -2405,6 +2406,11 @@ function LabSampleCollection() {
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
     setOneHubUserPreferences(preferneces);
+     const outSourcePreferneces = userPreferences.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.DIAGNOSTICS
+    );
+    setOutSourceTestPreferences(outSourcePreferneces);
     const Logo = userPreferences.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS
@@ -2673,6 +2679,24 @@ function LabSampleCollection() {
   };
 
   const [disableBarCode, setDisableBarCode] = useState(false);
+
+  const outSourceHandler = async () => {
+    debugger;
+    try {
+      let outSources: any = [];
+      for (let i = 0; i < currentPostInPage?.length; i++) {
+        outSources.push({ fulfillmentId: currentPostInPage[i]?.fulfillmentId, isOutSource: currentPostInPage[i]?.isOutSource })
+      }
+      const objSourceMark: any = await phleboservice.markOutSource(outSources);
+      setAlertMessage(objSourceMark?.data?.message);
+      setOpen(true);
+      return;
+    } catch (error) {
+      setAlertMessage(error?.message);
+      setOpen(true);
+      return;
+    }
+  }
 
   const settingBarcodeId = async (sampleStatusType: string) => {
     setDisableBarCode(() => true);
@@ -4000,7 +4024,7 @@ position:absolute;
   };
 
 
-
+  console.log(currentPostInPage, "currentPostInPagecurrentPostInPage")
 
 
   // Guard browser API usage so print flow fails safely when popup is blocked.
@@ -4122,7 +4146,18 @@ position:absolute;
 
               <div className="sm:col-span-2 flex items-center justify-between space-x-4">
 
-
+                <div>
+                  {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                    ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired && (
+                      <button
+                        onClick={outSourceHandler}
+                        type="button"
+                        className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        OutSource
+                      </button>
+                    )}
+                </div>
                 {selectedTests.length > 0 && isGenerated === false && (
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
@@ -4352,14 +4387,26 @@ position:absolute;
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
 
-                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.testName}
-                              <Tooltip placement="right" title="Home Collection" >
-                                {
-                                  contest?.collectSampleFromHome === true ? <HomeIcon className={`h-5 w-5 rounded-full ${contest.collectSampleFromHome ? "bg-orange-200" : "bg-green-500"
-                                    }`} /> : null
-                                }
-                              </Tooltip>
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              <div className="flex flex-col gap-1">
+
+                                {/* Test Name */}
+                                <span>{contest?.testName}</span>
+
+                                {/* Checkbox */}
+                                <label className="flex items-center gap-2">
+                                  <input type="checkbox" checked={contest?.isOutSource} onChange={(e) => { currentPostInPage[idx].isOutSource = e.target.checked }} />
+                                  Is Out Source
+                                </label>
+
+                                {/* Icon */}
+                                {contest?.collectSampleFromHome && (
+                                  <Tooltip placement="right" title="Home Collection">
+                                    <HomeIcon className="h-5 w-5 rounded-full bg-orange-200" />
+                                  </Tooltip>
+                                )}
+
+                              </div>
                             </td>
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.testId && (

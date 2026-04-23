@@ -138,6 +138,20 @@ class PhleboService {
       params,
     });
   }
+  markOutSource(outSourceTests: any, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.markOutSourceTests}`,
+      data: outSourceTests,
+    });
+  }
 }
 
 const phleboservice = new PhleboService();
