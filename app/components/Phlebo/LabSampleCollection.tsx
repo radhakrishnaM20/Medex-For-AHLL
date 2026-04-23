@@ -2406,7 +2406,7 @@ function LabSampleCollection() {
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
     setOneHubUserPreferences(preferneces);
-     const outSourcePreferneces = userPreferences.find(
+    const outSourcePreferneces = userPreferences.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.DIAGNOSTICS
     );
@@ -2523,7 +2523,7 @@ function LabSampleCollection() {
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   // Page slice each render; list size is bounded by pagination so useMemo is unnecessary.
-  const currentPostInPage = orderDataByFilter?.slice(
+  let currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -4395,7 +4395,21 @@ position:absolute;
 
                                 {/* Checkbox */}
                                 <label className="flex items-center gap-2">
-                                  <input type="checkbox" checked={contest?.isOutSource} onChange={(e) => { currentPostInPage[idx].isOutSource = e.target.checked }} />
+                                  <input
+                                    type="checkbox"
+                                    checked={contest?.isOutSource}
+                                    onChange={(e) => {
+                                      const globalIndex = indexOfFirstPost + idx;
+
+                                      const updated = [...orderDataByFilter];
+                                      updated[globalIndex] = {
+                                        ...updated[globalIndex],
+                                        isOutSource: e.target.checked,
+                                      };
+
+                                      setOrderDataByFilter(updated);
+                                    }}
+                                  />
                                   Is Out Source
                                 </label>
 
