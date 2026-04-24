@@ -81,10 +81,10 @@
 //     if (dobEpoch == null || isNaN(dobEpoch)) {
 //       return; // Guard clause for invalid input
 //     }
-    
+
 //     const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
 //     const today = DateTime.utc().startOf("day");
-  
+
 //     const diff = today.diff(dob, ["years", "months", "days"]).toObject();
 //     return diff.years;
 //   };
@@ -143,7 +143,7 @@
 //       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
 //       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
 //     }]
-    
+
 //     // console.log(`data===>`, data)
 //     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
@@ -627,36 +627,36 @@
 //       .body {
 //         width: 100%
 //       }
-  
+
 //       .sub-headings {
 //         font-weight: bold;
 //       }
-  
+
 //       .paragraph {
 //         padding-left: 16px;
 //       }
-  
+
 //       .grid-container {
-   
+
 //         grid-template-columns: auto auto auto;
 //               max-width:100;
 //       }
-  
-     
+
+
 //       .grid-item1 {
 //           padding: 1px;
 //           text-align: justify;
 //           width:30%;
 //       position:absolute;
-        
+
 //         }
-  
-     
+
+
 //       .grid-item2 { 
 //         text-align: justify;
-        
+
 //         }
-  
+
 //       .parent {
 //         display: grid;
 //         grid-template-columns: 1fr 1fr;
@@ -664,42 +664,42 @@
 //         border-top: 2px solid gray;
 //         border-bottom: 2px solid gray;
 //       }
-  
+
 //       .child1 {
 //         padding: 6px;
 //         text-align: center;
 //       }
-  
+
 //       .child2 {
 //         padding: 6px;
 //         text-align: center;
 //       }
-  
+
 //       #sig-canvas {
 //         border: 2px dotted #CCCCCC;
 //         border-radius: 10px;
 //         cursor: crosshair;
 //       }
-  
+
 //       .display {
 //         display: none;
 //       }
-  
+
 //       .submit-buttons {
 //         padding: 2%;
 //       }
-  
+
 //       .sig-text {
 //         text-align: center;
 //         width: 100%;
 //       }
-  
+
 //       .finalSignImg {
 //         margin: 0;
 //         height: 5px;
 //         scale: 25%;
 //       }
-  
+
 //       .overlay {
 //         height: 0%;
 //         width: 100%;
@@ -710,14 +710,14 @@
 //         background-color: white;
 //         overflow-y: hidden;
 //       }
-  
+
 //       .overlay-content {
 //         position: relative;
 //         top: 4%;
 //         width: 100%;
 //         text-align: center;
 //       }
-  
+
 //       .overlay a {
 //         padding: 8px;
 //         text-decoration: none;
@@ -726,28 +726,28 @@
 //         display: block;
 //         transition: 0.3s;
 //       }
-  
+
 //       .overlay a:hover,
 //       .overlay a:focus {
 //         color: black;
 //       }
-  
+
 //       .closebtn {
 //         position: absolute;
 //         top: 8px;
 //         right: 8px;
 //         font-size: 25px !important;
 //       }
-  
+
 //       @media screen and (max-height: 450px) {
 //         .overlay {
 //           overflow-y: auto;
 //         }
-  
+
 //         .overlay a {
 //           font-size: 20px
 //         }
-  
+
 //         .closebtn {
 //           font-size: 40px !important;
 //           top: 10px;
@@ -910,7 +910,7 @@
 //             var me = new MouseEvent('mouseup', {});
 //             canvas.dispatchEvent(me);
 //           }, false);
-  
+
 //           function getMousePos(canvasDom, mouseEvent) {
 //             var rect = canvasDom.getBoundingClientRect();
 //             return {
@@ -918,7 +918,7 @@
 //               y: mouseEvent.clientY - rect.top
 //             }
 //           }
-  
+
 //           function getTouchPos(canvasDom, touchEvent) {
 //             var rect = canvasDom.getBoundingClientRect();
 //             return {
@@ -926,7 +926,7 @@
 //               y: touchEvent.touches[0].clientY - rect.top
 //             }
 //           }
-  
+
 //           function renderCanvas() {
 //             if (drawing) {
 //               ctx.moveTo(lastPos.x, lastPos.y);
@@ -954,7 +954,7 @@
 //             requestAnimFrame(drawLoop);
 //             renderCanvas();
 //           })();
-  
+
 //           function clearCanvas() {
 //             canvas.width = canvas.width;
 //           }
@@ -985,11 +985,11 @@
 //             console.log(dataUrl, 'url of sign')
 //           }, false);
 //         })();
-  
+
 //         function openNav() {
 //           document.getElementById('myNav').style.height = '100%';
 //         }
-  
+
 //         function closeNav() {
 //           document.getElementById('myNav').style.height = '0%';
 //         }
@@ -1169,31 +1169,31 @@
 //                 .hidden {
 //                   display: none;
 //               }
-              
+
 //               .barcode-container {
 //                   display: flex;
 //                   align-items: center;
 //                   margin-bottom: 20px; /* Adjust as per your requirement */
 //               }
-              
+
 //               .barcode-wrapper {
 //                   flex: 1;
 //                   display: flex;
 //                   justify-content: center;
 //               }
-              
+
 //               .info-wrapper {
 //                   flex: 2;
 //                   display: flex;
 //                   flex-direction: column;
 //                   justify-content: center;
 //               }
-              
+
 //               .info-row {
 //                   font-size: 13px;
 //                   font-weight: 600;
 //               }
-              
+
 //                 `}
 //       </style>
 //       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -1822,6 +1822,7 @@ function CollectSamplesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 150;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+   const [originalData, setOriginalData] = useState([]); // for maintaing state difference original data and manipulated  data in orderDataByFilter
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
@@ -1836,6 +1837,8 @@ function CollectSamplesPage() {
   // const [isGenerated, setIsGenerated] = useState(false);
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [outSourceTestPreferences, setOutSourceTestPreferences] = useState<any>();
+  const [chkOutSource, setChkOutSource] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -1853,12 +1856,45 @@ function CollectSamplesPage() {
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
+
+      const outSourcePreferneces = userPreferences.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.DIAGNOSTICS
+      );
+      setOutSourceTestPreferences(outSourcePreferneces);
     }
   }, [userPreferences]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const outSourceHandler = async () => {
+    // debugger;
+    try {
+      let outSources: any = [];
+      for (let i = 0; i < currentPostInPage?.length; i++) {
+        if (currentPostInPage[i]?.isOutSource!==null||currentPostInPage[i]?.isOutSource!==undefined) {
+          outSources.push({ fulfillmentId: currentPostInPage[i]?.fulfillmentId, isOutSource: currentPostInPage[i]?.isOutSource })
+        }
+      }
+      if (outSources?.length) {
+        const objSourceMark: any = await phleboservice.markOutSource(outSources);
+        setAlertMessage(objSourceMark?.data?.message);
+        setOpen(true);
+        setChkOutSource(false);
+        return;
+      } else {
+        setAlertMessage('No valid data found');
+        setOpen(true);
+        return;
+      }
+    } catch (error) {
+      setAlertMessage(error?.message);
+      setOpen(true);
+      return;
+    }
+  }
 
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
@@ -1966,6 +2002,9 @@ function CollectSamplesPage() {
 
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
+      return statusOrder[a.status] - statusOrder[b.status];
+    }));
+    setOriginalData(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
       return statusOrder[a.status] - statusOrder[b.status];
     }));
     ordersByOrderId(
@@ -3016,6 +3055,18 @@ function CollectSamplesPage() {
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
                 >
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired && chkOutSource && (
+                        <button
+                          onClick={outSourceHandler}
+                          type="button"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Out Source
+                        </button>
+                      )}
+                  </div>
                   {/* {selectedTests.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isGenerateBarcodesEnable ?
@@ -3260,7 +3311,40 @@ function CollectSamplesPage() {
                             </td>
 
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.testName}
+                              <div className="flex flex-col gap-1">
+                                {contest?.testName}
+                                {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                                  ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired &&
+                                  <label className="flex items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={contest?.isOutSource}
+                                      onChange={(e) => {
+                                        const checked = e.target.checked;
+
+                                        const updated = orderDataByFilter.map((item) =>
+                                          item.testId === contest.testId
+                                            ? { ...item, isOutSource: checked }
+                                            : item
+                                        );
+
+                                        setOrderDataByFilter(updated);
+
+                                        // Compare with original
+                                        const hasChanges = updated.some((item) => {
+                                          const originalItem = originalData.find(
+                                            (o) => o.testId === item.testId
+                                          );
+                                          return originalItem?.isOutSource !== item.isOutSource;
+                                        });
+
+                                        setChkOutSource(hasChanges);
+                                      }}
+                                    />
+                                    Is Out Source
+                                  </label>
+                                }
+                              </div>
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.sampleType}

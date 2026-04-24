@@ -2369,6 +2369,7 @@ function LabSampleCollection() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 150;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [originalData, setOriginalData] = useState([]); // for maintaing state difference original data and manipulated  data in orderDataByFilter
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
@@ -2380,6 +2381,7 @@ function LabSampleCollection() {
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [outSourceTestPreferences, setOutSourceTestPreferences] = useState<any>();
+  const [chkOutSource, setChkOutSource] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -2512,6 +2514,9 @@ function LabSampleCollection() {
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
       return statusOrder[a.status] - statusOrder[b.status];
     }));
+    setOriginalData(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
+      return statusOrder[a.status] - statusOrder[b.status];
+    }))
     ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -2681,16 +2686,25 @@ function LabSampleCollection() {
   const [disableBarCode, setDisableBarCode] = useState(false);
 
   const outSourceHandler = async () => {
-    debugger;
+    // debugger;
     try {
       let outSources: any = [];
       for (let i = 0; i < currentPostInPage?.length; i++) {
-        outSources.push({ fulfillmentId: currentPostInPage[i]?.fulfillmentId, isOutSource: currentPostInPage[i]?.isOutSource })
+        if (currentPostInPage[i]?.isOutSource!==null && currentPostInPage[i]?.isOutSource!==undefined) {
+          outSources.push({ fulfillmentId: currentPostInPage[i]?.fulfillmentId, isOutSource: currentPostInPage[i]?.isOutSource })
+        }
       }
-      const objSourceMark: any = await phleboservice.markOutSource(outSources);
-      setAlertMessage(objSourceMark?.data?.message);
-      setOpen(true);
-      return;
+      if (outSources?.length) {
+        const objSourceMark: any = await phleboservice.markOutSource(outSources);
+        setAlertMessage(objSourceMark?.data?.message);
+        setOpen(true);
+        setChkOutSource(false);
+        return;
+      } else {
+        setAlertMessage('No valid data found');
+        setOpen(true);
+        return;
+      }
     } catch (error) {
       setAlertMessage(error?.message);
       setOpen(true);
@@ -4148,7 +4162,7 @@ position:absolute;
 
                 <div>
                   {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
-                    ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired && (
+                    ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired && chkOutSource && (
                       <button
                         onClick={outSourceHandler}
                         type="button"
@@ -4394,24 +4408,36 @@ position:absolute;
                                 <span>{contest?.testName}</span>
 
                                 {/* Checkbox */}
-                                <label className="flex items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={contest?.isOutSource}
-                                    onChange={(e) => {
-                                      const globalIndex = indexOfFirstPost + idx;
+                                {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                                  ?.isOutSourceTest && outSourceTestPreferences?.preferenceInfo?.isOutSourceForTestsRequired &&
+                                  <label className="flex items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={contest?.isOutSource}
+                                      onChange={(e) => {
+                                        const checked = e.target.checked;
 
-                                      const updated = [...orderDataByFilter];
-                                      updated[globalIndex] = {
-                                        ...updated[globalIndex],
-                                        isOutSource: e.target.checked,
-                                      };
+                                        const updated = orderDataByFilter.map((item) =>
+                                          item.testId === contest.testId
+                                            ? { ...item, isOutSource: checked }
+                                            : item
+                                        );
 
-                                      setOrderDataByFilter(updated);
-                                    }}
-                                  />
-                                  Is Out Source
-                                </label>
+                                        setOrderDataByFilter(updated);
+
+                                        // Compare with original
+                                        const hasChanges = updated.some((item) => {
+                                          const originalItem = originalData.find(
+                                            (o) => o.testId === item.testId
+                                          );
+                                          return originalItem?.isOutSource !== item.isOutSource;
+                                        });
+
+                                        setChkOutSource(hasChanges);
+                                      }}
+                                    />
+                                    Is Out Source
+                                  </label>}
 
                                 {/* Icon */}
                                 {contest?.collectSampleFromHome && (
