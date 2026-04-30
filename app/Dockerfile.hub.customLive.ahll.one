@@ -1,0 +1,92 @@
+# 1. Install dependencies only when needed
+FROM node:16-alpine AS deps
+# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
+RUN apk add --no-cache libc6-compat
+RUN apk add git
+
+WORKDIR /app
+COPY package.json ./
+RUN npm install --force --omit=dev
+
+RUN npm install typescript
+
+# 2. Rebuild the source code only when needed
+FROM node:16-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+RUN rm -f .env.local
+RUN touch .env.local
+
+# Auth0
+RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=VLgLlt64q6XqKWYFUU9TF64pGxnCkxao >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=ahll-live.us.auth0.com >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=AHLL-LIVE >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://auth0.ahll.one >> .env.local
+
+# App URLs
+RUN echo NEXT_PUBLIC_ENV=Clinics >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_IAM_URI=https://admin.clinics.apollohl.com >> .env.local 
+RUN echo NEXT_PUBLIC_SCM_URI=https://scm.clinics.apollohl.com >> .env.local
+
+RUN echo NEXT_PUBLIC_MEDEX_IAM=https://core.clinics.apollohl.com/iam >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://core.clinics.apollohl.com/masters >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.medeintegra.dev >> .env.local
+RUN echo NEXT_PUBLIC_ORDERS_URI=https://hub.clinics.apollohl.com/orders >> .env.local
+RUN echo NEXT_PUBLIC_BLOB_URI=https://core.clinics.apollohl.com/blob >> .env.local
+RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.clinics.apollohl.com/communication >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.clinics.apollohl.com/checkout >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://proxygate.apollo247.in/apollohll/lms-api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.ahll.one/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_HASURA_URI=https://hasura.reports.clinics.apollohl.com >> .env.local
+
+RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
+RUN echo SHOW_PROGRESS_BAR=true >> .env.local
+
+RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
+RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
+RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
+
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=c6ca1d3e1f1c25135c241a1e9730540f304bba1317753f4a92b7209b3e701aaad85ee564b165ef411df1adefdc3e8fb92a506aef99aa1f10e60fa7f17790c3001541554e54518b0340bbc0423e6f869ea940c334cba417bf39517f42214f000e5b477e1d36d2d50d04ce6b376fb4af3ca3060890324f8bf9ebffdc59ec2ba8dc >> .env.local
+RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://65.2.115.179:8080/ >> .env.local
+RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=ahll_reports >> .env.local
+RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
+RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=false >> .env.local
+
+RUN npm run-script build
+
+# 3. Production image, copy all the files and run next
+FROM node:16-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
+
+# You only need to copy next.config.js if you are NOT using the default configuration
+# COPY --from=builder /app/next.config.js ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/package.json ./package.json
+
+# Automatically leverage output traces to reduce image size 
+# https://nextjs.org/docs/advanced-features/output-file-tracing
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT 3000
+
+CMD ["node", "server.js"]
