@@ -13,10 +13,6 @@ on:
         description: 'Description for the release'
         required: false
 
-permissions:
-  contents: write
-  packages: write
-
 jobs:
   build:
     name: 'Build Container'
