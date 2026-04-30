@@ -1,4 +1,4 @@
-name: 'hub.live.ahll.one: Build & Push Image'
+name: 'hub.live.version.ahll.one: Build & Push Image'
 on:
   workflow_dispatch:
     inputs:
@@ -38,4 +38,4 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run publish:ghcr:hub-live-ahll-one --version=${{ github.event.inputs.version }}
+          npm run publish:ghcr:hub-live-version-ahll-one --version=${{ github.event.inputs.version }}
