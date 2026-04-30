@@ -12,6 +12,12 @@ class CONFIG {
   getEmrStudioUrl() {
     return process.env.NEXT_PUBLIC_EMR_APP_URI;
   }
+  getCareConsoleEmrUrl() {
+    return process.env.NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI;
+  }
+  getDentalEmrUrl() {
+    return process.env.NEXT_PUBLIC_DENTAL_EMR_URI;
+  }
   getEmrStrapiUrl() {
     return process.env.NEXT_PUBLIC_EMR_STRAPI_APP_URI;
   }

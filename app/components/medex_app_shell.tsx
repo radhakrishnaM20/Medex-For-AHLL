@@ -119,11 +119,18 @@ const navigation = [
     value: "pharmacy"
   },
   {
-    name: process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
+    name: "Emr Studio",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
     href: config.getEmrStudioUrl(),
     icon: CalendarIcon,
     current: false,
     value: "emr",
+  },
+  {
+    name: "Dental Emr",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
+    href: config.getDentalEmrUrl(),
+    icon: CalendarIcon,
+    current: false,
+    value: "dentalEmr",
   },
   {
     name: "Emr Strapi",
@@ -410,24 +417,35 @@ function MedeXAppShell({
         })) :
         [];
 
+      const emrPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.EMR_CONFIGURATION)
 
       navigation?.map((allScopes) => {
         // console.log(allScopes, "allScopes")
-        navPreferences?.map((scopes: any) => {
+        navPreferences?.map(async (scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
-              // console.log(allScopes, loggedInUser, "console.log(allScopes,)")
+            }
+            if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR') {
+              allScopes.href = config.getEmrStudioUrl();
+            }
+            if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr === 'careConsoleEMR') {
+              const getTokenForResource = await careConsoleService.getTokenInfo();
+              if (getTokenForResource.access_token) {
+                allScopes.href = `${config.getCareConsoleEmrUrl()}/auth/callback?token=${getTokenForResource.access_token}`;
+              }
+            }
+            if (allScopes?.value === "dentalEmr" && emrPreferences?.preferenceInfo?.isDentalEmrRequired) {
+              allScopes.href = `${config.getDentalEmrUrl()}/login?token=${encodeURIComponent(exchangeToken)}`;
             }
             scopesToDisplay.push(allScopes);
           }
         });
+        console.log(allScopes, emrPreferences, "console.log(allScopes,)")
       });
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
-  // console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
-
 
   const list = async () => {
     let filters: any = {};
@@ -814,7 +832,7 @@ function MedeXAppShell({
                           (<Link key={idx} href={item?.href}>
                             <a
                               key={item?.name}
-                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
+                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal"|| item?.name === "Dental Emr" ? "_blank" : "_self"}
                               className={classNames(
                                 item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"
