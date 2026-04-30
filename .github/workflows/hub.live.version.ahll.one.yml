@@ -2,7 +2,7 @@ name: 'hub.live.version.ahll.one: Build & Push Image'
 on:
   workflow_dispatch:
     inputs:
-    version:
+      version:
         description: 'Docker image version (e.g. 1.0.2000)'
         required: true
       title:
