@@ -1,4 +1,4 @@
-name: 'hub.live.version.ahll.one: Build & Push Image'
+name: 'Clinics Live Custom Version Build & Push Image'
 
 on:
   workflow_dispatch:
