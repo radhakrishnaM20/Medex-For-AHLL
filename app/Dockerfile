@@ -54,6 +54,8 @@ RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
+RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.franchise.uat.ahll.one/emrdental >> .env.local
+RUN echo NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI=https://demo.console.care >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

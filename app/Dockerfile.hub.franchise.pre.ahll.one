@@ -62,7 +62,8 @@ RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.fofo.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=franchise_reports >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
 RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=true >> .env.local
-
+RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.franchise.uat.ahll.one/emrdental >> .env.local
+RUN echo NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI=https://demo.console.care >> .env.local
 # Build without linting
 RUN npm run build:ci
 
