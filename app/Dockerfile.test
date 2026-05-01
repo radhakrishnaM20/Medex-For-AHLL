@@ -60,6 +60,7 @@ RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=2b0ed55381c4eda4f8d5b3f243df8d739876cbddb
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=0 >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
 RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=true >> .env.local
+RUN echo NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI=https://demo.console.care >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
