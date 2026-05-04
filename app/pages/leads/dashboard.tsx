@@ -14,10 +14,10 @@ import { RootState } from "../../redux/store";
 import "antd/dist/antd.css";
 
 enum TabNames {
-  LEADS = "Care Console Service Leads",
+  LEADS = "EMR Service Leads",
   CAP_DASHBOARD = "CAP-Service Type Leads",
   BOOK_DASHBOARD = "Consultation Leads",
-  PHARMACY_LEADS = 'Care Console Pharmacy Leads',
+  PHARMACY_LEADS = 'EMR Pharmacy Leads',
 }
 
 export default function CreateLeadsPage() {
