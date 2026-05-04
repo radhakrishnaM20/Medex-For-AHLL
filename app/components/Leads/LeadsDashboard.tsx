@@ -498,6 +498,7 @@ function LeadsDashboard(props: any) {
   }
 
   async function submitForm(values: any) {
+    setLoading(true);
     let checkSomeTrue = viewLead.lineItems.some(
       (item: any) => values[`${item.itemId}_isCheck`]
     );
@@ -573,6 +574,7 @@ function LeadsDashboard(props: any) {
         } else {
           message.warning(`${obj}`);
         }
+        setLoading(false);
         return;
 
         //#region

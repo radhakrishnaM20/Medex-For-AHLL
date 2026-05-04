@@ -1237,7 +1237,7 @@
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import "react-tabs/style/react-tabs.css";
+// import "react-tabs/style/react-tabs.css";
 import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
