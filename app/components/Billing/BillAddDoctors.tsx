@@ -172,6 +172,7 @@ const BillAddDoctors = ({
 
   const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
     // console.log('item-1', item, doctorRateCardId, getDocsFromSearch)
+    debugger;
     let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
@@ -188,10 +189,11 @@ const BillAddDoctors = ({
 
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
+        debugger;
         item.rateCardId = doc.doctorRateCardId;
         item.rateCardName = doc?.doctorRateCardName;
 
-        let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
+        let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId && (docId?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId || docId?.specialityInfo?.specialityName === item?.specialityInfo?.specialityName));
 
         if (objDocTariffs?.length > 0) {
           item.serviceType = objDocTariffs?.[0]?.serviceType;

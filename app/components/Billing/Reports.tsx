@@ -36,12 +36,21 @@ const Reports = ({ medexUser }: any) => {
 
   const generateReportHandler = async (reportData: any) => {
     setOpenModal(() => true);
+
+    // debugger;
     if (!reportData?.reportUrl || reportData?.reportUrl === '') {
       let objData = [{
         fulfillmentDisplayId: reportData?.reportRefId, reportType: reportData?.reportType
       }]
       const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
+      // debugger;
+      if (objCustReport?.data?.reportData === '' || objCustReport?.data?.reportData === null || objCustReport?.data?.reportData === undefined) {
+        setAlertMessageStatus(true)
+        setAlertMessage("Report is not generated yet. Please try after sometime...");
+        setOpenModal(() => false);
+        return;
+      }
       const blobName = objCustReport?.data?.reportData?.reportUrl.split(`${blobUrl}blob/`);
       const result: any = await blobService.getShortLivedUrl(blobName[1]);
       window.open(result.url);
