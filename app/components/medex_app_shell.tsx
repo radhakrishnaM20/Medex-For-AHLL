@@ -436,7 +436,7 @@ function MedeXAppShell({
               }
             }
             if (allScopes?.value === "dentalEmr" && emrPreferences?.preferenceInfo?.isDentalEmrRequired) {
-              allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?role=${decodedTokenInfo?.role}&facilityId=${decodedTokenInfo?.facility?.facilityId}`;
+              allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?role=${loggedInUser?.decodedTokenInfo?.role}&facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`;
             }
             scopesToDisplay.push(allScopes);
           }
