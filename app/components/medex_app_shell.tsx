@@ -425,20 +425,28 @@ function MedeXAppShell({
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
+              scopesToDisplay.push(allScopes);
             }
-            if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR') {
+            if (allScopes?.value === "emrStudio" && (emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR'||!emrPreferences?.preferenceInfo?.generalEmr)) {
               allScopes.href = config.getEmrStudioUrl();
+              scopesToDisplay.push(allScopes);
             }
             if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr === 'careConsoleEMR') {
               const getTokenForResource = await careConsoleService.getTokenInfo();
               if (getTokenForResource.access_token) {
                 allScopes.href = `${config.getCareConsoleEmrUrl()}/auth/callback?token=${getTokenForResource.access_token}`;
+                scopesToDisplay.push(allScopes);
               }
             }
+            // debugger;
             if (allScopes?.value === "dentalEmr" && emrPreferences?.preferenceInfo?.isDentalEmrRequired) {
-              allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?role=${loggedInUser?.decodedTokenInfo?.role}&facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`;
+              // debugger;
+              allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+              scopesToDisplay.push(allScopes);
             }
-            scopesToDisplay.push(allScopes);
+            if(allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr"&&allScopes?.value!=="Scm"){
+              scopesToDisplay.push(allScopes);
+            }
           }
         });
         console.log(allScopes, emrPreferences, "console.log(allScopes,)")
