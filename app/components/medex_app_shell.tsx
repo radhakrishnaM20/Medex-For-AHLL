@@ -420,10 +420,11 @@ function MedeXAppShell({
       const emrPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.EMR_CONFIGURATION)
 
       navigation?.map((allScopes) => {
-        // console.log(allScopes, "allScopes")
         navPreferences?.map(async (scopes: any) => {
+          
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
+              debugger;
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
               scopesToDisplay.push(allScopes);
             }
@@ -444,7 +445,7 @@ function MedeXAppShell({
               allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
               scopesToDisplay.push(allScopes);
             }
-            if(allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr"&&allScopes?.value!=="Scm"){
+            if(allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr"&&allScopes?.name!=="Scm"){
               scopesToDisplay.push(allScopes);
             }
           }
