@@ -2851,7 +2851,7 @@ position:absolute;
 
 
     const now = new Date();
-    const dob = new Date(epochSeconds * 1000);
+    const dob = new Date(dob * 1000);
 
     let years = now.getFullYear() - dob.getFullYear();
     let months = now.getMonth() - dob.getMonth();
@@ -2870,7 +2870,7 @@ position:absolute;
       months += 12;
     }
     return `${years}Y ${months}M ${days}D`;
-    
+
       // var diffYears = currentDate.getFullYear();
       // var diffMonths = currentDate.getMonth();
       // var diffDays = currentDate.getDate();

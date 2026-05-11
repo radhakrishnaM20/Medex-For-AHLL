@@ -2329,10 +2329,8 @@ function CollectSamplesPage() {
     if (dob == null || dob == "") {
       return false;
     } else {
-
-
     const now = new Date();
-    const dob = new Date(epochSeconds * 1000);
+    const dob = new Date(dob * 1000);
 
     let years = now.getFullYear() - dob.getFullYear();
     let months = now.getMonth() - dob.getMonth();
