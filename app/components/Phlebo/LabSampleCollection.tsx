@@ -2690,7 +2690,7 @@ function LabSampleCollection() {
     try {
       let outSources: any = [];
       for (let i = 0; i < currentPostInPage?.length; i++) {
-        if (currentPostInPage[i]?.isOutSource!==null && currentPostInPage[i]?.isOutSource!==undefined) {
+        if (currentPostInPage[i]?.isOutSource !== null && currentPostInPage[i]?.isOutSource !== undefined) {
           outSources.push({ fulfillmentId: currentPostInPage[i]?.fulfillmentId, isOutSource: currentPostInPage[i]?.isOutSource })
         }
       }
@@ -3977,11 +3977,32 @@ position:absolute;
   // };
 
   function getAgeFromEpoch(epochSeconds) {
-    let currentTimestamp = Math.floor(Date.now() / 1000);
-    let ageInSeconds = currentTimestamp - epochSeconds;
-    let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
-    ageInYears = Math.floor(ageInYears);
-    return ageInYears;
+
+    const now = new Date();
+    const dob = new Date(epochSeconds * 1000);
+
+    let years = now.getFullYear() - dob.getFullYear();
+    let months = now.getMonth() - dob.getMonth();
+    let days = now.getDate() - dob.getDate();
+
+    // Adjust days
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+
+    // Adjust months
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    return `${years}Y ${months}M ${days}D`;
+    // let currentTimestamp = Math.floor(Date.now() / 1000);
+    // let ageInSeconds = currentTimestamp - epochSeconds;
+    // let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
+    // ageInYears = Math.floor(ageInYears);
+    // return ageInYears;
   }
 
   const updatingSampleTypeName = (e: any, index: any, idx: any) => {

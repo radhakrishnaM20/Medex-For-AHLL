@@ -2329,34 +2329,56 @@ function CollectSamplesPage() {
     if (dob == null || dob == "") {
       return false;
     } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
 
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
 
-      let yearAge = currentYear - diffYears;
+    const now = new Date();
+    const dob = new Date(epochSeconds * 1000);
 
-      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        var monthAge = 12 + currentMonth - diffMonths;
-      }
+    let years = now.getFullYear() - dob.getFullYear();
+    let months = now.getMonth() - dob.getMonth();
+    let days = now.getDate() - dob.getDate();
 
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
+    // Adjust days
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
 
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      let age = `${yearAge > 0 ? yearAge : ""}`;
-      return age;
+    // Adjust months
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    return `${years}Y ${months}M ${days}D`;
+      // var diffYears = currentDate.getFullYear();
+      // var diffMonths = currentDate.getMonth();
+      // var diffDays = currentDate.getDate();
+
+      // var now = new Date();
+      // var currentYear = now.getFullYear();
+      // var currentMonth = now.getMonth();
+      // var currentDay = now.getDate();
+
+      // let yearAge = currentYear - diffYears;
+
+      // if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
+      // else {
+      //   yearAge--;
+      //   var monthAge = 12 + currentMonth - diffMonths;
+      // }
+
+      // if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      // else {
+      //   monthAge--;
+      //   var dateAge = 31 + currentDay - diffDays;
+
+      //   if (monthAge < 0) {
+      //     yearAge--;
+      //   }
+      // }
+      // let age = `${yearAge > 0 ? yearAge : ""}`;
+      // return age;
     }
   };
 

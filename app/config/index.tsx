@@ -555,6 +555,9 @@ class CONFIG {
         },
         pharmacyOrderWebhook: {
           checkoutWebhook: "pharmacyorders-webhook/checkout"
+        },
+        OpthalConsults:{
+          getOpthalConsultationsData: "opthal-consultation/opthallist"
         }
       }
     };
