@@ -253,10 +253,10 @@ function RadilogyDashboard({ isPacs }) {
 
 
   return (
-    <div className="p-2 pt-8 bg-background">
+    <div className="p-1 pt-1 bg-background">
       <Model onClose={() => setOpenModal(false)} show={openModal} />
-      <div className=" p-4 pt-8 bg-surface ">
-        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+      <div className=" p-1 pt-1 bg-surface ">
+        <h1 className="py-2 pb-2 pt-0 text-xl bg-surface">
           Radiology Dashboard
         </h1>
         <div className="flex">
