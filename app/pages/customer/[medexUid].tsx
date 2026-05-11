@@ -2024,7 +2024,8 @@ export default function MedexUid() {
                     Age | Gender
                   </dt>
                   <dd className="mt-1 text-sm text-onSurface capitalize">
-                    {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)} | {Gender}
+                    {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)}
+                    {/* {calculateAge(medexUser?.appUserInfo?.ageDay, medexUser?.appUserInfo?.ageMonth, medexUser?.appUserInfo?.ageYear)} | {Gender} */}
                   </dd>
                 </div>
               </div>
