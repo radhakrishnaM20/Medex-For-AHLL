@@ -61,7 +61,7 @@ RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=ahll_reports >> .env.local
 RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=false >> .env.local
-RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.apollohl.com
+RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.apollohl.com >> .env.local
 
 RUN npm run-script build
 
