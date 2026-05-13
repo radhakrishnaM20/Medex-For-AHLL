@@ -224,7 +224,7 @@ const Reports = ({ medexUser }: any) => {
                                     </>
                                   }
 
-                                  {contest?.reportType === REPORT_TYPE?.RADIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.CARDIOLOGY_REPORT || contest?.reportType === REPORT_TYPE?.PROCEDURE_REPORT || contest?.reportType === REPORT_TYPE?.CARE_CONSOLE_PRESCRIPTION || contest?.reportType === REPORT_TYPE?.PRESCRIPTION || contest?.reportType === REPORT_TYPE?.DENTAL_EMR_PRESCRIPTION ?
+                                  {[REPORT_TYPE?.RADIOLOGY_REPORT,REPORT_TYPE?.CARDIOLOGY_REPORT,REPORT_TYPE?.PROCEDURE_REPORT,REPORT_TYPE?.CARE_CONSOLE_PRESCRIPTION,REPORT_TYPE?.PRESCRIPTION,REPORT_TYPE?.DENTAL_EMR_PRESCRIPTION,REPORT_TYPE?.OPTHAL_PRESCRIPTION ].includes(contest?.reportType) ?
                                     <a
                                       rel="noreferrer"
                                       // href={(contest?.reportUrl !== null && contest?.reportUrl !== undefined && !contest?.reportUrl) ? contest?.reportUrl : null}
