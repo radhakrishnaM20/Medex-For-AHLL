@@ -13,7 +13,9 @@ import moment, { Moment } from "moment";
 import Pagination from "../Billing/Pagination";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
-import button from "antd/lib/button/button";
+import { RootState } from "../../redux/store";
+import { PREFERENCE_TYPES } from "../../constants";
+import { MedexFulfillmentStatus } from "../../models/MedexOrder";
 
 
 const { RangePicker } = DatePicker;
@@ -36,6 +38,13 @@ const OpthalDashboardComp = () => {
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    const getScopes = useAppSelector((state: RootState) => state.preferences);
+    
+    const opthalPrefInfo: any = getScopes.find(
+        (item: any) => item.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+    );
+
+    console.log(opthalPrefInfo?.preferenceInfo?.opthalConsultations, 'getScopesgetScopesgetScopesgetScopes');
 
     const currentPost = paginateIndex(currentPage, postPerPage, opthalData.data);
     const paginate = (pageNumber: number) => {
@@ -59,7 +68,7 @@ const OpthalDashboardComp = () => {
         ...initialOpthalConsultationState,
     });
 
-   
+
     const handleReset = () => {
         setFilters((prev) => ({
             ...initialOpthalConsultationState, // reset everything
@@ -97,11 +106,11 @@ const OpthalDashboardComp = () => {
     };
 
     const handleSearch = () => {
-      
+
         const updatedFilters: OpthalConsultation = {
             ...filters,
-            fromDate:dateFilters?.from,
-            toDate:dateFilters?.to,
+            fromDate: dateFilters?.from,
+            toDate: dateFilters?.to,
             skip: 0,
             pageSize: filters?.pageSize,
             pageNo: 1,
@@ -169,7 +178,7 @@ const OpthalDashboardComp = () => {
 
 
     const routeToRadiology = (reportId: any, fulfillmentId: any) => {
-        window.open(`https://scm.franchise.preprod.apollohl.com/forms/opthal/?reportId=${reportId}&fulfillmentId=${fulfillmentId}`);
+        window.open(`${process.env.NEXT_PUBLIC_SCM_API_URI}/forms/opthal/?reportId=${reportId}&fulfillmentId=${fulfillmentId}`);
     };
     return (
         <>
@@ -429,20 +438,41 @@ const OpthalDashboardComp = () => {
                                                 </td>
                                                 <td>
                                                     <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
-                                                        <button
-                                                            onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
-                                                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                        >
-                                                            <svg
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                className="h-6 w-6 hover:fill-slate-300 "
-                                                                fill="none"
-                                                                viewBox="0 0 24 24"
-                                                                stroke="currentColor"
-                                                            >
-                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                            </svg>
-                                                        </button>
+                                                        {
+                                                            opthalPrefInfo?.preferenceInfo?.opthalConsultations?.config?.reportSignedOff && item?.status==='pending' ? <>
+                                                                <button
+                                                                    onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
+                                                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                                >
+                                                                    <svg
+                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                        className="h-6 w-6 hover:fill-slate-300 "
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                    >
+                                                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                    </svg>
+                                                                </button>
+                                                            </>
+                                                                : opthalPrefInfo?.preferenceInfo?.opthalConsultations?.config?.reportView && item?.status === 'report_signed_off' ? <>
+                                                                    <button
+                                                                        onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
+                                                                        className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                                    >
+                                                                        <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            className="h-6 w-6 hover:fill-slate-300 "
+                                                                            fill="none"
+                                                                            viewBox="0 0 24 24"
+                                                                            stroke="currentColor"
+                                                                        >
+                                                                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                        </svg>
+                                                                    </button>
+                                                                </> : null
+                                                        }
+
                                                     </div>
                                                 </td>
                                             </tr>

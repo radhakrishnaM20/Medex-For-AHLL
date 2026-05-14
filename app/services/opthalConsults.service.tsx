@@ -18,6 +18,14 @@ class OpthalConsultsService {
             params: data
         });
     }
+
+     getMedicalCertificatesData(data: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.OpthalConsults.getMedicalcertificatesData}`,
+            params: data
+        });
+    }
 }
 const opthalConsultsService = new OpthalConsultsService();
 export default opthalConsultsService;

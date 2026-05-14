@@ -346,11 +346,11 @@ class CONFIG {
           updateReferralInfo: 'orders/updateReferralInfo',
           getOrderDetailsByBookAppointmentId: "orders/getOrderDetailsByBookAppointmentId",
           updateOrderRemarks: "orders/updateOrderRemarks",
-          getCorporateDeposits:'corporatedeposits/getCorporatedeposits',
-          createCorporateDeposits:'corporatedeposits/create',
-          getCorporateOrdersSettle:'orders/getCorporateOrdersSettle',
-          saveCorporateOrdersSettle:'orders/corporateOrdersSettle',
-          getOrdersListCorporate:'orders/list/corporate',
+          getCorporateDeposits: 'corporatedeposits/getCorporatedeposits',
+          createCorporateDeposits: 'corporatedeposits/create',
+          getCorporateOrdersSettle: 'orders/getCorporateOrdersSettle',
+          saveCorporateOrdersSettle: 'orders/corporateOrdersSettle',
+          getOrdersListCorporate: 'orders/list/corporate',
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -489,7 +489,7 @@ class CONFIG {
           getTemplateByTemplateId: 'Template/get',
           getAllTestsTemplates: 'template/map/list',
           deleteTemplate: 'template/map/remove',
-          listByFacility:"template/listByFacility"
+          listByFacility: "template/listByFacility"
         },
         radiology: {
           transition: 'Radiology/transition',
@@ -556,8 +556,9 @@ class CONFIG {
         pharmacyOrderWebhook: {
           checkoutWebhook: "pharmacyorders-webhook/checkout"
         },
-        OpthalConsults:{
-          getOpthalConsultationsData: "opthal-consultation/opthallist"
+        OpthalConsults: {
+          getOpthalConsultationsData: "opthal-consultation/opthallist",
+          getMedicalcertificatesData: "opthal-consultation/medicalCertlist"
         }
       }
     };
@@ -601,7 +602,7 @@ class CONFIG {
         linkToPdf: "reports/linkToPdf",
         urlToBlobLink: "reports/urlToBlobLink",
         deleteBlob: "files",
-        shortLived:"blob/short-lived"
+        shortLived: "blob/short-lived"
 
       },
     };
