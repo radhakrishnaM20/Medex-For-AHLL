@@ -36,8 +36,10 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
-  ClipboardListIcon, DocumentDuplicateIcon
+  ClipboardListIcon, DocumentDuplicateIcon, EyeIcon,
+  DocumentTextIcon,
 } from "@heroicons/react/outline";
+
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
 import Image from "next/image";
@@ -343,8 +345,21 @@ const navigation = [
     icon: DocumentReportIcon,
     current: false,
     value: "temporal",
-  }
-
+  },
+  {
+    name: "Opthal Consultations",
+    href: "/opthomology/opthalDashboard",
+    icon: EyeIcon,
+    current: false,
+    value: "opthalConsultations",
+  },
+  {
+    name: "Medical Certificates",
+    href: "/medicalcertificate/medicalcertificateDashboard",
+    icon: DocumentTextIcon,
+    current: false,
+    value: "medicalCertificate",
+  },
 ];
 
 
@@ -420,15 +435,15 @@ function MedeXAppShell({
       const emrPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.EMR_CONFIGURATION)
 
       navigation?.map((allScopes) => {
+        
         navPreferences?.map(async (scopes: any) => {
-          
+
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
-              debugger;
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
               scopesToDisplay.push(allScopes);
             }
-            if (allScopes?.value === "emrStudio" && (emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR'||!emrPreferences?.preferenceInfo?.generalEmr)) {
+            if (allScopes?.value === "emrStudio" && (emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR' || !emrPreferences?.preferenceInfo?.generalEmr)) {
               allScopes.href = config.getEmrStudioUrl();
               scopesToDisplay.push(allScopes);
             }
@@ -445,7 +460,7 @@ function MedeXAppShell({
               allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
               scopesToDisplay.push(allScopes);
             }
-            if(allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr"&&allScopes?.name!=="Scm"){
+            if (allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr" && allScopes?.name !== "Scm") {
               scopesToDisplay.push(allScopes);
             }
           }
@@ -841,7 +856,7 @@ function MedeXAppShell({
                           (<Link key={idx} href={item?.href}>
                             <a
                               key={item?.name}
-                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal"|| item?.name === "Dental Emr" ? "_blank" : "_self"}
+                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" || item?.name === "Dental Emr" ? "_blank" : "_self"}
                               className={classNames(
                                 item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"
