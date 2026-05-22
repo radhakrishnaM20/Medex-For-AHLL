@@ -137,7 +137,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           objConsultingDoc.careProviderId =
             objDocData?.[0]?.careProviderInfo?.careProviderId;
         } else if (
-          objItems?.itemType !== Sku_Type?.PACKAGE &&
+         ( objItems?.itemType !== Sku_Type?.PACKAGE ||objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE)&&
           objItems?.itemType === Sku_Type?.CONSULTATION
         ) {
           objDocData = objItems;
