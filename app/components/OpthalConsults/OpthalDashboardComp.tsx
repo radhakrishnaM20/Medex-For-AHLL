@@ -178,7 +178,7 @@ const OpthalDashboardComp = () => {
 
 
     const routeToRadiology = (reportId: any, fulfillmentId: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_SCM_API_URI}/forms/opthal/?reportId=${reportId}&fulfillmentId=${fulfillmentId}`);
+        window.open(`${process.env.NEXT_PUBLIC_SCM_API_URI}/forms/opthal/?reportId=${reportId}&fulfillmentId=${fulfillmentId}&resource=${loggedInUser?.resourceId}`);
     };
     return (
         <>
