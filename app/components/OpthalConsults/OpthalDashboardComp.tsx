@@ -39,7 +39,7 @@ const OpthalDashboardComp = () => {
         (state: any) => state.loggedInUserInfo
     );
     const getScopes = useAppSelector((state: RootState) => state.preferences);
-    
+
     const opthalPrefInfo: any = getScopes.find(
         (item: any) => item.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
@@ -47,22 +47,46 @@ const OpthalDashboardComp = () => {
     console.log(opthalPrefInfo?.preferenceInfo?.opthalConsultations, 'getScopesgetScopesgetScopesgetScopes');
 
     const currentPost = paginateIndex(currentPage, postPerPage, opthalData.data);
-    const paginate = (pageNumber: number) => {
-        setCurrentPage(pageNumber),
-            setDisablePrevious(false),
-            setDisableNext(false),
-            pageNumber * postPerPage >= opthalData.totalDocs
-                ? setDisableNext(true)
-                : setDisableNext(false),
-            pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-    };
+    // const paginate = (pageNumber: number) => {
+    //     setCurrentPage(pageNumber),
+    //         setDisablePrevious(false),
+    //         setDisableNext(false),
+    //         pageNumber * postPerPage >= opthalData.totalDocs
+    //             ? setDisableNext(true)
+    //             : setDisableNext(false),
+    //         pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    // };
 
-    let indexOfLastPost = currentPage * postPerPage;
-    let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = opthalData.data?.slice(
-        indexOfFirstPost,
-        indexOfLastPost
-    );
+    // let indexOfLastPost = currentPage * postPerPage;
+    // let indexOfFirstPost = indexOfLastPost - postPerPage;
+    // let currentPostInPage = opthalData.data?.slice(
+    //     indexOfFirstPost,
+    //     indexOfLastPost
+    // );
+
+    const paginate = (pageNumber: number) => {
+
+        setCurrentPage(pageNumber);
+
+        setDisablePrevious(pageNumber <= 1);
+
+        setDisableNext(
+            pageNumber * postPerPage >= opthalData.totalDocs
+        );
+
+        const updatedFilters: any = {
+            ...filters,
+            pageNo: pageNumber,
+            skip: (pageNumber - 1) * postPerPage,
+            limit: postPerPage,
+            pageSize: postPerPage,
+        };
+
+        setFilters(updatedFilters);
+
+        fetchData(updatedFilters);
+    };
+    let currentPostInPage = opthalData?.data || [];
 
     const [filters, setFilters] = useState<OpthalConsultation>({
         ...initialOpthalConsultationState,
@@ -81,28 +105,40 @@ const OpthalDashboardComp = () => {
         fetchData();
     }, []);
 
-    const fetchData = async () => {
+    const fetchData = async (customFilters?: any) => {
+
         setLoading(true);
+
         try {
-            // const { fromDate, toDate } = getDateRangeFilters();
+
+            const finalFilters = customFilters || filters;
+
             const updatedFilters = {
-                ...filters,
+                ...finalFilters,
                 fromDate: dateFilters?.from,
                 toDate: dateFilters?.to,
-                search: filters.search || null,
-                status: filters.status || null,
-                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                search: finalFilters.search || null,
+                status: finalFilters.status || null,
+                facilityId:
+                    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             };
 
             const objOptal: any =
-                await opthalConsultsService.getOpthalConsultationsData(updatedFilters);
-            console.log(objOptal, "objOptalobjOptal");
-            setOpthalData({ totalDocs: objOptal?.data?.totalDocs, data: objOptal?.data?.opthalConsults });
-        } catch (error) {
-            console.error("Error fetching consultations:", error);
-        }
-        setLoading(false);
+                await opthalConsultsService
+                    .getOpthalConsultationsData(updatedFilters);
+            debugger;
+            setOpthalData({
+                totalDocs: objOptal?.data?.totalDocs || 0,
+                data: objOptal?.data?.opthalConsults || [],
+            });
 
+        } catch (error) {
+
+            console.error("Error fetching consultations:", error);
+
+        }
+
+        setLoading(false);
     };
 
     const handleSearch = () => {
@@ -302,7 +338,7 @@ const OpthalDashboardComp = () => {
                     </div>
                 </div>
                 <div className="mt-3 relative">
-                    {opthalData?.length >= 10 ? (
+                    {opthalData?.data?.length > 0 ? (
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
@@ -439,7 +475,7 @@ const OpthalDashboardComp = () => {
                                                 <td>
                                                     <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                                                         {
-                                                            opthalPrefInfo?.preferenceInfo?.opthalConsultations?.config?.reportSignedOff && item?.status==='pending' ? <>
+                                                            opthalPrefInfo?.preferenceInfo?.opthalConsultations?.config?.reportSignedOff && item?.status === 'pending' ? <>
                                                                 <button
                                                                     onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
                                                                     className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
