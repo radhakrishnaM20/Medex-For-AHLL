@@ -42,23 +42,46 @@ const MedicalCerificateComp = () => {
         (item: any) => item.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
     const currentPost = paginateIndex(currentPage, postPerPage, medicalCertData.data);
+    // const paginate = (pageNumber: number) => {
+    //     setCurrentPage(pageNumber),
+    //         setDisablePrevious(false),
+    //         setDisableNext(false),
+    //         pageNumber * postPerPage >= medicalCertData.totalDocs
+    //             ? setDisableNext(true)
+    //             : setDisableNext(false),
+    //         pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    // };
+
+    // let indexOfLastPost = currentPage * postPerPage;
+    // let indexOfFirstPost = indexOfLastPost - postPerPage;
+    // let currentPostInPage = medicalCertData.data?.slice(
+    //     indexOfFirstPost,
+    //     indexOfLastPost
+    // );
+
     const paginate = (pageNumber: number) => {
-        setCurrentPage(pageNumber),
-            setDisablePrevious(false),
-            setDisableNext(false),
+
+        setCurrentPage(pageNumber);
+
+        setDisablePrevious(pageNumber <= 1);
+
+        setDisableNext(
             pageNumber * postPerPage >= medicalCertData.totalDocs
-                ? setDisableNext(true)
-                : setDisableNext(false),
-            pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+        );
+
+        const updatedFilters: any = {
+            ...filters,
+            pageNo: pageNumber,
+            skip: (pageNumber - 1) * postPerPage,
+            limit: postPerPage,
+            pageSize: postPerPage,
+        };
+
+        setFilters(updatedFilters);
+
+        fetchData(updatedFilters);
     };
-
-    let indexOfLastPost = currentPage * postPerPage;
-    let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = medicalCertData.data?.slice(
-        indexOfFirstPost,
-        indexOfLastPost
-    );
-
+    let currentPostInPage = medicalCertData?.data || [];
     const [filters, setFilters] = useState<MedicalCertificates>({
         ...initialMedicalCertificateState,
     });
@@ -76,17 +99,19 @@ const MedicalCerificateComp = () => {
         fetchData();
     }, []);
 
-    const fetchData = async () => {
+    const fetchData = async (customFilters?: any) => {
         setLoading(true);
         try {
-            // const { fromDate, toDate } = getDateRangeFilters();
+            const finalFilters = customFilters || filters;
+
             const updatedFilters = {
-                ...filters,
+                ...finalFilters,
                 fromDate: dateFilters?.from,
                 toDate: dateFilters?.to,
-                search: filters.search || null,
-                status: filters.status || null,
-                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                search: finalFilters.search || null,
+                status: finalFilters.status || null,
+                facilityId:
+                    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             };
 
             const objOptal: any =
@@ -172,7 +197,7 @@ const MedicalCerificateComp = () => {
     const [loading, setLoading] = useState(false);
 
 
-    const routeToRadiology = (reportId: any, fulfillmentId: any) => {
+    const routeToMedicalFitness = (reportId: any, fulfillmentId: any) => {
         window.open(`${process.env.NEXT_PUBLIC_SCM_API_URI}/forms/certificate/?reportId=${reportId}&fulfillmentId=${fulfillmentId}`);
     };
     return (
@@ -297,7 +322,7 @@ const MedicalCerificateComp = () => {
                     </div>
                 </div>
                 <div className="mt-3 relative">
-                    {medicalCertData?.length >= 10 ? (
+                    {medicalCertData?.data?.length >= 0 ? (
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}
@@ -436,7 +461,7 @@ const MedicalCerificateComp = () => {
                                                         {
                                                             medicalPrefInfo?.preferenceInfo?.medicalCertificate?.config?.reportSignedOff && item?.status === 'pending' ? <>
                                                                 <button
-                                                                    onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
+                                                                    onClick={() => routeToMedicalFitness(item?.reportId, item?.fulfillmentId)}
                                                                     className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                                                                 >
                                                                     <svg
@@ -452,7 +477,7 @@ const MedicalCerificateComp = () => {
                                                             </>
                                                                 : medicalPrefInfo?.preferenceInfo?.medicalCertificate?.config?.reportView && item?.status === 'report_signed_off' ? <>
                                                                     <button
-                                                                        onClick={() => routeToRadiology(item?.reportId, item?.fulfillmentId)}
+                                                                        onClick={() => routeToMedicalFitness(item?.reportId, item?.fulfillmentId)}
                                                                         className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                                                                     >
                                                                         <svg
