@@ -126,7 +126,7 @@ const OpthalDashboardComp = () => {
             const objOptal: any =
                 await opthalConsultsService
                     .getOpthalConsultationsData(updatedFilters);
-            debugger;
+            // debugger;
             setOpthalData({
                 totalDocs: objOptal?.data?.totalDocs || 0,
                 data: objOptal?.data?.opthalConsults || [],
@@ -295,9 +295,8 @@ const OpthalDashboardComp = () => {
                                     }))
                                 }
                             >
-                                <Option value={OpthalogyStatus?.PENDING}>Created</Option>
-                                <Option value={OpthalogyStatus.IN_PROGRESS}>In Progress</Option>
-                                <Option value={OpthalogyStatus.COMPLETED}>Completed</Option>
+                                <Option value={OpthalogyStatus?.PENDING}>Pending</Option>
+                                <Option value={OpthalogyStatus.REPORT_SIGNED_OFF}>Signed-Off</Option>
                                 <Option value={OpthalogyStatus.CANCELLED}>Cancelled</Option>
                             </Select>
                         </div>

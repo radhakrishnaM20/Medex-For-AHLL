@@ -140,7 +140,7 @@ const MedicalCerificateComp = () => {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         };
         setFilters(updatedFilters)
-        fetchData();
+        fetchData(updatedFilters);
     };
     const DEFAULT_DATE_RANGE: any = [
         moment.tz("Asia/Kolkata").startOf('day'),
@@ -279,9 +279,8 @@ const MedicalCerificateComp = () => {
                                     }))
                                 }
                             >
-                                <Option value={MedicalCertificateStatus?.PENDING}>Created</Option>
-                                <Option value={MedicalCertificateStatus.IN_PROGRESS}>In Progress</Option>
-                                <Option value={MedicalCertificateStatus.COMPLETED}>Completed</Option>
+                                <Option value={MedicalCertificateStatus?.PENDING}>Pending</Option>
+                                <Option value={MedicalCertificateStatus.REPORT_SIGNED_OFF}>Signed-Off</Option>
                                 <Option value={MedicalCertificateStatus.CANCELLED}>Cancelled</Option>
                             </Select>
                         </div>
