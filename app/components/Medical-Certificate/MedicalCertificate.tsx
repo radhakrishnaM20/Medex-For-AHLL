@@ -140,7 +140,7 @@ const MedicalCerificateComp = () => {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         };
         setFilters(updatedFilters)
-        fetchData();
+        fetchData(updatedFilters);
     };
     const DEFAULT_DATE_RANGE: any = [
         moment.tz("Asia/Kolkata").startOf('day'),
@@ -279,9 +279,8 @@ const MedicalCerificateComp = () => {
                                     }))
                                 }
                             >
-                                <Option value={MedicalCertificateStatus?.PENDING}>Created</Option>
-                                <Option value={MedicalCertificateStatus.IN_PROGRESS}>In Progress</Option>
-                                <Option value={MedicalCertificateStatus.COMPLETED}>Completed</Option>
+                                <Option value={MedicalCertificateStatus?.PENDING}>Pending</Option>
+                                <Option value={MedicalCertificateStatus.REPORT_SIGNED_OFF}>Signed-Off</Option>
                                 <Option value={MedicalCertificateStatus.CANCELLED}>Cancelled</Option>
                             </Select>
                         </div>
@@ -446,7 +445,7 @@ const MedicalCerificateComp = () => {
                                                                 : item?.status === MedicalCertificateStatus.IN_PROGRESS
                                                                     ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                                                                     : item?.status ===
-                                                                        MedicalCertificateStatus.COMPLETED
+                                                                        MedicalCertificateStatus.REPORT_SIGNED_OFF
                                                                         ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
 
                                                                         : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"

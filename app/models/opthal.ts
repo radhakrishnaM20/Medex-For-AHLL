@@ -25,7 +25,7 @@ export const initialOpthalConsultationState: OpthalConsultation = {
 export class OpthalogyStatus {
   static PENDING = 'pending';
   static IN_PROGRESS = 'in_progress';
-  static COMPLETED = 'completed';
+  static REPORT_SIGNED_OFF = 'report_signed_off';
   static CANCELLED = 'cancelled';
 
 }
