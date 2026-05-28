@@ -2178,7 +2178,7 @@ export default function MedexUid() {
               <h3 className="text-lg pt-2 font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
                 Customer Dashboard
               </h3>
-              <div className="flex justify-items-end gap-x-3.5 mt-2">
+              {/* <div className="flex justify-items-end gap-x-3.5 mt-2">
                 <button
                   value="IP Admission"
                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
@@ -2198,7 +2198,7 @@ export default function MedexUid() {
                 >
                   Emergency Ward
                 </button>
-              </div>
+              </div> */}
               <div className="flex justify-items-end gap-x-3.5 mt-2">
                 {medexUser?.deactivatedInfo?.deactivatedAt
                   ? null
