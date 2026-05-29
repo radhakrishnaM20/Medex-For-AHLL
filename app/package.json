@@ -102,7 +102,8 @@
     "styled-components": "^5.3.3",
     "tailwind-scrollbar-hide": "^1.1.7",
     "uuidv4": "^6.2.12",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
