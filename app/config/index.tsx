@@ -49,7 +49,6 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_REPORTS_SCHEMA;
   }
 
-
   iamMaster() {
     return {
       url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
@@ -652,6 +651,22 @@ class CONFIG {
       path: {
         loyaltyLogs: {
           getByMobileno: "loyalty-logs/getByMobileNumber"
+        },
+      },
+    };
+  }
+
+   IpAdmission() {
+    return {
+      url: process.env.NEXT_PUBLIC_IP,
+      path: {
+        IpAdmission: {
+          Admission: "patients/register",
+          Wards:"masters/ward-names",
+          BedTypes:"masters/bed-types/all",
+          BedsByWard:"masters/bed-names",
+          getDepartments:"masters/departments",
+          getAdmission:"patients/getAdmission"
         },
       },
     };

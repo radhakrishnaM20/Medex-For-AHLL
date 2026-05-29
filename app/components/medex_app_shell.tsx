@@ -76,6 +76,7 @@ import ordersService from "../services/orders.service";
 import AlertMesseages from "./Billing/AlertMesseages";
 import emrService from "../services/emr.service";
 import careConsoleService from "../services/care-console.service";
+import axios from "axios";
 // import CareConsoleIcon from "../public/icons/care-console-logo.webp";
 
 const user = {
@@ -360,6 +361,20 @@ const navigation = [
     current: false,
     value: "medicalCertificate",
   },
+  {
+    name: "Emergency Registration",
+    href: "/Registrations/registrationDashboard",
+    icon: DocumentTextIcon,
+    current: false,
+    value: "emergencyRegistration",
+  },
+  {
+    name: "Nuero Sense",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
+    href: config.getScmUrl(),
+    icon: CalendarIcon,
+    current: false,
+    value: "nueroSenseEmr",
+  },
 ];
 
 
@@ -419,6 +434,38 @@ function MedeXAppShell({
     (state: any) => state?.preferences
   );
 
+  const RedirectToNueroSense = async () => {
+    debugger;
+    const payload: any = {
+      username: loggedInUser?.username,
+      role: loggedInUser?.decodedTokenInfo?.role,
+      first_name: loggedInUser?.firstName,
+      last_name: loggedInUser?.lastName,
+      email: loggedInUser?.email,
+      phone: loggedInUser?.phone,
+      facility_id: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      branch: loggedInUser?.decodedTokenInfo?.facility?.facilityName
+    }
+    try {
+      const objNueroToken = await fetch(
+        `${process.env.NEXT_PUBLIC_SCM_URI}/neurosleep-backend/api/auth/external-login/`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        },
+      )
+      const nueroTokenRes = await objNueroToken.json();
+
+      return nueroTokenRes;
+    }
+    catch (err) {
+      throw err;
+    }
+  }
+
   const getAhllAppScopes = async () => {
 
     if (getScopes?.length > 0) {
@@ -434,43 +481,191 @@ function MedeXAppShell({
 
       const emrPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.EMR_CONFIGURATION)
 
-      navigation?.map((allScopes) => {
-        
-        navPreferences?.map(async (scopes: any) => {
+      // navigation?.map((allScopes) => {
 
-          if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
-            if (allScopes?.name === 'Scm') {
-              allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
+      //   navPreferences?.map(async (scopes: any) => {
+
+      //     if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
+      //       if (allScopes?.name === 'Scm') {
+      //         allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
+      //         scopesToDisplay.push(allScopes);
+      //       }
+      //       if (allScopes?.value === "emrStudio" && (emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR' || !emrPreferences?.preferenceInfo?.generalEmr)) {
+      //         allScopes.href = config.getEmrStudioUrl();
+      //         scopesToDisplay.push(allScopes);
+      //       }
+      //       if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr === 'careConsoleEMR') {
+      //         const getTokenForResource = await careConsoleService.getTokenInfo();
+      //         if (getTokenForResource.access_token) {
+      //           allScopes.href = `${config.getCareConsoleEmrUrl()}/auth/callback?token=${getTokenForResource.access_token}`;
+      //           scopesToDisplay.push(allScopes);
+      //         }
+      //       }
+      //       if (allScopes?.value === "dentalEmr" && emrPreferences?.preferenceInfo?.isDentalEmrRequired) {
+
+      //         allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+      //         scopesToDisplay.push(allScopes);
+      //       }
+      //       if (allScopes?.value === "emergencyRegistration" && emrPreferences?.preferenceInfo?.isIPModuleEnabled) {
+
+      //         allScopes.href = `Registrations/registrationDashboard?registrationType=emergency`;
+      //         scopesToDisplay.push(allScopes);
+      //       }
+      //       if (allScopes?.value === "nueroSenseEmr") {
+      //         debugger;
+      //         const objRedirection = await RedirectToNueroSense();
+      //          debugger;
+      //         allScopes.href =`${config.getNueroSenseUrl()}/neurosleep-frontend/login?authtoken=${objRedirection?.access}`;
+      //         scopesToDisplay.push(allScopes);
+      //       }
+
+      //       if (allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr" && allScopes?.name !== "Scm" && allScopes?.value !== "nueroSenseEmr") {
+      //         scopesToDisplay.push(allScopes);
+      //       }
+      //     }
+      //   });
+
+      // });
+
+      for (const allScopes of navigation || []) {
+
+        for (const scopes of navPreferences || []) {
+
+          if (
+            scopes?.key === allScopes?.value &&
+            scopes?.value?.isEnabled
+          ) {
+
+            // SCM
+            if (allScopes?.name === "Scm") {
+
+              allScopes.href =
+                allScopes?.href +
+                `?access_token=${localStorage.getItem(
+                  "auth0AccessToken"
+                )}`;
+
               scopesToDisplay.push(allScopes);
+
+              continue;
             }
-            if (allScopes?.value === "emrStudio" && (emrPreferences?.preferenceInfo?.generalEmr !== 'careConsoleEMR' || !emrPreferences?.preferenceInfo?.generalEmr)) {
-              allScopes.href = config.getEmrStudioUrl();
+
+            // EMR Studio
+            if (
+              allScopes?.value === "emrStudio" &&
+              (
+                emrPreferences?.preferenceInfo?.generalEmr !==
+                "careConsoleEMR" ||
+                !emrPreferences?.preferenceInfo?.generalEmr
+              )
+            ) {
+
+              allScopes.href =
+                config.getEmrStudioUrl();
+
               scopesToDisplay.push(allScopes);
+
+              continue;
             }
-            if (allScopes?.value === "emrStudio" && emrPreferences?.preferenceInfo?.generalEmr === 'careConsoleEMR') {
-              const getTokenForResource = await careConsoleService.getTokenInfo();
-              if (getTokenForResource.access_token) {
-                allScopes.href = `${config.getCareConsoleEmrUrl()}/auth/callback?token=${getTokenForResource.access_token}`;
+
+            // Care Console EMR
+            if (
+              allScopes?.value === "emrStudio" &&
+              emrPreferences?.preferenceInfo?.generalEmr ===
+              "careConsoleEMR"
+            ) {
+
+              const getTokenForResource =
+                await careConsoleService.getTokenInfo();
+
+              if (getTokenForResource?.access_token) {
+
+                allScopes.href =
+                  `${config.getCareConsoleEmrUrl()}/auth/callback?token=${getTokenForResource.access_token}`;
+
                 scopesToDisplay.push(allScopes);
               }
+
+              continue;
             }
-            // debugger;
-            if (allScopes?.value === "dentalEmr" && emrPreferences?.preferenceInfo?.isDentalEmrRequired) {
-              // debugger;
-              allScopes.href = `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+
+            // Dental EMR
+            if (
+              allScopes?.value === "dentalEmr" &&
+              emrPreferences?.preferenceInfo
+                ?.isDentalEmrRequired
+            ) {
+
+              allScopes.href =
+                `${config.getDentalEmrUrl()}/auth/login?returnTo=/emr-entry/home?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+
               scopesToDisplay.push(allScopes);
+
+              continue;
             }
-            if (allScopes?.value !== "emrStudio" && allScopes?.value !== "dentalEmr" && allScopes?.name !== "Scm") {
+
+            // Emergency Registration
+            if (
+              allScopes?.value === "emergencyRegistration" &&
+              emrPreferences?.preferenceInfo
+                ?.isIPModuleEnabled
+            ) {
+
+              allScopes.href =
+                `Registrations/registrationDashboard?registrationType=emergency`;
+
+              scopesToDisplay.push(allScopes);
+
+              continue;
+            }
+
+            // Nuero Sense
+            if (
+              allScopes?.value === "nueroSenseEmr"
+            ) {
+
+              try {
+
+                const objRedirection =
+                  await RedirectToNueroSense();
+
+                if (objRedirection?.access) {
+
+                  allScopes.href =
+                    `${config.getScmUrl()}/neurosleep-frontend/login?authtoken=${objRedirection.access}`;
+
+                  scopesToDisplay.push(allScopes);
+                }
+
+              } catch (error) {
+
+                console.error(
+                  "NueroSense Redirect Error",
+                  error
+                );
+              }
+
+              continue;
+            }
+
+            // Default Push
+            if (
+              allScopes?.value !== "emrStudio" &&
+              allScopes?.value !== "dentalEmr" &&
+              allScopes?.name !== "Scm" &&
+              allScopes?.value !== "nueroSenseEmr"
+            ) {
+
               scopesToDisplay.push(allScopes);
             }
           }
-        });
-        console.log(allScopes, emrPreferences, "console.log(allScopes,)")
-      });
+        }
+      }
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
 
+  console.log(sideNavBarFromScopes, "console.log(sideNavBarFromScopes)")
   const list = async () => {
     let filters: any = {};
 
@@ -856,7 +1051,7 @@ function MedeXAppShell({
                           (<Link key={idx} href={item?.href}>
                             <a
                               key={item?.name}
-                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" || item?.name === "Dental Emr" ? "_blank" : "_self"}
+                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" || item?.name === "Dental Emr" || item?.name === "Nuero Sense" ? "_blank" : "_self"}
                               className={classNames(
                                 item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"

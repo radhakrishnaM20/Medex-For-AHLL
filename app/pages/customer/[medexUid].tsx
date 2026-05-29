@@ -1265,6 +1265,7 @@ import skuservice from "../../services/sku.service";
 import usersService from "../../services/users.service";
 import { calculateAge, calculateAgeByDOB } from "../../utilities/commons";
 import Openorders from "../registration/Openorders";
+import AdmissionModal from "../../components/IP/Admission";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -1713,7 +1714,7 @@ export default function MedexUid() {
         });
       }
     }
-  } 
+  }
   // [Address, Gender, PTitle, Mnumber, AppUserDisplayId, medexUser, userPreferences, registrationInfo, name, loggedInUser, medexUID, router]);
   // Not used
   // const getAgeFromEpoch = (date: any) => {
@@ -1881,9 +1882,14 @@ export default function MedexUid() {
   //   });
   // }
 
+  const [openIpModel, setOpenIpModel] = useState(false);
 
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
+      {
+        openIpModel &&
+        <AdmissionModal setOpen={setOpenIpModel} open={openIpModel} userDetails={medexUser} />
+      }
       {alertMessageStatus ? (
         <AlertMesseages
           open={alertMessageStatus}
@@ -2172,7 +2178,28 @@ export default function MedexUid() {
               <h3 className="text-lg pt-2 font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
                 Customer Dashboard
               </h3>
-              <div className="flex justify-items-end gap-x-1.5 mt-2">
+              {/* <div className="flex justify-items-end gap-x-3.5 mt-2">
+                <button
+                  value="IP Admission"
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                  onClick={()=>setOpenIpModel(true)}
+                  className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                >
+                  IP Admission
+                </button>
+
+                <button
+                  value="EmergencyWard"
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                  onClick={(e) => {
+
+                  }}
+                  className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                >
+                  Emergency Ward
+                </button>
+              </div> */}
+              <div className="flex justify-items-end gap-x-3.5 mt-2">
                 {medexUser?.deactivatedInfo?.deactivatedAt
                   ? null
                   : preferenceButtons

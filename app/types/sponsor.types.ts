@@ -1,0 +1,37 @@
+// src/components/sponsor/sponsor.types.ts
+
+export interface SponsorFormData {
+   sponsorId?: string;
+  sponsorName: string;
+  insuranceCompanyId?: string;
+  insuranceCompany: string;
+  hasInsurance?: boolean;
+  networkType: string;
+  planName: string;
+  planLimit: string;
+  availableLimit: string;
+  visitCopay: string;
+  memberId: string;
+  policyNumber: string;
+  policyId:string;
+  priorAuthNo: string;
+  relationship: string;
+}
+
+export const defaultSponsorData: SponsorFormData = {
+  sponsorId:"",
+  sponsorName: "",
+  insuranceCompanyId:"",
+  insuranceCompany: "",
+  hasInsurance:false,
+  networkType: "",
+  planName: "",
+  planLimit: "",
+  availableLimit: "",
+  visitCopay: "",
+  memberId: "",
+  policyNumber: "",
+  policyId: "",
+  priorAuthNo: "",
+  relationship: "",
+};
