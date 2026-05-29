@@ -113,8 +113,6 @@ export default function withAuthHoc(WrappedComponent: any) {
       localStorage.removeItem("exchangeToken");
     }, []);
 
-    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
-
     const localLogout = useCallback(() => {
       clearLocalStorage();
       // Logout from Auth0 and redirect back to application
