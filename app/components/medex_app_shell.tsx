@@ -438,7 +438,7 @@ function MedeXAppShell({
     debugger;
     const payload: any = {
       username: loggedInUser?.username,
-      role: loggedInUser?.isDoctor === true ? "doctor" : loggedInUser?.isNurse === true ? "nurse" : null,
+      role: loggedInUser?.isDoctor === true ? "doctor" : loggedInUser?.isNurse === true ? "nurse" : loggedInUser?.decodedTokenInfo?.role,
       first_name: loggedInUser?.firstName,
       last_name: loggedInUser?.lastName,
       email: loggedInUser?.email,
@@ -448,7 +448,7 @@ function MedeXAppShell({
     }
     try {
       const objNueroToken = await fetch(
-        `${process.env.NEXT_PUBLIC_SCM_URI}/neurosleep-backend/api/auth/external-login`,   ///,
+        `${process.env.NEXT_PUBLIC_SCM_URI}/neurosleep-backend/api/auth/external-login/`,   ///,
         {
           method: 'POST',
           headers: {
@@ -628,16 +628,11 @@ function MedeXAppShell({
                 const objRedirection = await RedirectToNueroSense();
                 debugger;
                 if (objRedirection?.access) {
-                  allScopes.href = "";
-
-                  allScopes.onClick = () => {
-                    window.open(
-                      `${config.getScmUrl()}/neurosleep-frontend/login?authtoken=${objRedirection.access}`,
-                      "_blank"
-                    );
-                  };
-
-                  // scopesToDisplay.push(allScopes);
+                  allScopes.href = `${config.getScmUrl()}/neurosleep-frontend/login?authtoken=${objRedirection?.access}`;
+                  allScopes.target = "_blank";
+                }
+                else {
+                  allScopes.href = "#";
                 }
               } catch (error) {
                 console.error("NueroSense Redirect Error", error);
