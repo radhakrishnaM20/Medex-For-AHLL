@@ -438,17 +438,17 @@ function MedeXAppShell({
     debugger;
     const payload: any = {
       username: loggedInUser?.username,
-      role: loggedInUser?.decodedTokenInfo?.role,
-      first_name: loggedInUser?.firstName,
-      last_name: loggedInUser?.lastName,
-      email: loggedInUser?.email,
-      phone: loggedInUser?.phone,
-      facility_id: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      branch: loggedInUser?.decodedTokenInfo?.facility?.facilityName
+      // role: loggedInUser?.isDoctor===true ? "doctor" :loggedInUser?.isNurse===true ? "nurse" : loggedInUser?.decodedTokenInfo?.role?.toLowerCase(),
+      // first_name: loggedInUser?.firstName,
+      // last_name: loggedInUser?.lastName,
+      // email: loggedInUser?.email,
+      // phone: loggedInUser?.phone,
+      // facility_id: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      // branch: loggedInUser?.decodedTokenInfo?.facility?.facilityName
     }
     try {
       const objNueroToken = await fetch(
-        `${process.env.NEXT_PUBLIC_SCM_URI}/neurosleep-backend/api/auth/external-login/`,
+        `${process.env.NEXT_PUBLIC_SCM_URI}/neurosleep-backend/api/auth/token/`,   ///neurosleep-backend/api/auth/external-login/,
         {
           method: 'POST',
           headers: {
