@@ -435,9 +435,9 @@ function MedeXAppShell({
   );
 
   const RedirectToNueroSense = async () => {
-    debugger;
+    // debugger;
     const payload: any = {
-      username: loggedInUser?.username,
+      username: loggedInUser?.isDoctor === true ? loggedInUser?.resourceId : loggedInUser?.username,
       role: loggedInUser?.isDoctor === true ? "doctor" : loggedInUser?.isNurse === true ? "nurse" : loggedInUser?.decodedTokenInfo?.role,
       first_name: loggedInUser?.firstName,
       last_name: loggedInUser?.lastName,
