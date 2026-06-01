@@ -48,6 +48,9 @@ class CONFIG {
   getReportsSchema() {
     return process.env.NEXT_PUBLIC_REPORTS_SCHEMA;
   }
+  getIPModuleUrl() {  
+    return process.env.NEXT_PUBLIC_IP;
+  }
 
   iamMaster() {
     return {
@@ -350,6 +353,7 @@ class CONFIG {
           getCorporateOrdersSettle: 'orders/getCorporateOrdersSettle',
           saveCorporateOrdersSettle: 'orders/corporateOrdersSettle',
           getOrdersListCorporate: 'orders/list/corporate',
+          getVisitIdBySequenceNumber: 'sequence-numbers/generate',
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -666,7 +670,7 @@ class CONFIG {
           BedTypes:"masters/bed-types/all",
           BedsByWard:"masters/bed-names",
           getDepartments:"masters/departments",
-          getAdmission:"patients/getAdmission"
+          getAdmission:"patients/discharge-status", 
         },
       },
     };
