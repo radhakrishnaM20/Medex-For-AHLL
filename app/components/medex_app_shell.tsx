@@ -38,6 +38,7 @@ import {
   PlusIcon,
   ClipboardListIcon, DocumentDuplicateIcon, EyeIcon,
   DocumentTextIcon,
+  ChipIcon
 } from "@heroicons/react/outline";
 
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
@@ -369,11 +370,18 @@ const navigation = [
     value: "emergencyRegistration",
   },
   {
-    name: "Nuero Sense",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
+    name: "Neuro Sense",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
     href: "",
-    icon: CalendarIcon,
+    icon: ChipIcon,
     current: false,
     value: "nueroSenseEmr",
+  },
+  {
+    name: "IP Module",  //process.env.NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED === "true" ? "Care Console" : "Emr Studio",
+    href: "",
+    icon: DocumentTextIcon,
+    current: false,
+    value: "ipModule",
   },
 ];
 
@@ -626,7 +634,7 @@ function MedeXAppShell({
 
               try {
                 const objRedirection = await RedirectToNueroSense();
-                debugger;
+
                 if (objRedirection?.access) {
                   allScopes.href = `${config.getScmUrl()}/neurosleep-frontend/login?authtoken=${objRedirection?.access}`;
                   allScopes.target = "_blank";
@@ -641,12 +649,23 @@ function MedeXAppShell({
               continue;
             }
 
+            // IP Module
+            if (
+              allScopes?.value === "ipModule"
+            ) {
+              allScopes.href = `${config.getIPModuleUrl()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+              allScopes.target = "_blank";
+              scopesToDisplay.push(allScopes);
+              continue;
+            }
+
             // Default Push
             if (
               allScopes?.value !== "emrStudio" &&
               allScopes?.value !== "dentalEmr" &&
               allScopes?.name !== "Scm" &&
-              allScopes?.value !== "nueroSenseEmr"
+              allScopes?.value !== "nueroSenseEmr" &&
+               allScopes?.value !== "ipModule"
             ) {
 
               scopesToDisplay.push(allScopes);
