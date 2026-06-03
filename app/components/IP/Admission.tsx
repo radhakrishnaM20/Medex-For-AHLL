@@ -421,7 +421,7 @@ export default function AdmissionModal({
 
                     communicationSms:
                         userDetails?.appUserInfo?.communicationSms
-                        || true,
+                        || false,
 
                     preferredLanguage:
                         userDetails?.appUserInfo?.preferredLanguage
