@@ -279,7 +279,7 @@ export default function AdmissionModal({
                 objSeqUpdate = await ordersService.getVisitNumber(objSeq);
             }
             //  debugger;
-            console.log(objSeqUpdate, "visitdetails");
+            // console.log(objSeqUpdate, "visitdetails");
             const payload = {
 
                 username:
@@ -764,7 +764,7 @@ export default function AdmissionModal({
     const FetchData = async () => {
         try {
             const objDepts = await iamService.getDepartmentsList();
-            console.log(objDepts, "objDepts");
+            // console.log(objDepts, "objDepts");
             setDepartmentsData(objDepts?.data?.departments || []);
 
             // setDepartmentsData([{
