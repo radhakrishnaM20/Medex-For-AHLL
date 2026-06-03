@@ -1428,7 +1428,7 @@ export default function MedexUid() {
       getTabsFromPreference(preferneces);
       // debugger;
       let ipPreferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IP_MODULE_RIGHTS)
-      console.log(ipPreferneces,oneHubUserPreferences, "ipPreferneces");
+      console.log(ipPreferneces, oneHubUserPreferences, "ipPreferneces");
       setIpPreferences(ipPreferneces);
     }
   };
@@ -1896,6 +1896,7 @@ export default function MedexUid() {
 
   const getAdmissionStatus = async () => {
     const admissionStatus = await ipAdmissionService.getAdmissionStatus(AppUserDisplayId, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    debugger;
     if (admissionStatus?.data?.data?.registration_status === "A") {
       setIpAdmissionStatus(true);
     }
@@ -2192,7 +2193,7 @@ export default function MedexUid() {
 
             </div>
           </div>
-
+          {console.log(oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled, IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable, ipAdmissionStatus, "ipAdmissionStatus")}
           <div className="bg-white p-2 border-b border-gray-200 sm:flex sm:items-center sm:justify-between">
             <div className="flex justify-between w-full">
               <h3 className="text-lg pt-2 font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
@@ -2200,8 +2201,8 @@ export default function MedexUid() {
               </h3>
               <div className="flex justify-items-end gap-x-3.5 mt-2">
                 {
-                 oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled &&  IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable &&
-                  ipAdmissionStatus ? (
+                  oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled && IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable &&
+                    ipAdmissionStatus ? (
                     <button
                       value="IP Billing"
                       disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
@@ -2211,15 +2212,17 @@ export default function MedexUid() {
                       IP Billing
                     </button>
                   ) : (
-                   oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled && IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipAdmissionEnable &&
-                    <button
-                      value="IP Admission"
-                      disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
-                      onClick={() => setOpenIpModel(true)}
-                      className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      IP Admission
-                    </button>
+                    ipAdmissionStatus ? <span className="text-sm italic text-gray-500">This patient is admitted as an IP patient</span> :
+                      oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled && IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipAdmissionEnable &&
+                      <button
+                        value="IP Admission"
+                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                        onClick={() => setOpenIpModel(true)}
+                        className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        IP Admission
+                      </button>
+
                   )
                 }
 
