@@ -631,13 +631,10 @@ function MedeXAppShell({
             if (
               allScopes?.value === "nueroSenseEmr"
             ) {
-
               try {
                 const objRedirection = await RedirectToNueroSense();
-
                 if (objRedirection?.access) {
                   allScopes.href = `${config.getScmUrl()}/neurosleep-frontend/login?authtoken=${objRedirection?.access}`;
-                  allScopes.target = "_blank";
                 }
                 else {
                   allScopes.href = "#";
@@ -654,7 +651,7 @@ function MedeXAppShell({
               allScopes?.value === "ipModule"
             ) {
               allScopes.href = `${config.getIPModuleUrl()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
-              allScopes.target = "_blank";
+              // allScopes.target = "_blank";
               scopesToDisplay.push(allScopes);
               continue;
             }
@@ -665,7 +662,7 @@ function MedeXAppShell({
               allScopes?.value !== "dentalEmr" &&
               allScopes?.name !== "Scm" &&
               allScopes?.value !== "nueroSenseEmr" &&
-               allScopes?.value !== "ipModule"
+              allScopes?.value !== "ipModule"
             ) {
 
               scopesToDisplay.push(allScopes);
@@ -1063,7 +1060,7 @@ function MedeXAppShell({
                           (<Link key={idx} href={item?.href}>
                             <a
                               key={item?.name}
-                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" || item?.name === "Dental Emr" || item?.name === "Nuero Sense" ? "_blank" : "_self"}
+                              target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" || item?.name === "Dental Emr" || item?.name === "Neuro Sense" | item?.name === "IP Module" ? "_blank" : "_self"}
                               className={classNames(
                                 item?.current && router?.asPath == "/"
                                   ? "bg-primary-600 text-onPrimary shadow"
