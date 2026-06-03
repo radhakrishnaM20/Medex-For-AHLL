@@ -66,7 +66,7 @@ RUN npm run-script build
 RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=false >> .env.local
 RUN echo NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI=https://demo.console.care >> .env.local
 RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_IP=https://uat-ip.apollohl.in/api >> .env.local
+RUN echo NEXT_PUBLIC_IP=https://uat-ip.apollohl.in >> .env.local
 
 # 3. Production image, copy all the files and run next
 FROM node:16-alpine AS runner

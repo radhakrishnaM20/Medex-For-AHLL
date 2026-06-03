@@ -14,12 +14,15 @@ import referralService from "../../services/referrals.service";
 import iamService from "../../services/iam.service";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import utilService from "../Utility/util_service";
+import ordersService from "../../services/orders.service";
 
 dayjs.extend(customParseFormat);
 
 const initialzer = {
 
-    department: "",
+    departmentId: "",
+    departmentName: "",
     transferredFrom: "",
     admittingDoctor: "",
     admittingDoctorId: "",
@@ -132,8 +135,8 @@ export default function AdmissionModal({
 
         // Main Form Validation
 
-        if (!formData.department) {
-            newErrors.department = "Department required";
+        if (!formData.departmentId) {
+            newErrors.departmentId = "Department required";
         }
 
         if (!formData.admittingDoctor) {
@@ -212,8 +215,71 @@ export default function AdmissionModal({
                 userDetails?.appUserInfo?.dob,
                 "DD/MM/YYYY"
             ).format("YYYY-MM-DD"), "userDetails?.appUserInfo?.dob")
-            debugger;
 
+            let billingObject = {
+                patientId: userDetails?.appUserId,
+                patientDetails: [
+                    {
+                        patientName: userDetails?.appUserInfo?.fullName,
+                        mobileNo: userDetails?.appUserInfo?.mobileNumber,//Mnumber,
+                        emailId: userDetails?.appUserInfo?.email,//Emailid,
+                        dobInEpoch: userDetails?.appUserInfo?.dobInEpoch,//Dob,
+                        gender: userDetails?.appUserInfo?.gender,//Gender,
+                        address: userDetails?.appUserInfo?.temporaryAddress?.address,//Address,
+                        medexUID: userDetails?.medexUID,//medexUID,
+                        appUserId: userDetails?.appUserId,//AppUserId,
+                        appUserDisplayId: userDetails?.appUserDisplayId,//AppUserDisplayId,
+                        appUserInfo: userDetails?.appUserInfo,
+                        reg_Date: userDetails?.metaInfo?.createdAt,
+                    },
+                ],
+                orderType: 'IP Admission',
+                employerInfo: userDetails?.employerInfo,
+                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                registrationInfo: {
+                    registrationFee: userDetails?.registrationInfo?.registrationFee,
+                    registrationFeeRequired: userDetails?.registrationInfo?.registrationFeeRequired,
+                    registrationFeeStatus: userDetails?.registrationInfo?.registrationFeeStatus,
+                },
+                discountInfo: {
+                    isDiscountApplicable: true
+                },
+                departmentInfo: {
+                    departmentName: formData?.departmentName,
+                    departmentId: formData?.departmentId,
+                },
+                chargeHeadInfo: {},
+                skuGroup: {},
+                skuSubGroup: {},
+            };
+            billingObject.patientDetails.map((details: any) => {
+                if (userDetails?.appUserInfo?.title === "Baby" && (userDetails?.appUserInfo?.firstName === "" || userDetails?.appUserInfo?.firstName === undefined)) {
+                    details.patientName = `Baby of ${name}`
+                }
+                else {
+                    details.patientName = utilService.getDisplayName(
+                        userDetails?.appUserInfo?.title,
+                        "",
+                        userDetails?.appUserInfo?.firstName,
+                        userDetails?.appUserInfo?.middleName,
+                        userDetails?.appUserInfo?.lastName,
+                        userDetails?.appUserInfo?.babyOf
+                    )
+                }
+            })
+            // debugger;
+            let objSeqUpdate: any;
+            let objSeq = {
+                facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+                sequenceNumberType: "OP_VISIT_ID"
+            }
+            const visitdetails = await ordersService.PatientNewVisit(billingObject);
+            //  debugger;
+            if (visitdetails?.data?.ahllVisitId) {
+                objSeqUpdate = await ordersService.getVisitNumber(objSeq);
+            }
+            //  debugger;
+            console.log(objSeqUpdate, "visitdetails");
             const payload = {
 
                 username:
@@ -221,8 +287,8 @@ export default function AdmissionModal({
                         ?.username || "",
 
                 centerId:
-                    loggedInUser?.decodedTokenInfo
-                        ?.facility?.facilityDisplayId || 0,
+                    Number(loggedInUser?.decodedTokenInfo
+                        ?.facility?.facilityDisplayId || 0),
 
                 // =========================
                 // PATIENT INFO
@@ -243,7 +309,7 @@ export default function AdmissionModal({
                         userDetails?.appUserDisplayId || "",
 
                     // ADDED
-                    visitId: "",
+                    visitId: objSeqUpdate?.data?.sequenceNo || "",
 
                     // ADDED
                     visitType: "I",
@@ -376,7 +442,7 @@ export default function AdmissionModal({
                             ? {
 
                                 sponsorId:
-                                    primarySponsor?.sponsorId
+                                    primarySponsor?.sponsorDisplayId
                                     || "",
 
                                 insuranceCoId:
@@ -407,7 +473,7 @@ export default function AdmissionModal({
                                 usePerdiem: "N",
 
                                 // CHANGED TO MATCH SAMPLE PAYLOAD
-                                patientPolicyId: primarySponsor?.policyId,
+                                patientPolicyId: Number(primarySponsor?.policyId) || null,
 
                                 policyNumber:
                                     primarySponsor
@@ -420,10 +486,10 @@ export default function AdmissionModal({
                                         ?.relationship || "",
 
                                 // CHANGED TO MATCH SAMPLE PAYLOAD
-                                policyValidityStart: "",
+                                policyValidityStart: null as any,
 
                                 // CHANGED TO MATCH SAMPLE PAYLOAD
-                                policyValidityEnd: "",
+                                policyValidityEnd: null as any,
                             }
 
                             : null,
@@ -434,7 +500,7 @@ export default function AdmissionModal({
 
                                 sponsorId:
                                     secondarySponsor
-                                        ?.sponsorId || "",
+                                        ?.sponsorDisplayId || "",
 
                                 insuranceCoId:
                                     secondarySponsor
@@ -477,9 +543,9 @@ export default function AdmissionModal({
                                     secondarySponsor
                                         ?.relationship || "",
 
-                                policyValidityStart: "",
+                                policyValidityStart: null as any,
 
-                                policyValidityEnd: "",
+                                policyValidityEnd: null as any
                             }
 
                             : null,
@@ -495,7 +561,7 @@ export default function AdmissionModal({
 
                     ratePlanId: 0,
 
-                    availableCreditLimit: 0,
+                    availableCreditLimit: Number(primarySponsor?.availableLimit || 0) + Number(secondarySponsor?.availableLimit || 0) || null,
 
                     docsDownloadPasscode: 0,
                 },
@@ -507,11 +573,11 @@ export default function AdmissionModal({
                 admissionInfo: {
 
                     departmentName:
-                        formData?.department || "",
+                        formData?.departmentName || "",
 
                     admittingDoctorId:
                         formData?.admittingDoctorId
-                        || 0,
+                        || null,
 
                     bedType:
                         formData?.bedType || "",
@@ -529,7 +595,7 @@ export default function AdmissionModal({
                         formData?.complaint || "",
 
                     // SAMPLE PAYLOAD VALUE
-                    admissionType: "D",
+                    admissionType: formData?.isDayCare ? "D" : "H",
 
                     estimatedDays: 0,
 
@@ -551,8 +617,12 @@ export default function AdmissionModal({
             message.success(
                 "Patient Registered Successfully"
             );
-        } catch (error: any) {
+            setOpen(false);
 
+        } catch (error: any) {
+            message.error(
+                "Failed to register patient due to " + error?.message || "an error"
+            );
         }
 
     };
@@ -590,7 +660,7 @@ export default function AdmissionModal({
 
             sponsorId: sponsor?.employerId,
             sponsorName: sponsor?.employerName,
-
+            sponsorDisplayId: sponsor?.employerDisplayId,
             insuranceCompany: "",
             insuranceCompanyId: "",
 
@@ -705,7 +775,6 @@ export default function AdmissionModal({
             //     departmentId: '124',
             //     departmentName: 'Cardiology'
             // }])
-
             const objBedTypes: any = await ipAdmissionService.getBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
 
             setBedTypesData(objBedTypes?.data?.bedTypes || []);
@@ -719,14 +788,21 @@ export default function AdmissionModal({
         }
 
     }
+    const getWardsByBedTypes = async (BedTypes: string) => {
+        try {
+            const objWards: any = await ipAdmissionService.getWardsByBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityId, BedTypes);
+            setWardData(objWards?.data?.wards || []);
+        } catch (error) {
+            console.log(error, "getWardsByBedTypes");
+        }
+    }
     const getBedsByWard = async (wardId: string) => {
         try {
-
             const objWards: any = await ipAdmissionService.getBedsByWard(loggedInUser?.decodedTokenInfo?.facility?.facilityId, wardId);
 
             setBedsData(objWards?.data?.bedNames || []);
         } catch (error) {
-
+            console.log(error, "getBedsByWard");
         }
     }
 
@@ -803,7 +879,7 @@ export default function AdmissionModal({
             }
             let result: any =
                 await referralService.listDoctors(loggedInUser?.decodedTokenInfo?.facility?.facilityId, keyword);
-            debugger;
+
             setReferralBy(result?.data?.data || []);
 
         } catch (error) {
@@ -836,7 +912,8 @@ export default function AdmissionModal({
                             setPrimarySponsor((prev) => ({
                                 ...prev,
                                 sponsorName: userDetails?.employerInfo?.employerName,
-                                sponsorId: userDetails?.employerInfo?.employerId
+                                sponsorId: userDetails?.employerInfo?.employerId,
+                                sponsorDisplayId: userDetails?.employerInfo?.employerDisplayId
                             }));
                         }
                         }
@@ -856,7 +933,7 @@ export default function AdmissionModal({
                         Secondary Sponsor
                     </Checkbox>
 
-                    <Checkbox
+                    {/* <Checkbox
                         checked={emergencyWard}
                         onChange={(e) => {
                             setEmergencyWard(e.target.checked);
@@ -868,7 +945,7 @@ export default function AdmissionModal({
                         }
                     >
                         Emergency Admission
-                    </Checkbox>
+                    </Checkbox> */}
                 </div>
 
                 {/* Primary Sponsor */}
@@ -978,7 +1055,8 @@ export default function AdmissionModal({
                         onChange={(value) =>
                             setFormData((prev) => ({
                                 ...prev,
-                                department: value,
+                                departmentId: value,
+                                departmentName: departmentsData?.find((d: any) => d.departmentId === value)?.departmentName || "",
                             }))
                         }
                     >
@@ -1055,7 +1133,7 @@ export default function AdmissionModal({
                                 admittingDoctor: value?.split('-')[0]?.trimEnd(),
 
                                 admittingDoctorId:
-                                    option?.data?.doctorId,
+                                    option?.data?.doctorDisplayId || "",
                             }));
                         }}
 
@@ -1082,11 +1160,13 @@ export default function AdmissionModal({
                     <Select maxLength={50}
                         className="w-full mt-1"
                         placeholder="Select Bed Type"
-                        onChange={(value) =>
+                        onChange={(value) => {
                             setFormData((prev) => ({
                                 ...prev,
                                 bedType: value,
-                            }))
+                            }));
+                            getWardsByBedTypes(value);
+                        }
                         }
                     >
                         {bedTypesData?.map((obj: any) => (
@@ -1193,14 +1273,14 @@ export default function AdmissionModal({
 
                 </div>
 
-                <div className="flex items-center mt-7">
+                {/* <div className="flex items-center mt-7">
                     <Checkbox onChange={(e) =>
                         setFormData((prev) => ({
                             ...prev,
                             isBedsAvailable: e.target.value,
                         }))
                     }>Beds Available</Checkbox>
-                </div>
+                </div> */}
 
                 <div className="flex items-center mt-7">
                     <Checkbox onChange={(e) =>

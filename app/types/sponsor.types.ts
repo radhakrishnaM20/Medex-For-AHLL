@@ -2,6 +2,7 @@
 
 export interface SponsorFormData {
    sponsorId?: string;
+   sponsorDisplayId?: string;
   sponsorName: string;
   insuranceCompanyId?: string;
   insuranceCompany: string;
@@ -20,6 +21,7 @@ export interface SponsorFormData {
 
 export const defaultSponsorData: SponsorFormData = {
   sponsorId:"",
+  sponsorDisplayId:"",
   sponsorName: "",
   insuranceCompanyId:"",
   insuranceCompany: "",

@@ -61,6 +61,8 @@ function MyApp({ Component, pageProps }: AppProps) {
         redirectUri={`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}`}
         scope={"openid profile email"}
         audience={`${configService.getAudience()}`}
+        useRefreshTokens={true}
+        cacheLocation="localstorage"
       >
         <AfterReduxProvider Component={Component} pageProps={pageProps}></AfterReduxProvider>
         {/* <MedeXAppShell>
