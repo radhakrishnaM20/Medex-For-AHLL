@@ -428,7 +428,7 @@ export default function AdmissionModal({
                         || "English",
 
                     vipStatus:
-                        userDetails?.appUserInfo?.identificationDetails?.isCustomerVip || "N",
+                        userDetails?.appUserInfo?.identificationDetails?.isCustomerVip === true ? "Y" : "N",
                 },
 
                 // =========================
