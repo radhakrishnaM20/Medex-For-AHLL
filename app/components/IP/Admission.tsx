@@ -421,14 +421,14 @@ export default function AdmissionModal({
 
                     communicationSms:
                         userDetails?.appUserInfo?.communicationSms
-                        || true,
+                        || false,
 
                     preferredLanguage:
                         userDetails?.appUserInfo?.preferredLanguage
                         || "English",
 
                     vipStatus:
-                        userDetails?.appUserInfo?.identificationDetails?.isCustomerVip || "N",
+                        userDetails?.appUserInfo?.identificationDetails?.isCustomerVip === true ? "Y" : "N",
                 },
 
                 // =========================
