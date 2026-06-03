@@ -2193,7 +2193,7 @@ export default function MedexUid() {
 
             </div>
           </div>
-          {console.log(oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled, IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable, ipAdmissionStatus, "ipAdmissionStatus")}
+          {/* {console.log(oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled, IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable, ipAdmissionStatus, "ipAdmissionStatus")} */}
           <div className="bg-white p-2 border-b border-gray-200 sm:flex sm:items-center sm:justify-between">
             <div className="flex justify-between w-full">
               <h3 className="text-lg pt-2 font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
