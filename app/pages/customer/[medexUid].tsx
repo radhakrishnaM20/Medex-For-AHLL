@@ -1266,6 +1266,7 @@ import usersService from "../../services/users.service";
 import { calculateAge, calculateAgeByDOB } from "../../utilities/commons";
 import Openorders from "../registration/Openorders";
 import AdmissionModal from "../../components/IP/Admission";
+import ipAdmissionService from "../../services/IP-Module/IPAdmission";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -1381,6 +1382,7 @@ export default function MedexUid() {
   const [preferenceButtons, setPreferenceButtons] = useState<any>([]);
   const [registrationInfo, setRegistrationInfo] = useState<any>();
   const [patientActionButtons, setPatientActionButtons] = useState([]);
+  const [IpPreferences, setIpPreferences] = useState<any>();
   const [familyTag, setFamilyTag] = useState(false);
   const [show, setShow] = useState(false);
   const [primaryUser, setPrimaryUser] = useState<any>({
@@ -1424,9 +1426,13 @@ export default function MedexUid() {
       getPatientActionsFromPreference(preferneces);
       getScopesFromPreference(preferneces);
       getTabsFromPreference(preferneces);
+      // debugger;
+      let ipPreferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IP_MODULE_RIGHTS)
+      console.log(ipPreferneces,oneHubUserPreferences, "ipPreferneces");
+      setIpPreferences(ipPreferneces);
     }
-
   };
+
   const displayuserDetails = async () => {
     setOpenModal(() => true);
     const medexUID = router?.query?.medexUid;
@@ -1748,6 +1754,7 @@ export default function MedexUid() {
         scopesFromPreference.push(tabPreference?.name)
 
       })
+
       // const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
       setPreferenceButtons(() => scopesFromPreference)
 
@@ -1881,13 +1888,26 @@ export default function MedexUid() {
   //   .catch((err) => {
   //   });
   // }
+  useEffect(() => {
+    if (AppUserDisplayId) {
+      getAdmissionStatus();
+    }
+  }, [AppUserDisplayId]);
+
+  const getAdmissionStatus = async () => {
+    const admissionStatus = await ipAdmissionService.getAdmissionStatus(AppUserDisplayId, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    if (admissionStatus?.data?.data?.registration_status === "A") {
+      setIpAdmissionStatus(true);
+    }
+  }
 
   const [openIpModel, setOpenIpModel] = useState(false);
+  const [ipAdmissionStatus, setIpAdmissionStatus] = useState(false);
 
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       {
-        openIpModel &&
+        openIpModel && medexUser &&
         <AdmissionModal setOpen={setOpenIpModel} open={openIpModel} userDetails={medexUser} />
       }
       {alertMessageStatus ? (
@@ -2178,17 +2198,32 @@ export default function MedexUid() {
               <h3 className="text-lg pt-2 font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
                 Customer Dashboard
               </h3>
-              {/* <div className="flex justify-items-end gap-x-3.5 mt-2">
-                <button
-                  value="IP Admission"
-                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
-                  onClick={()=>setOpenIpModel(true)}
-                  className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
-                  IP Admission
-                </button>
+              <div className="flex justify-items-end gap-x-3.5 mt-2">
+                {
+                 oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled &&  IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipBillingEnable &&
+                  ipAdmissionStatus ? (
+                    <button
+                      value="IP Billing"
+                      disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                      onClick={() => window.open(`${process.env.NEXT_PUBLIC_IP}/billing/ipBill?medexUid=${medexUID}`, "_blank")}
+                      className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      IP Billing
+                    </button>
+                  ) : (
+                   oneHubUserPreferences?.preferenceInfo?.ipModule?.isEnabled && IpPreferences?.preferenceInfo?.ipModule?.ipAdmission?.config?.ipAdmissionEnable &&
+                    <button
+                      value="IP Admission"
+                      disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                      onClick={() => setOpenIpModel(true)}
+                      className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    >
+                      IP Admission
+                    </button>
+                  )
+                }
 
-                <button
+                {/* <button
                   value="EmergencyWard"
                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                   onClick={(e) => {
@@ -2197,8 +2232,8 @@ export default function MedexUid() {
                   className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 >
                   Emergency Ward
-                </button>
-              </div> */}
+                </button> */}
+              </div>
               <div className="flex justify-items-end gap-x-3.5 mt-2">
                 {medexUser?.deactivatedInfo?.deactivatedAt
                   ? null

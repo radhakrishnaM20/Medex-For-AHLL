@@ -777,6 +777,15 @@ class OrdersService {
       data: data
     })
   }
+
+  getVisitNumber(reqData: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getVisitIdBySequenceNumber}`,
+      data: reqData
+    }
+    );
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;

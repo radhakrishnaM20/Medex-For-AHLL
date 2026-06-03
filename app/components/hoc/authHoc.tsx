@@ -76,7 +76,7 @@ export default function withAuthHoc(WrappedComponent: any) {
     const localLogin = useCallback(
 
       async ({ facilityId = undefined, role = undefined }) => {
-        
+
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
         });
@@ -108,7 +108,7 @@ export default function withAuthHoc(WrappedComponent: any) {
       },
       []
     );
-   
+
     const clearLocalStorage = useCallback(() => {
       localStorage.removeItem("exchangeToken");
     }, []);
@@ -116,10 +116,18 @@ export default function withAuthHoc(WrappedComponent: any) {
     const localLogout = useCallback(() => {
       clearLocalStorage();
       // Logout from Auth0 and redirect back to application
-      logout({ returnTo: `${window.location.origin}` });
+      
+      logout({ returnTo: window.location.origin });
+
     }, []);
 
-     if (isLoading) return <MedeXLoadingOverlay />;
+    useEffect(() => {
+      if (isAuthenticated) {
+        localLogin({});
+      }
+    }, [isAuthenticated]);
+
+    if (isLoading) return <MedeXLoadingOverlay />;
 
     // skip authentication to print page routes
     const printPageRoutePath = '/print';
@@ -143,6 +151,8 @@ export default function withAuthHoc(WrappedComponent: any) {
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}
+          useRefreshTokens={true}
+          cacheLocation="localstorage"
           {...props}
         />
       )
