@@ -288,7 +288,7 @@ export default function AdmissionModal({
 
                 centerId:
                     Number(loggedInUser?.decodedTokenInfo
-                        ?.facility?.facilityDisplayId || 0),
+                        ?.facility?.facilityCode || 0),
 
                 // =========================
                 // PATIENT INFO
