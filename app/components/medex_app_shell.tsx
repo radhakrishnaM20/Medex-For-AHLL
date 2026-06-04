@@ -560,7 +560,7 @@ function MedeXAppShell({
 
             // EMR Studio
             if (
-              allScopes?.value === "emrStudio" &&
+              allScopes?.value === "emr" &&
               (
                 emrPreferences?.preferenceInfo?.generalEmr !==
                 "careConsoleEMR" ||
@@ -578,7 +578,7 @@ function MedeXAppShell({
 
             // Care Console EMR
             if (
-              allScopes?.value === "emrStudio" &&
+              allScopes?.value === "emr" &&
               emrPreferences?.preferenceInfo?.generalEmr ===
               "careConsoleEMR"
             ) {

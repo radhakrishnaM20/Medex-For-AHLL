@@ -1895,10 +1895,14 @@ export default function MedexUid() {
   }, [AppUserDisplayId]);
 
   const getAdmissionStatus = async () => {
-    const admissionStatus = await ipAdmissionService.getAdmissionStatus(AppUserDisplayId, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    debugger;
-    if (admissionStatus?.data?.data?.registration_status === "A") {
-      setIpAdmissionStatus(true);
+    try {
+      const admissionStatus = await ipAdmissionService.getAdmissionStatus(AppUserDisplayId, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+
+      if (admissionStatus?.data?.data?.registration_status === "A") {
+        setIpAdmissionStatus(true);
+      }
+    } catch (err) {
+      console.log("Error fetching admission status", err);
     }
   }
 

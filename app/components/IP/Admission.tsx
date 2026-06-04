@@ -286,9 +286,9 @@ export default function AdmissionModal({
                     loggedInUser?.decodedTokenInfo
                         ?.username || "",
 
-                centerId:
+                centerCode:
                     Number(loggedInUser?.decodedTokenInfo
-                        ?.facility?.facilityDisplayId || 0),
+                        ?.facility?.facilityCode || 0),
 
                 // =========================
                 // PATIENT INFO
@@ -607,6 +607,10 @@ export default function AdmissionModal({
 
                     isErVisit: emergencyWard || false,
                 },
+                billingInfo: {
+                    bedType: formData?.bedType || "",
+                    orgId: ""
+                }
             };;
 
             // console.log(payload);
