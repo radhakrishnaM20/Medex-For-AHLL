@@ -272,8 +272,8 @@ export function formatDate(date: Date): string {
 export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
   if (unixTimestamp) {
     const date = new Date(unixTimestamp.toString().length === 10
-    ? unixTimestamp * 1000
-    : unixTimestamp); // Convert to milliseconds
+      ? unixTimestamp * 1000
+      : unixTimestamp); // Convert to milliseconds
 
     const options: any = {
       year: "numeric",
@@ -513,10 +513,10 @@ export async function convertIntoOrderObj(
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {
     const doctorInfo: any = await referralService.listReferrals(
-    referredDoctor.label
+      referredDoctor.label
     );
     const resourceDocs: any = await referralService.listDoctors(
-      data?.facilityInfo?.facilityId,referredDoctor.label
+      data?.facilityInfo?.facilityId, referredDoctor.label
     );
     let docReferrals = convertResourceDocToReferrals(resourceDocs.data.data);
     let docList = doctorInfo?.data?.referrals || [];
@@ -973,7 +973,7 @@ export const formatAge = (days: any, months: any, years: any) => {
   }
 };
 
- 
+
 /** Coerce API timestamps to Unix seconds for Luxon (handles null, strings, ms epochs). */
 function normalizeToUnixSeconds(input: unknown): number | null {
   if (input == null || input === "") return null;
@@ -994,19 +994,19 @@ function normalizeToUnixSeconds(input: unknown): number | null {
   }
   return null;
 }
- 
+
 export const calculateAgeByBillDate = (dobEpoch: unknown, billDate: unknown) => {
   const dobSec = normalizeToUnixSeconds(dobEpoch);
   const billSec = normalizeToUnixSeconds(billDate);
   if (dobSec == null || billSec == null) {
     return;
   }
- 
+
   const dob = DateTime.fromSeconds(dobSec, { zone: "utc" }).startOf("day");
   const today = DateTime.fromSeconds(billSec, { zone: "utc" }).startOf("day");
- 
+
   const diff = today.diff(dob, ["years", "months", "days"]).toObject();
- 
+
   const ageParts = [];
   if (diff.years) {
     ageParts.push(`${Math.floor(diff.years)}Yrs`);
@@ -1017,10 +1017,10 @@ export const calculateAgeByBillDate = (dobEpoch: unknown, billDate: unknown) => 
   if (diff.days) {
     ageParts.push(`${Math.floor(diff.days)}Days`);
   }
- 
+
   return ageParts.join(" ");
 };
- 
+
 
 // export const calculateAgeByBillDate = (dobEpoch: number, billDate: number) => {
 //   // debugger;
@@ -1059,4 +1059,48 @@ export function parseExcelDate(value: any): moment.Moment | null {
 
   // ✅ Excel string date (DD/MM/YYYY)
   return moment(value, "DD/MM/YYYY", true); // strict parsing
+}
+
+export async function convertDOBTOYearsMonthsDaysAndEpoch(dob: string) {
+  if (dob === null || dob === "") {
+    return false;
+  }
+  const [day, month, year] = dob.split("/").map(Number);
+
+  const birthDate = new Date(year, month - 1, day);
+  const today = new Date();
+
+  let years = today.getFullYear() - birthDate.getFullYear();
+  let months = today.getMonth() - birthDate.getMonth();
+  let days = today.getDate() - birthDate.getDate();
+
+  if (days < 0) {
+    months--;
+    const lastMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0
+    ).getDate();
+    days += lastMonth;
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  const epoch = birthDate.getTime()/1000;
+
+  console.log({
+    years,
+    months,
+    days,
+    epoch,
+  });
+  return ({
+    years,
+    months,
+    days,
+    epoch
+  })
 }
