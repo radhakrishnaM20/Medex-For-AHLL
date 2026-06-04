@@ -286,7 +286,7 @@ export default function AdmissionModal({
                     loggedInUser?.decodedTokenInfo
                         ?.username || "",
 
-                centerId:
+                centerCode:
                     Number(loggedInUser?.decodedTokenInfo
                         ?.facility?.facilityCode || 0),
 
