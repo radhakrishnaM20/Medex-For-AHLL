@@ -607,6 +607,10 @@ export default function AdmissionModal({
 
                     isErVisit: emergencyWard || false,
                 },
+                billingInfo: {
+                    bedType: formData?.bedType || "",
+                    orgId: ""
+                }
             };;
 
             // console.log(payload);
