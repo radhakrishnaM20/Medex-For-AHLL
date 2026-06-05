@@ -1263,7 +1263,7 @@ import loyaltyPointsService from '../../services/loyaltyPoints.service';
 import ordersService from "../../services/orders.service";
 import skuservice from "../../services/sku.service";
 import usersService from "../../services/users.service";
-import { calculateAge, calculateAgeByDOB } from "../../utilities/commons";
+import { calculateAge, calculateAgeByDOB, convertDOBTOYearsMonthsDaysAndEpoch } from "../../utilities/commons";
 import Openorders from "../registration/Openorders";
 import AdmissionModal from "../../components/IP/Admission";
 import ipAdmissionService from "../../services/IP-Module/IPAdmission";
@@ -1590,7 +1590,7 @@ export default function MedexUid() {
   }
   // useCallback: stable handler for billing/place-order buttons to avoid unnecessary re-renders of button list
   const Placeorder = async (e: any) => {
-    if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber) || Mnumber?.length < 10) {
+    if (isInvalid(medexUser?.appUserInfo?.dob) || isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber) || Mnumber?.length < 10) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
@@ -1640,7 +1640,15 @@ export default function MedexUid() {
         // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
         await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
     }
-
+    const { years, months, days, epoch }: any = await convertDOBTOYearsMonthsDaysAndEpoch(medexUser?.appUserInfo?.dob);
+    if (medexUser?.appUserInfo?.dob && epoch) {
+      medexUser.appUserInfo.dobInEpoch = epoch;
+      medexUser.appUserInfo.ahllDobInEpoch = epoch;
+      medexUser.appUserInfo.age = years;
+      medexUser.appUserInfo.ageYear = years;
+      medexUser.appUserInfo.ageMonth = months;
+      medexUser.appUserInfo.ageDay = days;
+    }
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
@@ -1721,6 +1729,7 @@ export default function MedexUid() {
       }
     }
   }
+
   // [Address, Gender, PTitle, Mnumber, AppUserDisplayId, medexUser, userPreferences, registrationInfo, name, loggedInUser, medexUID, router]);
   // Not used
   // const getAgeFromEpoch = (date: any) => {
