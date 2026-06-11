@@ -190,9 +190,8 @@ const PharmacyInvoicepdf = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -341,9 +340,10 @@ const PharmacyInvoicepdf = ({
             Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
         }
         if (type === "discount") {
-          return Number(discountAmt).toFixed(2);
+          return Number(discountAmt||0).toFixed(2);
         }
 
+        
         if (type === "total") {
           return Number(Number(finalAmount)).toFixed(2);
         }
@@ -374,7 +374,7 @@ const PharmacyInvoicepdf = ({
       lineItem.hsnCode,
       lineItem.batchInfo.batchNo,
       lineItem.batchInfo.expiryDate,
-      lineItem.quantity,
+      lineItem?.quantity,
       Number(lineItem.batchInfo.mrp).toFixed(2),
       Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
       renderDiscountedAmount(lineItem, "qty"),
@@ -418,7 +418,7 @@ const PharmacyInvoicepdf = ({
 
       const titleY = autoHeight + 2;
 
-      doc.setFontSize( pageSize === "a5" ? 8 : 12);
+      doc.setFontSize(pageSize === "a5" ? 8 : 12);
       doc.setFont("helvetica", "bold");
       doc.text("Pharmacy Invoice", pageWidth / 2, titleY, { align: "center" });
 
@@ -457,9 +457,9 @@ const PharmacyInvoicepdf = ({
         const signatureY = imageY; // 6px above image start
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
         doc.setFont("helvetica", "bold");
+        doc.setTextColor(0, 0, 0);
         doc.text(
-          `Authorized Signature (${
-            userSignature?.user_metadata?.fullName || "--"
+          `Authorized Signature (${userSignature?.user_metadata?.fullName || "--"
           })`,
           pageWidth - marginX,
           signatureY,
@@ -469,6 +469,7 @@ const PharmacyInvoicepdf = ({
         // Note - JUST inside the bottom of image
         const noteY = imageY + footerHeight + 2; // 6px above image bottom
         doc.setFont("helvetica", "bold");
+        doc.setTextColor(0, 0, 0);
         doc.text(
           "* Note : Goods once sold will not be returned.",
           marginX,
@@ -517,37 +518,35 @@ const PharmacyInvoicepdf = ({
           [
             "UHID",
             invoiceData?.customerInfo?.appUserDisplayId ||
-            objOrderData?.customerInfo?.appUserDisplayId
+              objOrderData?.customerInfo?.appUserDisplayId
               ? invoiceData?.customerInfo?.appUserDisplayId ||
-                objOrderData?.customerInfo?.appUserDisplayId
+              objOrderData?.customerInfo?.appUserDisplayId
               : "--",
           ],
           [
             "Name",
             invoiceData?.customerInfo?.appUserInfo?.fullName ||
-            objOrderData?.customerInfo?.appUserInfo?.fullName
+              objOrderData?.customerInfo?.appUserInfo?.fullName
               ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
-                objOrderData?.customerInfo?.appUserInfo?.fullName
+              objOrderData?.customerInfo?.appUserInfo?.fullName
               : "--",
           ],
           [
             "Age / Gender",
-            `${
-              invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+            `${invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
               objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                ? getAgeFromEpoch(
-                    dateNew(
-                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
-                        objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                    )
-                  )
-                : "0"
-            } / ${
-              invoiceData?.customerInfo?.appUserInfo.gender ||
+              ? getAgeFromEpoch(
+                dateNew(
+                  invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+                  objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                )
+              )
+              : "0"
+            } / ${invoiceData?.customerInfo?.appUserInfo.gender ||
               objOrderData?.customerInfo?.appUserInfo?.gender
-                ? invoiceData?.customerInfo?.appUserInfo?.gender ||
-                  objOrderData?.customerInfo?.appUserInfo?.gender
-                : "--"
+              ? invoiceData?.customerInfo?.appUserInfo?.gender ||
+              objOrderData?.customerInfo?.appUserInfo?.gender
+              : "--"
             }`,
           ],
           // [
@@ -603,9 +602,9 @@ const PharmacyInvoicepdf = ({
           [
             "Prescribed Doctor",
             invoiceData?.referralInfo?.referralName ||
-            objOrderData?.referralInfo?.referralName
+              objOrderData?.referralInfo?.referralName
               ? invoiceData?.referralInfo?.referralName ||
-                objOrderData?.referralInfo?.referralName
+              objOrderData?.referralInfo?.referralName
               : "--",
           ],
           // [
@@ -698,7 +697,7 @@ const PharmacyInvoicepdf = ({
           align: "right",
         }
       );
-      
+
 
       doc.text("Disc Amount:", rightColumnX, summaryStartY + 6);
       doc.text(
@@ -727,6 +726,7 @@ const PharmacyInvoicepdf = ({
         Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 4;
 
       doc.setFont("helvetica", "normal");
+      doc.setTextColor(0, 0, 0);
       doc.text(
         `In Words: ${number2text(Number(localTotalPaidAmount))}`,
         marginX,
@@ -771,15 +771,29 @@ const PharmacyInvoicepdf = ({
       ],
       body: items,
       columnStyles: {
-        1: { cellWidth: pageSize === 'a5' ? 20 : 40 }, // "Description of Service"
+        0: { cellWidth: 8 },
+        1: { cellWidth: pageSize === 'a5' ? 35 : 60 }, // "Description of Service"
+        2: { cellWidth: 14 },  // HSN
+        3: { cellWidth: 14 },  // Batch
+        4: { cellWidth: 16 },  // Expiry
+        5: { cellWidth: 8 },  // Qty
+        6: { cellWidth: 13 },  // Rate
+        7: { cellWidth: 15 },  // Gross
+        8: { cellWidth: 15 },  // Disc
+        9: { cellWidth: 12 },  // Taxable
+        10: { cellWidth: 10 }, // GST
+        11: { cellWidth: 13 }, // TaxAmt
+        12: { cellWidth: 15 }, // Net
         // add more indexes if needed
       },
       styles: {
-        fontSize: pageSize === 'a5' ? 6 : 8,
+        fontSize: pageSize === 'a5' ? 9 : 9,
         overflow: "linebreak",
-        lineWidth: 0.1,
-        lineColor: 0,
+        lineWidth: 0.2,
+        textColor: [0, 0, 0],
+        lineColor: [0, 0, 0],
         cellPadding: 2,
+        fontStyle: "normal",
       },
       startY: contentStartY + 2,
       margin: {
@@ -789,13 +803,20 @@ const PharmacyInvoicepdf = ({
         right: 10,
       },
       headStyles: {
-        fillColor: [255, 255, 255], // White background (no fill)
-        textColor: 0, // Black text
+        fillColor: [245, 245, 245], // White background (no fill)
+        textColor: [0, 0, 0], // Black text
         fontStyle: "bold",
         lineWidth: 0.1,
-        lineColor: 0,
+        lineColor: [0, 0, 0],
       },
       theme: "grid",
+      didParseCell: function (data) {
+        if (data.section === "body" && data.column.index === 1) {
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.fontSize = 9;
+          data.cell.styles.textColor = [0, 0, 0];
+        }
+      },
       didDrawPage: () => {
         addHeader();
         addFooter(footerHeight);
