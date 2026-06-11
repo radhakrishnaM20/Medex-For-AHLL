@@ -121,11 +121,11 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     }, []);
 
-    useEffect(() => {
-      if (isAuthenticated) {
-        localLogin({});
-      }
-    }, [isAuthenticated]);
+    // useEffect(() => {
+    //   if (isAuthenticated) {
+    //     localLogin({});
+    //   }
+    // }, [isAuthenticated]);
 
     if (isLoading) return <MedeXLoadingOverlay />;
 
