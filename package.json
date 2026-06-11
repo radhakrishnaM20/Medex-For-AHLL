@@ -1,7 +1,0 @@
-{
-  "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
-    "ckeditor5": "^47.3.0",
-    "zod": "^4.4.3"
-  }
-}
