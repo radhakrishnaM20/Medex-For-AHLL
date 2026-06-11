@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Card, Input, Select, Spin } from "antd";
+import { Card, Input, Select, Spin, Tooltip } from "antd";
 import { SponsorFormData } from "../../types/sponsor.types";
 import { REGEX } from "../../constants/regex";
 // import { number } from "zod";
@@ -23,6 +23,10 @@ type SponsorFormProps = {
 
   sponsorLoading?: boolean;
   insuranceLoading?: boolean;
+
+  planOptions?: any[];
+  planLoading?: boolean;
+  onPlanSearch?: (keyword: string) => void;
 
   onChange: (
     field: keyof SponsorFormData,
@@ -47,7 +51,13 @@ export default function SponsorForm({
   onInsuranceSearch,
 
   onChange,
+  planOptions = [],
+  planLoading = false,
+  onPlanSearch,
 }: SponsorFormProps) {
+
+  console.log("planOptions", planOptions);
+
   return (
     <Card
       size="small"
@@ -206,26 +216,46 @@ export default function SponsorForm({
             Plan Name *
           </label>
 
-          <Input maxLength={50}
-            disabled={disabled}
-            value={data?.planName}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (
-                value === "" ||
-                REGEX.ALPHABETS.test(value)
-              ) {
-                onChange(
-                  "planName",
-                  value
-                );
-                errors.planName = "";
-              } else {
-                errors.planName =
-                  "Only alphabets allowed";
+          <Select
+            showSearch
+            allowClear
+            value={data?.planName || undefined}
+            placeholder="Search Agreement Name"
+            filterOption={false}
+            loading={planLoading}
+            className="w-full"
+            onSearch={(value) => {
+              if (value?.length >= 3) {
+                onPlanSearch?.(value);
               }
             }}
-          />
+            onChange={(value, option: any) => {
+              if (!value) {
+                onChange("planName", "");
+                onChange("planId", "");
+                onChange("planDisplayId", "");
+                return;
+              }
+
+              onChange("planName", value);
+              onChange("planId", option?.data?.agreementId);
+              onChange("planDisplayId", option?.data?.agreementDisplayId);
+              onChange("visitCopay", option?.data?.dependentAgreementPercentage > 0 ? option?.data?.dependentAgreementPercentage : option?.data?.sponsershipPercentage);
+            }}
+          >
+            {planOptions?.map((plan: any) => (
+              <Select.Option
+                key={plan?.agreementId}
+                value={plan?.agreementName}
+                data={plan}
+              >
+                <Tooltip title={plan?.agreementName}>
+                  <span>{plan?.agreementName}</span>
+                </Tooltip>
+              </Select.Option>
+            ))}
+
+          </Select>
           <p className="text-red-500 text-xs mt-1">
             {errors?.planName}
           </p>

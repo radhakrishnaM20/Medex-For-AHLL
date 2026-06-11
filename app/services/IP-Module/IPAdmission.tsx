@@ -48,6 +48,20 @@ class IPAdmissoin {
     });
   }
 
+  async getRatePlansByBedTypes(facilityCode: string,bedTypes: string) {
+    this.headerToken = await this.getAuthToken(facilityCode);
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ipAdmissionConfig.url}/api/${this.ipAdmissionConfig.path.IpAdmission.ratePlansByBedTypes}?bed_type=${bedTypes}&center_id=${337}`,
+      // params: {
+      //   facilityId,
+      // },
+      headers: {
+        Authorization: this.headerToken,
+      },
+    });
+  }
+
   async getWardsByBedTypes(facilityId: string,bedTypes: string) {
     this.headerToken = await this.getAuthToken(facilityId);
     return axios({

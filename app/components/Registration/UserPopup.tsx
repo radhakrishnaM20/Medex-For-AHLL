@@ -3,13 +3,26 @@ import router from "next/router";
 import Loader from "../Billing/Loader";
 import { Dialog, Transition } from "@headlessui/react";
 import RegistrationPopup from "./RegistrationPopup";
+import AbhaRegistration from "./AbhaRegistration";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
 
-export default function UserPopup({ loading, setLoading, userPopup, postApiCallForRegistration, setUserPopup, registrationData, schemaData }: any) {
+type Props = {
+  onVerified: (data: {
+    referenceId: string;
+    documentType: string;
+  }) => void;
+};
+
+export default function UserPopup({ loading, setLoading, userPopup, postApiCallForRegistration, setUserPopup, registrationData, schemaData, setAbhaInfo }: any) {
 
   const [submitButton, setSubmitButton] = useState(false);
   const [isBrowser, setIsBrowser] = useState(false);
   const [submitButtonDissable, setSubmitButtonDissable] = useState(false);
   const cancelButtonRef = useRef(null);
+  const [isAbhaConfigured, setIsAbhaConfigured] = useState(false);
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
 
   const submitFunction = async () => {
     setSubmitButtonDissable(true);
@@ -17,9 +30,29 @@ export default function UserPopup({ loading, setLoading, userPopup, postApiCallF
     postApiCallForRegistration(registrationData);
   };
 
+  const handleVerified = (data: any) => {
+    console.log("Verified:", data);
+
+    /*
+    {
+      referenceId: "REF123456",
+      documentType: "AADHAAR"
+    }
+    */
+  };
+
   useEffect(() => {
     if (loading) {
       setSubmitButtonDissable(() => false);
+      preferencesList?.filter((item: any) => {
+        if (item?.preferenceType === PREFERENCE_TYPES?.ABHA_MILESTONE && item?.preferenceInfo?.isAbhaMileStone1 === true) {
+          setIsAbhaConfigured(true);
+          setAbhaInfo((prev: any) => ({
+            ...prev,
+            isAbhaConfigured: true,
+          }));
+        }
+      });
     }
   }, [loading])
   const cancelFun = () => {
@@ -61,6 +94,16 @@ export default function UserPopup({ loading, setLoading, userPopup, postApiCallF
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
                 <div>
                   <RegistrationPopup schemaData={schemaData} />
+                </div>
+                <div>
+                  {isAbhaConfigured && schemaData?.appUserInfo?.age > 5 && <AbhaRegistration onAbhaCompleted={(data: any) => {
+                    setAbhaInfo({
+                      abhaNumber: data?.abhaNumber,
+                      preferredAbhaAddress: data?.preferredAbhaAddress,
+                      isAbhaVerified: true,
+                      abhaMobileNumber: data?.abhaMobileNumber
+                    });
+                  }} />}
                 </div>
                 {loading && submitButtonDissable ? (
                   <div className="mb-8 ml-4">
