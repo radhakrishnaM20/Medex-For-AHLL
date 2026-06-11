@@ -48,7 +48,7 @@ class CONFIG {
   getReportsSchema() {
     return process.env.NEXT_PUBLIC_REPORTS_SCHEMA;
   }
-  getIPModuleUrl() {  
+  getIPModuleUrl() {
     return process.env.NEXT_PUBLIC_IP;
   }
 
@@ -660,20 +660,56 @@ class CONFIG {
     };
   }
 
-   IpAdmission() {
+  IpAdmission() {
     return {
       url: process.env.NEXT_PUBLIC_IP,
       path: {
         IpAdmission: {
           Admission: "patients/register",
-          Wards:"masters/ward-names",
-          BedTypes:"masters/bed-types/all",
-          BedsByWard:"masters/bed-names",
-          getDepartments:"masters/departments",
-          getAdmission:"patients/discharge-status", 
-          authToken:"auth/login",
-          wardsByBedTypes:"masters/wards-by-bed-type",
+          Wards: "masters/ward-names",
+          BedTypes: "masters/bed-types/all",
+          BedsByWard: "masters/bed-names",
+          getDepartments: "masters/departments",
+          getAdmission: "patients/discharge-status",
+          authToken: "auth/login",
+          wardsByBedTypes: "masters/wards-by-bed-type",
+          ratePlansByBedTypes: "rate-plans/getrateplans"
         },
+      },
+    };
+  }
+
+  Abha_Milestone1() {
+    return {
+      url: process.env.NEXT_PUBLIC_ABHA_INTEGRATION_URI,
+      path: {
+        // below details are being used for  login withAadhar
+        requestLoginAadharOTP: "api/v1/abha/login/request-aadhaar-otp",
+        verifyLoginAadharOTP: "api/v1/abha/login/verify-aadhaar-otp",
+
+        //below details are being used for enrollment based on Aadhar number
+        aadharEnrollmentRequestOTP: "api/v1/abha/enrollment/request/otp",
+        verifyAadharEnrollment: "api/v1/abha/enrollment/enrol/aadhaar",
+
+        //below details are being used for login with mobile
+        requestLoginMobileOTP: "api/v1/abha/login/request-by-mobile-otp",
+        verifyLoginMobileOTP: "api/v1/abha/login/verify-by-mobile-otp",
+
+        //below details are being used for enrollment based on Mobile number
+        mobileEnrollRequestOTP: "api/v1/abha/enrollment/mobile-verify/verify-otp",
+        verifyMobileEnrollment: "api/v1/abha/enrollment/mobile-verify/verify-otp",
+
+        //below details are being created/updated for unique address mapping against the ABHA Number
+        adressSugestions: "api/v1/abha/address-suggestions",
+        createAbhaAddress: "api/v1/abha/create-address",
+
+        //below details are being used based on ABHA Number login , download card
+        requestLoginAbhaNumberOTP: 'api/v1/abha/login/request-otp',
+        verifyAbhaNumberOTP: 'api/v1/abha/login/verify-otp',
+        downloadAbhaCard: 'api/v1/abha/download-card',
+
+        // below API is using for getting ABHA Numbers based on mobile number
+        getAbhaNumbersByMobile: 'api/v1/abha/search'
       },
     };
   }

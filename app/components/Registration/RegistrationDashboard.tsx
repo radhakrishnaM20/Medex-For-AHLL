@@ -53,6 +53,7 @@ import { Radio } from "antd";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { DateTime } from "luxon";
+import { boolean } from "zod";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -425,6 +426,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             return;
           }
         }
+      }
+
+      if (abhaInfo?.isAbhaConfigured) {
+        schemaPassing = {
+          ...schemaPassing,
+          abhaInfo,
+        };
       }
 
       const addUser = await usersService.addUser(schemaPassing);
@@ -4659,6 +4667,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  const [abhaInfo, setAbhaInfo] = useState({
+    abhaNumber: "",
+    preferredAbhaAddress: "",
+    isAbhaVerified: false,
+    abhaMobileNumber: "",
+    isAbhaConfigured: false
+  });
+
   return (
     <>
       <UserPopup
@@ -4669,6 +4685,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLoading={setLoading}
         postApiCallForRegistration={postApiCallForRegistration}
         registrationData={registrationData}
+        setAbhaInfo={setAbhaInfo}
       />
       <PatientConsentFormModal
         title="patientConsentForm"

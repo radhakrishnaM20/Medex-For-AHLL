@@ -1918,6 +1918,29 @@ export default function MedexUid() {
   const [openIpModel, setOpenIpModel] = useState(false);
   const [ipAdmissionStatus, setIpAdmissionStatus] = useState(false);
 
+  const handleDownloadImage = async () => {
+    try {
+      const imageUrl = ""; // your image URL
+
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `patient-${medexUID}.jpg`;
+
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading image:", error);
+    }
+  };
+
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       {
@@ -2070,8 +2093,36 @@ export default function MedexUid() {
                 </div>
               </div>
               <div className=" mr-4">
-                <div className="sm:col-span-1 flex justify-items-center ml-[3rem] mt-2">
 
+                <div className="sm:col-span-1 flex justify-items-center ml-[3rem] mt-2">
+                  {/* <div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadImage}
+                      className="ml-4 w-32 mr-4 h-10 text-white bg-green-600 hover:bg-green-700
+             focus:ring-4 focus:ring-green-300 font-medium rounded-lg
+             text-xs inline-flex items-center"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-4 w-4 ml-2"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 4v10m0 0l-4-4m4 4l4-4M4 20h16"
+                        />
+                      </svg>
+
+                      <span className="ml-1 mr-2">
+                        Download ABHA Card
+                      </span>
+                    </button>
+                  </div> */}
                   {patientActionButtons
                     ? patientActionButtons.map((butons: any, idx: any) => (
 

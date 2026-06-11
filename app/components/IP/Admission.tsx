@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import utilService from "../Utility/util_service";
 import ordersService from "../../services/orders.service";
+import { MedexOrderType } from "../../models/MedexOrder";
 
 dayjs.extend(customParseFormat);
 
@@ -36,6 +37,8 @@ const initialzer = {
     isDayCare: false,
     isBedsAvailable: false,
     visitClassification: "",
+    ratePlanId: "",
+    ratePlanName: ""
 }
 
 export default function AdmissionModal({
@@ -49,6 +52,12 @@ export default function AdmissionModal({
     setOpen: (value: boolean) => void;
 
 }) {
+
+    const [primaryPlanOptions, setPrimaryPlanOptions] = useState([]);
+    const [secondaryPlanOptions, setSecondaryPlanOptions] = useState([]);
+
+    const [primaryPlanLoading, setPrimaryPlanLoading] = useState(false);
+    const [secondaryPlanLoading, setSecondaryPlanLoading] = useState(false);
 
     const [sponsorLoading, setSponsorLoading] =
         useState(false);
@@ -77,6 +86,7 @@ export default function AdmissionModal({
     const [bedsData, setBedsData] = useState([]);
     const [onDutyDoctor, setOnDutyDoctor] = useState([]);
     const [referralBy, setReferralBy] = useState([]);
+    const [ratePlansData, setRatePlansData] = useState([]);
 
     const [formData, setFormData] = useState(initialzer);
 
@@ -147,7 +157,9 @@ export default function AdmissionModal({
         if (!formData.bedType) {
             newErrors.bedType = "Bed Type required";
         }
-
+        if (!formData.ratePlanName) {
+            newErrors.ratePlanName = "Rate Plan required";
+        }
         if (!formData.ward) {
             newErrors.ward = "Ward required";
         }
@@ -233,7 +245,7 @@ export default function AdmissionModal({
                         reg_Date: userDetails?.metaInfo?.createdAt,
                     },
                 ],
-                orderType: 'IP Admission',
+                orderType: MedexOrderType?.IP_Admission,
                 employerInfo: userDetails?.employerInfo,
                 facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
                 registrationInfo: {
@@ -450,21 +462,21 @@ export default function AdmissionModal({
                                         ?.insuranceCompanyId
                                     || "",
 
-                                planId: 0,
+                                planId: primarySponsor?.planDisplayId,
 
-                                planTypeId: 0,
+                                planTypeId:primarySponsor?.networkType|| 0,
 
                                 insuranceApproval: 0,
 
-                                planLimit: 0,
+                                planLimit: primarySponsor?.planLimit||0,
 
                                 utilizationAmount: 0,
 
                                 visitDeductible: 0,
 
-                                visitCopayPercentage: 0,
+                                visitCopayPercentage: primarySponsor?.visitCopay||0,
 
-                                visitMaxCopayPercentage: 0,
+                                visitMaxCopayPercentage: primarySponsor?.visitCopay||0,
 
                                 visitPerDayLimit: 0,
 
@@ -507,9 +519,9 @@ export default function AdmissionModal({
                                         ?.insuranceCompanyId
                                     || "",
 
-                                planId: 0,
+                                planId: secondarySponsor?.planDisplayId,
 
-                                planTypeId: 0,
+                                planTypeId: secondarySponsor?.networkType||0,
 
                                 insuranceApproval: 0,
 
@@ -521,9 +533,9 @@ export default function AdmissionModal({
 
                                 visitDeductible: 0,
 
-                                visitCopayPercentage: 0,
+                                visitCopayPercentage: secondarySponsor?.visitCopay||0,
 
-                                visitMaxCopayPercentage: 0,
+                                visitMaxCopayPercentage: secondarySponsor?.visitCopay||0,
 
                                 visitPerDayLimit: 0,
 
@@ -559,7 +571,7 @@ export default function AdmissionModal({
 
                     billType: "I",
 
-                    ratePlanId: 0,
+                    ratePlanId: formData?.ratePlanId,
 
                     availableCreditLimit: Number(primarySponsor?.availableLimit || 0) + Number(secondarySponsor?.availableLimit || 0) || null,
 
@@ -609,7 +621,7 @@ export default function AdmissionModal({
                 },
                 billingInfo: {
                     bedType: formData?.bedType || "",
-                    orgId: ""
+                    orgId: formData?.ratePlanId
                 }
             };;
 
@@ -625,7 +637,7 @@ export default function AdmissionModal({
 
         } catch (error: any) {
             message.error(
-                "Failed to register patient due to " + error?.message || "an error"
+                "Failed to register patient due to " + error?.response?.data?.message || "an error"
             );
         }
 
@@ -792,6 +804,17 @@ export default function AdmissionModal({
         }
 
     }
+
+    const getRatePlansByBedTypes = async (BedTypes: string) => {
+        try {
+            const objRatePlans: any = await ipAdmissionService.getRatePlansByBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityCode, BedTypes);
+
+            setRatePlansData(objRatePlans?.data?.data || []);
+        } catch (error) {
+            console.log(error, "getRatePlansByBedTypes");
+        }
+    }
+
     const getWardsByBedTypes = async (BedTypes: string) => {
         try {
             const objWards: any = await ipAdmissionService.getWardsByBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityId, BedTypes);
@@ -891,6 +914,35 @@ export default function AdmissionModal({
         }
     };
 
+    const handlePlanSearch = async (
+        keyword: string,
+        sponsorId: string,
+        type: "primary" | "secondary"
+    ) => {
+        try {
+            type === "primary" ? setPrimaryPlanLoading(true) : setSecondaryPlanLoading(true);
+            if (keyword && keyword?.length >= 3) {
+                const response = await sponsorsService.getAgreementBySponsorId(sponsorId, keyword);
+                if (type === "primary") {
+                    setPrimaryPlanOptions(
+                        response?.agreements || []
+                    );
+                } else {
+                    setSecondaryPlanOptions(
+                        response?.agreements || []
+                    );
+                }
+            } else {
+                setPrimaryPlanOptions([]);
+                setSecondaryPlanOptions([]);
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            type === "primary" ? setPrimaryPlanLoading(false) : setSecondaryPlanLoading(false);
+        }
+    };
+
     return (
         <Modal
             open={open}
@@ -973,6 +1025,16 @@ export default function AdmissionModal({
                             )
                         }
 
+                        planOptions={primaryPlanOptions}
+                        planLoading={primaryPlanLoading}
+                        onPlanSearch={(keyword) =>
+                            handlePlanSearch(
+                                keyword,
+                                primarySponsor?.sponsorId,
+                                "primary"
+                            )
+                        }
+
                         onChange={(
                             field: any,
                             value: any,
@@ -985,7 +1047,6 @@ export default function AdmissionModal({
                                     option,
                                     "primary"
                                 );
-
                                 return;
                             }
 
@@ -1019,6 +1080,16 @@ export default function AdmissionModal({
                             )
                         }
 
+                        planOptions={secondaryPlanOptions}
+                        planLoading={secondaryPlanLoading}
+                        onPlanSearch={(keyword) =>
+                            handlePlanSearch(
+                                keyword,
+                                secondarySponsor?.sponsorId,
+                                "secondary"
+                            )
+                        }
+
                         onChange={(
                             field: any,
                             value: any,
@@ -1031,7 +1102,6 @@ export default function AdmissionModal({
                                     option,
                                     "secondary"
                                 );
-
                                 return;
                             }
 
@@ -1169,6 +1239,7 @@ export default function AdmissionModal({
                                 ...prev,
                                 bedType: value,
                             }));
+                            getRatePlansByBedTypes(value);
                             getWardsByBedTypes(value);
                         }
                         }
@@ -1187,6 +1258,41 @@ export default function AdmissionModal({
                     </Select>
                     <p className="text-red-500 text-xs mt-1">
                         {errors.bedType}
+                    </p>
+                </div>
+
+                <div>
+                    <label className="text-sm text-gray-600">
+                        Rate Plan *
+                    </label>
+
+                    <Select maxLength={50}
+                        className="w-full mt-1"
+                        placeholder="Select Rate Plan"
+                        onChange={(value, option: any) => {
+                            setFormData((prev) => ({
+                                ...prev,
+                                ratePlanId: value,
+                                ratePlanName: option?.data?.org_name
+                            }));
+                            // getWardsByBedTypes(value);
+                        }
+                        }
+                    >
+                        {ratePlansData?.map((obj: any) => (
+
+                            <Select.Option
+                                key={obj?.org_name}
+                                value={obj?.org_id}
+                                data={obj}
+                            >
+                                {obj?.org_name}
+                            </Select.Option>
+
+                        ))}
+                    </Select>
+                    <p className="text-red-500 text-xs mt-1">
+                        {errors.ratePlanName}
                     </p>
                 </div>
 
@@ -1286,14 +1392,7 @@ export default function AdmissionModal({
                     }>Beds Available</Checkbox>
                 </div> */}
 
-                <div className="flex items-center mt-7">
-                    <Checkbox onChange={(e) =>
-                        setFormData((prev) => ({
-                            ...prev,
-                            isDayCare: e.target.value,
-                        }))
-                    }>Is Daycare</Checkbox>
-                </div>
+
 
                 <div>
                     <label className="text-sm text-gray-600">
@@ -1392,6 +1491,14 @@ export default function AdmissionModal({
                         <option value="New">New Visit</option>
                         <option value="Review">Review</option>
                     </Select>
+                </div>
+                <div className="flex items-center mt-7">
+                    <Checkbox onChange={(e) =>
+                        setFormData((prev) => ({
+                            ...prev,
+                            isDayCare: e.target.value,
+                        }))
+                    }>Is Daycare</Checkbox>
                 </div>
             </div>
 

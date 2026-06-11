@@ -149,6 +149,18 @@ const RegistrationPopup = (schemaData: any) => {
         <div className="text-start text-md text-gray-900 underline inline-flex">
           {schemaData?.schemaData?.appUserInfo?.email}
         </div>
+        <div className="text-start text-md font-medium text-gray-500">
+          Abha Number:
+        </div>
+        <div className="text-start text-md text-gray-900">
+          {schemaData?.schemaData?.abhaNumber||"--"}
+        </div>
+        <div className="text-start text-md font-medium text-gray-500">
+          Abha Address:
+        </div>
+        <div className="text-start text-md text-gray-900">
+          {schemaData?.schemaData?.abhaAddress||"--"}
+        </div>
       </div>
       <div className="text-center text-lg font-medium text-red-500">
         Do you want to proceed with the User Details
