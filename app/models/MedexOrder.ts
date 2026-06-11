@@ -13,6 +13,7 @@ export class MedexOrderType {
   static PHARMACY_RETAIL = 'Pharmacy Retail';
   static PHARMACY_CORPORATE = 'Pharmacy Corporate';
   static PHARMACY_SELF_CREDIT = 'Pharmacy Self Credit';
+  static IP_Admission = 'IP_Admission';
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
