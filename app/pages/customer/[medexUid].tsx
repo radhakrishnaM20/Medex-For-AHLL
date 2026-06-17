@@ -2320,7 +2320,7 @@ export default function MedexUid() {
                     <button
                       value="IP Billing"
                       disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
-                      onClick={() => window.open(`${process.env.NEXT_PUBLIC_IP}/billing/ipBill?medexUid=${medexUID}`, "_blank")}
+                      onClick={() => window.open(`${process.env.NEXT_PUBLIC_APP_IP}/registration/patient/list`, "_blank")}
                       className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       IP Billing
