@@ -427,7 +427,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           }
         }
       }
-
+      // debugger;
       if (abhaInfo?.isAbhaConfigured) {
         schemaPassing = {
           ...schemaPassing,

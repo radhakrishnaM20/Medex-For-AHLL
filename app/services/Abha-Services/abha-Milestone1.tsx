@@ -78,9 +78,12 @@ class ABHA_MILESTONE1_SERVICE {
 
     getAbhaAddressSuggestions(transactionId: string) {
         return axios({
-            method: HTTP_METHODS.POST,
+            method: HTTP_METHODS.GET,
             url: `${this.abhaConfig.url}/${this.abhaConfig.path.adressSugestions}`,
-            data: { Transaction_Id: transactionId },
+            headers: {
+                Transaction_Id: transactionId
+            }
+            // data: { Transaction_Id: transactionId },
         })
 
     }
@@ -121,6 +124,15 @@ class ABHA_MILESTONE1_SERVICE {
             method: HTTP_METHODS.POST,
             url: `${this.abhaConfig.url}/${this.abhaConfig.path.verifyAbhaNumberOTP}`,
             data: { mobile: mobileNumber }
+        });
+    }
+    getAbhaUserProfile(xToken: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.abhaConfig.url}/${this.abhaConfig.path.getUserAbhaProfile}`,
+            headers: {
+                "X-Token": xToken
+            }
         });
     }
 

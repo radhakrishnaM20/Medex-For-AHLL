@@ -443,6 +443,7 @@ export default function AbhaRegistration({ onAbhaCompleted }: AbhaRegistrationPr
                     setTxnId={setTxnId}
                     setProfile={setProfile}
                     setXToken={setXToken}
+                    onAbhaCompleted={onAbhaCompleted}
                 />
             )}
 
@@ -453,6 +454,7 @@ export default function AbhaRegistration({ onAbhaCompleted }: AbhaRegistrationPr
                     setStep={setStep}
                     setProfile={setProfile}
                     setXToken={setXToken}
+                    onAbhaCompleted={onAbhaCompleted}
                 />
             )}
 

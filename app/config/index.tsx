@@ -709,7 +709,8 @@ class CONFIG {
         downloadAbhaCard: 'api/v1/abha/download-card',
 
         // below API is using for getting ABHA Numbers based on mobile number
-        getAbhaNumbersByMobile: 'api/v1/abha/search'
+        getAbhaNumbersByMobile: 'api/v1/abha/search',
+        getUserAbhaProfile: 'api/v1/abha/profile'
       },
     };
   }

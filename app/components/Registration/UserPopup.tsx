@@ -97,10 +97,12 @@ export default function UserPopup({ loading, setLoading, userPopup, postApiCallF
                 </div>
                 <div>
                   {isAbhaConfigured && schemaData?.appUserInfo?.age > 5 && <AbhaRegistration onAbhaCompleted={(data: any) => {
-                    setAbhaInfo({
+                  //  debugger;
+                   setAbhaInfo({
                       abhaNumber: data?.abhaNumber,
                       preferredAbhaAddress: data?.preferredAbhaAddress,
                       isAbhaVerified: true,
+                      isAbhaConfigured:isAbhaConfigured,
                       abhaMobileNumber: data?.abhaMobileNumber
                     });
                   }} />}

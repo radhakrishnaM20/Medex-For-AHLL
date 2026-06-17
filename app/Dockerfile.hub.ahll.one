@@ -62,7 +62,9 @@ RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPri
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=false >> .env.local
 RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_IP=https://uat-ip.apollohl.in >> .env.local
+RUN echo NEXT_PUBLIC_IP=https://uat-ip.apollohl.in>> .env.local
+RUN echo NEXT_PUBLIC_APP_IP=https://uat-ip.apollohl.in >> .env.local
+RUN echo NEXT_PUBLIC_ABHA_INTEGRATION_URI=https://uat-ip.apollohl.in/abha-backend >> .env.local
 
 RUN npm run-script build
 

@@ -276,7 +276,7 @@ export default function SponsorForm({
                 value === "" ||
                 REGEX.NUMERIC.test(value)
               ) {
-                debugger;
+                // debugger;
                 if (Number(value) < Number(data?.availableLimit)) {
                   errors.planLimit = "Plan Limit should be greater than or equal to Available Limit ";
                   return;
@@ -310,7 +310,7 @@ export default function SponsorForm({
                 value === "" ||
                 REGEX.NUMERIC.test(value)
               ) {
-                debugger;
+                // debugger;
                 if (Number(value) > Number(data?.planLimit)) {
                   errors.availableLimit = "Available limit should be less than or equal to Plan Limit ";
                   return;
