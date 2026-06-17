@@ -793,9 +793,9 @@ const BillAddItem = ({
       selectedAgreement?.sponsorshipPercent &&
       apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
     ) {
-      debugger;
+      // debugger;
       tableData.forEach((item: any) => {
-        debugger;
+        // debugger;
         const total = item.unitPrice * item.quantity;
         const percent = Number(selectedAgreement?.sponsorshipPercent);
 

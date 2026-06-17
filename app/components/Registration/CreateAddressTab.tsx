@@ -29,7 +29,7 @@ export default function CreateAddressTab({
                 );
 
             setSuggestions(
-                response?.data?.data || []
+                response?.data?.data?.abhaAddressList || []
             );
         };
 
@@ -75,11 +75,11 @@ export default function CreateAddressTab({
                     preferredAbhaAddress: abhaAddress,
                 }));
                 onAbhaCompleted({
-                    abhaNumber: res?.data?.abhaNumber,
+                    abhaNumber: profile?.abhaNumber,
                     preferredAbhaAddress:
-                        res?.data?.preferredAbhaAddress,
+                        res?.data?.data?.preferredAbhaAddress,
                     isAbhaVerified: true,
-                    abhaMobileNumber: res?.data?.abhaMobileNumber
+                    abhaMobileNumber: profile?.abhaMobileNumber
                 });
             }
         } catch (error: any) {

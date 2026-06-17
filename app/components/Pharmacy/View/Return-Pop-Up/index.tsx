@@ -503,7 +503,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       selectedList = cancelledList.filter(
         (item: any) => item.status === "cancel_requested",
       );
-      debugger
+      // debugger
       updateRefundFields(cancelOrder?.refundInfo, cancelOrder?.cancelInfo);
     }
     let lineItemList: any[] = [];

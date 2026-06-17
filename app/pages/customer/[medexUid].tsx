@@ -1267,6 +1267,8 @@ import { calculateAge, calculateAgeByDOB, convertDOBTOYearsMonthsDaysAndEpoch } 
 import Openorders from "../registration/Openorders";
 import AdmissionModal from "../../components/IP/Admission";
 import ipAdmissionService from "../../services/IP-Module/IPAdmission";
+import AbhaRegistration from "../../components/Registration/AbhaRegistration";
+import { Modal } from "antd";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -1346,6 +1348,7 @@ export default function MedexUid() {
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
+  const [isAbhaConfigured, setIsAbhaConfigured] = useState(false);
   const patientNumber = medexUser?.appUserInfo?.mobileNumber;
 
   // Derived fields from medexUser (single source of truth)
@@ -1413,6 +1416,7 @@ export default function MedexUid() {
   );
   const [facilityInfo, setFacilityInfo] = useState<any>();
 
+  const [abhaInfo, setAbhaInfo] = useState({});
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -1430,6 +1434,18 @@ export default function MedexUid() {
       let ipPreferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IP_MODULE_RIGHTS)
       console.log(ipPreferneces, oneHubUserPreferences, "ipPreferneces");
       setIpPreferences(ipPreferneces);
+
+      userPreferences?.filter((item: any) => {
+
+        if (item?.preferenceType === PREFERENCE_TYPES?.ABHA_MILESTONE && item?.preferenceInfo?.isAbhaMileStone1 === true) {
+          // debugger;
+          setIsAbhaConfigured(true);
+          setAbhaInfo((prev: any) => ({
+            ...prev,
+            isAbhaConfigured: true,
+          }));
+        }
+      });
     }
   };
 
@@ -1907,10 +1923,11 @@ export default function MedexUid() {
     try {
       const admissionStatus = await ipAdmissionService.getAdmissionStatus(AppUserDisplayId, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
 
-      if (admissionStatus?.data?.data?.registration_status === "A") {
+      if (admissionStatus?.data?.data?.patient_discharge_status === "N") {
         setIpAdmissionStatus(true);
       }
     } catch (err) {
+      setIpAdmissionStatus(false);
       console.log("Error fetching admission status", err);
     }
   }
@@ -1940,12 +1957,34 @@ export default function MedexUid() {
       console.error("Error downloading image:", error);
     }
   };
-
+  const [openAbhaPopUp, setOpenAbhaPopUp] = useState(false);
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       {
         openIpModel && medexUser &&
-        <AdmissionModal setOpen={setOpenIpModel} open={openIpModel} userDetails={medexUser} />
+        <AdmissionModal setOpen={setOpenIpModel} open={openIpModel} userDetails={medexUser} setIpAdmissionStatus={setIpAdmissionStatus} />
+      }
+      {isAbhaConfigured && openAbhaPopUp && medexUser?.appUserInfo?.age > 5 &&
+        <Modal
+          open={openAbhaPopUp}
+          footer={null}
+          onCancel={() => setOpenAbhaPopUp(false)}
+          centered
+          width={850}
+        >
+          <div style={{ textAlign: "center" }}>
+            <AbhaRegistration onAbhaCompleted={(data: any) => {
+              
+              setAbhaInfo({
+                abhaNumber: data?.abhaNumber,
+                preferredAbhaAddress: data?.preferredAbhaAddress,
+                isAbhaVerified: true,
+                isAbhaConfigured: isAbhaConfigured,
+                abhaMobileNumber: data?.abhaMobileNumber
+              });
+            }} />
+          </div>
+        </Modal>
       }
       {alertMessageStatus ? (
         <AlertMesseages
@@ -2081,6 +2120,17 @@ export default function MedexUid() {
                     {Prisamuhid}
                     {/* {PTitle + "." + FName + " " + MName + " " + LName} */}
                   </dd>
+                  <div className="relative flex items-start grid grid-cols-1">
+                    {medexUser?.abhaInfo ? <a title="Abha Number"
+                      onClick={() => setOpenAbhaPopUp(true)}
+                      style={{ color: "#1677ff", cursor: "pointer" }}
+                      role="button"
+                      tabIndex={0}
+                      onKeyPress={(e) => { if (e.key === 'Enter' || e.key === ' ') setOpenAbhaPopUp(true); }}
+                    >
+                      {medexUser?.abhaInfo?.abhaNumber}
+                    </a> : null}
+                  </div>
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-onSurface">

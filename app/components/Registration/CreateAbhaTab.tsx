@@ -6,6 +6,7 @@ export default function CreateAbhaTab({
     txnId,
     setProfile,
     setStep,
+    setTxnId,setXToken
 }: any) {
 
     const [otp, setOtp] =
@@ -18,12 +19,11 @@ export default function CreateAbhaTab({
 
     const [documentNumber, setDocumentNumber] = useState("");
     const [searchType, setSearchType] = useState("AADHAAR");
-    const [updatetxnId, setUpdateTxnId] = useState("");
     const [otpSent, setOtpSent] = useState(false);
 
     const createAbha = async () => {
         try {
-            if (otp === "" || otp?.length < 6|| otp?.length > 6) {
+            if (otp === "" || otp?.length < 6 || otp?.length > 6) {
                 alert('Please Enter Valid OTP');
                 return;
             }
@@ -31,27 +31,30 @@ export default function CreateAbhaTab({
                 alert('Please Enter Valid Mobile Number');
                 return;
             }
-            if (updatetxnId === "" || updatetxnId===null||updatetxnId===undefined) {
+            if (txnId === "" || txnId === null || txnId === undefined) {
                 alert('Please Pass Valid Transaction Id');
                 return;
             }
             const response =
                 await abhaMileStoneService.verifyAadharEnrollmentOTP(
-                    txnId || updatetxnId,
+                    txnId,
                     otp, mobileNumber
                 );
 
             const data =
-                response?.data?.data;
+                response?.data?.data?.ABHAProfile;
+            // debugger;
+            setProfile({ ...data });
+            setXToken(response?.data?.data?.tokens?.token);
+            if (!data?.preferredAddress) {
+                setStep(
+                    AbhaStep.CREATE_ADDRESS
+                );
+            } else {
+                setStep(AbhaStep?.PROFILE);
+            }
 
-            setProfile({
-                abhaNumber:
-                    data?.abhaNumber,
-            });
 
-            setStep(
-                AbhaStep.CREATE_ADDRESS
-            );
         } catch (error: any) {
             console.log(error, "errorerror");
 
@@ -67,7 +70,7 @@ export default function CreateAbhaTab({
 
                 setOtpSent(false);
                 setOtp("");
-                setUpdateTxnId(null);
+                setTxnId(null);
                 txnId = "";
                 setStep(
                     AbhaStep.CREATE_ABHA
@@ -102,11 +105,8 @@ export default function CreateAbhaTab({
                         documentNumber
                     );
             }
-
-            setUpdateTxnId(
-                response?.data?.txnId
-            );
             txnId = response?.data?.txnId;
+            setTxnId(response?.data?.txnId)
             setOtpSent(true);
             alert(response?.data?.message);
 
@@ -128,7 +128,7 @@ export default function CreateAbhaTab({
     const cancelOtp = async () => {
         try {
 
-            setUpdateTxnId("");
+            setTxnId("");
             setOtpSent(false);
             setOtp("");
             setDocumentType("AADHAAR");

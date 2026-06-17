@@ -65,6 +65,8 @@ RUN echo NEXT_PUBLIC_IS_CARE_CONSOLE_ENABLED=true >> .env.local
 RUN echo NEXT_PUBLIC_DENTAL_EMR_URI=https://emr.franchise.uat.ahll.one/emrdental >> .env.local
 RUN echo NEXT_PUBLIC_CARECONSOLE_EMR_APP_URI=https://demo.console.care >> .env.local
 RUN echo NEXT_PUBLIC_IP=https://uat-ip.apollohl.in>> .env.local
+RUN echo NEXT_PUBLIC_APP_IP=https://uat-ip.apollohl.in >> .env.local
+RUN echo NEXT_PUBLIC_ABHA_INTEGRATION_URI=https://uat-ip.apollohl.in/abha-backend >> .env.local
 # Build without linting
 RUN npm run build:ci
 

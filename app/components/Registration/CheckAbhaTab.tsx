@@ -7,7 +7,8 @@ export default function CheckAbhaTab({
     setStep,
     setTxnId,
     setProfile,
-    setXToken
+    setXToken,
+    onAbhaCompleted
 }: any) {
     const [documentType, setDocumentType] =
         useState<"AADHAAR" | "DL" | "mobileNo" | "abhaNumber">("AADHAAR");
@@ -85,8 +86,8 @@ export default function CheckAbhaTab({
     const verifyOtp = async () => {
 
         let response;
-        setVerifiedOTP(true);
-        if (otp === "" || otp?.length < 6 || otp?.length>6) {
+
+        if (otp === "" || otp?.length < 6 || otp?.length > 6) {
             alert('Please Enter Valid OTP');
             return;
         }
@@ -94,6 +95,7 @@ export default function CheckAbhaTab({
             alert('Please Pass Transaction Id');
             return;
         }
+        setVerifiedOTP(true);
         try {
             if (documentType === "AADHAAR") {
                 response =
@@ -123,27 +125,26 @@ export default function CheckAbhaTab({
                 response?.data?.data;
 
             setTxnId(txnId);
-
-            if ((documentType === "mobileNo" || documentType === "abhaNumber") && data?.accounts?.length > 0) {
+            // debugger;
+            if ( data?.accounts?.length > 0) {
                 setAbhaNumbersList(data?.accounts);
-                setXToken(data?.token)
+                setXToken(data?.token);
                 return;
             }
-            if ((documentType === "mobileNo" || documentType === "abhaNumber") && data?.accounts?.length === 0) {
+            if ( data?.accounts?.length === 0) {
                 setStep(
                     AbhaStep.CREATE_ABHA
                 );
+                setXToken(data?.token);
                 return;
             }
 
             if (
-                data?.abhaNumber &&
-                data?.preferredAbhaAddress
+                data?.accounts?.filter((objacc: any) => objacc?.ABHANumber && objacc?.preferredAbhaAddress)?.length > 0
             ) {
                 setProfile({
                     ...data,
                 });
-
                 setStep(
                     AbhaStep.PROFILE
                 );
@@ -152,12 +153,9 @@ export default function CheckAbhaTab({
             }
 
             if (
-                data?.abhaNumber &&
-                !data?.preferredAbhaAddress
+                data?.accounts?.filter((objacc: any) => objacc?.ABHANumber && !objacc?.preferredAbhaAddress)?.length > 0
             ) {
-
                 setProfile(data);
-
                 setStep(
                     AbhaStep.CREATE_ADDRESS
                 );
@@ -210,7 +208,7 @@ export default function CheckAbhaTab({
     };
 
     const handleContinue = () => {
-
+        // debugger;
         // Has ABHA Address
         if (selectedAccount?.preferredAbhaAddress) {
 
@@ -219,14 +217,18 @@ export default function CheckAbhaTab({
             setStep(
                 AbhaStep.PROFILE
             );
+
+            onAbhaCompleted({
+                abhaNumber: selectedAccount?.ABHANumber,
+                preferredAbhaAddress:
+                    selectedAccount?.preferredAbhaAddress,
+                isAbhaVerified: selectedAccount?.verifiedStatus,
+                abhaMobileNumber: documentType === "mobileNo" ? documentNumber : selectedAccount?.abhaMobileNumber
+            });
         }
         else {
-
             setProfile(selectedAccount);
-
-            setStep(
-                AbhaStep.CREATE_ADDRESS
-            );
+            setStep(AbhaStep.CREATE_ADDRESS);
         }
     };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal, Input, Select, Checkbox, Button, message, AutoComplete } from "antd";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { defaultSponsorData, SponsorFormData } from "../../types/sponsor.types";
 import { REGEX } from "../../constants/regex";
 import SponsorForm from "./Sponsor";
@@ -17,7 +17,7 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 import utilService from "../Utility/util_service";
 import ordersService from "../../services/orders.service";
 import { MedexOrderType } from "../../models/MedexOrder";
-
+import Loader from "../Billing/Loader";
 dayjs.extend(customParseFormat);
 
 const initialzer = {
@@ -45,12 +45,12 @@ export default function AdmissionModal({
     userDetails,
     open,
     setOpen,
-
+    setIpAdmissionStatus
 }: {
     userDetails: any;
     open: boolean;
     setOpen: (value: boolean) => void;
-
+    setIpAdmissionStatus: (value: boolean) => void;
 }) {
 
     const [primaryPlanOptions, setPrimaryPlanOptions] = useState([]);
@@ -91,6 +91,8 @@ export default function AdmissionModal({
     const [formData, setFormData] = useState(initialzer);
 
     const [errors, setErrors] = useState<any>({});
+
+    const [loading, setLoading] = useState(false);
 
     const validateSponsor = (
         sponsor: SponsorFormData,
@@ -210,6 +212,8 @@ export default function AdmissionModal({
         return !hasErrors;
     };
 
+    // note: using imported Loader component from ../Billing/Loader
+
     const handleRegister = async () => {
         try {
             const isValid = validateForm();
@@ -222,7 +226,7 @@ export default function AdmissionModal({
 
                 return;
             }
-
+            setLoading(true);
             console.log(dayjs(
                 userDetails?.appUserInfo?.dob,
                 "DD/MM/YYYY"
@@ -309,7 +313,7 @@ export default function AdmissionModal({
                 patientInfo: {
 
                     isNewPatient:
-                        userDetails?.appUserInfo?.isNewPatient || true,
+                        formData?.visitClassification === "New Admission" ? true : false,
 
                     isMedicoLegalCase:
                         userDetails?.appUserInfo?.identificationDetails?.isCustomerMlc || false,
@@ -318,7 +322,7 @@ export default function AdmissionModal({
                         userDetails?.appUserDisplayId || "",
 
                     patientId:
-                        userDetails?.appUserDisplayId || "",
+                        userDetails?.appUserId || "",
 
                     // ADDED
                     visitId: objSeqUpdate?.data?.sequenceNo || "",
@@ -464,19 +468,19 @@ export default function AdmissionModal({
 
                                 planId: primarySponsor?.planDisplayId,
 
-                                planTypeId:primarySponsor?.networkType|| 0,
+                                planTypeId: primarySponsor?.networkType || 0,
 
                                 insuranceApproval: 0,
 
-                                planLimit: primarySponsor?.planLimit||0,
+                                planLimit: primarySponsor?.planLimit || 0,
 
                                 utilizationAmount: 0,
 
                                 visitDeductible: 0,
 
-                                visitCopayPercentage: primarySponsor?.visitCopay||0,
+                                visitCopayPercentage: primarySponsor?.visitCopay || 0,
 
-                                visitMaxCopayPercentage: primarySponsor?.visitCopay||0,
+                                visitMaxCopayPercentage: primarySponsor?.visitCopay || 0,
 
                                 visitPerDayLimit: 0,
 
@@ -521,7 +525,7 @@ export default function AdmissionModal({
 
                                 planId: secondarySponsor?.planDisplayId,
 
-                                planTypeId: secondarySponsor?.networkType||0,
+                                planTypeId: secondarySponsor?.networkType || 0,
 
                                 insuranceApproval: 0,
 
@@ -533,9 +537,9 @@ export default function AdmissionModal({
 
                                 visitDeductible: 0,
 
-                                visitCopayPercentage: secondarySponsor?.visitCopay||0,
+                                visitCopayPercentage: secondarySponsor?.visitCopay || 0,
 
-                                visitMaxCopayPercentage: secondarySponsor?.visitCopay||0,
+                                visitMaxCopayPercentage: secondarySponsor?.visitCopay || 0,
 
                                 visitPerDayLimit: 0,
 
@@ -623,22 +627,18 @@ export default function AdmissionModal({
                     bedType: formData?.bedType || "",
                     orgId: formData?.ratePlanId
                 }
-            };;
+            };
 
-            // console.log(payload);
-            const objAdmission = await ipAdmissionService.createAnAdmission(
-                payload
-            );
+            const objAdmission = await ipAdmissionService.createAnAdmission(payload);
 
-            message.success(
-                "Patient Registered Successfully"
-            );
+            message.success("Patient Registered Successfully");
             setOpen(false);
-
+            setIpAdmissionStatus(true);
+            setLoading(false);
         } catch (error: any) {
-            message.error(
-                "Failed to register patient due to " + error?.response?.data?.message || "an error"
-            );
+            setIpAdmissionStatus(false);
+            setLoading(false);
+            message.error("Failed to register patient due to " + error?.response?.data?.message || "an error");
         }
 
     };
@@ -956,6 +956,10 @@ export default function AdmissionModal({
             }
         >
             <div className="space-y-4">
+
+                {
+                    loading ? <Loader>Loading.......!!!</Loader> : null
+                }
 
                 {/* Sponsor Selection */}
 
@@ -1488,8 +1492,8 @@ export default function AdmissionModal({
                         }
                     >
                         <option value={null}>-- Select --</option>
-                        <option value="New">New Visit</option>
-                        <option value="Review">Review</option>
+                        <option value="New Admission">New Admission</option>
+                        <option value="Re-Admission">Re Admission</option>
                     </Select>
                 </div>
                 <div className="flex items-center mt-7">
@@ -1517,10 +1521,12 @@ export default function AdmissionModal({
                 >
                     Close
                 </Button>
+                {
+                    !loading ? <Button type="primary" onClick={handleRegister}>
+                        Admit Patient
+                    </Button> : null
+                }
 
-                <Button type="primary" onClick={handleRegister}>
-                    Admit Patient
-                </Button>
             </div>
         </Modal>
     );
