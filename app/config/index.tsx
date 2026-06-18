@@ -667,12 +667,12 @@ class CONFIG {
         IpAdmission: {
           Admission: "patients/register",
           Wards: "masters/ward-names",
-          BedTypes: "masters/bed-types/all",
-          BedsByWard: "masters/bed-names",
+          BedTypes:"patients/bed-types",  //"masters/bed-types/all",
+          BedsByWard:"patients/beds",  //"masters/bed-names",
           getDepartments: "masters/departments",
           getAdmission: "patients/discharge-status",
           authToken: "auth/login",
-          wardsByBedTypes: "masters/wards-by-bed-type",
+          wardsByBedTypes: "patients/wards", //"masters/wards-by-bed-type",
           ratePlansByBedTypes: "rate-plans/getrateplans"
         },
       },
