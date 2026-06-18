@@ -52,7 +52,7 @@ class IPAdmissoin {
     // this.headerToken = await this.getAuthToken(facilityCode);
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ipAdmissionConfig.url}/api/${this.ipAdmissionConfig.path.IpAdmission.ratePlansByBedTypes}?bed_type=${bedTypes}&center_id=${337}`,
+      url: `${this.ipAdmissionConfig.url}/api/${this.ipAdmissionConfig.path.IpAdmission.ratePlansByBedTypes}?bed_type=${bedTypes}&center_id=${facilityCode}`,
       // params: {
       //   facilityId,
       // },
