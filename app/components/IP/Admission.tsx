@@ -18,6 +18,7 @@ import utilService from "../Utility/util_service";
 import ordersService from "../../services/orders.service";
 import { MedexOrderType } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
+import config from "../../config";
 dayjs.extend(customParseFormat);
 
 const initialzer = {
@@ -322,7 +323,7 @@ export default function AdmissionModal({
                         userDetails?.appUserDisplayId || "",
 
                     patientId:
-                        userDetails?.appUserId || "",
+                        objSeqUpdate?.data?.sequenceNo || "",
 
                     // ADDED
                     visitId: objSeqUpdate?.data?.sequenceNo || "",
@@ -635,6 +636,7 @@ export default function AdmissionModal({
             setOpen(false);
             setIpAdmissionStatus(true);
             setLoading(false);
+            window.location.href = `${config.getIPModuleUrl()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
         } catch (error: any) {
             setIpAdmissionStatus(false);
             setLoading(false);
@@ -793,11 +795,11 @@ export default function AdmissionModal({
             // }])
             const objBedTypes: any = await ipAdmissionService.getBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
 
-            setBedTypesData(objBedTypes?.data?.bedTypes || []);
+            setBedTypesData(objBedTypes?.data?.data || []);
 
-            const objWards: any = await ipAdmissionService.getWards(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+            // const objWards: any = await ipAdmissionService.getWards(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
 
-            setWardData(objWards?.data?.wards || []);
+            // setWardData(objWards?.data?.wards || []);
         }
         catch (error: any) {
             console.log(error?.message);
@@ -818,16 +820,16 @@ export default function AdmissionModal({
     const getWardsByBedTypes = async (BedTypes: string) => {
         try {
             const objWards: any = await ipAdmissionService.getWardsByBedTypes(loggedInUser?.decodedTokenInfo?.facility?.facilityId, BedTypes);
-            setWardData(objWards?.data?.wards || []);
+            setWardData(objWards?.data?.data || []);
         } catch (error) {
             console.log(error, "getWardsByBedTypes");
         }
     }
     const getBedsByWard = async (wardId: string) => {
         try {
-            const objWards: any = await ipAdmissionService.getBedsByWard(loggedInUser?.decodedTokenInfo?.facility?.facilityId, wardId);
+            const objWards: any = await ipAdmissionService.getBedsByWard(loggedInUser?.decodedTokenInfo?.facility?.facilityId, wardId, formData?.bedType);
 
-            setBedsData(objWards?.data?.bedNames || []);
+            setBedsData(objWards?.data?.data || []);
         } catch (error) {
             console.log(error, "getBedsByWard");
         }
@@ -1242,7 +1244,14 @@ export default function AdmissionModal({
                             setFormData((prev) => ({
                                 ...prev,
                                 bedType: value,
+                                ratePlanId: "",
+                                ratePlanName: null,
+                                ward: null,
+                                bedName: null
                             }));
+                            setRatePlansData([]);
+                            setWardData([]);
+                            setBedsData([]);
                             getRatePlansByBedTypes(value);
                             getWardsByBedTypes(value);
                         }
@@ -1251,11 +1260,11 @@ export default function AdmissionModal({
                         {bedTypesData?.map((obj: any) => (
 
                             <Select.Option
-                                key={obj?.bed_type_name}
-                                value={obj?.bed_type_name}
+                                key={obj}
+                                value={obj}
                                 data={obj}
                             >
-                                {obj?.bed_type_name}
+                                {obj}
                             </Select.Option>
 
                         ))}
@@ -1273,6 +1282,7 @@ export default function AdmissionModal({
                     <Select maxLength={50}
                         className="w-full mt-1"
                         placeholder="Select Rate Plan"
+                        value={formData?.ratePlanName}
                         onChange={(value, option: any) => {
                             setFormData((prev) => ({
                                 ...prev,
@@ -1308,10 +1318,12 @@ export default function AdmissionModal({
                     <Select maxLength={50}
                         className="w-full mt-1"
                         placeholder="Select Ward"
+                        value={formData?.ward}
                         onChange={(value) => {
                             setFormData((prev) => ({
                                 ...prev,
                                 ward: value,
+                                bedName: ""
                             }));
 
                             getBedsByWard(value)
@@ -1344,6 +1356,7 @@ export default function AdmissionModal({
                     <Select maxLength={50}
                         className="w-full mt-1"
                         placeholder="Select Bed"
+                        value={formData?.bedName}
                         onChange={(value) =>
                             setFormData((prev) => ({
                                 ...prev,
