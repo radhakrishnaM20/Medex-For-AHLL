@@ -43,7 +43,7 @@ jobs:
       - name: Build & Push Image to GHCR
         run: |
           cd app
-          npm run publish:ghcr:hub-franchise-awsPreProd-ahll-one
+          npm run publish:ghcr:hub-franchise-awspreprod-ahll-one
 
       - name: Log in to AWS ECR
         uses: aws-actions/configure-aws-credentials@v2
@@ -60,7 +60,7 @@ jobs:
 
       - name: Tag Image for AWS ECR
         run: |
-          docker tag ghcr.io/health-net-global/medex-for-ahll-hub-franchise-awsPreProd-ahll-one:$VERSION \
+          docker tag ghcr.io/health-net-global/medex-for-ahll-hub-franchise-awspreprod-ahll-one:$VERSION \
           935567000473.dkr.ecr.ap-south-1.amazonaws.com/preprod-hub:$VERSION
 
       - name: Push Image to AWS ECR
