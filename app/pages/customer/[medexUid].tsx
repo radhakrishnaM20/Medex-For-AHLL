@@ -1269,6 +1269,7 @@ import AdmissionModal from "../../components/IP/Admission";
 import ipAdmissionService from "../../services/IP-Module/IPAdmission";
 import AbhaRegistration from "../../components/Registration/AbhaRegistration";
 import { Modal } from "antd";
+import config from "../../config";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -2320,7 +2321,7 @@ export default function MedexUid() {
                     <button
                       value="IP Billing"
                       disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
-                      onClick={() => window.open(`${process.env.NEXT_PUBLIC_APP_IP}/registration/patient/list`, "_blank")}
+                      onClick={() => window.open(`${config.routingToIPModule()}/registration/patient/list`, "_blank")}
                       className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       IP Billing

@@ -51,6 +51,9 @@ class CONFIG {
   getIPModuleUrl() {
     return process.env.NEXT_PUBLIC_IP;
   }
+  routingToIPModule(){
+    return process.env.NEXT_PUBLIC_APP_IP
+  }
 
   iamMaster() {
     return {
