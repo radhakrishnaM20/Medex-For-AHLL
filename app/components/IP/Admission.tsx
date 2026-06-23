@@ -636,7 +636,11 @@ export default function AdmissionModal({
             setOpen(false);
             setIpAdmissionStatus(true);
             setLoading(false);
-            window.location.href = `${config.getIPModuleUrl()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+            window.open(
+                `${config.routingToIPModule()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
         } catch (error: any) {
             setIpAdmissionStatus(false);
             setLoading(false);
@@ -829,7 +833,7 @@ export default function AdmissionModal({
         try {
             const objWards: any = await ipAdmissionService.getBedsByWard(loggedInUser?.decodedTokenInfo?.facility?.facilityId, wardId, formData?.bedType);
 
-            setBedsData(objWards?.data?.data || []);
+            setBedsData(objWards?.data?.data?.filter((obj: any) => obj?.occupancy === "N") || []);
         } catch (error) {
             console.log(error, "getBedsByWard");
         }

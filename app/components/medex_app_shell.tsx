@@ -650,7 +650,7 @@ function MedeXAppShell({
             if (
               allScopes?.value === "ipModule"
             ) {
-              allScopes.href = `${config.getIPModuleUrl()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
+              allScopes.href = `${config.routingToIPModule()}/auth/login?returnTo=/registration/patient/list?facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}&&role=${loggedInUser?.decodedTokenInfo?.role}`;
               // allScopes.target = "_blank";
               scopesToDisplay.push(allScopes);
               continue;
